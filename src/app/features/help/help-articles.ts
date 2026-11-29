@@ -609,7 +609,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     topic: 'livros',
     keywords: ['estante', 'publicar', 'leitores', 'ler', 'comentário', 'curtir', 'seguir', 'biblioteca', 'classificação', 'denunciar', 'fanfic'],
     body: [
-      { p: '**Publicar:** na página do livro, toque em **Na Estante**. Escolha a classificação indicativa (de Livre a 16 anos; 18+ ainda não é aceito), os avisos de conteúdo, se usou IA no texto, a situação e os capítulos. Publique tudo de uma vez ou de um em um, para lançar a história em capítulos. As ilustrações do texto aparecem na leitura.' },
+      { p: '**Publicar:** na página do livro, toque em **Na Estante**. Escolha a classificação indicativa (de Livre a 18 anos), os avisos de conteúdo, se usou IA no texto, a situação e os capítulos. Publique tudo de uma vez ou de um em um, para lançar a história em capítulos. As ilustrações do texto aparecem na leitura.' },
       { p: '**Classificação e idade:** cada obra só abre para quem tem a idade da classificação. Sem conta, você lê até 12 anos; com conta, até a faixa da sua idade (pela data de nascimento, conferida com o CPF na Receita). Obras **18 anos** (violência e temas adultos) só para maiores de 18 com a idade confirmada, para ler e para publicar. Ao publicar, uma revisão automática lê os capítulos e indica a classificação mínima: se a sua estiver abaixo, você publica com a indicada ou, se discordar, publica com ela e pede a revisão da equipe.' },
       { p: '**O que não é aceito em nenhuma faixa:** cena sexual descrita, mesmo insinuada (o sexo pode existir na história, mas a cena corta antes), qualquer sexualização de personagem menor de idade e instruções reais de automutilação, suicídio, armas ou drogas. A revisão automática barra a publicação e mostra o motivo.' },
       { p: '**Nome que aparece:** só o seu **nome de autor** (Perfil › Perfil de autor), nunca o seu nome ou e-mail. Sem nome de autor, o app pede para criar antes de publicar.' },
@@ -621,6 +621,20 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { p: '**Capítulo novo:** quem segue o autor recebe um e-mail quando entra capítulo novo numa obra pública (no máximo um a cada 12 horas por obra). Para não receber, desmarque a opção na **Biblioteca**.' },
       { p: '**Compartilhar:** o link da obra ou do capítulo mostra a capa, o título e a sinopse no WhatsApp e nas redes.' },
       { p: '**Denunciar:** viu plágio, classificação errada ou algo que ofende? Use **Denunciar** na obra ou no comentário. A equipe analisa e, se for o caso, tira do ar; o autor vê o motivo.' },
+    ],
+  },
+  {
+    slug: 'novela',
+    title: 'Novela em vídeo: o elenco',
+    summary: 'Transforme o livro em episódios curtos para as redes. Primeiro, cada personagem com a aparência travada.',
+    topic: 'livros',
+    keywords: ['novela', 'vídeo', 'video', 'anime', 'tiktok', 'reels', 'elenco', 'folha de referência', 'personagem'],
+    body: [
+      { p: 'Na página do livro, toque em **Novela**. Só obras originais: fanfic não vira novela, porque os personagens são de outros autores.' },
+      { p: '**Estilo:** escolha anime, realista, animação 3D, aquarela ou quadrinhos. Ele vale para todos os personagens e cenas.' },
+      { p: '**Elenco:** cada personagem do universo do livro aparece com o que falta na ficha (pele, olhos, cabelo, barba, porte, roupa…). Com a ficha completa, toque em **Gerar folha de referência**: sai uma imagem com o personagem de frente, de lado, de costas e três expressões do rosto. Gostou? **Aprovar**. É ela que mantém a mesma aparência em todas as cenas.' },
+      { p: 'Cada folha conta uma ilustração da cota da semana. A novela não aceita conteúdo sexual nem sexualização de personagens; personagens crianças e adolescentes sempre aparecem de forma adequada à idade.' },
+      { p: 'O roteiro a partir do livro e os vídeos chegam nas próximas versões.' },
     ],
   },
   {
