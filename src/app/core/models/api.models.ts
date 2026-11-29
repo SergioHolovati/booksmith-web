@@ -670,6 +670,8 @@ export interface RegisterRequest {
   birthDate: string;
   /** Beta fechado: código de convite. */
   inviteCode?: string | null;
+  /** Só os dígitos; conferido na Receita com a data de nascimento (verificação de idade). */
+  cpf: string;
 }
 
 /** Convite do beta fechado (tela do administrador). */

@@ -31,6 +31,7 @@ import { UniverseApi } from '../../../core/api/universe.api';
 import { ChapterHistoryComponent, HistoryActions } from '../chapter-history/chapter-history';
 import { ChapterNotesComponent } from '../chapter-notes/chapter-notes';
 import { ChapterReviewComponent } from '../chapter-review/chapter-review';
+import { ReaderCommentsComponent } from '../reader-comments/reader-comments';
 import { noteAt } from '../schema/comment-anchor';
 import { proofreadOffParagraph } from '../schema/proofread-off';
 import { PlacedIssue, Proofread, issueAt } from '../proofread/proofread';
@@ -84,7 +85,7 @@ const LORE_HINT: Record<string, string> = {
 
 @Component({
   selector: 'app-chapter-editor',
-  imports: [FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent],
+  imports: [FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
   templateUrl: './chapter-editor.html',
   styleUrls: ['./chapter-editor.scss', './page-nav.scss'],
   host: {
@@ -99,6 +100,11 @@ export class ChapterEditorComponent {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly editorHost = viewChild<ElementRef<HTMLElement>>('editorHost');
+  /** Comentários dos leitores da Estante neste capítulo: o botão só aparece quando há algum. */
+  private readonly readerPanel = viewChild(ReaderCommentsComponent);
+  readonly readerComments = computed(() => this.readerPanel()?.comments().length ?? 0);
+  readonly freshReaderComments = computed(() => this.readerPanel()?.freshCount() ?? 0);
+  readonly readersOpen = signal(false);
 
   readonly chapterId = input.required<string>();
   /** Parágrafo para mostrar ao abrir (?block=…), vindo de um alerta de continuidade. */

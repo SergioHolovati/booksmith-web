@@ -8,6 +8,7 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
 import { ContinuityApi } from '../../../core/api/continuity.api';
+import { ShelfApi } from '../../../core/api/shelf.api';
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { problemMessage } from '../../../core/api/problem';
@@ -70,6 +71,7 @@ export class BookDetailComponent {
   private readonly confirm = inject(ConfirmationService);
   private readonly universe = inject(UniverseApi);
   private readonly continuity = inject(ContinuityApi);
+  private readonly shelf = inject(ShelfApi);
 
   readonly bookId = input.required<string>();
 
@@ -108,6 +110,8 @@ export class BookDetailComponent {
   readonly continuityOverview = signal<ContinuityOverview | null>(null);
   /** Nome do universo do livro (uma série pode compartilhar um); null enquanto carrega. */
   readonly universeName = signal<string | null>(null);
+  /** Comentários de leitores na Estante que o autor ainda não viu (selo do botão "Na Estante"). */
+  readonly newComments = signal(0);
   readonly placePreview = computed(() =>
     (this.places() ?? [])
       .slice(0, 3)
@@ -146,6 +150,12 @@ export class BookDetailComponent {
         (overview) => this.continuityOverview.set(overview),
         () => this.continuityOverview.set(null),
       );
+      if (!this.pictureBook()) {
+        firstValueFrom(this.shelf.unseenComments(book.id)).then(
+          (unseen) => this.newComments.set(unseen.count),
+          () => this.newComments.set(0),
+        );
+      }
     } catch (error) {
       this.error.set(problemMessage(error, 'Não foi possível abrir o livro.'));
     }

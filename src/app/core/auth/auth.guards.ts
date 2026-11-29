@@ -12,6 +12,10 @@ export const authGuard: CanActivateFn = () => {
   if (auth.user()?.profilePending) {
     return inject(Router).createUrlTree(['/completar-cadastro']);
   }
+  // Verificação de idade: conta sem CPF
+  if (auth.user()?.documentPending) {
+    return inject(Router).createUrlTree(['/confirmar-cpf']);
+  }
   // Versão nova dos termos
   if (auth.user()?.termsPending) {
     return inject(Router).createUrlTree(['/aceitar-termos']);
@@ -29,6 +33,9 @@ export const pendingTermsGuard: CanActivateFn = () => {
   if (auth.user()?.profilePending) {
     return inject(Router).createUrlTree(['/completar-cadastro']);
   }
+  if (auth.user()?.documentPending) {
+    return inject(Router).createUrlTree(['/confirmar-cpf']);
+  }
   return auth.user()?.termsPending ? true : inject(Router).createUrlTree(['/home']);
 };
 
@@ -40,6 +47,9 @@ export const pendingMfaGuard: CanActivateFn = () => {
   }
   if (auth.user()?.profilePending) {
     return inject(Router).createUrlTree(['/completar-cadastro']);
+  }
+  if (auth.user()?.documentPending) {
+    return inject(Router).createUrlTree(['/confirmar-cpf']);
   }
   if (auth.user()?.termsPending) {
     return inject(Router).createUrlTree(['/aceitar-termos']);
@@ -54,6 +64,18 @@ export const pendingProfileGuard: CanActivateFn = () => {
     return inject(Router).createUrlTree(['/login']);
   }
   return auth.user()?.profilePending ? true : inject(Router).createUrlTree(['/home']);
+};
+
+/** A tela de informar o CPF: só para quem entrou e ainda não tem CPF na conta. */
+export const pendingDocumentGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  if (!auth.isAuthenticated()) {
+    return inject(Router).createUrlTree(['/login']);
+  }
+  if (auth.user()?.profilePending) {
+    return inject(Router).createUrlTree(['/completar-cadastro']);
+  }
+  return auth.user()?.documentPending ? true : inject(Router).createUrlTree(['/home']);
 };
 
 /** Quem já está logado não precisa ver login e cadastro. */

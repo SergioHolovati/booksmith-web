@@ -15,7 +15,13 @@ import { MessageModule } from 'primeng/message';
 
 import { problemMessage } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
+import { cpfDigits, formatCpf, validCpf } from '../../../core/util/cpf';
 import { PASSWORD_PATTERN, passwordChecks } from '../password-rules';
+
+/** CPF com os dígitos verificadores certos (a Receita confere o resto no servidor). */
+function cpfValidator(control: AbstractControl<string>): ValidationErrors | null {
+  return !control.value || validCpf(control.value) ? null : { cpf: true };
+}
 
 @Component({
   selector: 'app-register',
@@ -44,6 +50,7 @@ export class RegisterComponent {
       lastName: [''],
       email: ['', [Validators.required, Validators.email]],
       birthDate: ['', Validators.required],
+      cpf: ['', [Validators.required, cpfValidator]],
       password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
       confirmPassword: ['', Validators.required],
       inviteCode: [''],
@@ -95,6 +102,15 @@ export class RegisterComponent {
     }
   }
 
+  /** Pontos e traço enquanto a pessoa digita. */
+  formatCpfField(): void {
+    const control = this.form.controls.cpf;
+    const formatted = formatCpf(control.value);
+    if (formatted !== control.value) {
+      control.setValue(formatted, { emitEvent: false });
+    }
+  }
+
   showError(control: keyof typeof this.form.controls): boolean {
     const c = this.form.controls[control];
     return c.invalid && c.touched;
@@ -114,7 +130,7 @@ export class RegisterComponent {
       return;
     }
 
-    const { firstName, lastName, email, birthDate, password, inviteCode, acceptTerms } = this.form.getRawValue();
+    const { firstName, lastName, email, birthDate, cpf, password, inviteCode, acceptTerms } = this.form.getRawValue();
     this.loading.set(true);
     this.message.set(null);
     try {
@@ -123,6 +139,7 @@ export class RegisterComponent {
         lastName: lastName.trim() || null,
         email: email.trim(),
         birthDate,
+        cpf: cpfDigits(cpf),
         password,
         inviteCode: inviteCode.trim() || null,
         acceptTerms,

@@ -54,6 +54,17 @@
       </div>
 
       <div class="field">
+        <label for="cpf">CPF</label>
+        <input id="cpf" pInputText formControlName="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"
+          maxlength="14" (input)="formatCpfField()" data-register-cpf />
+        <small class="field-hint">Conferimos na Receita Federal com a data de nascimento, só para confirmar a idade. Ninguém
+          vê o seu CPF.</small>
+        @if (showError('cpf')) {
+          <small class="error-text">Confira o CPF: os números não formam um CPF válido.</small>
+        }
+      </div>
+
+      <div class="field">
         <label for="password">Senha</label>
         <input id="password" type="password" pInputText formControlName="password" autocomplete="new-password" />
         <div class="password-rules">

@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 
-export type Rating = 'L' | '10' | '12' | '14' | '16';
+export type Rating = 'L' | '10' | '12' | '14' | '16' | '18';
 export type AiUse = 'none' | 'assisted' | 'generated';
 export type WorkStatus = 'ongoing' | 'complete' | 'hiatus';
 export type Visibility = 'public' | 'unlisted';
@@ -123,6 +123,8 @@ export interface Publication {
 export interface ReaderComment {
   id: string;
   chapterNumber: number;
+  /** O capítulo no editor. */
+  sourceChapterId: string;
   chapterTitle: string;
   blockId: string | null;
   quote: string | null;
@@ -130,6 +132,14 @@ export interface ReaderComment {
   authorName: string | null;
   body: string;
   createdAt: string;
+  /** Chegou depois da última vez que o autor abriu os comentários. */
+  fresh: boolean;
+}
+
+/** Avisos por e-mail: capítulo novo de quem a pessoa segue; comentários novos nas obras dela. */
+export interface ShelfPreferences {
+  chapterEmails: boolean;
+  commentEmails: boolean;
 }
 
 export interface PublishRequest {
@@ -141,6 +151,15 @@ export interface PublishRequest {
   visibility: Visibility;
   /** null = todos os capítulos. */
   chapterIds: string[] | null;
+  /** O autor discorda da classificação indicada pela revisão automática: publica com ela e pede revisão da equipe. */
+  contestRating?: boolean;
+}
+
+/** A revisão automática indicou uma classificação maior (422 shelf_rating_too_low). */
+export interface RatingSuggestion {
+  suggestedRating: Rating;
+  reasons: string[];
+  warnings: string[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -201,12 +220,13 @@ export class ShelfApi {
     return this.http.get<WorkCard[]>(`${this.base}/me/library`);
   }
 
-  preferences(): Observable<{ chapterEmails: boolean }> {
-    return this.http.get<{ chapterEmails: boolean }>(`${this.base}/me/preferences`);
+  preferences(): Observable<ShelfPreferences> {
+    return this.http.get<ShelfPreferences>(`${this.base}/me/preferences`);
   }
 
-  savePreferences(chapterEmails: boolean): Observable<{ chapterEmails: boolean }> {
-    return this.http.put<{ chapterEmails: boolean }>(`${this.base}/me/preferences`, { chapterEmails });
+  /** Só muda o que vier no pedido. */
+  savePreferences(changes: Partial<ShelfPreferences>): Observable<ShelfPreferences> {
+    return this.http.put<ShelfPreferences>(`${this.base}/me/preferences`, changes);
   }
 
   following(): Observable<WorkCard[]> {
@@ -237,8 +257,19 @@ export class ShelfApi {
     return this.http.put<Publication>(`${environment.apiBaseUrl}/books/${bookId}/publication`, request);
   }
 
-  readerComments(bookId: string): Observable<ReaderComment[]> {
-    return this.http.get<ReaderComment[]>(`${environment.apiBaseUrl}/books/${bookId}/publication/comments`);
+  /** Com {@code chapterId} (capítulo do editor), só os comentários desse capítulo. */
+  readerComments(bookId: string, chapterId?: string): Observable<ReaderComment[]> {
+    const params: Record<string, string> = chapterId ? { chapter: chapterId } : {};
+    return this.http.get<ReaderComment[]>(`${environment.apiBaseUrl}/books/${bookId}/publication/comments`, { params });
+  }
+
+  /** Quantos comentários chegaram desde a última vez que o autor abriu. */
+  unseenComments(bookId: string): Observable<{ count: number }> {
+    return this.http.get<{ count: number }>(`${environment.apiBaseUrl}/books/${bookId}/publication/comments/unseen`);
+  }
+
+  markCommentsSeen(bookId: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/books/${bookId}/publication/comments/seen`, null);
   }
 
   unpublish(bookId: string): Observable<void> {

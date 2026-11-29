@@ -1,7 +1,10 @@
 import { AiUse, Rating, ReportReason, WorkStatus } from '../../core/api/shelf.api';
 
-/** Classificação indicativa (Brasil). 18 ainda não é aceita na Estante. */
-export const RATINGS: Rating[] = ['L', '10', '12', '14', '16'];
+/**
+ * Classificação indicativa (Brasil). 18 só para quem tem 18 anos ou mais com a idade confirmada pelo CPF (ler e
+ * publicar); pornografia e sexualização de menores não são aceitas em nenhuma faixa.
+ */
+export const RATINGS: Rating[] = ['L', '10', '12', '14', '16', '18'];
 
 export const RATING_LABEL: Record<Rating, string> = {
   L: 'Livre',
@@ -9,6 +12,7 @@ export const RATING_LABEL: Record<Rating, string> = {
   '12': '12 anos',
   '14': '14 anos',
   '16': '16 anos',
+  '18': '18 anos',
 };
 
 /** Avisos de conteúdo, no modelo do AO3: o leitor sabe antes de começar. */
@@ -19,7 +23,7 @@ export const WARNING_LABEL: Record<string, string> = {
   suicide: 'Suicídio',
   abuse: 'Abuso',
   drugs: 'Drogas',
-  sexual_content: 'Conteúdo sexual (sem cenas explícitas)',
+  sexual_content: 'Conteúdo sexual (só sugerido)',
   strong_language: 'Linguagem forte',
   eating_disorder: 'Transtorno alimentar',
 };

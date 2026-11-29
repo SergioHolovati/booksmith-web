@@ -6,7 +6,7 @@ import { ButtonModule } from 'primeng/button';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
-import { problemMessage } from '../../core/api/problem';
+import { problemMessage, problemOf } from '../../core/api/problem';
 import { ShelfApi, WorkDetail } from '../../core/api/shelf.api';
 import { AuthService } from '../../core/auth/auth.service';
 import { ReportFormComponent } from './report-form';
@@ -108,7 +108,9 @@ import { AI_USE_LABEL, RATING_LABEL, STATUS_LABEL, WARNING_LABEL, readingMinutes
           }
         </article>
       } @else if (error(); as text) {
-        <p class="muted empty" data-work-error>{{ text }} <a routerLink="/estante">Voltar à Estante</a></p>
+        <p class="muted empty" data-work-error>{{ text }}
+          @if (ageLogin()) { <a routerLink="/login" data-age-login>Entrar</a> · }
+          <a routerLink="/estante">Voltar à Estante</a></p>
       } @else {
         <div class="center"><p-progress-spinner strokeWidth="4" /></div>
       }
@@ -147,6 +149,8 @@ export class WorkPageComponent {
 
   readonly detail = signal<WorkDetail | null>(null);
   readonly error = signal<string | null>(null);
+  /** A obra é acima de 12 e a pessoa não entrou: mostra o "Entrar" junto da mensagem. */
+  readonly ageLogin = signal(false);
   readonly reporting = signal(false);
   readonly ratingLabel = RATING_LABEL;
   readonly statusLabel = STATUS_LABEL;
@@ -172,6 +176,8 @@ export class WorkPageComponent {
       this.detail.set(detail);
       this.title.setTitle(`${detail.work.title} · Estante Booksmith`);
     } catch (error) {
+      const problem = problemOf(error) as { code?: string; signedIn?: boolean } | null;
+      this.ageLogin.set(problem?.code === 'shelf_age_restricted' && !problem.signedIn);
       this.error.set(problemMessage(error, 'Não foi possível abrir a obra.'));
     }
   }

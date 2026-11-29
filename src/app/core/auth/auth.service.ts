@@ -16,6 +16,8 @@ export interface SessionUser {
   displayName: string;
   /** Conta nova do Google: falta a data de nascimento; o app só abre a tela de completar o cadastro. */
   profilePending: boolean;
+  /** Conta sem CPF (antiga ou do Google): o app só abre a tela de informar o CPF. */
+  documentPending: boolean;
   /** Versão nova dos termos: o app só abre a tela de aceitar. */
   termsPending: boolean;
   /** A verificação em duas etapas é obrigatória e a conta ainda não ativou: o app só abre a tela de ativar. */
@@ -129,6 +131,14 @@ export class AuthService {
     this.setToken(session.accessToken);
   }
 
+  /** O CPF de quem ainda não tem: o servidor confere com a data de nascimento e devolve o token novo. */
+  async attachDocument(cpf: string): Promise<void> {
+    const session = await firstValueFrom(
+      this.http.post<SessionResponse>(`${environment.apiBaseUrl}/profile/document`, { cpf }),
+    );
+    this.setToken(session.accessToken);
+  }
+
   /** Versão nova dos termos: o aceite devolve o token novo, já liberado. */
   async acceptTerms(): Promise<void> {
     const session = await firstValueFrom(
@@ -211,6 +221,7 @@ function decodeUser(token: string | null): SessionUser | null {
       username: claims.username ?? '',
       displayName: claims.name || claims.username || 'Escritor',
       profilePending: claims.pending === 'profile',
+      documentPending: claims.pending === 'document',
       termsPending: claims.pending === 'terms',
       mfaPending: claims.pending === 'mfa',
     };

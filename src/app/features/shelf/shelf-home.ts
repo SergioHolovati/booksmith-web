@@ -153,7 +153,7 @@ export class ShelfHomeComponent {
     { value: 'original', label: 'Originais' },
     { value: 'fanfic', label: 'Fanfics' },
   ];
-  readonly ratings = RATINGS.filter((r) => r !== '16');
+  readonly ratings = RATINGS.filter((r) => r !== '18');
   readonly statuses: WorkStatus[] = ['complete', 'ongoing'];
   readonly ratingLabel = RATING_LABEL;
   readonly statusLabel = STATUS_LABEL;

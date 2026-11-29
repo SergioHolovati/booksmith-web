@@ -42,6 +42,16 @@
         }
       </button>
 
+      @if (readerComments()) {
+        <button type="button" class="icon-btn notes-btn" (click)="readersOpen.set(true)" data-editor-readers
+          [attr.aria-label]="freshReaderComments() ? 'Comentários dos leitores (' + freshReaderComments() + ' novos)' : 'Comentários dos leitores'">
+          <i class="pi pi-users"></i>
+          @if (freshReaderComments()) {
+            <span class="badge" aria-hidden="true">{{ freshReaderComments() }}</span>
+          }
+        </button>
+      }
+
       <!-- A revisão de formatação não usa IA: o botão aparece mesmo com a IA desligada -->
       <button type="button" class="icon-btn" (click)="reviewOpen.set(true)" aria-label="Revisão do capítulo">
         <i class="pi pi-check-square"></i>
@@ -156,6 +166,9 @@
 @if (!loading() && !loadError()) {
   <app-chapter-history [chapterId]="chapterId()" [actions]="historyActions" [(visible)]="historyOpen" />
   <app-chapter-notes [chapterId]="chapterId()" [editor]="editorRef()" [(visible)]="notesOpen" />
+  @if (bookId() && !pictureBook()) {
+    <app-reader-comments [bookId]="bookId()!" [chapterId]="chapterId()" [editor]="editorRef()" [(visible)]="readersOpen" />
+  }
   <app-chapter-review [chapterId]="chapterId()" [bookId]="bookId()" [editor]="editorRef()" [flush]="flushSave"
     [(visible)]="reviewOpen" />
   <app-illustration-picker [universeId]="universeId()" [(visible)]="pickerOpen" (picked)="insertIllustration($event)" />

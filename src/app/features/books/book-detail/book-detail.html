@@ -62,6 +62,8 @@
               [routerLink]="['/books', book.id, 'export']" />
             @if (!pictureBook()) {
               <p-button label="Na Estante" icon="pi pi-users" severity="secondary" [outlined]="true"
+                [badge]="newComments() ? '' + newComments() : undefined" badgeSeverity="danger"
+                [ariaLabel]="newComments() ? 'Na Estante, ' + newComments() + ' comentários novos' : 'Na Estante'"
                 [routerLink]="['/books', book.id, 'estante']" data-shelf-publish />
             }
             @if (book.kind !== 'FANFIC') {

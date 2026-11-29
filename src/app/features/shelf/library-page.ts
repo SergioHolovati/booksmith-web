@@ -64,7 +64,7 @@ export class LibraryPageComponent {
     const next = !this.chapterEmails();
     this.chapterEmails.set(next);
     try {
-      await firstValueFrom(this.api.savePreferences(next));
+      await firstValueFrom(this.api.savePreferences({ chapterEmails: next }));
     } catch {
       this.chapterEmails.set(!next);
     }

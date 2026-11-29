@@ -1,6 +1,13 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard, pendingMfaGuard, pendingProfileGuard, pendingTermsGuard } from './core/auth/auth.guards';
+import {
+  authGuard,
+  guestGuard,
+  pendingDocumentGuard,
+  pendingMfaGuard,
+  pendingProfileGuard,
+  pendingTermsGuard,
+} from './core/auth/auth.guards';
 import { unsavedChangesGuard } from './core/util/unsaved-changes.guard';
 
 export const routes: Routes = [
@@ -34,6 +41,11 @@ export const routes: Routes = [
     path: 'verificacao',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/mfa-challenge/mfa-challenge').then((c) => c.MfaChallengeComponent),
+  },
+  {
+    path: 'confirmar-cpf',
+    canActivate: [pendingDocumentGuard],
+    loadComponent: () => import('./features/auth/confirm-cpf/confirm-cpf').then((c) => c.ConfirmCpfComponent),
   },
   {
     path: 'completar-cadastro',

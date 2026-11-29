@@ -8,8 +8,8 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
 import { ManuscriptApi } from '../../core/api/manuscript.api';
-import { problemMessage } from '../../core/api/problem';
-import { AiUse, Publication, Rating, ReaderComment, ShelfApi, Visibility, WorkStatus } from '../../core/api/shelf.api';
+import { problemMessage, problemOf } from '../../core/api/problem';
+import { AiUse, Publication, Rating, RatingSuggestion, ReaderComment, ShelfApi, Visibility, WorkStatus } from '../../core/api/shelf.api';
 import { BookDetail, ChapterSummary } from '../../core/models/api.models';
 import { AI_USE_LABEL, RATINGS, RATING_LABEL, STATUS_LABEL, WARNINGS, WARNING_LABEL } from './shelf-labels';
 
@@ -157,6 +157,25 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
             </label>
           }
 
+          @if (suggestion(); as s) {
+            <section class="glass-card suggestion" role="alert" data-rating-suggestion>
+              <p><strong>A revisão automática indicou {{ ratingLabel[s.suggestedRating] }}</strong> para esta obra, acima da
+                classificação escolhida.</p>
+              @if (s.reasons.length) {
+                <ul class="small">
+                  @for (reason of s.reasons; track reason) { <li>{{ reason }}</li> }
+                </ul>
+              }
+              <p class="small muted">A obra não vai ao ar com classificação abaixo da indicada. Se você discorda,
+                publique com a indicada e peça a revisão da equipe: ela pode baixar depois.</p>
+              <div class="suggestion-actions">
+                <p-button type="button" [label]="'Publicar como ' + ratingLabel[s.suggestedRating]" size="small"
+                  [loading]="saving()" (onClick)="acceptSuggestion(s)" data-rating-accept />
+                <p-button type="button" label="Discordo: publicar e pedir revisão" severity="secondary" [outlined]="true"
+                  size="small" [disabled]="saving()" (onClick)="contestSuggestion()" data-rating-contest />
+              </div>
+            </section>
+          }
           @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" /> }
 
           <div class="actions">
@@ -172,12 +191,19 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
         @if (publication(); as p) {
           <section class="feedback" aria-labelledby="feedback-title" data-reader-feedback>
             <h2 id="feedback-title">O que os leitores disseram</h2>
+            @if (commentEmails() !== null) {
+              <label class="check small">
+                <input type="checkbox" [checked]="commentEmails()" (change)="toggleCommentEmails()" data-comment-emails />
+                Avisar por e-mail quando chegarem comentários
+              </label>
+            }
             @if (comments().length === 0) {
               <p class="small muted">Nenhum comentário ainda. Compartilhe o link da obra para chegar aos primeiros leitores.</p>
             }
             <ul class="feedback-list">
               @for (m of comments(); track m.id) {
-                <li class="glass-card feedback-item" [attr.data-feedback]="m.id">
+                <li class="glass-card feedback-item" [class.fresh]="m.fresh" [attr.data-feedback]="m.id">
+                  @if (m.fresh) { <span class="fresh-tag" data-fresh>Novo</span> }
                   <a class="small" [routerLink]="['/estante/obra', p.slug, m.chapterNumber]">Cap. {{ m.chapterNumber }} ·
                     {{ m.chapterTitle }}</a>
                   @if (m.quote) { <p class="feedback-quote small">“{{ m.quote }}”</p> }
@@ -218,9 +244,18 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
     .rights { padding: 0; }
     .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
     .center { display: flex; justify-content: center; }
+    .suggestion { display: flex; flex-direction: column; gap: .5rem; padding: .9rem; margin-bottom: .8rem;
+      border-color: var(--bs-ember); }
+    .suggestion p, .suggestion ul { margin: 0; }
+    .suggestion ul { padding-left: 1.1rem; }
+    .suggestion-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
     .feedback { margin-top: 1.5rem; }
     .feedback h2 { font-size: 1.05rem; margin: 0 0 .6rem; }
     .feedback-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+    .feedback-item.fresh { border-color: var(--bs-ember); }
+    .fresh-tag { align-self: flex-start; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+      color: var(--bs-ember); }
+    .check { display: flex; align-items: center; gap: .5rem; margin: 0 0 .8rem; }
     .feedback-item { display: flex; flex-direction: column; gap: .3rem; padding: .8rem; overflow-wrap: anywhere; }
     .feedback-quote { margin: 0; padding-left: .6rem; border-left: 3px solid var(--bs-ember); color: var(--bs-text-soft);
       font-style: italic; }
@@ -240,6 +275,9 @@ export class PublicationComponent {
   readonly chosen = signal<Set<string>>(new Set());
   readonly chosenWarnings = signal<Set<string>>(new Set());
   readonly comments = signal<ReaderComment[]>([]);
+  /** A revisão automática pediu uma classificação maior: o autor aceita ou contesta. */
+  readonly suggestion = signal<RatingSuggestion | null>(null);
+  readonly commentEmails = signal<boolean | null>(null);
 
   readonly ratings = RATINGS;
   readonly ratingLabel = RATING_LABEL;
@@ -272,10 +310,29 @@ export class PublicationComponent {
       this.book.set(book);
       this.show(publication, book);
       if (publication) {
-        this.comments.set(await firstValueFrom(this.shelf.readerComments(this.bookId())));
+        const [comments, preferences] = await Promise.all([
+          firstValueFrom(this.shelf.readerComments(this.bookId())),
+          firstValueFrom(this.shelf.preferences()),
+        ]);
+        this.comments.set(comments);
+        this.commentEmails.set(preferences.commentEmails);
+        // Abriu: o que chegou até agora deixa de ser novo (a marca "Novo" fica até sair da tela)
+        if (comments.some((m) => m.fresh)) {
+          void firstValueFrom(this.shelf.markCommentsSeen(this.bookId())).catch(() => undefined);
+        }
       }
     } catch (error) {
       this.error.set(problemMessage(error, 'Não foi possível abrir a publicação.'));
+    }
+  }
+
+  async toggleCommentEmails(): Promise<void> {
+    const next = !this.commentEmails();
+    this.commentEmails.set(next);
+    try {
+      await firstValueFrom(this.shelf.savePreferences({ commentEmails: next }));
+    } catch {
+      this.commentEmails.set(!next);
     }
   }
 
@@ -320,7 +377,19 @@ export class PublicationComponent {
     this.chosenWarnings.set(next);
   }
 
-  async publish(): Promise<void> {
+  async acceptSuggestion(s: RatingSuggestion): Promise<void> {
+    this.rating = s.suggestedRating;
+    for (const warning of s.warnings) {
+      this.chosenWarnings.update((set) => new Set(set).add(warning));
+    }
+    await this.publish();
+  }
+
+  async contestSuggestion(): Promise<void> {
+    await this.publish(true);
+  }
+
+  async publish(contestRating = false): Promise<void> {
     if (!this.rating || !this.aiUse) {
       this.error.set('Escolha a classificação indicativa e o uso de IA.');
       return;
@@ -341,9 +410,18 @@ export class PublicationComponent {
         status: this.status,
         visibility: this.visibility,
         chapterIds: [...this.chosen()],
+        contestRating,
       }));
+      this.suggestion.set(null);
       this.show(publication, book);
     } catch (error) {
+      const problem = problemOf(error) as (RatingSuggestion & { code?: string }) | null;
+      if (problem?.code === 'shelf_rating_too_low') {
+        this.suggestion.set({ suggestedRating: problem.suggestedRating, reasons: problem.reasons ?? [],
+          warnings: problem.warnings ?? [] });
+        return;
+      }
+      this.suggestion.set(null);
       this.error.set(problemMessage(error, 'Não foi possível publicar.'));
     } finally {
       this.saving.set(false);
