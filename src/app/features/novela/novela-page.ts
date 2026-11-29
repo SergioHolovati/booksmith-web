@@ -1,0 +1,191 @@
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
+import { MessageModule } from 'primeng/message';
+import { ProgressSpinnerModule } from 'primeng/progressspinner';
+import { firstValueFrom } from 'rxjs';
+
+import { CastMember, Novela, NovelaApi, NovelaStyle } from '../../core/api/novela.api';
+import { problemMessage } from '../../core/api/problem';
+
+export const NOVELA_STYLES: { value: NovelaStyle; label: string; hint: string }[] = [
+  { value: 'anime', label: 'Anime', hint: 'Traço japonês, olhos expressivos' },
+  { value: 'realistic', label: 'Realista', hint: 'Como um filme' },
+  { value: 'render3d', label: 'Animação 3D', hint: 'Como os filmes de estúdio' },
+  { value: 'watercolor', label: 'Aquarela', hint: 'Suave, pintado à mão' },
+  { value: 'comic', label: 'Quadrinhos', hint: 'Traço de HQ, contornos fortes' },
+];
+
+/** Quantos personagens já têm a folha aprovada (o vídeo só usa os aprovados). */
+export function approvedCount(cast: CastMember[]): number {
+  return cast.filter((m) => m.approved).length;
+}
+
+/**
+ * Novela em vídeo (`/books/:bookId/novela`), parte 1: o estilo e o elenco. Para cada personagem, a ficha precisa
+ * estar completa e a folha de referência (frente, perfil, costas e rostos) aprovada: é ela que mantém a mesma cara
+ * em todas as cenas. Roteiro e vídeo vêm depois.
+ */
+@Component({
+  selector: 'app-novela-page',
+  imports: [RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
+  template: `
+    <div class="page narrow">
+      <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> Livro</a>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Novela em vídeo</h1>
+          <p class="page-subtitle">Sua história em episódios curtos e verticais, para as redes. Primeiro o elenco: cada
+            personagem com a aparência travada.</p>
+        </div>
+      </div>
+
+      <ol class="steps" aria-label="Etapas da novela">
+        <li class="on">1. Elenco</li>
+        <li>2. Roteiro <small>(em breve)</small></li>
+        <li>3. Vídeos <small>(em breve)</small></li>
+      </ol>
+
+      @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" data-novela-error /> }
+
+      @if (novela(); as n) {
+        <section class="block" aria-labelledby="style-title">
+          <h2 id="style-title">Estilo</h2>
+          <div class="styles" role="radiogroup" aria-label="Estilo da novela">
+            @for (s of styles; track s.value) {
+              <button type="button" class="glass-card style" role="radio" [attr.aria-checked]="n.style === s.value"
+                [class.on]="n.style === s.value" [disabled]="busy() !== null" (click)="chooseStyle(s.value)"
+                [attr.data-novela-style]="s.value">
+                <strong>{{ s.label }}</strong><small class="muted">{{ s.hint }}</small>
+              </button>
+            }
+          </div>
+          @if (n.style && approvedOf(n) > 0) {
+            <p class="small muted">Trocar o estilo não apaga as folhas já aprovadas; gere de novo as que quiser no
+              estilo novo.</p>
+          }
+        </section>
+
+        <section class="block" aria-labelledby="cast-title">
+          <h2 id="cast-title">Elenco <small class="muted">{{ approvedOf(n) }} de {{ n.cast.length }} aprovados</small></h2>
+          @if (n.cast.length === 0) {
+            <p class="muted">O universo do livro ainda não tem personagens. Crie os personagens e volte aqui.</p>
+          }
+          <ul class="cast">
+            @for (m of n.cast; track m.characterId) {
+              <li class="glass-card member" [attr.data-cast]="m.characterId">
+                <div class="member-head">
+                  <strong>{{ m.name }}</strong>
+                  @if (m.approved) { <span class="tag ok" data-cast-approved>Aprovada</span> }
+                  @else if (m.sheetUrl) { <span class="tag">Esperando aprovação</span> }
+                </div>
+                @if (m.missing.length) {
+                  <p class="small">Falta na ficha: {{ m.missing.join(', ') }}.
+                    <a [routerLink]="['/books', bookId(), 'characters', m.characterId]">Completar a ficha</a></p>
+                }
+                @if (m.sheetUrl) {
+                  <img class="sheet" [src]="m.sheetUrl" [alt]="'Folha de referência de ' + m.name" loading="lazy"
+                    data-cast-sheet />
+                }
+                <div class="actions">
+                  <p-button [label]="m.sheetUrl ? 'Gerar de novo' : 'Gerar folha de referência'" icon="pi pi-sparkles"
+                    size="small" [severity]="m.sheetUrl ? 'secondary' : 'primary'" [outlined]="!!m.sheetUrl"
+                    [disabled]="!n.style || m.missing.length > 0 || (busy() !== null && busy() !== m.characterId)"
+                    [loading]="busy() === m.characterId" (onClick)="generate(m)" data-cast-generate />
+                  @if (m.sheetUrl) {
+                    <p-button [label]="m.approved ? 'Desaprovar' : 'Aprovar'" size="small"
+                      [severity]="m.approved ? 'secondary' : 'success'" [text]="m.approved"
+                      [disabled]="busy() !== null" (onClick)="approve(m, !m.approved)" data-cast-approve />
+                  }
+                </div>
+                @if (busy() === m.characterId) {
+                  <p class="small muted" aria-live="polite">Desenhando… leva uns 20 segundos.</p>
+                }
+              </li>
+            }
+          </ul>
+          <p class="small muted">Cada folha gerada conta uma ilustração da sua cota da semana. A novela é só para obras
+            originais e não aceita conteúdo sexual nem sexualização de personagens.</p>
+        </section>
+      } @else if (!error()) {
+        <div class="center"><p-progress-spinner strokeWidth="4" /></div>
+      }
+    </div>
+  `,
+  styles: `
+    .steps { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.2rem; padding: 0; }
+    .steps li { padding: .3rem .7rem; border: 1px solid var(--bs-border); border-radius: 999px; font-size: .85rem;
+      color: var(--bs-text-soft); }
+    .steps li.on { border-color: var(--bs-ember); color: var(--bs-text); }
+    .block { margin-bottom: 1.5rem; }
+    .block h2 { font-size: 1.05rem; margin: 0 0 .7rem; }
+    .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .5rem; }
+    .style { display: flex; flex-direction: column; gap: .2rem; padding: .7rem; text-align: left; cursor: pointer;
+      color: var(--bs-text); font: inherit; min-height: var(--bs-touch); }
+    .style.on { border-color: var(--bs-ember); box-shadow: 0 0 0 1px var(--bs-ember); }
+    .cast { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .7rem; }
+    .member { display: flex; flex-direction: column; gap: .5rem; padding: .9rem; overflow-wrap: anywhere; }
+    .member-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .member p { margin: 0; }
+    .tag { font-size: .72rem; padding: .1rem .5rem; border: 1px solid var(--bs-border); border-radius: 999px; }
+    .tag.ok { border-color: var(--bs-success, #3fb37f); color: var(--bs-success, #3fb37f); }
+    .sheet { width: 100%; height: auto; border-radius: 10px; background: #fff; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .center { display: flex; justify-content: center; }
+  `,
+})
+export class NovelaPageComponent {
+  private readonly api = inject(NovelaApi);
+
+  readonly bookId = input.required<string>();
+  readonly novela = signal<Novela | null>(null);
+  readonly error = signal<string | null>(null);
+  /** O personagem cuja folha está sendo gerada ("style" enquanto troca o estilo). */
+  readonly busy = signal<string | null>(null);
+  readonly styles = NOVELA_STYLES;
+  readonly approvedOf = (n: Novela): number => approvedCount(n.cast);
+  readonly ready = computed(() => !!this.novela()?.style);
+
+  constructor() {
+    queueMicrotask(() => void this.load());
+  }
+
+  async load(): Promise<void> {
+    try {
+      this.novela.set(await firstValueFrom(this.api.get(this.bookId())));
+    } catch (error) {
+      this.error.set(problemMessage(error, 'Não foi possível abrir a novela.'));
+    }
+  }
+
+  async chooseStyle(style: NovelaStyle): Promise<void> {
+    await this.run('style', async () => this.novela.set(await firstValueFrom(this.api.setStyle(this.bookId(), style))));
+  }
+
+  async generate(member: CastMember): Promise<void> {
+    await this.run(member.characterId, async () => {
+      const updated = await firstValueFrom(this.api.generateSheet(this.bookId(), member.characterId));
+      const n = this.novela();
+      if (n) {
+        this.novela.set({ ...n, cast: n.cast.map((m) => (m.characterId === updated.characterId ? updated : m)) });
+      }
+    });
+  }
+
+  async approve(member: CastMember, approved: boolean): Promise<void> {
+    await this.run(member.characterId, async () =>
+      this.novela.set(await firstValueFrom(this.api.approve(this.bookId(), member.characterId, approved))));
+  }
+
+  private async run(key: string, action: () => Promise<void>): Promise<void> {
+    this.busy.set(key);
+    this.error.set(null);
+    try {
+      await action();
+    } catch (error) {
+      this.error.set(problemMessage(error, 'Não foi possível concluir.'));
+    } finally {
+      this.busy.set(null);
+    }
+  }
+}

@@ -201,6 +201,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/books/publish-guide/publish-guide').then((c) => c.PublishGuideComponent),
       },
       {
+        path: 'books/:bookId/novela',
+        loadComponent: () => import('./features/novela/novela-page').then((c) => c.NovelaPageComponent),
+      },
+      {
         path: 'books/:bookId/estante',
         loadComponent: () => import('./features/shelf/publication').then((c) => c.PublicationComponent),
       },
