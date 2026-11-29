@@ -66,6 +66,10 @@
                 [ariaLabel]="newComments() ? 'Na Estante, ' + newComments() + ' comentários novos' : 'Na Estante'"
                 [routerLink]="['/books', book.id, 'estante']" data-shelf-publish />
             }
+            @if (book.kind !== 'FANFIC' && !pictureBook()) {
+              <p-button label="Novela" icon="pi pi-video" severity="secondary" [outlined]="true"
+                [routerLink]="['/books', book.id, 'novela']" data-novela-open />
+            }
             @if (book.kind !== 'FANFIC') {
               <p-button label="Publicar" icon="pi pi-send" severity="secondary" [outlined]="true"
                 [routerLink]="['/books', book.id, 'publicar']" />
