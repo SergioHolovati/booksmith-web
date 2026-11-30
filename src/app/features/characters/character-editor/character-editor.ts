@@ -5,6 +5,7 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { AutoCompleteModule } from 'primeng/autocomplete';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
@@ -34,6 +35,8 @@ import { BuilderFieldComponent } from '../../../shared/builder/builder-field';
 import { ImageGalleryComponent } from '../../../shared/gallery/image-gallery';
 import { RelationsCardComponent } from '../relations-card/relations-card';
 import { describe, progress, rollEmpty, stableJson, tabsOf, withValue } from '../appearance-values';
+import { AiAnswer, aiPrompt, applyAiAnswer } from '../appearance-ai';
+import { copyText } from '../../../core/util/copy-text';
 import { ROLE_LABEL, ROLE_OPTIONS, SHEET_FIELDS } from '../character-labels';
 import { MentionedInComponent } from '../../../shared/mentions/mentioned-in';
 import { CustomFieldsComponent, CustomValueChange } from '../../../shared/custom-fields/custom-fields';
@@ -63,6 +66,7 @@ interface Draft {
     AutoCompleteModule,
     ButtonModule,
     ConfirmDialogModule,
+    DialogModule,
     InputTextModule,
     MessageModule,
     ProgressSpinnerModule,
@@ -298,6 +302,44 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
 
   setValue(field: AppearanceField, value: AppearanceValue | null): void {
     this.setAppearance((values) => withValue(values, field.key, value));
+  }
+
+  // ===== Preencher com outra IA =====
+
+  readonly pasteOpen = signal(false);
+  readonly pasteText = signal('');
+  /** O que ficou de fora na última colagem (para a pessoa conferir). */
+  readonly pasteResult = signal<AiAnswer | null>(null);
+
+  async copyForAi(): Promise<void> {
+    const form = this.form();
+    if (!form) {
+      return;
+    }
+    const ok = await copyText(aiPrompt(form, this.draft().name));
+    this.toast.add(ok
+      ? { severity: 'success', summary: 'Ficha copiada', detail: 'Cole numa IA com a descrição do personagem.', life: 4000 }
+      : { severity: 'error', summary: 'Não foi possível copiar neste aparelho.', life: 4000 });
+  }
+
+  /** Coloca na ficha o que bateu; a janela só fecha se tudo entrou (senão mostra o que ficou de fora). */
+  applyPaste(): void {
+    const form = this.form();
+    if (!form) {
+      return;
+    }
+    const result = applyAiAnswer(form, this.draft().appearance, this.pasteText());
+    this.setAppearance(() => result.values);
+    this.pasteResult.set(result);
+    if (result.filled.length) {
+      this.toast.add({ severity: 'success', summary: `${result.filled.length} campos preenchidos`,
+        detail: 'Confira e toque em Salvar.', life: 4000 });
+    }
+    if (!result.ignored.length) {
+      this.pasteOpen.set(false);
+      this.pasteText.set('');
+      this.pasteResult.set(null);
+    }
   }
 
   // ===== Salvar =====

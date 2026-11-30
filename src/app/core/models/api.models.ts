@@ -134,7 +134,12 @@ export interface BookSummary {
   wordCount: number;
   updatedAt: string;
   genre: BookGenre;
+  /** null nos livros criados antes da classificação (o app pede ao abrir). */
+  ageRating: AgeRating | null;
 }
+
+/** Classificação indicativa do livro (as mesmas faixas da Estante). */
+export type AgeRating = 'L' | '10' | '12' | '14' | '16' | '18';
 
 export interface ChapterSummary {
   id: string;
@@ -163,6 +168,8 @@ export interface BookDetail {
   genre: BookGenre;
   /** Livro de páginas (o infantil, ou o livro pronto em PDF): cada capítulo é uma página. */
   pictureBook: boolean;
+  /** null nos livros criados antes da classificação (o app pede ao abrir). */
+  ageRating: AgeRating | null;
   createdAt: string;
   updatedAt: string;
   chapters: ChapterSummary[];
@@ -392,6 +399,8 @@ export interface BookRequest {
   /** Só na criação: entrar num universo que já existe (série). Sem ele, o livro ganha um universo novo. */
   universeId?: string | null;
   genre?: BookGenre;
+  /** Obrigatória ao criar; omitir na edição mantém a atual. */
+  ageRating?: AgeRating;
 }
 
 /** Universo do autor (§4.2 do produto): uma série inteira pode compartilhar um. */
@@ -875,7 +884,8 @@ export interface AppearanceTab {
   fields: AppearanceField[];
 }
 
-export type AppearanceFieldType = 'choice' | 'multi' | 'color' | 'scale' | 'text' | 'longtext';
+/** {@code meters}: medida em metros, guardada como "1.78m" (a altura). */
+export type AppearanceFieldType = 'choice' | 'multi' | 'color' | 'scale' | 'meters' | 'text' | 'longtext';
 
 export interface AppearanceField {
   key: string;

@@ -1,3 +1,6 @@
+@if (needsRating() && bookId(); as id) {
+  <app-book-rating-gate [bookId]="id" (saved)="needsRating.set(false)" />
+}
 @if (loading()) {
   <div class="center-state">
     <p-progress-spinner strokeWidth="4" />

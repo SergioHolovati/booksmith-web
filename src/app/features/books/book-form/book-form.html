@@ -62,6 +62,24 @@
     </div>
 
     <div class="field">
+      <span class="field-label" id="rating-label">Classificação indicativa</span>
+      <div class="rating-chips" role="radiogroup" aria-labelledby="rating-label">
+        @for (r of ageRatings; track r) {
+          <button type="button" class="rating-chip" role="radio" [class.on]="ageRating() === r"
+            [attr.aria-checked]="ageRating() === r" (click)="form.controls.ageRating.setValue(r)"
+            [attr.data-book-rating]="r">{{ ageRatingLabel[r] }}</button>
+        }
+      </div>
+      @if (ageRating(); as r) {
+        <small class="field-hint">{{ ageRatingHint[r] }}</small>
+      } @else if (form.controls.ageRating.touched) {
+        <small class="error-text">Escolha a classificação do livro.</small>
+      } @else {
+        <small class="field-hint">Para quem é a história. Vale de prévia para a Estante; dá para mudar depois.</small>
+      }
+    </div>
+
+    <div class="field">
       <label for="language">Idioma do livro</label>
       <p-select inputId="language" [options]="languageOptions" formControlName="language" optionLabel="label"
         optionValue="value" styleClass="full-width" />

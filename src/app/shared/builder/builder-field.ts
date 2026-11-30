@@ -5,7 +5,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 
 import { AppearanceField, AppearanceValue } from '../../core/models/api.models';
-import { asList, isCustom } from './field-values';
+import { asList, formatMeters, isCustom, parseMeters } from './field-values';
 
 /**
  * Um campo de formulário definido por dados (montador de personagem, construtor de universo): opções em
@@ -22,6 +22,18 @@ export class BuilderFieldComponent {
   readonly field = input.required<AppearanceField>();
   readonly value = input<AppearanceValue | undefined>(undefined);
   readonly valueChange = output<AppearanceValue | null>();
+
+  /** Altura sendo digitada (só vira valor quando é uma medida válida). */
+  private readonly metersDraft = signal<string | null>(null);
+  readonly metersText = computed(() => {
+    const draft = this.metersDraft();
+    const value = this.value();
+    return draft ?? (typeof value === 'string' ? formatMeters(value).replace(' m', '') : '');
+  });
+  readonly metersInvalid = computed(() => {
+    const draft = this.metersDraft();
+    return draft !== null && draft.trim() !== '' && parseMeters(draft) === null;
+  });
 
   /** "Outro" aberto para digitar, antes de haver texto. */
   private readonly customOpen = signal(false);
@@ -61,6 +73,19 @@ export class BuilderFieldComponent {
 
   setText(text: string): void {
     this.valueChange.emit(text.trim() === '' ? null : text);
+  }
+
+  /** Emite a altura no formato guardado ("1.78m"); enquanto não é uma medida válida, só mostra o aviso. */
+  setMeters(text: string): void {
+    this.metersDraft.set(text);
+    if (text.trim() === '') {
+      this.valueChange.emit(null);
+      return;
+    }
+    const stored = parseMeters(text);
+    if (stored !== null && stored !== this.value()) {
+      this.valueChange.emit(stored);
+    }
   }
 
   setScale(value: number | null): void {
