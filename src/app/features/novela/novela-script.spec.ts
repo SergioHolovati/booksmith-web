@@ -1,29 +1,67 @@
 import { describe, expect, it } from 'vitest';
 
-import { NovelaEpisode, NovelaScene } from '../../core/api/novela.api';
-import { anyRunning, playlist } from './novela-script';
+import {
+  MAX_FILM_SCENES, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene, NovelaScript,
+} from '../../core/api/novela.api';
+import { anyRunning, filmSeconds, momentsByChapter, playlist, togglePick } from './novela-script';
 
 function scene(position: number, videoState: NovelaScene['videoState'], videoUrl: string | null = null): NovelaScene {
   return {
     id: 's' + position, position, description: 'cena', narration: null, characterIds: [], frameImageId: null,
-    frameUrl: null, frameApproved: false, videoState, videoUrl, videoError: null,
+    frameUrl: null, frameApproved: false, videoState, videoUrl, videoError: null, frameReference: 'sheets',
   };
+}
+
+function film(status: NovelaFilm['status']): NovelaFilm {
+  return { id: 'f1', title: 'Filme', sceneIds: ['s1'], status, url: null, error: null, seconds: 5, createdAt: '' };
 }
 
 describe('episódio da novela', () => {
   const episode: NovelaEpisode = {
-    id: 'e1', number: 1, title: 'O começo', synopsis: null, approved: false,
+    id: 'e1', number: 1, title: 'O começo', synopsis: null, approved: false, chapterId: null, chapterTitle: null,
     scenes: [scene(1, 'ready', '/v/1.mp4'), scene(2, 'queued'), scene(3, 'ready', '/v/3.mp4'), scene(4, null)],
   };
+  const script = (episodes: NovelaEpisode[], films: NovelaFilm[] = []): NovelaScript =>
+    ({ episodes, films, moments: [], videoEnabled: true, sceneSeconds: 5 });
 
   it('toca só as cenas com vídeo pronto, na ordem', () => {
     expect(playlist(episode).map((s) => s.position)).toEqual([1, 3]);
   });
 
-  it('continua consultando enquanto algum vídeo está sendo feito', () => {
-    expect(anyRunning({ episodes: [episode], videoEnabled: true, sceneSeconds: 5 })).toBe(true);
-    expect(anyRunning({ episodes: [{ ...episode, scenes: [scene(1, 'ready', '/v')] }], videoEnabled: true, sceneSeconds: 5 }))
-      .toBe(false);
+  it('continua consultando enquanto algum vídeo ou filme está sendo feito', () => {
+    const done = { ...episode, scenes: [scene(1, 'ready', '/v')] };
+    expect(anyRunning(script([episode]))).toBe(true);
+    expect(anyRunning(script([done]))).toBe(false);
+    expect(anyRunning(script([done], [film('rendering')]))).toBe(true);
+    expect(anyRunning(script([done], [film('ready')]))).toBe(false);
     expect(anyRunning(null)).toBe(false);
+  });
+});
+
+describe('cenas do filme', () => {
+  it('ficam na ordem em que foram marcadas e saem ao desmarcar', () => {
+    let picked = togglePick([], 's3');
+    picked = togglePick(picked, 's1');
+    expect(picked).toEqual(['s3', 's1']);
+    expect(togglePick(picked, 's3')).toEqual(['s1']);
+  });
+
+  it('param no máximo de cenas', () => {
+    const full = Array.from({ length: MAX_FILM_SCENES }, (_, i) => 's' + i);
+    expect(togglePick(full, 'outra')).toEqual(full);
+    expect(filmSeconds(full, 5)).toBe(MAX_FILM_SCENES * 5);
+  });
+});
+
+describe('momentos do livro', () => {
+  const moment = (id: string, chapter: number | null): NovelaMoment => ({
+    id, chapterId: chapter ? 'c' + chapter : null, chapterPosition: chapter, chapterTitle: chapter ? 'Título ' + chapter : null,
+    position: 1, title: 'Momento ' + id, summary: '', excerpt: null, characterIds: [], used: false,
+  });
+
+  it('agrupa por capítulo, na ordem em que vieram', () => {
+    const groups = momentsByChapter([moment('a', 1), moment('b', 1), moment('c', 3)]);
+    expect(groups.map((g) => g.title)).toEqual(['Capítulo 1: Título 1', 'Capítulo 3: Título 3']);
+    expect(groups[0].moments.map((m) => m.id)).toEqual(['a', 'b']);
   });
 });

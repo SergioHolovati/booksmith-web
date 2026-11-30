@@ -3,21 +3,60 @@ import { FormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DialogModule } from 'primeng/dialog';
 import { MessageModule } from 'primeng/message';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
-import { CastMember, NovelaApi, NovelaEpisode, NovelaScene, NovelaScript } from '../../core/api/novela.api';
+import { ManuscriptApi } from '../../core/api/manuscript.api';
+import {
+  CastMember, FrameReference, MAX_FILM_SCENES, NovelaApi, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene,
+  NovelaScript,
+} from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
+import { ChapterSummary } from '../../core/models/api.models';
 
 /** As cenas que já têm vídeo, na ordem, para tocar o episódio em sequência. */
 export function playlist(episode: NovelaEpisode): NovelaScene[] {
   return episode.scenes.filter((s) => s.videoState === 'ready' && !!s.videoUrl);
 }
 
-/** Algum vídeo ainda sendo feito: a tela consulta de novo. */
+/** Algum vídeo ou filme ainda sendo feito: a tela consulta de novo. */
 export function anyRunning(script: NovelaScript | null): boolean {
-  return !!script?.episodes.some((e) => e.scenes.some((s) => s.videoState === 'queued'));
+  return !!script?.episodes.some((e) => e.scenes.some((s) => s.videoState === 'queued'))
+    || !!script?.films?.some((f) => f.status === 'rendering');
+}
+
+/** Liga ou tira a cena do filme; a ordem é a dos cliques (até o máximo de cenas). */
+export function togglePick(picked: string[], sceneId: string): string[] {
+  if (picked.includes(sceneId)) {
+    return picked.filter((id) => id !== sceneId);
+  }
+  return picked.length >= MAX_FILM_SCENES ? picked : [...picked, sceneId];
+}
+
+/** O máximo de momentos num roteiro (um episódio por momento). */
+export const MAX_MOMENTS_PICK = 10;
+
+/** Os momentos por capítulo, na ordem do livro. */
+export function momentsByChapter(moments: NovelaMoment[]): { title: string; moments: NovelaMoment[] }[] {
+  const groups: { key: string; title: string; moments: NovelaMoment[] }[] = [];
+  for (const m of moments) {
+    const key = m.chapterId ?? '';
+    let group = groups.find((g) => g.key === key);
+    if (!group) {
+      const title = m.chapterPosition ? `Capítulo ${m.chapterPosition}${m.chapterTitle ? ': ' + m.chapterTitle : ''}` : 'Livro';
+      group = { key, title, moments: [] };
+      groups.push(group);
+    }
+    group.moments.push(m);
+  }
+  return groups.map(({ title, moments: list }) => ({ title, moments: list }));
+}
+
+/** Segundos de um filme com essas cenas. */
+export function filmSeconds(picked: string[], sceneSeconds: number): number {
+  return picked.length * sceneSeconds;
 }
 
 /**
@@ -27,7 +66,7 @@ export function anyRunning(script: NovelaScript | null): boolean {
  */
 @Component({
   selector: 'app-novela-script',
-  imports: [FormsModule, ButtonModule, ConfirmDialogModule, MessageModule, ProgressSpinnerModule],
+  imports: [FormsModule, ButtonModule, ConfirmDialogModule, DialogModule, MessageModule, ProgressSpinnerModule],
   providers: [ConfirmationService],
   template: `
     @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" data-script-error /> }
@@ -38,18 +77,61 @@ export function anyRunning(script: NovelaScript | null): boolean {
         <p class="small muted">A IA lê o livro e divide a história em episódios de ~30 segundos (6 cenas de 5 s),
           só com o elenco aprovado. Depois você ajusta cada cena. Gasta 1 uso de IA.</p>
         <div class="write-row">
+          <label for="source" class="small">De onde</label>
+          <select id="source" class="bs-input source" [(ngModel)]="source" data-script-source>
+            <option [ngValue]="null">O livro inteiro</option>
+            @for (c of chapters(); track c.id) { <option [ngValue]="c.id">Capítulo {{ c.position }}: {{ c.title }}</option> }
+          </select>
           <label for="episodes" class="small">Episódios</label>
           <select id="episodes" class="bs-input episodes" [(ngModel)]="episodes" data-script-episodes>
             @for (n of episodeOptions; track n) { <option [ngValue]="n">{{ n }}</option> }
           </select>
-          <p-button [label]="hasScript() ? 'Reescrever roteiro' : 'Escrever roteiro com IA'" icon="pi pi-sparkles"
+          <p-button [label]="writeLabel()" icon="pi pi-sparkles"
             [loading]="busy() === 'script'" [disabled]="busy() !== null || approvedCast() === 0"
             (onClick)="askWrite()" data-script-write />
         </div>
+        <p class="small muted">Por capítulo, os episódios daquele capítulo entram no roteiro na ordem do livro;
+          escrever de novo o mesmo capítulo troca só os episódios dele.</p>
         @if (approvedCast() === 0) {
           <p class="small muted">Aprove a folha de pelo menos um personagem no Elenco antes do roteiro.</p>
         }
         @if (busy() === 'script') { <p class="small muted" aria-live="polite">Lendo o livro e escrevendo… leva até um minuto.</p> }
+      </section>
+
+      <section class="glass-card block moments" aria-labelledby="moments-title" data-moments>
+        <h2 id="moments-title">Escolher os momentos</h2>
+        <p class="small muted">Mais preciso: a IA separa os momentos do livro que rendem cena (de “{{ sourceName() }}”,
+          a escolha acima) e você marca quais viram episódio, um por momento, escrito a partir do trecho dele.
+          Separar e escrever gastam 1 uso de IA cada.</p>
+        <p-button [label]="(script()?.moments?.length ? 'Separar de novo' : 'Separar momentos')" icon="pi pi-list"
+          severity="secondary" [outlined]="true" [loading]="busy() === 'moments'" [disabled]="busy() !== null"
+          (onClick)="findMoments()" data-moments-find />
+        @if (busy() === 'moments') { <p class="small muted" aria-live="polite">Lendo e separando os momentos… leva até um minuto.</p> }
+        @for (group of momentGroups(); track group.title) {
+          <h3 class="moment-chapter">{{ group.title }}</h3>
+          <ul class="moment-list">
+            @for (m of group.moments; track m.id) {
+              <li>
+                <label class="moment" [class.on]="pickedMoments().includes(m.id)">
+                  <input type="checkbox" [checked]="pickedMoments().includes(m.id)" (change)="pickMoment(m)"
+                    [disabled]="!pickedMoments().includes(m.id) && pickedMoments().length >= maxMoments" data-moment-pick />
+                  <span>
+                    <strong>{{ m.title }}</strong>
+                    @if (m.used) { <span class="badge" data-moment-used>já é episódio</span> }
+                    <span class="small muted block">{{ m.summary }}</span>
+                    @if (m.excerpt) { <span class="small excerpt block">“{{ m.excerpt }}”</span> }
+                  </span>
+                </label>
+              </li>
+            }
+          </ul>
+        }
+        @if (pickedMoments().length) {
+          <p-button [label]="'Escrever ' + pickedMoments().length + (pickedMoments().length === 1 ? ' episódio' : ' episódios')"
+            icon="pi pi-sparkles" [loading]="busy() === 'script'" [disabled]="busy() !== null || approvedCast() === 0"
+            (onClick)="writeFromMoments()" data-moments-write />
+          <p class="small muted">Momento que já é episódio tem o episódio trocado pelo novo; os outros ficam.</p>
+        }
       </section>
     }
 
@@ -62,6 +144,7 @@ export function anyRunning(script: NovelaScript | null): boolean {
               <p-button label="Assistir" icon="pi pi-play" size="small" (onClick)="play(ep)" data-episode-play />
             }
           </div>
+          @if (ep.chapterTitle) { <p class="small chapter-tag" data-episode-chapter>Do capítulo: {{ ep.chapterTitle }}</p> }
           @if (ep.synopsis) { <p class="small muted">{{ ep.synopsis }}</p> }
 
           @if (playing()?.id === ep.id) {
@@ -99,6 +182,11 @@ export function anyRunning(script: NovelaScript | null): boolean {
                   @if (sc.narration) { <p class="small muted">“{{ sc.narration }}”</p> }
                   @if (sc.videoState === 'ready' && sc.videoUrl) {
                     <video class="clip" [src]="sc.videoUrl" controls playsinline preload="metadata" data-scene-video></video>
+                    <label class="pick" [class.on]="picked().includes(sc.id)">
+                      <input type="checkbox" [checked]="picked().includes(sc.id)" (change)="pick(sc)"
+                        [disabled]="!picked().includes(sc.id) && picked().length >= maxFilm" data-scene-pick />
+                      @if (picked().includes(sc.id)) { No filme ({{ picked().indexOf(sc.id) + 1 }}º) } @else { Pôr no filme }
+                    </label>
                   } @else if (sc.frameUrl) {
                     <img class="frame" [src]="sc.frameUrl" [alt]="'Quadro da cena ' + sc.position" loading="lazy" data-scene-frame />
                   }
@@ -106,10 +194,18 @@ export function anyRunning(script: NovelaScript | null): boolean {
                     <p class="small muted" aria-live="polite"><i class="pi pi-spin pi-spinner"></i> Fazendo o vídeo… leva de 1 a 5 minutos.</p>
                   }
                   @if (sc.videoError && sc.videoState !== 'queued') { <p class="small error-text">{{ sc.videoError }}</p> }
+                  <div class="ref" role="group" [attr.aria-label]="'Referência do quadro da cena ' + sc.position">
+                    <span class="small muted">Rostos:</span>
+                    @for (r of references; track r.value) {
+                      <button type="button" class="chip" [class.on]="referenceOf(sc) === r.value"
+                        [attr.aria-pressed]="referenceOf(sc) === r.value" (click)="setReference(sc, r.value)"
+                        [attr.data-frame-reference]="r.value">{{ r.label }}</button>
+                    }
+                  </div>
                   <div class="actions">
-                    <p-button [label]="sc.frameUrl ? 'Novo quadro' : 'Gerar quadro'" icon="pi pi-image" size="small"
+                    <p-button [label]="sc.frameUrl ? 'Refazer quadro' : 'Gerar quadro'" icon="pi pi-image" size="small"
                       severity="secondary" [outlined]="true" [loading]="busy() === sc.id + ':frame'"
-                      [disabled]="busy() !== null || sc.videoState === 'queued'" (onClick)="frame(sc)" data-scene-frame-generate />
+                      [disabled]="busy() !== null || sc.videoState === 'queued'" (onClick)="askFrame(sc)" data-scene-frame-generate />
                     @if (sc.frameUrl) {
                       <p-button [label]="sc.frameApproved ? 'Quadro aprovado' : 'Aprovar quadro'" size="small"
                         [severity]="sc.frameApproved ? 'secondary' : 'success'" [text]="sc.frameApproved"
@@ -131,6 +227,51 @@ export function anyRunning(script: NovelaScript | null): boolean {
           <p class="muted">Escreva o roteiro primeiro (aba Roteiro).</p>
         }
       }
+      @if (mode() === 'videos') {
+        <section class="glass-card films" aria-labelledby="films-title" data-films>
+          <h2 id="films-title">Filmes</h2>
+          <p class="small muted">Marque “Pôr no filme” nas cenas prontas, na ordem em que devem passar (de qualquer
+            episódio, até {{ maxFilm }}). O filme sai num vídeo só, vertical, com a narração em legenda, pronto para
+            baixar e postar. Montar não gasta vídeo novo.</p>
+          @if (picked().length) {
+            <div class="film-row">
+              <label class="visually-hidden" for="film-title">Nome do filme</label>
+              <input id="film-title" class="bs-input" maxlength="80" placeholder="Nome do filme (opcional)"
+                [(ngModel)]="filmTitle" data-film-title />
+              <p-button [label]="'Montar filme (' + picked().length + ' cenas, ' + seconds(s) + ' s)'" icon="pi pi-film"
+                [loading]="busy() === 'film'" [disabled]="busy() !== null || rendering()" (onClick)="createFilm()" data-film-create />
+              <p-button label="Limpar" severity="secondary" [text]="true" size="small" (onClick)="picked.set([])" />
+            </div>
+          }
+          @for (f of s.films; track f.id) {
+            <article class="film" [attr.data-film]="f.status">
+              <div class="ep-head">
+                <h3>{{ f.title }}</h3>
+                <span class="small muted">{{ f.sceneIds.length }} cenas @if (f.seconds) { · {{ f.seconds }} s }</span>
+              </div>
+              @if (f.status === 'rendering') {
+                <p class="small muted" aria-live="polite"><i class="pi pi-spin pi-spinner"></i> Montando… leva cerca de um minuto.</p>
+              } @else if (f.status === 'ready' && f.url) {
+                <video class="clip" [src]="f.url" controls playsinline preload="metadata" data-film-video></video>
+              } @else if (f.error) {
+                <p class="small error-text">{{ f.error }}</p>
+              }
+              <div class="actions">
+                @if (f.status === 'ready' && f.url) {
+                  <a class="p-button p-button-sm p-button-outlined download" [href]="f.url" [attr.download]="fileName(f)"
+                    data-film-download><i class="pi pi-download"></i> Baixar</a>
+                }
+                @if (f.status !== 'rendering') {
+                  <p-button label="Apagar" icon="pi pi-trash" size="small" severity="danger" [text]="true"
+                    [disabled]="busy() !== null" (onClick)="askDeleteFilm(f)" data-film-delete />
+                }
+              </div>
+            </article>
+          } @empty {
+            @if (!picked().length) { <p class="small muted">Nenhum filme ainda.</p> }
+          }
+        </section>
+      }
       @if (mode() === 'videos' && !s.videoEnabled) {
         <p class="small muted">O gerador de vídeo está desligado neste servidor; os quadros funcionam.</p>
       }
@@ -138,12 +279,42 @@ export function anyRunning(script: NovelaScript | null): boolean {
       <div class="center"><p-progress-spinner strokeWidth="4" /></div>
     }
     <p-confirmdialog [style]="{ width: 'min(420px, calc(100vw - 32px))' }" />
+    <p-dialog header="Refazer o quadro" [modal]="true" [visible]="!!redoing()" (visibleChange)="!$event && redoing.set(null)"
+      [style]="{ width: 'min(440px, calc(100vw - 32px))' }" data-frame-dialog>
+      @if (redoing(); as sc) {
+        <label for="frame-change" class="small">O que mudar neste quadro?</label>
+        <textarea id="frame-change" class="bs-input change" rows="3" maxlength="300" [(ngModel)]="change"
+          placeholder="Ex.: o lampião na mão esquerda; ela olhando para o mar; mais escuro" data-frame-change></textarea>
+        <p class="small muted">Com o que mudar, o quadro atual é ajustado e o resto fica igual (enquadramento,
+          rostos, roupa, luz). Uma mudança por vez sai melhor. Gerar do zero faz um quadro novo pela descrição da cena.
+          Os dois contam como 1 ilustração.</p>
+        <div class="actions">
+          <p-button label="Ajustar este quadro" icon="pi pi-pencil" [disabled]="!change.trim()" (onClick)="redo(sc, true)"
+            data-frame-adjust />
+          <p-button label="Gerar do zero" severity="secondary" [outlined]="true" (onClick)="redo(sc, false)" data-frame-fresh />
+        </div>
+      }
+    </p-dialog>
   `,
   styles: `
     .block { margin-bottom: 1rem; }
     .block h2 { font-size: 1.05rem; margin: 0 0 .4rem; }
     .write-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0; }
     .episodes { width: 5rem; }
+    .source { max-width: 100%; flex: 1 1 14rem; }
+    .chapter-tag { color: var(--bs-text-soft); }
+    .pick { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; cursor: pointer; font-size: .9rem; }
+    .pick input { width: 20px; height: 20px; }
+    .pick.on { color: var(--bs-text); font-weight: 600; }
+    .films { padding: .9rem; display: flex; flex-direction: column; gap: .6rem; }
+    .films h2 { font-size: 1.05rem; margin: 0; }
+    .films p { margin: 0; }
+    .film-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .film-row input { flex: 1 1 12rem; font: inherit; }
+    .film { display: flex; flex-direction: column; gap: .4rem; padding: .6rem; border: 1px solid var(--bs-border);
+      border-radius: 10px; }
+    .film h3 { font-size: .95rem; margin: 0; }
+    .download { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; text-decoration: none; }
     .episode { padding: .9rem; margin-bottom: .8rem; display: flex; flex-direction: column; gap: .5rem; }
     .ep-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
     .ep-head h3 { font-size: 1rem; margin: 0; }
@@ -165,10 +336,26 @@ export function anyRunning(script: NovelaScript | null): boolean {
     .caption { position: absolute; left: 8px; right: 8px; bottom: 72px; text-align: center; color: #fff;
       text-shadow: 0 1px 3px #000, 0 0 8px #000; font-weight: 600; pointer-events: none; }
     .center { display: flex; justify-content: center; }
+    .moments { padding: .9rem; display: flex; flex-direction: column; gap: .5rem; }
+    .moments h2 { font-size: 1.05rem; margin: 0; }
+    .moments p { margin: 0; }
+    .moment-chapter { font-size: .9rem; margin: .4rem 0 0; color: var(--bs-text-soft); }
+    .moment-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+    .moment { display: flex; gap: .6rem; align-items: flex-start; padding: .55rem; border: 1px solid var(--bs-border);
+      border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; }
+    .moment input { width: 20px; height: 20px; margin-top: .15rem; flex: none; }
+    .moment.on { border-color: var(--bs-ember); }
+    .block { display: block; }
+    .excerpt { font-style: italic; color: var(--bs-text-soft); }
+    .badge { margin-left: .4rem; font-size: .72rem; padding: .05rem .45rem; border-radius: 999px;
+      border: 1px solid var(--bs-border); color: var(--bs-text-soft); }
+    .ref { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+    .change { width: 100%; font: inherit; margin: .3rem 0 .5rem; }
   `,
 })
 export class NovelaScriptComponent {
   private readonly api = inject(NovelaApi);
+  private readonly manuscripts = inject(ManuscriptApi);
   private readonly confirm = inject(ConfirmationService);
 
   readonly bookId = input.required<string>();
@@ -190,11 +377,30 @@ export class NovelaScriptComponent {
   readonly approvedCast = computed(() => this.cast().filter((m) => m.approved).length);
   readonly episodeOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   readonly playlistOf = playlist;
+  readonly chapters = signal<ChapterSummary[]>([]);
+  /** As cenas escolhidas para o filme, na ordem. */
+  readonly picked = signal<string[]>([]);
+  readonly rendering = computed(() => !!this.script()?.films?.some((f) => f.status === 'rendering'));
+  readonly maxFilm = MAX_FILM_SCENES;
+  readonly maxMoments = MAX_MOMENTS_PICK;
+  readonly pickedMoments = signal<string[]>([]);
+  readonly momentGroups = computed(() => momentsByChapter(this.script()?.moments ?? []));
+  readonly references: { value: FrameReference; label: string }[] = [
+    { value: 'sheets', label: 'Folha' }, { value: 'portraits', label: 'Retrato' },
+  ];
+  /** A escolha de referência de cada cena antes de gerar (sem escolha, vale a guardada). */
+  readonly referenceChoice = signal<Record<string, FrameReference>>({});
+  readonly redoing = signal<NovelaScene | null>(null);
+  change = '';
   episodes = 3;
+  /** null = o livro inteiro; senão, o id do capítulo. */
+  source: string | null = null;
+  filmTitle = '';
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     queueMicrotask(() => void this.load());
+    queueMicrotask(() => void this.loadChapters());
     inject(DestroyRef).onDestroy(() => this.stopPolling());
   }
 
@@ -206,6 +412,74 @@ export class NovelaScriptComponent {
     } catch (error) {
       this.error.set(problemMessage(error, 'Não foi possível abrir o roteiro.'));
     }
+  }
+
+  private async loadChapters(): Promise<void> {
+    try {
+      const book = await firstValueFrom(this.manuscripts.getBook(this.bookId()));
+      this.chapters.set([...book.chapters].sort((a, b) => a.position - b.position));
+    } catch {
+      this.chapters.set([]); // sem a lista, fica só o livro inteiro
+    }
+  }
+
+  sourceName(): string {
+    const chapter = this.chapters().find((c) => c.id === this.source);
+    return chapter ? `Capítulo ${chapter.position}: ${chapter.title}` : 'o livro inteiro';
+  }
+
+  async findMoments(): Promise<void> {
+    await this.run('moments', async () => {
+      this.script.set(await firstValueFrom(this.api.findMoments(this.bookId(), this.source)));
+      this.pickedMoments.set([]);
+    });
+  }
+
+  pickMoment(moment: NovelaMoment): void {
+    this.pickedMoments.update((p) => p.includes(moment.id) ? p.filter((id) => id !== moment.id)
+      : p.length >= MAX_MOMENTS_PICK ? p : [...p, moment.id]);
+  }
+
+  async writeFromMoments(): Promise<void> {
+    // Na ordem do livro, não na dos cliques
+    const order = (this.script()?.moments ?? []).map((m) => m.id);
+    const ids = [...this.pickedMoments()].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    await this.run('script', async () => {
+      this.script.set(await firstValueFrom(this.api.writeFromMoments(this.bookId(), ids)));
+      this.pickedMoments.set([]);
+      this.drafts.set({});
+    });
+  }
+
+  referenceOf(scene: NovelaScene): FrameReference {
+    return this.referenceChoice()[scene.id] ?? scene.frameReference ?? 'sheets';
+  }
+
+  setReference(scene: NovelaScene, reference: FrameReference): void {
+    this.referenceChoice.update((c) => ({ ...c, [scene.id]: reference }));
+  }
+
+  /** Sem quadro, gera; com quadro, pergunta o que mudar. */
+  askFrame(scene: NovelaScene): void {
+    if (!scene.frameUrl) {
+      void this.frame(scene, null);
+      return;
+    }
+    this.change = '';
+    this.redoing.set(scene);
+  }
+
+  redo(scene: NovelaScene, adjust: boolean): void {
+    this.redoing.set(null);
+    void this.frame(scene, adjust ? this.change.trim() : null);
+  }
+
+  writeLabel(): string {
+    if (this.source) {
+      return this.script()?.episodes.some((e) => e.chapterId === this.source)
+        ? 'Reescrever este capítulo' : 'Escrever este capítulo com IA';
+    }
+    return this.hasScript() ? 'Reescrever roteiro' : 'Escrever roteiro com IA';
   }
 
   /** Enquanto houver vídeo sendo feito, consulta a cada 10 segundos. */
@@ -224,13 +498,17 @@ export class NovelaScriptComponent {
   }
 
   askWrite(): void {
-    if (!this.hasScript()) {
+    const chapter = this.source;
+    const replaces = chapter ? !!this.script()?.episodes.some((e) => e.chapterId === chapter) : this.hasScript();
+    if (!replaces) {
       void this.write();
       return;
     }
     this.confirm.confirm({
-      header: 'Reescrever o roteiro?',
-      message: 'O roteiro atual e as cenas editadas são trocados por um novo. Os quadros e vídeos já feitos ficam na galeria.',
+      header: chapter ? 'Reescrever este capítulo?' : 'Reescrever o roteiro?',
+      message: chapter
+        ? 'Os episódios deste capítulo são trocados por novos; os dos outros capítulos ficam. Os quadros e vídeos já feitos ficam na galeria.'
+        : 'O roteiro atual e as cenas editadas (inclusive as escritas por capítulo) são trocados por um novo. Os quadros e vídeos já feitos ficam na galeria.',
       acceptLabel: 'Reescrever',
       rejectLabel: 'Cancelar',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
@@ -240,7 +518,7 @@ export class NovelaScriptComponent {
 
   private async write(): Promise<void> {
     await this.run('script', async () => {
-      this.script.set(await firstValueFrom(this.api.writeScript(this.bookId(), this.episodes)));
+      this.script.set(await firstValueFrom(this.api.writeScript(this.bookId(), this.episodes, this.source)));
       this.drafts.set({});
     });
   }
@@ -280,8 +558,9 @@ export class NovelaScriptComponent {
     });
   }
 
-  async frame(scene: NovelaScene): Promise<void> {
-    await this.run(scene.id + ':frame', async () => this.replace(await firstValueFrom(this.api.frame(this.bookId(), scene.id))));
+  async frame(scene: NovelaScene, change: string | null): Promise<void> {
+    await this.run(scene.id + ':frame', async () => this.replace(
+      await firstValueFrom(this.api.frame(this.bookId(), scene.id, this.referenceOf(scene), change || null))));
   }
 
   async approve(scene: NovelaScene, approved: boolean): Promise<void> {
@@ -304,6 +583,45 @@ export class NovelaScriptComponent {
     await this.run(scene.id + ':video', async () => {
       this.replace(await firstValueFrom(this.api.video(this.bookId(), scene.id)));
       this.schedulePoll();
+    });
+  }
+
+  pick(scene: NovelaScene): void {
+    this.picked.update((p) => togglePick(p, scene.id));
+  }
+
+  seconds(script: NovelaScript): number {
+    return filmSeconds(this.picked(), script.sceneSeconds);
+  }
+
+  async createFilm(): Promise<void> {
+    await this.run('film', async () => {
+      const film = await firstValueFrom(this.api.createFilm(this.bookId(), this.filmTitle.trim(), this.picked()));
+      this.script.update((s) => s ? { ...s, films: [film, ...(s.films ?? [])] } : s);
+      this.picked.set([]);
+      this.filmTitle = '';
+      this.schedulePoll();
+    });
+  }
+
+  fileName(film: NovelaFilm): string {
+    const base = film.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-')
+      .replace(/^-+|-+$/g, '').toLowerCase();
+    return (base || 'filme') + '.mp4';
+  }
+
+  askDeleteFilm(film: NovelaFilm): void {
+    this.confirm.confirm({
+      header: 'Apagar o filme?',
+      message: 'O arquivo do filme é apagado. As cenas continuam; dá para montar de novo.',
+      acceptLabel: 'Apagar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => void this.run('film:' + film.id, async () => {
+        await firstValueFrom(this.api.deleteFilm(this.bookId(), film.id));
+        this.script.update((s) => s ? { ...s, films: s.films.filter((f) => f.id !== film.id) } : s);
+      }),
     });
   }
 

@@ -40,6 +40,24 @@ export interface NovelaScene {
   videoState: 'queued' | 'ready' | 'failed' | 'moderated' | null;
   videoUrl: string | null;
   videoError: string | null;
+  /** De onde o quadro tira a cara dos personagens: as folhas de referência ou os retratos. */
+  frameReference: FrameReference;
+}
+
+export type FrameReference = 'sheets' | 'portraits';
+
+/** Um momento do livro que a IA separou; {@code used}: já virou episódio. */
+export interface NovelaMoment {
+  id: string;
+  chapterId: string | null;
+  chapterPosition: number | null;
+  chapterTitle: string | null;
+  position: number;
+  title: string;
+  summary: string;
+  excerpt: string | null;
+  characterIds: string[];
+  used: boolean;
 }
 
 export interface NovelaEpisode {
@@ -48,11 +66,31 @@ export interface NovelaEpisode {
   title: string;
   synopsis: string | null;
   approved: boolean;
+  /** O capítulo de onde o episódio veio (null = roteiro do livro inteiro). */
+  chapterId: string | null;
+  chapterTitle: string | null;
   scenes: NovelaScene[];
 }
 
+/** Um filme montado com as cenas prontas escolhidas (ffmpeg no servidor, sem custo de vídeo). */
+export interface NovelaFilm {
+  id: string;
+  title: string;
+  sceneIds: string[];
+  status: 'rendering' | 'ready' | 'failed';
+  url: string | null;
+  error: string | null;
+  seconds: number | null;
+  createdAt: string;
+}
+
+/** O máximo de cenas num filme. */
+export const MAX_FILM_SCENES = 12;
+
 export interface NovelaScript {
   episodes: NovelaEpisode[];
+  films: NovelaFilm[];
+  moments: NovelaMoment[];
   /** O servidor tem o gerador de vídeo ligado. */
   videoEnabled: boolean;
   sceneSeconds: number;
@@ -89,8 +127,18 @@ export class NovelaApi {
   }
 
   /** Escreve (ou reescreve) o roteiro com IA: gasta um uso e leva alguns segundos. */
-  writeScript(bookId: string, episodes: number): Observable<NovelaScript> {
-    return this.http.post<NovelaScript>(`${this.base(bookId)}/script`, { episodes });
+  /** Sem {@code chapterId}, reescreve o roteiro inteiro; com ele, só os episódios daquele capítulo. */
+  writeScript(bookId: string, episodes: number, chapterId: string | null = null): Observable<NovelaScript> {
+    return this.http.post<NovelaScript>(`${this.base(bookId)}/script`, { episodes, chapterId });
+  }
+
+  /** Monta o filme em segundo plano: consulte o roteiro até ele ficar pronto. */
+  createFilm(bookId: string, title: string, sceneIds: string[]): Observable<NovelaFilm> {
+    return this.http.post<NovelaFilm>(`${this.base(bookId)}/films`, { title, sceneIds });
+  }
+
+  deleteFilm(bookId: string, filmId: string): Observable<void> {
+    return this.http.delete<void>(`${this.base(bookId)}/films/${filmId}`);
   }
 
   editScene(bookId: string, sceneId: string, scene: Pick<NovelaScene, 'description' | 'narration' | 'characterIds'>):
@@ -99,8 +147,20 @@ export class NovelaApi {
   }
 
   /** O quadro do storyboard (conta como ilustração). */
-  frame(bookId: string, sceneId: string): Observable<NovelaScene> {
-    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/frame`, null);
+  /** {@code change}: o que mudar no quadro atual (ajusta em vez de gerar do zero). */
+  frame(bookId: string, sceneId: string, reference: FrameReference | null = null, change: string | null = null):
+    Observable<NovelaScene> {
+    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/frame`, { reference, change });
+  }
+
+  /** A IA separa os momentos que rendem cena (do livro ou de um capítulo). Gasta 1 uso de IA. */
+  findMoments(bookId: string, chapterId: string | null): Observable<NovelaScript> {
+    return this.http.post<NovelaScript>(`${this.base(bookId)}/moments`, { chapterId });
+  }
+
+  /** Um episódio por momento escolhido. Gasta 1 uso de IA. */
+  writeFromMoments(bookId: string, momentIds: string[]): Observable<NovelaScript> {
+    return this.http.post<NovelaScript>(`${this.base(bookId)}/script`, { momentIds });
   }
 
   approveFrame(bookId: string, sceneId: string, approved: boolean): Observable<NovelaScene> {
