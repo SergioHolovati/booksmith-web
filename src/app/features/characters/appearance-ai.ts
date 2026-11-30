@@ -120,6 +120,21 @@ function parseValue(field: AppearanceField, text: string): AppearanceValue | nul
   }
 }
 
+/** Pares campo → valor (a sugestão de personagens): entra o que bate com o formulário, o resto é ignorado. */
+export function applyFieldValues(form: AppearanceFormDefinition, current: AppearanceValues,
+  pairs: { field: string; value: string }[]): AppearanceValues {
+  const byKey = new Map(form.tabs.flatMap((t) => t.fields).map((f) => [f.key, f]));
+  let values = current;
+  for (const pair of pairs) {
+    const field = byKey.get(pair.field);
+    const value = field ? parseValue(field, pair.value.trim()) : null;
+    if (field && value !== null) {
+      values = withValue(values, field.key, value);
+    }
+  }
+  return values;
+}
+
 export interface AiAnswer {
   values: AppearanceValues;
   /** Os campos preenchidos (o nome da lista). */

@@ -12,11 +12,13 @@ import { problemMessage } from '../../../core/api/problem';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { BookDetail, CharacterSummary } from '../../../core/models/api.models';
 import { ROLE_LABEL } from '../character-labels';
+import { AssistApi } from '../../../core/api/assist.api';
+import { CharacterSuggestionsComponent } from '../character-suggestions/character-suggestions';
 
 /** Personagens do livro (do universo dele): lista e criação rápida pelo nome. */
 @Component({
   selector: 'app-character-list',
-  imports: [RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule],
+  imports: [RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule, CharacterSuggestionsComponent],
   templateUrl: './character-list.html',
   styleUrl: './character-list.scss',
 })
@@ -27,6 +29,8 @@ export class CharacterListComponent {
   private readonly toast = inject(MessageService);
 
   readonly bookId = input.required<string>();
+  /** A sugestão de personagens só aparece com a IA ligada. */
+  readonly assist = inject(AssistApi);
 
   readonly book = signal<BookDetail | null>(null);
   readonly characters = signal<CharacterSummary[]>([]);
@@ -37,7 +41,18 @@ export class CharacterListComponent {
   newName = '';
 
   constructor() {
-    queueMicrotask(() => void this.load());
+    queueMicrotask(() => {
+      void this.load();
+      void this.assist.ensureStatus();
+    });
+  }
+
+  /** Ficha criada pela sugestão: só a lista recarrega (sem o carregando da página). */
+  async reloadCharacters(): Promise<void> {
+    const book = this.book();
+    if (book) {
+      this.characters.set(await firstValueFrom(this.universe.listCharacters(book.universeId)));
+    }
   }
 
   async load(): Promise<void> {

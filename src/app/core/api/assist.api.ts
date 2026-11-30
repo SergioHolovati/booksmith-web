@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 import {
   AskRequest,
   AskResult,
+  CharacterSuggestions,
   AssistStatus,
   BookTextFix,
   BookTextsApplied,
@@ -48,6 +49,13 @@ export class AssistApi {
   /** Revisa uma parte do capítulo; o app pede as seguintes com `nextBlock` até acabar. */
   ask(request: AskRequest): Observable<AskResult> {
     return this.http.post<AskResult>(`${this.base}/assist/ask`, request).pipe(
+      tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))),
+    );
+  }
+
+  /** Personagens do livro que ainda não têm ficha (um uso de IA; nenhum se não houver nome novo). */
+  suggestCharacters(bookId: string): Observable<CharacterSuggestions> {
+    return this.http.post<CharacterSuggestions>(`${this.base}/assist/characters`, { bookId }).pipe(
       tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))),
     );
   }
