@@ -652,7 +652,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     slug: 'novela',
-    title: 'Novela em vídeo: o elenco',
+    title: 'Novela em vídeo: elenco, roteiro e vídeos',
     summary: 'Transforme o livro em episódios curtos para as redes. Primeiro, cada personagem com a aparência travada.',
     topic: 'livros',
     keywords: ['novela', 'vídeo', 'video', 'anime', 'tiktok', 'reels', 'elenco', 'folha de referência', 'personagem'],
@@ -661,7 +661,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { p: '**Estilo:** escolha anime, realista, animação 3D, aquarela ou quadrinhos. Ele vale para todos os personagens e cenas.' },
       { p: '**Elenco:** cada personagem do universo do livro aparece com o que falta na ficha (pele, olhos, cabelo, barba, porte, roupa…). Com a ficha completa, toque em **Gerar folha de referência**: sai uma imagem com o personagem de frente, de lado, de costas e três expressões do rosto. Gostou? **Aprovar**. É ela que mantém a mesma aparência em todas as cenas.' },
       { p: 'Cada folha conta uma ilustração da cota da semana. A novela não aceita conteúdo sexual nem sexualização de personagens; personagens crianças e adolescentes sempre aparecem de forma adequada à idade.' },
-      { p: 'O roteiro a partir do livro e os vídeos chegam nas próximas versões.' },
+      { p: '**Roteiro:** na aba Roteiro, escolha quantos episódios e toque em **Escrever roteiro com IA**. A IA lê o livro e divide a história em episódios de ~30 segundos (6 cenas de 5 s), só com o elenco aprovado. Ajuste cada cena: o que a câmera mostra, a fala ou narração (vira legenda) e quem aparece. Gasta 1 uso de IA.' },
+      { p: '**Vídeos:** na aba Vídeos, gere o **quadro** de cada cena (uma imagem em pé, com o elenco igual às folhas) e aprove. Só o quadro aprovado vira **vídeo** de 5 segundos: confira bem, porque o vídeo é a parte que custa. O vídeo leva de 1 a 5 minutos e a tela avisa quando fica pronto. **Assistir** toca as cenas prontas do episódio em sequência, com a legenda.' },
+      { p: '**Para o vídeo sair certo:** descreva um momento só por cena, com movimento simples (alguém subindo a escada, a porta abrindo). Violência pode aparecer só em cena sem criança nem adolescente, sem detalhar ferimento.' },
     ],
   },
   {
