@@ -42,7 +42,14 @@ export interface NovelaScene {
   videoError: string | null;
   /** De onde o quadro tira a cara dos personagens: as folhas de referência ou os retratos. */
   frameReference: FrameReference;
+  /** Quem diz a narração em voz no vídeo (do elenco); null = o narrador, em off. */
+  speakerId: string | null;
+  /** O tipo de voz (ex.: "voz de menina de 8 anos"). */
+  voice: string | null;
 }
+
+/** O que o autor edita numa cena. */
+export type SceneDraft = Pick<NovelaScene, 'description' | 'narration' | 'characterIds' | 'speakerId' | 'voice'>;
 
 export type FrameReference = 'sheets' | 'portraits';
 
@@ -142,7 +149,7 @@ export class NovelaApi {
     return this.http.delete<void>(`${this.base(bookId)}/films/${filmId}`);
   }
 
-  editScene(bookId: string, sceneId: string, scene: Pick<NovelaScene, 'description' | 'narration' | 'characterIds'>):
+  editScene(bookId: string, sceneId: string, scene: SceneDraft):
     Observable<NovelaScene> {
     return this.http.put<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}`, scene);
   }

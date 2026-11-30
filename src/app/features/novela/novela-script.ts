@@ -10,7 +10,7 @@ import { firstValueFrom } from 'rxjs';
 import { ManuscriptApi } from '../../core/api/manuscript.api';
 import {
   CastMember, FrameReference, MAX_FILM_SCENES, NovelaApi, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene,
-  NovelaScript,
+  NovelaScript, SceneDraft,
 } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
 import { ChapterSummary } from '../../core/models/api.models';
@@ -166,6 +166,19 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                   <label class="visually-hidden" [for]="'n-' + sc.id">Narração</label>
                   <input [id]="'n-' + sc.id" class="bs-input" maxlength="160" placeholder="Fala ou narração (vira legenda)"
                     [ngModel]="draftOf(sc).narration ?? ''" (ngModelChange)="setDraft(sc, 'narration', $event)" />
+                  <div class="speech">
+                    <label class="small" [for]="'s-' + sc.id">Quem fala</label>
+                    <select [id]="'s-' + sc.id" class="bs-input" [ngModel]="draftOf(sc).speakerId"
+                      (ngModelChange)="setDraft(sc, 'speakerId', $event)" data-scene-speaker>
+                      <option [ngValue]="null">Narrador (voz em off)</option>
+                      @for (m of cast(); track m.characterId) {
+                        @if (draftOf(sc).characterIds.includes(m.characterId)) { <option [ngValue]="m.characterId">{{ m.name }}</option> }
+                      }
+                    </select>
+                    <label class="small" [for]="'v-' + sc.id">Voz</label>
+                    <input [id]="'v-' + sc.id" class="bs-input" maxlength="80" placeholder="Ex.: voz de menina de 8 anos"
+                      [ngModel]="draftOf(sc).voice ?? ''" (ngModelChange)="setDraft(sc, 'voice', $event)" data-scene-voice />
+                  </div>
                   <div class="who" role="group" aria-label="Quem aparece">
                     @for (m of cast(); track m.characterId) {
                       <button type="button" class="chip" [class.on]="draftOf(sc).characterIds.includes(m.characterId)"
@@ -318,6 +331,8 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
     .scene-n { font-size: .78rem; color: var(--bs-text-soft); }
     .scene textarea, .scene input { width: 100%; font: inherit; }
     .who { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .speech { display: grid; grid-template-columns: auto 1fr; gap: .35rem .5rem; align-items: center; }
+    .speech select, .speech input { width: 100%; font: inherit; min-width: 0; }
     .chip { min-height: 36px; padding: 0 .75rem; border: 1px solid var(--bs-border); border-radius: 999px;
       background: var(--bs-surface); color: var(--bs-text-soft); font: inherit; font-size: .85rem; cursor: pointer; }
     .chip.on { border-color: var(--bs-ember); color: var(--bs-text); }
@@ -359,7 +374,7 @@ export class NovelaScriptComponent {
   readonly script = signal<NovelaScript | null>(null);
   readonly error = signal<string | null>(null);
   readonly busy = signal<string | null>(null);
-  readonly drafts = signal<Record<string, Pick<NovelaScene, 'description' | 'narration' | 'characterIds'>>>({});
+  readonly drafts = signal<Record<string, SceneDraft>>({});
   readonly playing = signal<NovelaEpisode | null>(null);
   readonly playIndex = signal(0);
   readonly current = computed(() => {
@@ -526,11 +541,11 @@ export class NovelaScriptComponent {
     });
   }
 
-  draftOf(scene: NovelaScene): Pick<NovelaScene, 'description' | 'narration' | 'characterIds'> {
+  draftOf(scene: NovelaScene): SceneDraft {
     return this.drafts()[scene.id] ?? scene;
   }
 
-  setDraft(scene: NovelaScene, key: 'description' | 'narration', value: string): void {
+  setDraft(scene: NovelaScene, key: 'description' | 'narration' | 'voice' | 'speakerId', value: string | null): void {
     const current = this.draftOf(scene);
     this.drafts.update((d) => ({ ...d, [scene.id]: { ...current, [key]: value } }));
   }
@@ -540,13 +555,16 @@ export class NovelaScriptComponent {
     const ids = current.characterIds.includes(characterId)
       ? current.characterIds.filter((id) => id !== characterId)
       : [...current.characterIds, characterId].slice(0, 4);
-    this.drafts.update((d) => ({ ...d, [scene.id]: { ...current, characterIds: ids } }));
+    // Quem fala precisa estar na cena: se saiu, a fala volta para o narrador
+    const speakerId = current.speakerId && ids.includes(current.speakerId) ? current.speakerId : null;
+    this.drafts.update((d) => ({ ...d, [scene.id]: { ...current, characterIds: ids, speakerId } }));
   }
 
   dirty(scene: NovelaScene): boolean {
     const draft = this.drafts()[scene.id];
     return !!draft && (draft.description !== scene.description || (draft.narration ?? '') !== (scene.narration ?? '')
-      || draft.characterIds.join() !== scene.characterIds.join());
+      || draft.characterIds.join() !== scene.characterIds.join() || (draft.speakerId ?? null) !== (scene.speakerId ?? null)
+      || (draft.voice ?? '') !== (scene.voice ?? ''));
   }
 
   async save(scene: NovelaScene): Promise<void> {
