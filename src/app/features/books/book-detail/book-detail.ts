@@ -10,6 +10,7 @@ import { firstValueFrom } from 'rxjs';
 import { ContinuityApi } from '../../../core/api/continuity.api';
 import { ShelfApi } from '../../../core/api/shelf.api';
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
+import { NovelaApi } from '../../../core/api/novela.api';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { problemMessage } from '../../../core/api/problem';
 import {
@@ -77,6 +78,9 @@ export class BookDetailComponent {
   readonly bookId = input.required<string>();
 
   readonly book = signal<BookDetail | null>(null);
+  /** A novela só aparece para as contas liberadas (enquanto o vídeo é testado). */
+  readonly novelaOpen = signal(false);
+  private readonly novelaApi = inject(NovelaApi);
 
   /** Classificação escolhida no aviso (livros de antes dela). */
   onRated(book: BookDetail): void {
@@ -143,7 +147,10 @@ export class BookDetailComponent {
   readonly formatCount = formatCount;
 
   constructor() {
-    queueMicrotask(() => void this.load());
+    queueMicrotask(() => {
+      void this.load();
+      this.novelaApi.access().subscribe({ next: (a) => this.novelaOpen.set(a.enabled), error: () => this.novelaOpen.set(false) });
+    });
   }
 
   async load(): Promise<void> {

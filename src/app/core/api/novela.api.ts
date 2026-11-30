@@ -34,6 +34,11 @@ export class NovelaApi {
     return `${environment.apiBaseUrl}/books/${bookId}/novela`;
   }
 
+  /** Se a conta vê a novela (fica fechada enquanto o vídeo é testado). */
+  access(): Observable<{ enabled: boolean }> {
+    return this.http.get<{ enabled: boolean }>(`${environment.apiBaseUrl}/novela/access`);
+  }
+
   get(bookId: string): Observable<Novela> {
     return this.http.get<Novela>(this.base(bookId));
   }
