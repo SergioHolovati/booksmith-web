@@ -118,8 +118,9 @@ export class NovelaApi {
   }
 
   /** Gera a folha de referência (leva alguns segundos e conta na cota semanal de ilustrações). */
-  generateSheet(bookId: string, characterId: string): Observable<CastMember> {
-    return this.http.post<CastMember>(`${this.base(bookId)}/cast/${characterId}/sheet`, null);
+  /** {@code change}: o que mudar na folha atual (ela vai como referência); vazio = do zero. */
+  generateSheet(bookId: string, characterId: string, change: string | null = null): Observable<CastMember> {
+    return this.http.post<CastMember>(`${this.base(bookId)}/cast/${characterId}/sheet`, { change });
   }
 
   script(bookId: string): Observable<NovelaScript> {
@@ -168,8 +169,9 @@ export class NovelaApi {
   }
 
   /** Pede o vídeo da cena; fica pronto em alguns minutos (o app consulta o roteiro até lá). */
-  video(bookId: string, sceneId: string): Observable<NovelaScene> {
-    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, null);
+  /** {@code change}: ao refazer, o que mudar no movimento. */
+  video(bookId: string, sceneId: string, change: string | null = null): Observable<NovelaScene> {
+    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change });
   }
 
   approve(bookId: string, characterId: string, approved: boolean): Observable<Novela> {

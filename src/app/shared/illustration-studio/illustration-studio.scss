@@ -104,3 +104,12 @@
 .tips { margin-top: .5rem; font-size: .88rem; color: var(--bs-text-soft); }
 .tips summary { cursor: pointer; color: var(--bs-ember); min-height: var(--bs-touch); display: flex; align-items: center; }
 .tips ul { margin: .3rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: .35rem; }
+
+.adjust {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+
+  textarea { width: 100%; font: inherit; }
+  p { margin: 0; }
+}

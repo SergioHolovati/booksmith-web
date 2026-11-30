@@ -30,11 +30,28 @@
           @default { A imagem já está na biblioteca do universo, marcada como IA. }
         }
       </p>
-      <div class="actions">
-        <p-button label="Gerar outra" severity="secondary" [outlined]="true" [disabled]="limitReached()"
-          (onClick)="result.set(null)" />
-        <p-button label="Concluir" (onClick)="close()" />
-      </div>
+      @if (adjusting()) {
+        <div class="adjust" data-studio-adjust>
+          <label for="studio-change" class="small">O que você quer mudar?</label>
+          <textarea id="studio-change" class="bs-input" rows="3" maxlength="300" [(ngModel)]="change"
+            placeholder="Ex.: cabelo preso; olhando para a esquerda; mais escuro" data-studio-change></textarea>
+          <p class="muted small">Esta imagem vai como referência e só muda o que você escrever; o resto fica igual.
+            Uma mudança por vez sai melhor. Conta como 1 ilustração.</p>
+          <div class="actions">
+            <p-button label="Ajustar esta" icon="pi pi-pencil" [disabled]="!change.trim() || limitReached()"
+              (onClick)="adjust(r.imageId)" data-studio-adjust-go />
+            <p-button label="Gerar do zero" severity="secondary" [outlined]="true" [disabled]="limitReached()"
+              (onClick)="startOver()" data-studio-fresh />
+            <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="adjusting.set(false)" />
+          </div>
+        </div>
+      } @else {
+        <div class="actions">
+          <p-button label="Gerar outra" severity="secondary" [outlined]="true" [disabled]="limitReached()"
+            (onClick)="askAgain()" data-studio-again />
+          <p-button label="Concluir" (onClick)="close()" />
+        </div>
+      }
     } @else if (busy()) {
       <div class="working" data-studio-working>
         <p-progress-spinner strokeWidth="4" styleClass="spin" />

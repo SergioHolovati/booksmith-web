@@ -7,6 +7,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { CastMember, Novela, NovelaApi, NovelaStyle } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
+import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
 import { NovelaScriptComponent } from './novela-script';
 
 export const NOVELA_STYLES: { value: NovelaStyle; label: string; hint: string }[] = [
@@ -29,7 +30,7 @@ export function approvedCount(cast: CastMember[]): number {
  */
 @Component({
   selector: 'app-novela-page',
-  imports: [RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, NovelaScriptComponent],
+  imports: [RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, NovelaScriptComponent, ChangeDialogComponent],
   template: `
     <div class="page narrow">
       <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> Livro</a>
@@ -96,7 +97,7 @@ export function approvedCount(cast: CastMember[]): number {
                   <p-button [label]="m.sheetUrl ? 'Gerar de novo' : 'Gerar folha de referência'" icon="pi pi-sparkles"
                     size="small" [severity]="m.sheetUrl ? 'secondary' : 'primary'" [outlined]="!!m.sheetUrl"
                     [disabled]="!n.style || m.missing.length > 0 || (busy() !== null && busy() !== m.characterId)"
-                    [loading]="busy() === m.characterId" (onClick)="generate(m)" data-cast-generate />
+                    [loading]="busy() === m.characterId" (onClick)="askGenerate(m)" data-cast-generate />
                   @if (m.sheetUrl) {
                     <p-button [label]="m.approved ? 'Desaprovar' : 'Aprovar'" size="small"
                       [severity]="m.approved ? 'secondary' : 'success'" [text]="m.approved"
@@ -121,6 +122,10 @@ export function approvedCount(cast: CastMember[]): number {
         <div class="center"><p-progress-spinner strokeWidth="4" /></div>
       }
     </div>
+    <app-change-dialog [open]="!!redoing()" header="Refazer a folha" adjustLabel="Ajustar esta folha"
+      label="O que mudar na folha de referência?" placeholder="Ex.: cabelo mais curto; olhos verdes; jaqueta preta"
+      hint="A folha atual vai como referência e só muda o que você escrever; o resto fica igual. Uma mudança por vez sai melhor. Gerar do zero faz outra pela ficha. Os dois contam como 1 ilustração."
+      (adjust)="redo($event)" (fresh)="redo(null)" (closed)="redoing.set(null)" />
   `,
   styles: `
     .steps { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.2rem; }
@@ -146,6 +151,8 @@ export function approvedCount(cast: CastMember[]): number {
 })
 export class NovelaPageComponent {
   private readonly api = inject(NovelaApi);
+  /** O personagem cuja folha está sendo refeita (o popup "o que mudar" aberto). */
+  readonly redoing = signal<CastMember | null>(null);
 
   readonly bookId = input.required<string>();
   readonly novela = signal<Novela | null>(null);
@@ -178,9 +185,26 @@ export class NovelaPageComponent {
     await this.run('style', async () => this.novela.set(await firstValueFrom(this.api.setStyle(this.bookId(), style))));
   }
 
-  async generate(member: CastMember): Promise<void> {
+  /** Sem folha, gera; com folha, pergunta o que mudar (a folha atual vai como referência). */
+  askGenerate(member: CastMember): void {
+    if (member.sheetUrl) {
+      this.redoing.set(member);
+    } else {
+      void this.generate(member, null);
+    }
+  }
+
+  redo(change: string | null): void {
+    const member = this.redoing();
+    this.redoing.set(null);
+    if (member) {
+      void this.generate(member, change);
+    }
+  }
+
+  async generate(member: CastMember, change: string | null): Promise<void> {
     await this.run(member.characterId, async () => {
-      const updated = await firstValueFrom(this.api.generateSheet(this.bookId(), member.characterId));
+      const updated = await firstValueFrom(this.api.generateSheet(this.bookId(), member.characterId, change));
       const n = this.novela();
       if (n) {
         this.novela.set({ ...n, cast: n.cast.map((m) => (m.characterId === updated.characterId ? updated : m)) });
