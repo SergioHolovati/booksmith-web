@@ -103,3 +103,13 @@
 .ai-fill p { margin: 0; }
 .ai-fill-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .ai-answer { width: 100%; font-family: inherit; }
+
+.enough { margin: .5rem 0 0; color: var(--bs-text-soft); }
+.enough.ok { color: var(--bs-success, #3fb37f); }
+.missing-toggle { margin-top: .4rem; display: inline-flex; align-items: center; gap: .3rem; background: none; border: 0;
+  padding: .3rem 0; color: var(--bs-ember); font: inherit; cursor: pointer; min-height: var(--bs-touch); }
+.missing { list-style: none; margin: .3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+:host ::ng-deep .field.flash { outline: 2px solid var(--bs-ember); outline-offset: 4px; border-radius: 8px; transition: outline-color .4s; }
+.missing .chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .85rem;
+  border: 1px solid var(--bs-border); border-radius: 999px; background: var(--bs-surface); color: var(--bs-text-soft);
+  font: inherit; font-size: .85rem; cursor: pointer; }

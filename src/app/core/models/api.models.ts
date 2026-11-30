@@ -840,6 +840,27 @@ export interface Character {
   updatedAt: string;
 }
 
+/** Personagem achado no livro que ainda não tem ficha (sugestão da IA; nada é criado sem o autor). */
+export interface CharacterSuggestion {
+  name: string;
+  aliases: string[];
+  role: CharacterRole;
+  age: string;
+  occupation: string;
+  summary: string;
+  /** Só o que o texto diz: chave do campo da aparência → valor (o app casa com as opções). */
+  appearance: { field: string; value: string }[];
+  /** Quantas vezes o nome (e os apelidos) aparece no livro. */
+  mentions: number;
+}
+
+export interface CharacterSuggestions {
+  suggestions: CharacterSuggestion[];
+  /** Quantos nomes novos o app achou no texto (0: nada novo, e a IA nem foi chamada). */
+  analyzed: number;
+  remaining: number;
+}
+
 export interface CharacterUpdate {
   version: number;
   name: string;

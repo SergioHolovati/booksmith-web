@@ -20,6 +20,12 @@
     <p-button type="submit" label="Criar" icon="pi pi-plus" [loading]="creating()" [disabled]="!newName.trim()" />
   </form>
 
+  @if (book(); as b) {
+    @if (assist.status()?.enabled) {
+      <app-character-suggestions [bookId]="b.id" [universeId]="b.universeId" (created)="reloadCharacters()" />
+    }
+  }
+
   @if (loading()) {
     <div class="center"><p-progress-spinner strokeWidth="4" /></div>
   } @else if (error(); as message) {

@@ -45,6 +45,9 @@ import { appendIdea } from '../../../shared/assist/ideas';
 
 type Section = 'sheet' | 'appearance' | 'personality';
 
+/** Detalhes da aparência a partir dos quais a ilustração com IA já sai boa. */
+export const IMAGE_READY_DETAILS = 50;
+
 interface Draft {
   name: string;
   aliases: string[];
@@ -124,6 +127,28 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
   /** O que já foi definido na seção, em texto: confere-se ao vivo e vira a base da ilustração. */
   readonly portrait = computed(() => describe(this.groupTabs(), this.draft().appearance));
   readonly progress = computed(() => progress(this.groupTabs(), this.draft().appearance));
+  /** Os campos ainda vazios da seção, com a aba, para ir direto a cada um. */
+  readonly missing = computed(() => {
+    const values = this.draft().appearance;
+    return this.groupTabs().flatMap((tab) =>
+      tab.fields.filter((field) => values[field.key] === undefined).map((field) => ({ tab, field })));
+  });
+  readonly missingOpen = signal(false);
+  /** Com 50 detalhes da aparência a ilustração já sai boa (ou com todos, se o formulário tiver menos). */
+  readonly imageThreshold = computed(() => Math.min(IMAGE_READY_DETAILS, this.progress().total));
+  readonly enoughForImage = computed(() => this.progress().filled >= this.imageThreshold());
+
+  /** Abre a aba do campo e rola até ele, com o foco no primeiro controle. */
+  goTo(tabKey: string, fieldKey: string): void {
+    this.tabKey.set(tabKey);
+    setTimeout(() => {
+      const el = document.querySelector<HTMLElement>(`[data-field="${CSS.escape(fieldKey)}"]`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.querySelector<HTMLElement>('button, input, textarea')?.focus({ preventScroll: true });
+      el?.classList.add('flash');
+      setTimeout(() => el?.classList.remove('flash'), 1600);
+    });
+  }
   readonly nextTab = computed(() => {
     const tabs = this.groupTabs();
     const index = tabs.findIndex((t) => t.key === this.tab()?.key);

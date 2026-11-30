@@ -113,6 +113,32 @@
           [attr.aria-valuemax]="progress().total">
           <span [style.width.%]="progress().total ? (100 * progress().filled) / progress().total : 0"></span>
         </div>
+        @if (section() === 'appearance') {
+          <p class="small enough" [class.ok]="enoughForImage()" data-image-ready>
+            @if (enoughForImage()) {
+              <i class="pi pi-check-circle"></i> Já dá para gerar a ilustração.
+              @if (missing().length) { Faltam {{ missing().length }}: quanto mais detalhes, mais precisa ela sai. }
+            } @else {
+              Com {{ imageThreshold() }} detalhes já dá para gerar a ilustração (faltam {{ imageThreshold() - progress().filled }}).
+              Quanto mais detalhes, mais precisa ela sai.
+            }
+          </p>
+        }
+        @if (missing().length) {
+          <button type="button" class="link missing-toggle" [attr.aria-expanded]="missingOpen()"
+            (click)="missingOpen.set(!missingOpen())" data-missing-toggle>
+            {{ missingOpen() ? 'Esconder' : 'Ver' }} o que falta ({{ missing().length }})
+            <i class="pi" [class.pi-chevron-down]="!missingOpen()" [class.pi-chevron-up]="missingOpen()"></i>
+          </button>
+          @if (missingOpen()) {
+            <ul class="missing" aria-label="Detalhes que faltam">
+              @for (m of missing(); track m.field.key) {
+                <li><button type="button" class="chip" (click)="goTo(m.tab.key, m.field.key)"
+                  [attr.data-missing]="m.field.key">{{ m.tab.label }} › {{ m.field.label }}</button></li>
+              }
+            </ul>
+          }
+        }
         @for (line of portrait(); track line.tab) {
           <p class="portrait-line"><strong>{{ line.tab }}</strong> {{ line.text }}</p>
         } @empty {
