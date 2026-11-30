@@ -15,10 +15,10 @@ import { firstValueFrom } from 'rxjs';
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
 import { problemMessage } from '../../../core/api/problem';
 import { UniverseApi } from '../../../core/api/universe.api';
-import { BookGenre, BookKind, BookLanguage, BookStatus, Universe } from '../../../core/models/api.models';
+import { AgeRating, BookGenre, BookKind, BookLanguage, BookStatus, Universe } from '../../../core/models/api.models';
 import { compressImage } from '../../../core/util/image';
 import { BookCoverComponent } from '../book-cover';
-import { GENRE_LABEL, KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL } from '../book-labels';
+import { AGE_RATINGS, AGE_RATING_HINT, AGE_RATING_LABEL, GENRE_LABEL, KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL } from '../book-labels';
 
 /**
  * Cria (/books/new) ou edita (/books/:bookId/edit) um livro. Ao criar, o livro pode entrar num universo que
@@ -73,7 +73,14 @@ export class BookFormComponent {
     synopsis: ['', Validators.maxLength(4000)],
     language: ['pt-BR' as BookLanguage, Validators.required],
     status: ['DRAFT' as BookStatus],
+    /** Obrigatória: vale de prévia para a Estante e para as ferramentas de IA. */
+    ageRating: ['' as AgeRating | '', Validators.required],
   });
+
+  readonly ageRatings = AGE_RATINGS;
+  readonly ageRatingLabel = AGE_RATING_LABEL;
+  readonly ageRatingHint = AGE_RATING_HINT;
+  readonly ageRating = toSignal(this.form.controls.ageRating.valueChanges, { initialValue: '' as AgeRating | '' });
 
   readonly kind = toSignal(this.form.controls.kind.valueChanges, { initialValue: this.form.controls.kind.value });
   readonly genre = toSignal(this.form.controls.genre.valueChanges, { initialValue: this.form.controls.genre.value });
@@ -183,6 +190,7 @@ export class BookFormComponent {
         synopsis: book.synopsis ?? '',
         language: book.language,
         status: book.status,
+        ageRating: book.ageRating ?? '',
       });
       this.coverPreview.set(book.coverUrl);
       this.currentUniverseId.set(book.universeId);
@@ -207,10 +215,11 @@ export class BookFormComponent {
   }
 
   async save(): Promise<void> {
-    const { title, kind, genre, fandom, synopsis, language, status } = this.form.getRawValue();
+    const { title, kind, genre, fandom, synopsis, language, status, ageRating } = this.form.getRawValue();
     if (this.form.invalid || (kind === 'FANFIC' && !fandom.trim())) {
       this.form.markAllAsTouched();
-      this.message.set(kind === 'FANFIC' && !fandom.trim() ? 'Informe o fandom da fanfic.' : null);
+      this.message.set(kind === 'FANFIC' && !fandom.trim() ? 'Informe o fandom da fanfic.'
+        : !ageRating ? 'Escolha a classificação indicativa do livro.' : null);
       return;
     }
 
@@ -224,6 +233,7 @@ export class BookFormComponent {
       status: this.isEdit() ? status : undefined,
       cover: this.newCover,
       universeId: this.isEdit() ? undefined : this.universeId(),
+      ageRating: ageRating || undefined,
     };
 
     this.saving.set(true);

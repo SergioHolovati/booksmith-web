@@ -1,0 +1,172 @@
+import { AppearanceField, AppearanceFormDefinition, AppearanceValue, AppearanceValues } from '../../core/models/api.models';
+import { parseMeters } from '../../shared/builder/field-values';
+import { withValue } from './appearance-values';
+
+/**
+ * Preencher a ficha com outra IA (ChatGPT, Gemini…): o app monta um texto com todos os campos e as opções, a pessoa
+ * cola na IA junto com a descrição do personagem e cola de volta a resposta ("Campo: valor", uma linha por campo).
+ * Só entra o que bate com o formulário; o resto é listado como ignorado, para a pessoa conferir.
+ */
+
+const MAX_CUSTOM = 80;
+const MAX_TEXT = 200;
+const MAX_LONGTEXT = 2000;
+
+/** Nome de cada campo na lista: o rótulo, ou "Aba › Rótulo" quando o mesmo rótulo aparece em duas abas. */
+export function fieldNames(form: AppearanceFormDefinition): Map<string, AppearanceField> {
+  const count = new Map<string, number>();
+  for (const tab of form.tabs) {
+    for (const field of tab.fields) {
+      count.set(field.label, (count.get(field.label) ?? 0) + 1);
+    }
+  }
+  const names = new Map<string, AppearanceField>();
+  for (const tab of form.tabs) {
+    for (const field of tab.fields) {
+      names.set((count.get(field.label) ?? 0) > 1 ? `${tab.label} › ${field.label}` : field.label, field);
+    }
+  }
+  return names;
+}
+
+function hint(field: AppearanceField): string {
+  const options = (field.options ?? []).map((o) => o.label).join(' | ');
+  const free = field.allowCustom ? ' (ou escreva com suas palavras)' : '';
+  switch (field.type) {
+    case 'choice':
+    case 'color':
+      return `uma destas: ${options}${free}`;
+    case 'multi':
+      return `uma ou mais, separadas por vírgula: ${options}${free}`;
+    case 'scale': {
+      const min = field.min ?? 1;
+      const max = field.max ?? 5;
+      const poles = field.poles ? ` (${min} = ${field.poles[0]}, ${max} = ${field.poles[1]})` : '';
+      const labels = field.labels?.length ? ` (${field.labels.map((l, i) => `${min + i} = ${l}`).join(', ')})` : '';
+      return `um número de ${min} a ${max}${poles || labels}`;
+    }
+    case 'meters':
+      return 'em metros, ex.: 1,78';
+    case 'longtext':
+      return 'texto livre, até alguns parágrafos';
+    default:
+      return 'texto livre, curto';
+  }
+}
+
+/** O texto para colar na outra IA. */
+export function aiPrompt(form: AppearanceFormDefinition, characterName: string): string {
+  const names = fieldNames(form);
+  const byField = new Map([...names].map(([name, field]) => [field, name]));
+  const lines = [
+    `Preencha a ficha do personagem "${characterName || 'sem nome'}" de um livro, a partir da descrição que vou colar no fim.`,
+    'Responda SOMENTE com as linhas da ficha, no formato "Campo: valor", uma por linha, sem títulos nem comentários.',
+    'Quando houver opções, use exatamente o texto de uma delas. Apague a linha do que a descrição não disser.',
+    'Não descreva nudez nem sensualize o personagem.',
+    '',
+  ];
+  for (const tab of form.tabs) {
+    lines.push(`# ${tab.group === 'personality' ? 'Personalidade' : 'Aparência'} — ${tab.label}`);
+    for (const field of tab.fields) {
+      lines.push(`${byField.get(field)}: [${hint(field)}]`);
+    }
+    lines.push('');
+  }
+  lines.push('Descrição do personagem (cole aqui o que você já sabe dele ou trechos do livro):', '');
+  return lines.join('\n');
+}
+
+/** Sem acento, minúsculo e sem espaços nas pontas: para casar o que a IA escreveu com o formulário. */
+function plain(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+function option(field: AppearanceField, text: string): string | null {
+  const wanted = plain(text);
+  const found = (field.options ?? []).find((o) => plain(o.label) === wanted || plain(o.value) === wanted);
+  if (found) {
+    return found.value;
+  }
+  return field.allowCustom && text.length <= MAX_CUSTOM ? text : null;
+}
+
+function parseValue(field: AppearanceField, text: string): AppearanceValue | null {
+  switch (field.type) {
+    case 'choice':
+    case 'color':
+      return option(field, text);
+    case 'multi': {
+      const items = text.split(/[,;]/).map((t) => t.trim()).filter(Boolean);
+      const values = items.map((t) => option(field, t));
+      return values.includes(null) || values.length === 0 ? null : [...new Set(values as string[])];
+    }
+    case 'scale': {
+      const min = field.min ?? 1;
+      const max = field.max ?? 5;
+      const number = /^\d+/.exec(text);
+      const byNumber = number ? Number(number[0]) : NaN;
+      if (byNumber >= min && byNumber <= max) {
+        return byNumber;
+      }
+      const index = (field.labels ?? []).findIndex((l) => plain(l) === plain(text));
+      return index >= 0 ? min + index : null;
+    }
+    case 'meters':
+      return parseMeters(text);
+    case 'longtext':
+      return text.slice(0, MAX_LONGTEXT);
+    default:
+      return text.length <= MAX_TEXT ? text : null;
+  }
+}
+
+export interface AiAnswer {
+  values: AppearanceValues;
+  /** Os campos preenchidos (o nome da lista). */
+  filled: string[];
+  /** Linhas que não entraram: campo desconhecido ou valor fora das opções. */
+  ignored: string[];
+}
+
+/**
+ * Lê a resposta colada e devolve a ficha com o que entrou (por cima do que já havia). Linhas sem ":" ou com valor
+ * vazio, entre colchetes (a IA repetiu a dica) ou "não informado" são puladas sem aviso.
+ */
+export function applyAiAnswer(form: AppearanceFormDefinition, current: AppearanceValues, answer: string): AiAnswer {
+  const names = new Map([...fieldNames(form)].map(([name, field]) => [plain(name), { name, field }]));
+  for (const tab of form.tabs) {
+    for (const field of tab.fields) {
+      const key = plain(field.label);
+      if (!names.has(key)) {
+        names.set(key, { name: field.label, field });
+      }
+      names.set(plain(field.key), { name: field.label, field });
+    }
+  }
+  let values = current;
+  const filled: string[] = [];
+  const ignored: string[] = [];
+  for (const raw of answer.split(/\r?\n/)) {
+    const line = raw.replace(/\*\*/g, '').replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim();
+    const colon = line.indexOf(':');
+    if (colon <= 0 || line.startsWith('#')) {
+      continue;
+    }
+    const label = line.slice(0, colon).trim();
+    const text = line.slice(colon + 1).trim().replace(/\.$/, '');
+    if (!text || /^\[.*\]$/.test(text) || /^(n[aã]o informad[oa]|n\/a|-+|—)$/i.test(text)) {
+      continue;
+    }
+    const match = names.get(plain(label));
+    const value = match ? parseValue(match.field, text) : null;
+    if (!match || value === null) {
+      ignored.push(line.length > 90 ? `${line.slice(0, 90)}…` : line);
+      continue;
+    }
+    values = withValue(values, match.field.key, value);
+    if (!filled.includes(match.name)) {
+      filled.push(match.name);
+    }
+  }
+  return { values, filled, ignored };
+}

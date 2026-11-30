@@ -564,6 +564,30 @@ export const HELP_ARTICLES: HelpArticle[] = [
     ],
   },
   {
+    slug: 'ficha-do-personagem',
+    title: 'Ficha do personagem: aparência, altura e outra IA',
+    summary: 'Preencha a aparência com as opções ou com suas palavras, a altura em metros, ou deixe outra IA preencher.',
+    topic: 'universo',
+    keywords: ['personagem', 'ficha', 'aparência', 'altura', 'metros', 'corpo', 'chatgpt', 'gemini', 'copiar', 'colar', 'outra ia'],
+    body: [
+      { p: '**Opções ou suas palavras:** em quase todo campo da aparência (ombros, tórax, rosto, cabelo, mãos…) dá para tocar numa opção ou em **Outro…** e escrever do seu jeito, como "ombros largos de nadador".' },
+      { p: '**Altura:** em metros, como **1,78**. Vale de 0,20 a 9,99 (para criaturas e gigantes). As alturas antigas, da barra de "baixa" a "alta", viraram metros aproximados nos adultos humanos; nas crianças, adolescentes e outras espécies o campo ficou vazio para você preencher.' },
+      { p: '**Preencher com outra IA:** na aparência ou na personalidade, toque em **Copiar ficha para outra IA**. Cole numa IA de sua preferência (ChatGPT, Gemini…) junto com o que você já sabe do personagem ou trechos do livro. Copie a resposta inteira, volte e toque em **Colar resposta**. O que bater com a ficha entra; o que não bater aparece numa lista para você conferir. Nada é salvo até você tocar em **Salvar**.' },
+      { p: '**Para a imagem:** o texto que você escrever vai para o retrato, a cena e a folha da novela. Descrição com nudez, roupa íntima, partes íntimas ou sensualidade não vai: o app avisa qual trecho reescrever, antes de gastar a cota.' },
+    ],
+  },
+  {
+    slug: 'classificacao-do-livro',
+    title: 'Classificação indicativa do livro',
+    summary: 'Todo livro tem uma faixa de idade, de Livre a 18 anos. Ela vale de prévia para a Estante.',
+    topic: 'livros',
+    keywords: ['classificação', 'idade', 'faixa', 'livre', '18', 'indicativa', 'criar livro'],
+    body: [
+      { p: 'Ao criar um livro, escolha para quem é a história: Livre, 10, 12, 14, 16 ou 18 anos. Os livros criados antes pedem a classificação ao abrir. Para mudar depois: **Editar livro**.' },
+      { p: 'Na **Estante**, ela já vem marcada ao publicar; a revisão automática confere os capítulos e pode indicar uma faixa maior. Em nenhuma faixa vale cena sexual descrita nem sexualização de personagem menor de idade.' },
+    ],
+  },
+  {
     slug: 'ilustracoes-com-ia',
     title: 'Ilustrações com IA (retratos e cenas)',
     summary: 'Gere o retrato de um personagem ou a ilustração de uma cena, no estilo que você escolher.',
@@ -575,7 +599,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { p: '**Capa:** quando o livro estiver marcado como **Concluído**, o editor de capa ganha **Gerar arte da capa com IA**. Diga o que a capa mostra e o clima; a arte sai sem letras e vira o fundo, e o título e o autor entram por cima, como já era. Depois é só salvar a capa.' },
       { p: '**Para acertar mais:** preencha a aparência na ficha (é ela que descreve o personagem para o gerador), gere primeiro o retrato de cada personagem e só depois as cenas (os retratos viram referência), e escreva a cena como uma frase concreta: quem faz o quê, onde, com que luz.' },
       { p: 'O estilo que você usar fica guardado para o universo, para todas as ilustrações saírem coerentes. **Preto e branco** é a melhor escolha para o miolo de um livro impresso: imprimir em cores encarece muito o exemplar.' },
-      { p: 'Por enquanto, cada pessoa gera **3 ilustrações por semana**. Pedidos recusados pelo gerador (personagens de outras obras, violência explícita, nudez) não contam. Toda imagem gerada fica na biblioteca do universo com a marca **IA**; ao publicar, declare que usou IA (a Amazon pede isso).' },
+      { p: 'Cada plano tem a sua cota semanal de ilustrações (Escritor 4, Autor 12; veja em **Perfil › Meu plano**). Pedidos recusados pelo gerador (personagens de outras obras, violência explícita, nudez) não contam. Toda imagem gerada fica na biblioteca do universo com a marca **IA**; ao publicar, declare que usou IA (a Amazon pede isso).' },
     ],
   },
   {

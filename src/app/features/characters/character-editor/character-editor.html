@@ -93,6 +93,17 @@
         [characterName]="character.name" [(visible)]="studioOpen" (generated)="onIllustration($event)" />
       <app-mentioned-in [entityId]="character.id" [name]="character.name" />
     } @else if (form()) {
+      <section class="glass-card ai-fill" aria-label="Preencher com outra IA">
+        <p class="small muted">Já tem o personagem descrito? Copie a ficha, cole numa IA de sua preferência junto com a
+          descrição e cole a resposta aqui.</p>
+        <div class="ai-fill-actions">
+          <p-button label="Copiar ficha para outra IA" icon="pi pi-copy" size="small" severity="secondary"
+            [outlined]="true" (onClick)="copyForAi()" data-ai-copy />
+          <p-button label="Colar resposta" icon="pi pi-file-import" size="small" severity="secondary" [outlined]="true"
+            (onClick)="pasteOpen.set(true)" data-ai-paste />
+        </div>
+      </section>
+
       <section class="glass-card portrait" [attr.aria-label]="section() === 'appearance' ? 'Retrato' : 'Jeito de ser'">
         <div class="portrait-head">
           <span class="portrait-title">{{ section() === 'appearance' ? 'Retrato' : 'Jeito de ser' }}</span>
@@ -160,5 +171,27 @@
     }
   }
 </div>
+
+<p-dialog header="Colar a resposta da IA" [(visible)]="pasteOpen" [modal]="true" [draggable]="false"
+  [style]="{ width: 'min(560px, calc(100vw - 32px))' }">
+  <p class="small muted">Cole tudo o que a IA respondeu ("Campo: valor"). O que não bater com a ficha é mostrado para
+    você conferir; nada é salvo até você tocar em Salvar.</p>
+  <label for="ai-answer" class="visually-hidden">Resposta da IA</label>
+  <textarea id="ai-answer" pTextarea rows="10" class="ai-answer" [ngModel]="pasteText()"
+    (ngModelChange)="pasteText.set($event)" placeholder="Espécie: Humano&#10;Altura: 1,78&#10;Cor dos olhos: Verdes"
+    data-ai-answer></textarea>
+  @if (pasteResult(); as r) {
+    @if (r.ignored.length) {
+      <p-message severity="warn" styleClass="block-message" data-ai-ignored>
+        <span>Não entraram ({{ r.ignored.length }}): {{ r.ignored.join(' · ') }}</span>
+      </p-message>
+    }
+  }
+  <ng-template #footer>
+    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="pasteOpen.set(false)" />
+    <p-button label="Preencher a ficha" icon="pi pi-check" [disabled]="!pasteText().trim()" (onClick)="applyPaste()"
+      data-ai-apply />
+  </ng-template>
+</p-dialog>
 
 <p-confirmdialog [style]="{ width: 'min(420px, calc(100vw - 32px))' }" />

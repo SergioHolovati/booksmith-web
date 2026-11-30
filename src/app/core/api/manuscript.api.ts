@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
+  AgeRating,
   BookDetail,
   BookLayout,
   BookPages,
@@ -56,6 +57,11 @@ export class ManuscriptApi {
 
   updateBook(bookId: string, request: BookRequest): Observable<BookDetail> {
     return this.http.put<BookDetail>(`${this.base}/books/${bookId}`, request);
+  }
+
+  /** Só a classificação indicativa (livros criados antes dela). */
+  updateAgeRating(bookId: string, ageRating: AgeRating): Observable<BookDetail> {
+    return this.http.put<BookDetail>(`${this.base}/books/${bookId}/age-rating`, { ageRating });
   }
 
   /** Capa feita no editor: a imagem (JPEG) vira a capa do livro e o desenho fica guardado. */

@@ -98,3 +98,8 @@
     align-self: flex-start;
   }
 }
+
+.ai-fill { display: flex; flex-direction: column; gap: .5rem; padding: .8rem; margin-bottom: .8rem; }
+.ai-fill p { margin: 0; }
+.ai-fill-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ai-answer { width: 100%; font-family: inherit; }

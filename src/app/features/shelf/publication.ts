@@ -11,6 +11,7 @@ import { ManuscriptApi } from '../../core/api/manuscript.api';
 import { problemMessage, problemOf } from '../../core/api/problem';
 import { AiUse, Publication, Rating, RatingSuggestion, ReaderComment, ShelfApi, Visibility, WorkStatus } from '../../core/api/shelf.api';
 import { BookDetail, ChapterSummary } from '../../core/models/api.models';
+import { BookRatingGateComponent } from '../books/book-rating-gate/book-rating-gate';
 import { AI_USE_LABEL, RATINGS, RATING_LABEL, STATUS_LABEL, WARNINGS, WARNING_LABEL } from './shelf-labels';
 
 /** "slow burn, Dragões , #magia" → ["slow burn", "dragões", "magia"] (o servidor confere o limite). */
@@ -38,10 +39,13 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
  */
 @Component({
   selector: 'app-publication',
-  imports: [DatePipe, FormsModule, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
+  imports: [BookRatingGateComponent, DatePipe, FormsModule, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
   template: `
     <div class="page narrow">
       <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> Livro</a>
+      @if (book(); as b) {
+        @if (!b.ageRating) { <app-book-rating-gate [bookId]="b.id" (saved)="onRated($event)" /> }
+      }
       <div class="page-header">
         <div>
           <h1 class="page-title">Na Estante</h1>
@@ -336,6 +340,12 @@ export class PublicationComponent {
     }
   }
 
+  /** Classificação escolhida no aviso: vira a prévia, se a obra ainda não foi publicada. */
+  onRated(book: BookDetail): void {
+    this.book.set(book);
+    this.rating ??= book.ageRating;
+  }
+
   private show(p: Publication | null, book: BookDetail): void {
     this.publication.set(p);
     if (p) {
@@ -349,6 +359,8 @@ export class PublicationComponent {
       this.chosen.set(new Set(book.chapters.filter((c) => !this.isPublished(c.id) || changedSince(c, p)).map((c) => c.id)));
     } else {
       this.status = book.status === 'COMPLETE' ? 'complete' : 'ongoing';
+      // A classificação do livro já vem como prévia; o autor confere antes de publicar
+      this.rating = book.ageRating;
       this.chosen.set(new Set(book.chapters.filter((c) => c.wordCount > 0).map((c) => c.id)));
     }
   }

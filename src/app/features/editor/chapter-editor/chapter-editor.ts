@@ -18,6 +18,8 @@ import { DialogModule } from 'primeng/dialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
+import { BookRatingGateComponent } from '../../books/book-rating-gate/book-rating-gate';
+
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
 import { WritingApi, streakAfterToday } from '../../../core/api/writing.api';
 import { isNetworkError, problemMessage } from '../../../core/api/problem';
@@ -85,7 +87,7 @@ const LORE_HINT: Record<string, string> = {
 
 @Component({
   selector: 'app-chapter-editor',
-  imports: [FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
+  imports: [BookRatingGateComponent, FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
   templateUrl: './chapter-editor.html',
   styleUrls: ['./chapter-editor.scss', './page-nav.scss'],
   host: {
@@ -154,6 +156,8 @@ export class ChapterEditorComponent {
   readonly flushSave = (): Promise<void> => this.autosaveRef()?.flush() ?? Promise.resolve();
   /** Ilustrações: o universo do livro (para a biblioteca), o endereço de cada imagem e a selecionada no texto. */
   readonly universeId = signal<string | null>(null);
+  /** Livro sem classificação (criado antes dela): o aviso pede antes de continuar. */
+  readonly needsRating = signal(false);
 
   // ===== Livro ilustrado (infantil): cada capítulo é uma página =====
   readonly genre = signal<BookGenre | null>(null);
@@ -857,6 +861,7 @@ export class ChapterEditorComponent {
       const book = await firstValueFrom(this.api.getBook(bookId));
       const universeId = book.universeId;
       this.universeId.set(universeId);
+      this.needsRating.set(!book.ageRating);
       this.printGeometry = printGeometry(book.layout);
       this.bookLayout.set(book.layout);
       this.pageIds.set(book.chapters.map((c) => c.id));

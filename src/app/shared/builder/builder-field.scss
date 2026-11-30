@@ -155,3 +155,7 @@
 .scale-info .link {
   margin-left: auto;
 }
+
+.meters { display: flex; align-items: center; gap: .4rem; max-width: 10rem; }
+.meters input { width: 100%; }
+.meters .unit { color: var(--bs-text-soft); }

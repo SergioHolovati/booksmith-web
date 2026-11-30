@@ -80,6 +80,16 @@
         </div>
       </div>
     }
+    @case ('meters') {
+      <div class="meters">
+        <input pInputText inputmode="decimal" [attr.aria-labelledby]="'label-' + f.key" [placeholder]="f.placeholder ?? 'Ex.: 1,78'"
+          [ngModel]="metersText()" (ngModelChange)="setMeters($event)" maxlength="12" autocomplete="off" />
+        <span class="unit" aria-hidden="true">m</span>
+      </div>
+      @if (metersInvalid()) {
+        <small class="error-text" role="alert">Escreva em metros, como 1,78.</small>
+      }
+    }
     @case ('text') {
       <input pInputText [attr.aria-labelledby]="'label-' + f.key" [placeholder]="f.placeholder ?? ''"
         [ngModel]="value() ?? ''" (ngModelChange)="setText($event)" maxlength="200" />

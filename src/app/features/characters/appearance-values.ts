@@ -6,7 +6,7 @@ import {
   AppearanceValue,
   AppearanceValues,
 } from '../../core/models/api.models';
-import { asList, isCustom } from '../../shared/builder/field-values';
+import { asList, formatMeters, isCustom } from '../../shared/builder/field-values';
 
 // Reexporta para quem já importava daqui
 export { asList, isCustom };
@@ -59,6 +59,9 @@ export function tabsOf(form: AppearanceFormDefinition, group: AppearanceGroup): 
 export function valueText(field: AppearanceField, value: AppearanceValue | undefined): string | null {
   if (value === undefined || value === '') {
     return null;
+  }
+  if (field.type === 'meters' && typeof value === 'string') {
+    return formatMeters(value);
   }
   if (typeof value === 'number') {
     return field.labels?.[value - (field.min ?? 1)] ?? String(value);

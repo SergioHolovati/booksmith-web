@@ -27,6 +27,7 @@ import { compressForPrint, isSpreadImage, naturalOrder, pageTitle } from '../ill
 import { BookCoverComponent } from '../book-cover';
 import { KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL, hasCast, hasPlotTools, isPictureBook } from '../book-labels';
 import { AskBookComponent } from '../ask-book/ask-book';
+import { BookRatingGateComponent } from '../book-rating-gate/book-rating-gate';
 import { BookTextsComponent } from '../book-texts/book-texts';
 import { PlotIdeasComponent } from '../plot-ideas/plot-ideas';
 import { bookPagesSummary } from '../page-organizer/organizer-items';
@@ -58,7 +59,7 @@ export function printedPages(chapters: { page?: { spread?: boolean } | null }[])
 
 @Component({
   selector: 'app-book-detail',
-  imports: [RouterLink, ButtonModule, ConfirmDialogModule, DialogModule, ProgressSpinnerModule, BookCoverComponent, AskBookComponent, BookTextsComponent,
+  imports: [BookRatingGateComponent, RouterLink, ButtonModule, ConfirmDialogModule, DialogModule, ProgressSpinnerModule, BookCoverComponent, AskBookComponent, BookTextsComponent,
     PlotIdeasComponent],
   providers: [ConfirmationService],
   templateUrl: './book-detail.html',
@@ -76,6 +77,11 @@ export class BookDetailComponent {
   readonly bookId = input.required<string>();
 
   readonly book = signal<BookDetail | null>(null);
+
+  /** Classificação escolhida no aviso (livros de antes dela). */
+  onRated(book: BookDetail): void {
+    this.book.set(book);
+  }
   readonly error = signal<string | null>(null);
   readonly creatingChapter = signal(false);
   /** Importando ilustrações: quantas já foram e de quantas (null = parado). */

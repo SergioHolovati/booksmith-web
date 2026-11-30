@@ -7,6 +7,9 @@
     </div>
   } @else if (book(); as book) {
     <a routerLink="/books" class="back-link"><i class="pi pi-arrow-left"></i> Meus livros</a>
+    @if (!book.ageRating) {
+      <app-book-rating-gate [bookId]="book.id" (saved)="onRated($event)" />
+    }
 
     <section class="hero">
       <app-book-cover class="cover" [url]="book.coverUrl" [title]="book.title" />
