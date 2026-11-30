@@ -7,6 +7,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { CastMember, Novela, NovelaApi, NovelaStyle } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
+import { NovelaScriptComponent } from './novela-script';
 
 export const NOVELA_STYLES: { value: NovelaStyle; label: string; hint: string }[] = [
   { value: 'anime', label: 'Anime', hint: 'Traço japonês, olhos expressivos' },
@@ -28,27 +29,31 @@ export function approvedCount(cast: CastMember[]): number {
  */
 @Component({
   selector: 'app-novela-page',
-  imports: [RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
+  imports: [RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, NovelaScriptComponent],
   template: `
     <div class="page narrow">
       <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> Livro</a>
       <div class="page-header">
         <div>
           <h1 class="page-title">Novela em vídeo</h1>
-          <p class="page-subtitle">Sua história em episódios curtos e verticais, para as redes. Primeiro o elenco: cada
-            personagem com a aparência travada.</p>
+          <p class="page-subtitle">Sua história em episódios curtos e verticais, para as redes: o elenco com a aparência
+            travada, o roteiro em cenas de 5 segundos e o vídeo de cada cena.</p>
         </div>
       </div>
 
-      <ol class="steps" aria-label="Etapas da novela">
-        <li class="on">1. Elenco</li>
-        <li>2. Roteiro <small>(em breve)</small></li>
-        <li>3. Vídeos <small>(em breve)</small></li>
-      </ol>
+      <nav class="steps" aria-label="Etapas da novela">
+        @for (s of steps; track s.key; let i = $index) {
+          <button type="button" class="step" [class.on]="step() === s.key" [attr.aria-current]="step() === s.key ? 'step' : null"
+            (click)="step.set(s.key)" [attr.data-novela-step]="s.key">{{ i + 1 }}. {{ s.label }}</button>
+        }
+      </nav>
 
       @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" data-novela-error /> }
 
       @if (novela(); as n) {
+        @if (step() !== 'cast') {
+          <app-novela-script [bookId]="bookId()" [mode]="step() === 'script' ? 'script' : 'videos'" [cast]="n.cast" />
+        } @else {
         <section class="block" aria-labelledby="style-title">
           <h2 id="style-title">Estilo</h2>
           <div class="styles" role="radiogroup" aria-label="Estilo da novela">
@@ -106,17 +111,22 @@ export function approvedCount(cast: CastMember[]): number {
           </ul>
           <p class="small muted">Cada folha gerada conta uma ilustração da sua cota da semana. A novela é só para obras
             originais e não aceita conteúdo sexual nem sexualização de personagens.</p>
+          @if (approvedOf(n) > 0) {
+            <p-button label="Próximo: roteiro" icon="pi pi-arrow-right" iconPos="right" size="small"
+              (onClick)="step.set('script')" data-novela-next />
+          }
         </section>
+        }
       } @else if (!error()) {
         <div class="center"><p-progress-spinner strokeWidth="4" /></div>
       }
     </div>
   `,
   styles: `
-    .steps { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.2rem; padding: 0; }
-    .steps li { padding: .3rem .7rem; border: 1px solid var(--bs-border); border-radius: 999px; font-size: .85rem;
-      color: var(--bs-text-soft); }
-    .steps li.on { border-color: var(--bs-ember); color: var(--bs-text); }
+    .steps { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.2rem; }
+    .step { min-height: var(--bs-touch); padding: .3rem .9rem; border: 1px solid var(--bs-border); border-radius: 999px;
+      font: inherit; font-size: .88rem; color: var(--bs-text-soft); background: transparent; cursor: pointer; }
+    .step.on { border-color: var(--bs-ember); color: var(--bs-text); }
     .block { margin-bottom: 1.5rem; }
     .block h2 { font-size: 1.05rem; margin: 0 0 .7rem; }
     .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .5rem; }
@@ -143,6 +153,12 @@ export class NovelaPageComponent {
   /** O personagem cuja folha está sendo gerada ("style" enquanto troca o estilo). */
   readonly busy = signal<string | null>(null);
   readonly styles = NOVELA_STYLES;
+  readonly steps = [
+    { key: 'cast', label: 'Elenco' },
+    { key: 'script', label: 'Roteiro' },
+    { key: 'videos', label: 'Vídeos' },
+  ] as const;
+  readonly step = signal<'cast' | 'script' | 'videos'>('cast');
   readonly approvedOf = (n: Novela): number => approvedCount(n.cast);
   readonly ready = computed(() => !!this.novela()?.style);
 
