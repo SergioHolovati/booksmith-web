@@ -62,6 +62,23 @@
             <textarea id="studio-scene" class="bs-input" rows="3" [maxlength]="maxScene" [(ngModel)]="scene"
               placeholder="Ex.: Lia e Tomás no alto do farol, olhando a tempestade chegar pelo mar"></textarea>
             <small class="muted">{{ scene.length }}/{{ maxScene }}</small>
+            <details class="tips" data-scene-tips>
+              <summary>Como descrever para a imagem sair certa</summary>
+              <ul>
+                <li><strong>Uma frase concreta:</strong> quem, fazendo o quê, onde, com que luz. "Lia sobe a escada do
+                  farol segurando um lampião, de noite, chuva forte" funciona melhor que "Lia triste".</li>
+                <li><strong>Um momento só:</strong> a imagem é uma foto da cena, não a história inteira. Escolha o
+                  instante mais forte.</li>
+                <li><strong>Marque quem aparece</strong> (até 4) em vez de descrever o rosto: a ficha e o retrato de cada
+                  um mantêm a mesma cara.</li>
+                <li><strong>Terror e ação:</strong> violência e sangue podem aparecer quando só há adultos na cena.
+                  Descreva o que se vê ("um corte no braço, sangue escorrendo", "a criatura atrás da porta"), não
+                  órgãos ou mutilação detalhada, que o gerador recusa. Com criança ou adolescente na cena, o filtro é o
+                  mais rígido: mostre o perigo e o medo, não o ferimento.</li>
+                <li><strong>Nunca entra:</strong> nudez, cena sexual (mesmo insinuada), personagens de outras obras e
+                  pessoas reais. O pedido recusado não desconta da cota.</li>
+              </ul>
+            </details>
           </div>
         }
       }
