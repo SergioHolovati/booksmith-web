@@ -7,6 +7,8 @@ import { firstValueFrom } from 'rxjs';
 
 import { CastMember, Novela, NovelaApi, NovelaStyle } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
+import { compressImage } from '../../core/util/image';
+import { GALLERY_MAX_DIMENSION } from '../../shared/gallery/image-gallery';
 import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
 import { NovelaScriptComponent } from './novela-script';
 import { NovelaVideoKeyComponent } from './novela-video-key';
@@ -93,6 +95,32 @@ export function approvedCount(cast: CastMember[]): number {
                   <p class="small">Falta na ficha: {{ m.missing.join(', ') }}.
                     <a [routerLink]="['/books', bookId(), 'characters', m.characterId]">Completar a ficha</a></p>
                 }
+                <div class="example" data-cast-example>
+                  @if (m.exampleUrl) {
+                    <img class="example-img" [src]="m.exampleUrl" [alt]="'Imagem de exemplo de ' + m.name" loading="lazy"
+                      data-cast-example-img />
+                  }
+                  <div class="example-text">
+                    <p class="small"><strong>Imagem de exemplo</strong> <span class="muted">(opcional)</span></p>
+                    <p class="small muted">
+                      @if (m.exampleUrl) { A próxima folha sai seguindo esta imagem, no estilo da novela. }
+                      @else { Tem uma imagem que mostra como você imagina {{ m.name }}? Ela vai junto na hora de gerar a
+                        folha e o resultado fica bem mais parecido. Não gasta ilustração. }
+                    </p>
+                    <div class="actions">
+                      <label class="file-btn" [class.disabled]="busy() !== null">
+                        <input type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden"
+                          [disabled]="busy() !== null" (change)="pickExample(m, $event)" data-cast-example-input />
+                        <i class="pi pi-image" aria-hidden="true"></i>
+                        {{ m.exampleUrl ? 'Trocar imagem' : 'Enviar imagem de exemplo' }}
+                      </label>
+                      @if (m.exampleUrl) {
+                        <p-button label="Tirar" size="small" severity="secondary" [text]="true"
+                          [disabled]="busy() !== null" (onClick)="removeExample(m)" data-cast-example-remove />
+                      }
+                    </div>
+                  </div>
+                </div>
                 @if (m.sheetUrl) {
                   <img class="sheet" [src]="m.sheetUrl" [alt]="'Folha de referência de ' + m.name" loading="lazy"
                     data-cast-sheet />
@@ -110,6 +138,9 @@ export function approvedCount(cast: CastMember[]): number {
                 </div>
                 @if (busy() === m.characterId) {
                   <p class="small muted" aria-live="polite">Desenhando… leva uns 20 segundos.</p>
+                }
+                @if (busy() === 'ex-' + m.characterId) {
+                  <p class="small muted" aria-live="polite" data-cast-example-busy>Enviando a imagem…</p>
                 }
               </li>
             }
@@ -149,7 +180,15 @@ export function approvedCount(cast: CastMember[]): number {
     .tag { font-size: .72rem; padding: .1rem .5rem; border: 1px solid var(--bs-border); border-radius: 999px; }
     .tag.ok { border-color: var(--bs-success, #3fb37f); color: var(--bs-success, #3fb37f); }
     .sheet { width: 100%; height: auto; border-radius: 10px; background: #fff; }
-    .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .example { display: flex; gap: .7rem; align-items: flex-start; padding: .6rem; border: 1px dashed var(--bs-border);
+      border-radius: 10px; }
+    .example-img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; }
+    .example-text { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+    .file-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--bs-touch); padding: .3rem .8rem;
+      border: 1px solid var(--bs-border); border-radius: 8px; font-size: .85rem; cursor: pointer; }
+    .file-btn:focus-within { outline: 2px solid var(--bs-ember); outline-offset: 2px; }
+    .file-btn.disabled { opacity: .5; cursor: default; }
     .center { display: flex; justify-content: center; }
   `,
 })
@@ -216,6 +255,25 @@ export class NovelaPageComponent {
         this.novela.set({ ...n, cast: n.cast.map((m) => (m.characterId === updated.characterId ? updated : m)) });
       }
     });
+  }
+
+  /** Reduz a imagem no aparelho e manda: ela vai para a galeria do universo e vira o exemplo do personagem. */
+  async pickExample(member: CastMember, event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    await this.run('ex-' + member.characterId, async () => {
+      const dataUrl = await compressImage(file, GALLERY_MAX_DIMENSION, 0.85, 'portable');
+      this.novela.set(await firstValueFrom(this.api.setExample(this.bookId(), member.characterId, dataUrl)));
+    });
+  }
+
+  async removeExample(member: CastMember): Promise<void> {
+    await this.run('ex-' + member.characterId, async () =>
+      this.novela.set(await firstValueFrom(this.api.removeExample(this.bookId(), member.characterId))));
   }
 
   async approve(member: CastMember, approved: boolean): Promise<void> {

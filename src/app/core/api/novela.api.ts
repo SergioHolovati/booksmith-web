@@ -16,6 +16,9 @@ export interface CastMember {
   sheetUrl: string | null;
   /** O autor aprovou a folha: é ela que o vídeo vai usar. */
   approved: boolean;
+  /** A imagem de exemplo do autor: vai como referência nas próximas folhas. */
+  exampleImageId: string | null;
+  exampleUrl: string | null;
 }
 
 export interface Novela {
@@ -251,6 +254,15 @@ export class NovelaApi {
   /** {@code change}: ao refazer, o que mudar no movimento. */
   video(bookId: string, sceneId: string, change: string | null = null): Observable<NovelaScene> {
     return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change });
+  }
+
+  /** {@code dataUrl}: a imagem já reduzida no aparelho (vai para a galeria do universo). */
+  setExample(bookId: string, characterId: string, dataUrl: string): Observable<Novela> {
+    return this.http.put<Novela>(`${this.base(bookId)}/cast/${characterId}/example`, { dataUrl });
+  }
+
+  removeExample(bookId: string, characterId: string): Observable<Novela> {
+    return this.http.delete<Novela>(`${this.base(bookId)}/cast/${characterId}/example`);
   }
 
   approve(bookId: string, characterId: string, approved: boolean): Observable<Novela> {
