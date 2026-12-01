@@ -54,6 +54,21 @@ export function momentsByChapter(moments: NovelaMoment[]): { title: string; mome
   return groups.map(({ title, moments: list }) => ({ title, moments: list }));
 }
 
+/** Aberto por padrão: os episódios; fechado: as cenas (a lista fica curta e limpa). */
+export function isOpen(state: Record<string, boolean>, id: string, kind: 'episode' | 'scene'): boolean {
+  return state[id] ?? kind === 'episode';
+}
+
+/** Resumo de uma linha da cena fechada. */
+export function sceneStatus(scene: NovelaScene): string {
+  if (scene.videoState === 'ready') return 'vídeo pronto';
+  if (scene.videoState === 'queued') return 'fazendo o vídeo';
+  if (scene.videoState === 'failed' || scene.videoState === 'moderated') return 'vídeo com problema';
+  if (scene.frameApproved) return 'quadro aprovado';
+  if (scene.frameUrl) return 'quadro feito';
+  return '';
+}
+
 /** Segundos de um filme com essas cenas. */
 export function filmSeconds(picked: string[], sceneSeconds: number): number {
   return picked.length * sceneSeconds;
@@ -136,14 +151,37 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
     }
 
     @if (script(); as s) {
-      @for (ep of s.episodes; track ep.id) {
+      @if (s.episodes.length) {
+        <div class="fold-all">
+          <p-button label="Abrir tudo" icon="pi pi-angle-double-down" size="small" severity="secondary" [text]="true"
+            (onClick)="setAll(true)" data-open-all />
+          <p-button label="Fechar tudo" icon="pi pi-angle-double-up" size="small" severity="secondary" [text]="true"
+            (onClick)="setAll(false)" data-close-all />
+        </div>
+      }
+      @for (ep of s.episodes; track ep.id; let ei = $index, elast = $last) {
         <section class="glass-card episode" [attr.data-episode]="ep.number">
           <div class="ep-head">
-            <h3>Episódio {{ ep.number }}: {{ ep.title }}</h3>
-            @if (mode() === 'videos' && playlistOf(ep).length) {
-              <p-button label="Assistir" icon="pi pi-play" size="small" (onClick)="play(ep)" data-episode-play />
-            }
+            <button type="button" class="fold" [attr.aria-expanded]="opened(ep.id, 'episode')"
+              [attr.aria-controls]="'ep-' + ep.id" (click)="toggle(ep.id, 'episode')" data-episode-toggle>
+              <i class="pi" [class.pi-chevron-down]="opened(ep.id, 'episode')" [class.pi-chevron-right]="!opened(ep.id, 'episode')"></i>
+              <h3>Episódio {{ ep.number }}: {{ ep.title }}</h3>
+              <span class="small muted count">{{ ep.scenes.length }} {{ ep.scenes.length === 1 ? 'cena' : 'cenas' }}</span>
+            </button>
+            <div class="tools">
+              <p-button icon="pi pi-arrow-up" size="small" severity="secondary" [text]="true" [disabled]="ei === 0 || busy() !== null"
+                [ariaLabel]="'Subir o episódio ' + ep.number" (onClick)="moveEpisode(ep, ei)" data-episode-up />
+              <p-button icon="pi pi-arrow-down" size="small" severity="secondary" [text]="true" [disabled]="elast || busy() !== null"
+                [ariaLabel]="'Descer o episódio ' + ep.number" (onClick)="moveEpisode(ep, ei + 2)" data-episode-down />
+              <p-button icon="pi pi-trash" size="small" severity="danger" [text]="true" [disabled]="busy() !== null"
+                [ariaLabel]="'Apagar o episódio ' + ep.number" (onClick)="askDeleteEpisode(ep)" data-episode-delete />
+            </div>
           </div>
+          @if (opened(ep.id, 'episode')) {
+          <div class="ep-body" [id]="'ep-' + ep.id">
+          @if (mode() === 'videos' && playlistOf(ep).length) {
+            <p-button label="Assistir o episódio" icon="pi pi-play" size="small" (onClick)="play(ep)" data-episode-play />
+          }
           @if (ep.chapterTitle) { <p class="small chapter-tag" data-episode-chapter>Do capítulo: {{ ep.chapterTitle }}</p> }
           @if (ep.synopsis) { <p class="small muted">{{ ep.synopsis }}</p> }
 
@@ -156,9 +194,29 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
           }
 
           <ol class="scenes">
-            @for (sc of ep.scenes; track sc.id) {
+            @for (sc of ep.scenes; track sc.id; let si = $index, slast = $last) {
               <li class="scene" [attr.data-scene]="sc.position">
-                <span class="scene-n">Cena {{ sc.position }}</span>
+                <div class="scene-head">
+                  <button type="button" class="fold" [attr.aria-expanded]="opened(sc.id, 'scene')"
+                    [attr.aria-controls]="'sc-' + sc.id" (click)="toggle(sc.id, 'scene')" data-scene-toggle>
+                    <i class="pi" [class.pi-chevron-down]="opened(sc.id, 'scene')" [class.pi-chevron-right]="!opened(sc.id, 'scene')"></i>
+                    <span class="scene-n">Cena {{ sc.position }}</span>
+                    @if (!opened(sc.id, 'scene')) {
+                      <span class="small peek">{{ sc.description }}</span>
+                    }
+                    @if (statusOf(sc); as st) { <span class="badge" data-scene-status>{{ st }}</span> }
+                  </button>
+                  <div class="tools">
+                    <p-button icon="pi pi-arrow-up" size="small" severity="secondary" [text]="true" [disabled]="si === 0 || busy() !== null"
+                      [ariaLabel]="'Subir a cena ' + sc.position" (onClick)="moveScene(sc, si)" data-scene-up />
+                    <p-button icon="pi pi-arrow-down" size="small" severity="secondary" [text]="true" [disabled]="slast || busy() !== null"
+                      [ariaLabel]="'Descer a cena ' + sc.position" (onClick)="moveScene(sc, si + 2)" data-scene-down />
+                    <p-button icon="pi pi-trash" size="small" severity="danger" [text]="true" [disabled]="busy() !== null"
+                      [ariaLabel]="'Apagar a cena ' + sc.position" (onClick)="askDeleteScene(sc)" data-scene-delete />
+                  </div>
+                </div>
+                @if (opened(sc.id, 'scene')) {
+                <div class="scene-body" [id]="'sc-' + sc.id">
                 @if (mode() === 'script') {
                   <label class="visually-hidden" [for]="'d-' + sc.id">O que a câmera mostra</label>
                   <textarea [id]="'d-' + sc.id" class="bs-input" rows="3" maxlength="400" [ngModel]="draftOf(sc).description"
@@ -194,7 +252,18 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                   <p class="small">{{ sc.description }}</p>
                   @if (sc.narration) { <p class="small muted">“{{ sc.narration }}”</p> }
                   @if (sc.videoState === 'ready' && sc.videoUrl) {
-                    <video class="clip" [src]="sc.videoUrl" controls playsinline preload="metadata" data-scene-video></video>
+                    <div class="compare" data-scene-compare>
+                      @if (sc.frameUrl) {
+                        <figure>
+                          <figcaption class="small muted">Quadro</figcaption>
+                          <img class="frame" [src]="sc.frameUrl" [alt]="'Quadro da cena ' + sc.position" loading="lazy" data-scene-frame />
+                        </figure>
+                      }
+                      <figure>
+                        <figcaption class="small muted">Vídeo</figcaption>
+                        <video class="clip" [src]="sc.videoUrl" controls playsinline preload="metadata" data-scene-video></video>
+                      </figure>
+                    </div>
                     <label class="pick" [class.on]="picked().includes(sc.id)">
                       <input type="checkbox" [checked]="picked().includes(sc.id)" (change)="pick(sc)"
                         [disabled]="!picked().includes(sc.id) && picked().length >= maxFilm" data-scene-pick />
@@ -231,9 +300,13 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                     }
                   </div>
                 }
+                </div>
+                }
               </li>
             }
           </ol>
+          </div>
+          }
         </section>
       } @empty {
         @if (mode() === 'videos') {
@@ -326,7 +399,7 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
     .ep-head h3 { font-size: 1rem; margin: 0; }
     .episode p { margin: 0; }
     .scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
-    .scene { display: flex; flex-direction: column; gap: .4rem; padding: .6rem; border: 1px solid var(--bs-border);
+    .scene { display: flex; flex-direction: column; gap: .4rem; padding: .3rem .6rem; border: 1px solid var(--bs-border);
       border-radius: 10px; overflow-wrap: anywhere; }
     .scene-n { font-size: .78rem; color: var(--bs-text-soft); }
     .scene textarea, .scene input { width: 100%; font: inherit; }
@@ -358,6 +431,24 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
     .badge { margin-left: .4rem; font-size: .72rem; padding: .05rem .45rem; border-radius: 999px;
       border: 1px solid var(--bs-border); color: var(--bs-text-soft); }
     .ref { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+    .fold-all { display: flex; justify-content: flex-end; gap: .25rem; margin-bottom: .4rem; }
+    .ep-head, .scene-head { display: flex; align-items: center; gap: .25rem; flex-wrap: nowrap; }
+    .fold { flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: .5rem;
+      padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .fold h3 { min-width: 0; }
+    .fold .pi { flex: none; font-size: .85rem; color: var(--bs-text-soft); }
+    .count { flex: none; }
+    .peek { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: var(--bs-text-soft); }
+    .scene-head .badge { flex: none; margin-left: 0; }
+    .tools { display: flex; flex: none; }
+    .ep-body, .scene-body { display: flex; flex-direction: column; gap: .5rem; }
+    .compare { display: grid; grid-template-columns: 1fr; gap: .6rem; }
+    .compare figure { margin: 0; display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+    .compare .frame, .compare .clip { max-width: 100%; }
+    @media (min-width: 600px) {
+      .compare { grid-template-columns: 1fr 1fr; max-width: 660px; }
+    }
     .change { width: 100%; font: inherit; margin: .3rem 0 .5rem; }
   `,
 })
@@ -398,6 +489,9 @@ export class NovelaScriptComponent {
   ];
   /** A escolha de referência de cada cena antes de gerar (sem escolha, vale a guardada). */
   readonly referenceChoice = signal<Record<string, FrameReference>>({});
+  /** O que está aberto ou fechado (lembrado neste aparelho). */
+  readonly folds = signal<Record<string, boolean>>({});
+  readonly statusOf = sceneStatus;
   readonly redoing = signal<NovelaScene | null>(null);
   readonly redoingVideo = signal<NovelaScene | null>(null);
   episodes = 3;
@@ -407,6 +501,7 @@ export class NovelaScriptComponent {
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    queueMicrotask(() => this.folds.set(this.readFolds()));
     queueMicrotask(() => void this.load());
     queueMicrotask(() => void this.loadChapters());
     inject(DestroyRef).onDestroy(() => this.stopPolling());
@@ -429,6 +524,83 @@ export class NovelaScriptComponent {
     } catch {
       this.chapters.set([]); // sem a lista, fica só o livro inteiro
     }
+  }
+
+  opened(id: string, kind: 'episode' | 'scene'): boolean {
+    return isOpen(this.folds(), id, kind);
+  }
+
+  toggle(id: string, kind: 'episode' | 'scene'): void {
+    this.saveFolds({ ...this.folds(), [id]: !this.opened(id, kind) });
+  }
+
+  setAll(open: boolean): void {
+    const next: Record<string, boolean> = {};
+    for (const ep of this.script()?.episodes ?? []) {
+      next[ep.id] = open;
+      for (const sc of ep.scenes) next[sc.id] = open;
+    }
+    this.saveFolds(next);
+  }
+
+  private foldsKey(): string {
+    return 'novela-folds:' + this.bookId();
+  }
+
+  private readFolds(): Record<string, boolean> {
+    try {
+      return JSON.parse(localStorage.getItem(this.foldsKey()) ?? '{}') as Record<string, boolean>;
+    } catch {
+      return {};
+    }
+  }
+
+  private saveFolds(folds: Record<string, boolean>): void {
+    this.folds.set(folds);
+    try {
+      localStorage.setItem(this.foldsKey(), JSON.stringify(folds));
+    } catch {
+      // sem armazenamento, vale só nesta visita
+    }
+  }
+
+  async moveEpisode(episode: NovelaEpisode, position: number): Promise<void> {
+    await this.run('move:' + episode.id, async () =>
+      this.script.set(await firstValueFrom(this.api.moveEpisode(this.bookId(), episode.id, position))));
+  }
+
+  async moveScene(scene: NovelaScene, position: number): Promise<void> {
+    await this.run('move:' + scene.id, async () =>
+      this.script.set(await firstValueFrom(this.api.moveScene(this.bookId(), scene.id, position))));
+  }
+
+  askDeleteEpisode(episode: NovelaEpisode): void {
+    const videos = episode.scenes.filter((s) => s.videoUrl).length;
+    this.confirm.confirm({
+      header: `Apagar o episódio ${episode.number}?`,
+      message: `As ${episode.scenes.length} cenas dele saem do roteiro` + (videos ? ` e os ${videos} vídeos são apagados` : '')
+        + '. Os quadros ficam na galeria e os filmes já montados continuam.',
+      acceptLabel: 'Apagar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => void this.run('delete:' + episode.id, async () =>
+        this.script.set(await firstValueFrom(this.api.deleteEpisode(this.bookId(), episode.id)))),
+    });
+  }
+
+  askDeleteScene(scene: NovelaScene): void {
+    this.confirm.confirm({
+      header: `Apagar a cena ${scene.position}?`,
+      message: 'A cena sai do episódio' + (scene.videoUrl ? ' e o vídeo dela é apagado' : '')
+        + '. O quadro fica na galeria e os filmes já montados continuam.',
+      acceptLabel: 'Apagar',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => void this.run('delete:' + scene.id, async () =>
+        this.script.set(await firstValueFrom(this.api.deleteScene(this.bookId(), scene.id)))),
+    });
   }
 
   sourceName(): string {
