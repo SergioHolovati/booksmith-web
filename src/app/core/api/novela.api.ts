@@ -48,6 +48,13 @@ export interface NovelaScene {
   voice: string | null;
 }
 
+/** De onde sai o crédito do vídeo; {@code hint}: os 4 últimos caracteres da chave; {@code balance} em US$. */
+export interface VideoKeyStatus {
+  source: 'own' | 'house' | 'missing';
+  hint: string | null;
+  balance: number | null;
+}
+
 /** O que o autor edita numa cena. */
 export type SceneDraft = Pick<NovelaScene, 'description' | 'narration' | 'characterIds' | 'speakerId' | 'voice'>;
 
@@ -101,6 +108,10 @@ export interface NovelaScript {
   /** O servidor tem o gerador de vídeo ligado. */
   videoEnabled: boolean;
   sceneSeconds: number;
+  /** Sem crédito no fornecedor de vídeo: os botões de vídeo ficam desligados até recarregar. */
+  videoPaused: boolean;
+  /** De onde sai o crédito do vídeo: a chave do autor, o do Booksmith, ou falta a chave. */
+  videoCredit: 'own' | 'house' | 'missing';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -112,6 +123,18 @@ export class NovelaApi {
   }
 
   /** Se a conta vê a novela (fica fechada enquanto o vídeo é testado). */
+  videoKey(): Observable<VideoKeyStatus> {
+    return this.http.get<VideoKeyStatus>(`${environment.apiBaseUrl}/novela/video-key`);
+  }
+
+  saveVideoKey(key: string): Observable<VideoKeyStatus> {
+    return this.http.put<VideoKeyStatus>(`${environment.apiBaseUrl}/novela/video-key`, { key });
+  }
+
+  removeVideoKey(): Observable<VideoKeyStatus> {
+    return this.http.delete<VideoKeyStatus>(`${environment.apiBaseUrl}/novela/video-key`);
+  }
+
   access(): Observable<{ enabled: boolean }> {
     return this.http.get<{ enabled: boolean }>(`${environment.apiBaseUrl}/novela/access`);
   }

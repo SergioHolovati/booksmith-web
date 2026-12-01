@@ -22,7 +22,7 @@ describe('episódio da novela', () => {
     scenes: [scene(1, 'ready', '/v/1.mp4'), scene(2, 'queued'), scene(3, 'ready', '/v/3.mp4'), scene(4, null)],
   };
   const script = (episodes: NovelaEpisode[], films: NovelaFilm[] = []): NovelaScript =>
-    ({ episodes, films, moments: [], videoEnabled: true, sceneSeconds: 5 });
+    ({ episodes, films, moments: [], videoEnabled: true, sceneSeconds: 5, videoPaused: false, videoCredit: 'house' });
 
   it('toca só as cenas com vídeo pronto, na ordem', () => {
     expect(playlist(episode).map((s) => s.position)).toEqual([1, 3]);
@@ -79,5 +79,14 @@ describe('cards que abrem e fecham', () => {
     expect(sceneStatus(scene(1, 'queued'))).toBe('fazendo o vídeo');
     expect(sceneStatus({ ...scene(1, null), frameUrl: 'q.png', frameApproved: true })).toBe('quadro aprovado');
     expect(sceneStatus(scene(1, null))).toBe('');
+  });
+});
+
+describe('crédito de vídeo', () => {
+  it('mostra o saldo como no painel da fal.ai', async () => {
+    const { money } = await import('./novela-video-key');
+    expect(money(8.56)).toBe('US$ 8,56');
+    expect(money(-2)).toBe('US$ -2,00');
+    expect(money(null)).toBe('');
   });
 });

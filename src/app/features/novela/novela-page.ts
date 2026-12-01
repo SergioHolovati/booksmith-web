@@ -9,6 +9,7 @@ import { CastMember, Novela, NovelaApi, NovelaStyle } from '../../core/api/novel
 import { problemMessage } from '../../core/api/problem';
 import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
 import { NovelaScriptComponent } from './novela-script';
+import { NovelaVideoKeyComponent } from './novela-video-key';
 
 export const NOVELA_STYLES: { value: NovelaStyle; label: string; hint: string }[] = [
   { value: 'anime', label: 'Anime', hint: 'Traço japonês, olhos expressivos' },
@@ -30,7 +31,7 @@ export function approvedCount(cast: CastMember[]): number {
  */
 @Component({
   selector: 'app-novela-page',
-  imports: [RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, NovelaScriptComponent, ChangeDialogComponent],
+  imports: [RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, NovelaScriptComponent, NovelaVideoKeyComponent, ChangeDialogComponent],
   template: `
     <div class="page narrow">
       <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> Livro</a>
@@ -53,7 +54,10 @@ export function approvedCount(cast: CastMember[]): number {
 
       @if (novela(); as n) {
         @if (step() !== 'cast') {
-          <app-novela-script [bookId]="bookId()" [mode]="step() === 'script' ? 'script' : 'videos'" [cast]="n.cast" />
+          @if (step() === 'videos') { <app-novela-video-key (changed)="keyVersion.update((v) => v + 1)" /> }
+          @for (v of [keyVersion()]; track v) {
+            <app-novela-script [bookId]="bookId()" [mode]="step() === 'script' ? 'script' : 'videos'" [cast]="n.cast" />
+          }
         } @else {
         <section class="block" aria-labelledby="style-title">
           <h2 id="style-title">Estilo</h2>
@@ -166,6 +170,8 @@ export class NovelaPageComponent {
     { key: 'videos', label: 'Vídeos' },
   ] as const;
   readonly step = signal<'cast' | 'script' | 'videos'>('cast');
+  /** Muda quando a chave da fal.ai muda: o roteiro recarrega (os botões de vídeo dependem dela). */
+  readonly keyVersion = signal(0);
   readonly approvedOf = (n: Novela): number => approvedCount(n.cast);
   readonly ready = computed(() => !!this.novela()?.style);
 

@@ -151,6 +151,13 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
     }
 
     @if (script(); as s) {
+      @if (mode() === 'videos' && s.videoEnabled && s.videoCredit === 'missing') {
+        <p class="small muted" data-video-key-needed>Para gerar os vídeos, cadastre a sua chave da fal.ai em “Crédito de
+          vídeo”, acima. Os quadros funcionam sem ela.</p>
+      } @else if (mode() === 'videos' && s.videoEnabled && s.videoPaused) {
+        <p-message severity="warn" styleClass="block-message" data-video-paused
+          [text]="s.videoCredit === 'own' ? 'Sua conta na fal.ai está sem crédito. Recarregue lá e volte: os botões de vídeo voltam sozinhos em até 2 minutos.' : 'A geração de vídeo está pausada: acabou o crédito do fornecedor de vídeo. Os quadros, os vídeos já feitos e os filmes continuam funcionando.'" />
+      }
       @if (s.episodes.length) {
         <div class="fold-all">
           <p-button label="Abrir tudo" icon="pi pi-angle-double-down" size="small" severity="secondary" [text]="true"
@@ -296,7 +303,7 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                     @if (sc.frameApproved && s.videoEnabled) {
                       <p-button [label]="sc.videoState === 'ready' ? 'Refazer vídeo' : 'Gerar vídeo (' + s.sceneSeconds + ' s)'"
                         icon="pi pi-video" size="small" [loading]="busy() === sc.id + ':video'"
-                        [disabled]="busy() !== null || sc.videoState === 'queued'" (onClick)="askVideo(sc)" data-scene-video-generate />
+                        [disabled]="busy() !== null || sc.videoState === 'queued' || s.videoPaused || s.videoCredit === 'missing'" (onClick)="askVideo(sc)" data-scene-video-generate />
                     }
                   </div>
                 }
