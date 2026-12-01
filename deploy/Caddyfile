@@ -1,5 +1,6 @@
 # Caddy em produção: HTTPS automático (Let's Encrypt) para {$SITE_ADDRESS}, o app Angular como arquivos estáticos,
-# a API por proxy em /api, o login do Google em /oauth2 e /login/oauth2, e as imagens do MinIO em /media.
+# a API por proxy em /api, o login do Google em /oauth2 e /login/oauth2, e os arquivos dos autores em /media
+# (pela API, que confere quem pode ver; o MinIO não é acessível de fora).
 # Tudo no mesmo domínio: sem CORS, e o cookie HttpOnly da sessão fica em /api/v1/auth.
 # (O Let's Encrypt não exige e-mail de contato; o Caddy renova o certificado sozinho.)
 
@@ -58,21 +59,22 @@ www.{$SITE_ADDRESS} {
 		file_server
 	}
 
-	# /media/: primeiro os arquivos do próprio app que o build do Angular põe ali (as fontes dos ícones); o resto
-	# vai para o bucket público do MinIO (as imagens dos autores; só leitura, o upload passa pela API)
+	# /media/: primeiro os arquivos do próprio app que o build do Angular põe ali (as fontes dos ícones); o resto são
+	# os arquivos dos autores, que passam pela API: o bucket é fechado e ela confere, pelo cookie de mídia, se quem
+	# pede é o dono (ou se o arquivo está numa obra publicada na Estante). O cache quem diz é a API ("private").
 	handle /media/* {
-		header Cache-Control "public, max-age=31536000, immutable"
 		route {
 			@appfile file {
 				root /srv
 			}
+			header @appfile Cache-Control "public, max-age=31536000, immutable"
 			file_server @appfile {
 				root /srv
 			}
 			uri strip_prefix /media
-			rewrite * /{$MEDIA_BUCKET}{uri}
-			reverse_proxy minio:9000 {
-				header_up Host minio:9000
+			rewrite * /api/v1/media{uri}
+			reverse_proxy api:8080 {
+				header_up X-Forwarded-For {client_ip}
 			}
 		}
 	}
@@ -161,20 +163,21 @@ www.{$SITE_ADDRESS} {
 		respond 404
 	}
 
-	# /media/: as fontes dos ícones do próprio backoffice e as miniaturas da moderação (bucket do MinIO)
+	# /media/: as fontes dos ícones do próprio backoffice; o resto (miniaturas da moderação) passa pela API, que
+	# confere o cookie de mídia da equipe
 	handle /media/* {
-		header Cache-Control "public, max-age=31536000, immutable"
 		route {
 			@adminfile file {
 				root /srv-admin
 			}
+			header @adminfile Cache-Control "public, max-age=31536000, immutable"
 			file_server @adminfile {
 				root /srv-admin
 			}
 			uri strip_prefix /media
-			rewrite * /{$MEDIA_BUCKET}{uri}
-			reverse_proxy minio:9000 {
-				header_up Host minio:9000
+			rewrite * /api/v1/media{uri}
+			reverse_proxy api:8080 {
+				header_up X-Forwarded-For {client_ip}
 			}
 		}
 	}
