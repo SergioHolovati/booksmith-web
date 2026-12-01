@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
+import { ShelfAccess, visibleItems } from '../../core/api/shelf-access';
 import { NAV_ITEMS } from '../nav-items';
 
 @Component({
@@ -8,7 +9,7 @@ import { NAV_ITEMS } from '../nav-items';
   imports: [RouterLink, RouterLinkActive],
   template: `
     <nav class="bottom-nav" aria-label="Navegação principal">
-      @for (item of items; track item.link) {
+      @for (item of items(); track item.link) {
         <a [routerLink]="item.link" routerLinkActive="active" class="nav-item">
           <i [class]="item.icon" aria-hidden="true"></i>
           <span>{{ item.label }}</span>
@@ -54,5 +55,6 @@ import { NAV_ITEMS } from '../nav-items';
   `,
 })
 export class BottomNavComponent {
-  readonly items = NAV_ITEMS;
+  private readonly shelf = inject(ShelfAccess);
+  readonly items = computed(() => visibleItems(NAV_ITEMS, this.shelf.open()));
 }

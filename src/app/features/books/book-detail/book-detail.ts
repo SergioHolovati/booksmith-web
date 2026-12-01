@@ -9,6 +9,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ContinuityApi } from '../../../core/api/continuity.api';
 import { ShelfApi } from '../../../core/api/shelf.api';
+import { ShelfAccess } from '../../../core/api/shelf-access';
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
 import { NovelaApi } from '../../../core/api/novela.api';
 import { UniverseApi } from '../../../core/api/universe.api';
@@ -74,6 +75,9 @@ export class BookDetailComponent {
   private readonly universe = inject(UniverseApi);
   private readonly continuity = inject(ContinuityApi);
   private readonly shelf = inject(ShelfApi);
+  /** A Estante fechada ao público some da tela do livro para quem não está liberado. */
+  private readonly shelfAccess = inject(ShelfAccess);
+  readonly shelfOpen = this.shelfAccess.open;
 
   readonly bookId = input.required<string>();
 
@@ -163,7 +167,7 @@ export class BookDetailComponent {
         (overview) => this.continuityOverview.set(overview),
         () => this.continuityOverview.set(null),
       );
-      if (!this.pictureBook()) {
+      if (!this.pictureBook() && (await this.shelfAccess.refresh())) {
         firstValueFrom(this.shelf.unseenComments(book.id)).then(
           (unseen) => this.newComments.set(unseen.count),
           () => this.newComments.set(0),

@@ -63,7 +63,7 @@
           @if (book.chapters.length > 0) {
             <p-button label="Baixar" icon="pi pi-download" severity="secondary" [outlined]="true"
               [routerLink]="['/books', book.id, 'export']" />
-            @if (!pictureBook()) {
+            @if (!pictureBook() && shelfOpen()) {
               <p-button label="Na Estante" icon="pi pi-users" severity="secondary" [outlined]="true"
                 [badge]="newComments() ? '' + newComments() : undefined" badgeSeverity="danger"
                 [ariaLabel]="newComments() ? 'Na Estante, ' + newComments() + ' comentários novos' : 'Na Estante'"

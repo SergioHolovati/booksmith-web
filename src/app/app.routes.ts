@@ -8,6 +8,7 @@ import {
   pendingProfileGuard,
   pendingTermsGuard,
 } from './core/auth/auth.guards';
+import { shelfGuard } from './core/api/shelf-access';
 import { unsavedChangesGuard } from './core/util/unsaved-changes.guard';
 
 export const routes: Routes = [
@@ -53,26 +54,30 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/auth/complete-profile/complete-profile').then((c) => c.CompleteProfileComponent),
   },
-  // Estante: ler é público (com ou sem conta); a biblioteca precisa de login
+  // Estante: ler é público (com ou sem conta); a biblioteca precisa de login. Fechada ao público, só as contas liberadas
   {
     path: 'estante',
+    canActivate: [shelfGuard],
     loadComponent: () => import('./features/shelf/shelf-home').then((c) => c.ShelfHomeComponent),
   },
   {
     path: 'estante/biblioteca',
-    canActivate: [authGuard],
+    canActivate: [authGuard, shelfGuard],
     loadComponent: () => import('./features/shelf/library-page').then((c) => c.LibraryPageComponent),
   },
   {
     path: 'estante/obra/:slug',
+    canActivate: [shelfGuard],
     loadComponent: () => import('./features/shelf/work-page').then((c) => c.WorkPageComponent),
   },
   {
     path: 'estante/obra/:slug/:number',
+    canActivate: [shelfGuard],
     loadComponent: () => import('./features/shelf/reader-page').then((c) => c.ReaderPageComponent),
   },
   {
     path: 'estante/autor/:authorId',
+    canActivate: [shelfGuard],
     loadComponent: () => import('./features/shelf/author-page').then((c) => c.AuthorPageComponent),
   },
   {
@@ -206,6 +211,7 @@ export const routes: Routes = [
       },
       {
         path: 'books/:bookId/estante',
+        canActivate: [shelfGuard],
         loadComponent: () => import('./features/shelf/publication').then((c) => c.PublicationComponent),
       },
       {

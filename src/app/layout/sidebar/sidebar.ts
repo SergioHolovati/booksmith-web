@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
+import { ShelfAccess, visibleItems } from '../../core/api/shelf-access';
 import { NAV_ITEMS } from '../nav-items';
 
 @Component({
@@ -10,5 +11,6 @@ import { NAV_ITEMS } from '../nav-items';
   styleUrl: './sidebar.scss',
 })
 export class SidebarComponent {
-  readonly items = NAV_ITEMS;
+  private readonly shelf = inject(ShelfAccess);
+  readonly items = computed(() => visibleItems(NAV_ITEMS, this.shelf.open()));
 }
