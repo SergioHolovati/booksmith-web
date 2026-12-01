@@ -149,6 +149,23 @@ export class NovelaApi {
     return this.http.delete<void>(`${this.base(bookId)}/films/${filmId}`);
   }
 
+  deleteEpisode(bookId: string, episodeId: string): Observable<NovelaScript> {
+    return this.http.delete<NovelaScript>(`${this.base(bookId)}/episodes/${episodeId}`);
+  }
+
+  /** position: 1 = o primeiro. */
+  moveEpisode(bookId: string, episodeId: string, position: number): Observable<NovelaScript> {
+    return this.http.put<NovelaScript>(`${this.base(bookId)}/episodes/${episodeId}/position`, { position });
+  }
+
+  deleteScene(bookId: string, sceneId: string): Observable<NovelaScript> {
+    return this.http.delete<NovelaScript>(`${this.base(bookId)}/scenes/${sceneId}`);
+  }
+
+  moveScene(bookId: string, sceneId: string, position: number): Observable<NovelaScript> {
+    return this.http.put<NovelaScript>(`${this.base(bookId)}/scenes/${sceneId}/position`, { position });
+  }
+
   editScene(bookId: string, sceneId: string, scene: SceneDraft):
     Observable<NovelaScene> {
     return this.http.put<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}`, scene);

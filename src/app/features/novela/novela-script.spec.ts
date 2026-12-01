@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MAX_FILM_SCENES, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene, NovelaScript,
 } from '../../core/api/novela.api';
-import { anyRunning, filmSeconds, momentsByChapter, playlist, togglePick } from './novela-script';
+import { anyRunning, filmSeconds, isOpen, momentsByChapter, playlist, sceneStatus, togglePick } from './novela-script';
 
 function scene(position: number, videoState: NovelaScene['videoState'], videoUrl: string | null = null): NovelaScene {
   return {
@@ -63,5 +63,21 @@ describe('momentos do livro', () => {
     const groups = momentsByChapter([moment('a', 1), moment('b', 1), moment('c', 3)]);
     expect(groups.map((g) => g.title)).toEqual(['Capítulo 1: Título 1', 'Capítulo 3: Título 3']);
     expect(groups[0].moments.map((m) => m.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('cards que abrem e fecham', () => {
+  it('episódio começa aberto e cena começa fechada, até o autor mudar', () => {
+    expect(isOpen({}, 'e1', 'episode')).toBe(true);
+    expect(isOpen({}, 's1', 'scene')).toBe(false);
+    expect(isOpen({ e1: false, s1: true }, 'e1', 'episode')).toBe(false);
+    expect(isOpen({ e1: false, s1: true }, 's1', 'scene')).toBe(true);
+  });
+
+  it('a cena fechada mostra em que pé está', () => {
+    expect(sceneStatus(scene(1, 'ready', 'v.mp4'))).toBe('vídeo pronto');
+    expect(sceneStatus(scene(1, 'queued'))).toBe('fazendo o vídeo');
+    expect(sceneStatus({ ...scene(1, null), frameUrl: 'q.png', frameApproved: true })).toBe('quadro aprovado');
+    expect(sceneStatus(scene(1, null))).toBe('');
   });
 });
