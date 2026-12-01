@@ -46,7 +46,19 @@ export interface NovelaScene {
   speakerId: string | null;
   /** O tipo de voz (ex.: "voz de menina de 8 anos"). */
   voice: string | null;
+  /** As falas em ordem (Narrador:, Monstro:, Lia:); a narração é a legenda, as falas juntas. */
+  lines: SceneLine[];
 }
+
+/** Uma fala da cena: quem diz (null = o narrador), o texto e a voz. */
+export interface SceneLine {
+  speakerId: string | null;
+  text: string;
+  voice: string | null;
+}
+
+/** O máximo de falas numa cena. */
+export const MAX_LINES = 6;
 
 /** De onde sai o crédito do vídeo; {@code hint}: os 4 últimos caracteres da chave; {@code balance} em US$. */
 export interface VideoKeyStatus {
@@ -56,7 +68,11 @@ export interface VideoKeyStatus {
 }
 
 /** O que o autor edita numa cena. */
-export type SceneDraft = Pick<NovelaScene, 'description' | 'narration' | 'characterIds' | 'speakerId' | 'voice'>;
+export interface SceneDraft {
+  description: string;
+  characterIds: string[];
+  lines: SceneLine[];
+}
 
 export type FrameReference = 'sheets' | 'portraits';
 
@@ -202,6 +218,22 @@ export class NovelaApi {
   }
 
   /** A IA separa os momentos que rendem cena (do livro ou de um capítulo). Gasta 1 uso de IA. */
+  clearMoments(bookId: string): Observable<NovelaScript> {
+    return this.http.delete<NovelaScript>(`${this.base(bookId)}/moments`);
+  }
+
+  deleteScript(bookId: string): Observable<NovelaScript> {
+    return this.http.delete<NovelaScript>(`${this.base(bookId)}/script`);
+  }
+
+  addEpisode(bookId: string, title: string): Observable<NovelaScript> {
+    return this.http.post<NovelaScript>(`${this.base(bookId)}/episodes`, { title });
+  }
+
+  addScene(bookId: string, episodeId: string, scene: SceneDraft): Observable<NovelaScript> {
+    return this.http.post<NovelaScript>(`${this.base(bookId)}/episodes/${episodeId}/scenes`, scene);
+  }
+
   findMoments(bookId: string, chapterId: string | null): Observable<NovelaScript> {
     return this.http.post<NovelaScript>(`${this.base(bookId)}/moments`, { chapterId });
   }

@@ -9,7 +9,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ManuscriptApi } from '../../core/api/manuscript.api';
 import {
-  CastMember, FrameReference, MAX_FILM_SCENES, NovelaApi, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene,
+  CastMember, FrameReference, MAX_FILM_SCENES, MAX_LINES, SceneLine, NovelaApi, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene,
   NovelaScript, SceneDraft,
 } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
@@ -52,6 +52,37 @@ export function momentsByChapter(moments: NovelaMoment[]): { title: string; mome
     group.moments.push(m);
   }
   return groups.map(({ title, moments: list }) => ({ title, moments: list }));
+}
+
+/** As falas da cena para editar; a cena antiga (sem lista) vira uma fala, a narração. */
+export function linesOf(scene: NovelaScene): SceneLine[] {
+  if (scene.lines?.length) {
+    return scene.lines.map((l) => ({ ...l }));
+  }
+  return scene.narration ? [{ speakerId: scene.speakerId, text: scene.narration, voice: scene.voice }] : [];
+}
+
+/** Sobe (-1) ou desce (+1) a fala; nas pontas não mexe. */
+export function moveLine(lines: SceneLine[], index: number, dir: -1 | 1): SceneLine[] {
+  const to = index + dir;
+  if (to < 0 || to >= lines.length) {
+    return lines;
+  }
+  const next = [...lines];
+  [next[index], next[to]] = [next[to], next[index]];
+  return next;
+}
+
+/** Quem saiu da cena não fala mais: a fala dele volta para o narrador. */
+export function keepSpeakers(lines: SceneLine[], who: string[]): SceneLine[] {
+  return lines.map((l) => (l.speakerId && !who.includes(l.speakerId) ? { ...l, speakerId: null } : l));
+}
+
+/** Para comparar rascunho e cena salva sem ligar para espaços e falas vazias. */
+export function sameLines(a: SceneLine[], b: SceneLine[]): boolean {
+  const norm = (lines: SceneLine[]) => JSON.stringify(lines.filter((l) => l.text.trim())
+    .map((l) => [l.speakerId ?? null, l.text.trim(), (l.voice ?? '').trim()]));
+  return norm(a) === norm(b);
 }
 
 /** Aberto por padrão: os episódios; fechado: as cenas (a lista fica curta e limpa). */
@@ -111,10 +142,35 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
           <p class="small muted">Aprove a folha de pelo menos um personagem no Elenco antes do roteiro.</p>
         }
         @if (busy() === 'script') { <p class="small muted" aria-live="polite">Lendo o livro e escrevendo… leva até um minuto.</p> }
+        <div class="write-row">
+          <label class="visually-hidden" for="new-episode">Nome do episódio novo</label>
+          <input id="new-episode" class="bs-input source" maxlength="80" placeholder="Ou crie um episódio à mão: o nome"
+            [(ngModel)]="newEpisode" data-episode-new-title />
+          <p-button label="Criar episódio" icon="pi pi-plus" size="small" severity="secondary" [outlined]="true"
+            [disabled]="busy() !== null || !newEpisode.trim()" [loading]="busy() === 'episode'" (onClick)="addEpisode()"
+            data-episode-new />
+          @if (hasScript()) {
+            <p-button label="Excluir tudo" icon="pi pi-trash" size="small" severity="danger" [text]="true"
+              [disabled]="busy() !== null" (onClick)="askDeleteScript()" data-script-delete />
+          }
+        </div>
       </section>
 
       <section class="glass-card block moments" aria-labelledby="moments-title" data-moments>
-        <h2 id="moments-title">Escolher os momentos</h2>
+        <div class="ep-head">
+          <button type="button" class="fold" [attr.aria-expanded]="opened('moments', 'episode')" aria-controls="moments-body"
+            (click)="toggle('moments', 'episode')" data-moments-toggle>
+            <i class="pi" [class.pi-chevron-down]="opened('moments', 'episode')" [class.pi-chevron-right]="!opened('moments', 'episode')"></i>
+            <h2 id="moments-title">Escolher os momentos</h2>
+            @if (script()?.moments?.length) { <span class="small muted count">{{ script()?.moments?.length }} sugeridos</span> }
+          </button>
+          @if (script()?.moments?.length) {
+            <p-button label="Limpar" icon="pi pi-eraser" size="small" severity="secondary" [text]="true"
+              [disabled]="busy() !== null" (onClick)="askClearMoments()" data-moments-clear />
+          }
+        </div>
+        @if (opened('moments', 'episode')) {
+        <div class="ep-body" id="moments-body">
         <p class="small muted">Mais preciso: a IA separa os momentos do livro que rendem cena (de “{{ sourceName() }}”,
           a escolha acima) e você marca quais viram episódio, um por momento, escrito a partir do trecho dele.
           Separar e escrever gastam 1 uso de IA cada.</p>
@@ -146,6 +202,8 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
             icon="pi pi-sparkles" [loading]="busy() === 'script'" [disabled]="busy() !== null || approvedCast() === 0"
             (onClick)="writeFromMoments()" data-moments-write />
           <p class="small muted">Momento que já é episódio tem o episódio trocado pelo novo; os outros ficam.</p>
+        }
+        </div>
         }
       </section>
     }
@@ -228,21 +286,39 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                   <label class="visually-hidden" [for]="'d-' + sc.id">O que a câmera mostra</label>
                   <textarea [id]="'d-' + sc.id" class="bs-input" rows="3" maxlength="400" [ngModel]="draftOf(sc).description"
                     (ngModelChange)="setDraft(sc, 'description', $event)" data-scene-description></textarea>
-                  <label class="visually-hidden" [for]="'n-' + sc.id">Narração</label>
-                  <input [id]="'n-' + sc.id" class="bs-input" maxlength="160" placeholder="Fala ou narração (vira legenda)"
-                    [ngModel]="draftOf(sc).narration ?? ''" (ngModelChange)="setDraft(sc, 'narration', $event)" />
-                  <div class="speech">
-                    <label class="small" [for]="'s-' + sc.id">Quem fala</label>
-                    <select [id]="'s-' + sc.id" class="bs-input" [ngModel]="draftOf(sc).speakerId"
-                      (ngModelChange)="setDraft(sc, 'speakerId', $event)" data-scene-speaker>
-                      <option [ngValue]="null">Narrador (voz em off)</option>
-                      @for (m of cast(); track m.characterId) {
-                        @if (draftOf(sc).characterIds.includes(m.characterId)) { <option [ngValue]="m.characterId">{{ m.name }}</option> }
-                      }
-                    </select>
-                    <label class="small" [for]="'v-' + sc.id">Voz</label>
-                    <input [id]="'v-' + sc.id" class="bs-input" maxlength="80" placeholder="Ex.: voz de menina de 8 anos"
-                      [ngModel]="draftOf(sc).voice ?? ''" (ngModelChange)="setDraft(sc, 'voice', $event)" data-scene-voice />
+                  <div class="lines" role="group" [attr.aria-label]="'Falas da cena ' + sc.position">
+                    <span class="small muted">Falas, em ordem (viram a legenda e são ditas no vídeo)</span>
+                    @for (l of draftOf(sc).lines; track $index; let li = $index, llast = $last) {
+                      <div class="line" [attr.data-scene-line]="li">
+                        <label class="visually-hidden" [for]="'s-' + sc.id + '-' + li">Quem fala</label>
+                        <select [id]="'s-' + sc.id + '-' + li" class="bs-input who-says" [ngModel]="l.speakerId"
+                          (ngModelChange)="setLine(sc, li, 'speakerId', $event)" data-scene-speaker>
+                          <option [ngValue]="null">Narrador</option>
+                          @for (m of cast(); track m.characterId) {
+                            @if (draftOf(sc).characterIds.includes(m.characterId)) { <option [ngValue]="m.characterId">{{ m.name }}</option> }
+                          }
+                        </select>
+                        <div class="line-tools">
+                          <p-button icon="pi pi-arrow-up" size="small" severity="secondary" [text]="true" [disabled]="li === 0"
+                            [ariaLabel]="'Subir a fala ' + (li + 1)" (onClick)="shiftLine(sc, li, -1)" />
+                          <p-button icon="pi pi-arrow-down" size="small" severity="secondary" [text]="true" [disabled]="llast"
+                            [ariaLabel]="'Descer a fala ' + (li + 1)" (onClick)="shiftLine(sc, li, 1)" />
+                          <p-button icon="pi pi-times" size="small" severity="danger" [text]="true"
+                            [ariaLabel]="'Tirar a fala ' + (li + 1)" (onClick)="removeLine(sc, li)" data-scene-line-remove />
+                        </div>
+                        <label class="visually-hidden" [for]="'t-' + sc.id + '-' + li">Texto da fala</label>
+                        <input [id]="'t-' + sc.id + '-' + li" class="bs-input line-text" maxlength="160" placeholder="O que é dito"
+                          [ngModel]="l.text" (ngModelChange)="setLine(sc, li, 'text', $event)" data-scene-line-text />
+                        <label class="visually-hidden" [for]="'v-' + sc.id + '-' + li">Voz</label>
+                        <input [id]="'v-' + sc.id + '-' + li" class="bs-input line-text" maxlength="80"
+                          placeholder="Voz (ex.: voz doce de menina de 8 anos)" [ngModel]="l.voice ?? ''"
+                          (ngModelChange)="setLine(sc, li, 'voice', $event)" data-scene-voice />
+                      </div>
+                    }
+                    @if (draftOf(sc).lines.length < maxLines) {
+                      <p-button label="Fala" icon="pi pi-plus" size="small" severity="secondary" [text]="true"
+                        (onClick)="addLine(sc)" data-scene-line-add />
+                    }
                   </div>
                   <div class="who" role="group" aria-label="Quem aparece">
                     @for (m of cast(); track m.characterId) {
@@ -257,7 +333,9 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                   }
                 } @else {
                   <p class="small">{{ sc.description }}</p>
-                  @if (sc.narration) { <p class="small muted">“{{ sc.narration }}”</p> }
+                  @for (l of linesOf(sc); track $index) {
+                    <p class="small muted"><strong>{{ speakerName(l.speakerId) }}:</strong> “{{ l.text }}”</p>
+                  }
                   @if (sc.videoState === 'ready' && sc.videoUrl) {
                     <div class="compare" data-scene-compare>
                       @if (sc.frameUrl) {
@@ -312,6 +390,17 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
               </li>
             }
           </ol>
+          @if (mode() === 'script') {
+            <div class="new-scene" data-scene-new>
+              <label class="visually-hidden" [for]="'ns-' + ep.id">Nova cena: o que a câmera mostra</label>
+              <textarea [id]="'ns-' + ep.id" class="bs-input" rows="2" maxlength="400"
+                placeholder="Nova cena à mão: o que a câmera mostra (quem, fazendo o quê, onde, luz e enquadramento)"
+                [ngModel]="newScene()[ep.id] ?? ''" (ngModelChange)="setNewScene(ep.id, $event)" data-scene-new-description></textarea>
+              <p-button label="Adicionar cena" icon="pi pi-plus" size="small" severity="secondary" [outlined]="true"
+                [disabled]="busy() !== null || !(newScene()[ep.id] ?? '').trim()" [loading]="busy() === 'scene:' + ep.id"
+                (onClick)="addScene(ep)" data-scene-new-add />
+            </div>
+          }
           </div>
           }
         </section>
@@ -450,6 +539,14 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
     .scene-head .badge { flex: none; margin-left: 0; }
     .tools { display: flex; flex: none; }
     .ep-body, .scene-body { display: flex; flex-direction: column; gap: .5rem; }
+    .lines { display: flex; flex-direction: column; gap: .4rem; }
+    .line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem; padding: .4rem;
+      border: 1px dashed var(--bs-border); border-radius: 8px; }
+    .line .line-text { grid-column: 1 / -1; }
+    .line select, .line input { width: 100%; font: inherit; min-width: 0; }
+    .line-tools { display: flex; }
+    .new-scene { display: flex; flex-direction: column; gap: .4rem; padding-top: .3rem; }
+    .new-scene textarea { width: 100%; font: inherit; }
     .compare { display: grid; grid-template-columns: 1fr; gap: .6rem; }
     .compare figure { margin: 0; display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
     .compare .frame, .compare .clip { max-width: 100%; }
@@ -499,6 +596,11 @@ export class NovelaScriptComponent {
   /** O que está aberto ou fechado (lembrado neste aparelho). */
   readonly folds = signal<Record<string, boolean>>({});
   readonly statusOf = sceneStatus;
+  readonly linesOf = linesOf;
+  readonly maxLines = MAX_LINES;
+  /** O texto da cena nova de cada episódio, antes de adicionar. */
+  readonly newScene = signal<Record<string, string>>({});
+  newEpisode = '';
   readonly redoing = signal<NovelaScene | null>(null);
   readonly redoingVideo = signal<NovelaScene | null>(null);
   episodes = 3;
@@ -721,12 +823,43 @@ export class NovelaScriptComponent {
   }
 
   draftOf(scene: NovelaScene): SceneDraft {
-    return this.drafts()[scene.id] ?? scene;
+    return this.drafts()[scene.id]
+      ?? { description: scene.description, characterIds: scene.characterIds, lines: linesOf(scene) };
   }
 
-  setDraft(scene: NovelaScene, key: 'description' | 'narration' | 'voice' | 'speakerId', value: string | null): void {
+  private putDraft(scene: NovelaScene, draft: SceneDraft): void {
+    this.drafts.update((d) => ({ ...d, [scene.id]: draft }));
+  }
+
+  setDraft(scene: NovelaScene, key: 'description', value: string): void {
+    this.putDraft(scene, { ...this.draftOf(scene), [key]: value });
+  }
+
+  setLine(scene: NovelaScene, index: number, key: keyof SceneLine, value: string | null): void {
     const current = this.draftOf(scene);
-    this.drafts.update((d) => ({ ...d, [scene.id]: { ...current, [key]: value } }));
+    const lines = current.lines.map((l, i) => (i === index ? { ...l, [key]: value } : l));
+    this.putDraft(scene, { ...current, lines });
+  }
+
+  addLine(scene: NovelaScene): void {
+    const current = this.draftOf(scene);
+    if (current.lines.length < MAX_LINES) {
+      this.putDraft(scene, { ...current, lines: [...current.lines, { speakerId: null, text: '', voice: null }] });
+    }
+  }
+
+  removeLine(scene: NovelaScene, index: number): void {
+    const current = this.draftOf(scene);
+    this.putDraft(scene, { ...current, lines: current.lines.filter((_, i) => i !== index) });
+  }
+
+  shiftLine(scene: NovelaScene, index: number, dir: -1 | 1): void {
+    const current = this.draftOf(scene);
+    this.putDraft(scene, { ...current, lines: moveLine(current.lines, index, dir) });
+  }
+
+  speakerName(speakerId: string | null): string {
+    return speakerId ? (this.cast().find((m) => m.characterId === speakerId)?.name ?? 'Personagem') : 'Narrador';
   }
 
   toggleWho(scene: NovelaScene, characterId: string): void {
@@ -734,16 +867,69 @@ export class NovelaScriptComponent {
     const ids = current.characterIds.includes(characterId)
       ? current.characterIds.filter((id) => id !== characterId)
       : [...current.characterIds, characterId].slice(0, 4);
-    // Quem fala precisa estar na cena: se saiu, a fala volta para o narrador
-    const speakerId = current.speakerId && ids.includes(current.speakerId) ? current.speakerId : null;
-    this.drafts.update((d) => ({ ...d, [scene.id]: { ...current, characterIds: ids, speakerId } }));
+    // Quem fala precisa estar na cena: se saiu, as falas dele voltam para o narrador
+    this.putDraft(scene, { ...current, characterIds: ids, lines: keepSpeakers(current.lines, ids) });
   }
 
   dirty(scene: NovelaScene): boolean {
     const draft = this.drafts()[scene.id];
-    return !!draft && (draft.description !== scene.description || (draft.narration ?? '') !== (scene.narration ?? '')
-      || draft.characterIds.join() !== scene.characterIds.join() || (draft.speakerId ?? null) !== (scene.speakerId ?? null)
-      || (draft.voice ?? '') !== (scene.voice ?? ''));
+    return !!draft && (draft.description !== scene.description
+      || draft.characterIds.join() !== scene.characterIds.join() || !sameLines(draft.lines, linesOf(scene)));
+  }
+
+  setNewScene(episodeId: string, text: string): void {
+    this.newScene.update((n) => ({ ...n, [episodeId]: text }));
+  }
+
+  async addScene(episode: NovelaEpisode): Promise<void> {
+    const description = (this.newScene()[episode.id] ?? '').trim();
+    await this.run('scene:' + episode.id, async () => {
+      const script = await firstValueFrom(this.api.addScene(this.bookId(), episode.id,
+        { description, characterIds: [], lines: [] }));
+      this.script.set(script);
+      this.setNewScene(episode.id, '');
+      // A cena nova abre para escrever as falas
+      const created = script.episodes.find((e) => e.id === episode.id)?.scenes.at(-1);
+      if (created) {
+        this.saveFolds({ ...this.folds(), [created.id]: true });
+      }
+    });
+  }
+
+  async addEpisode(): Promise<void> {
+    await this.run('episode', async () => {
+      this.script.set(await firstValueFrom(this.api.addEpisode(this.bookId(), this.newEpisode.trim())));
+      this.newEpisode = '';
+    });
+  }
+
+  askDeleteScript(): void {
+    this.confirm.confirm({
+      header: 'Excluir o roteiro inteiro?',
+      message: 'Todos os episódios e cenas saem e os vídeos das cenas são apagados. Os quadros ficam na galeria e os filmes já montados continuam.',
+      acceptLabel: 'Excluir tudo',
+      rejectLabel: 'Cancelar',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => void this.run('script:delete', async () => {
+        this.script.set(await firstValueFrom(this.api.deleteScript(this.bookId())));
+        this.drafts.set({});
+      }),
+    });
+  }
+
+  askClearMoments(): void {
+    this.confirm.confirm({
+      header: 'Limpar os momentos sugeridos?',
+      message: 'A lista de momentos some; os episódios já escritos a partir deles ficam. Dá para separar de novo depois.',
+      acceptLabel: 'Limpar',
+      rejectLabel: 'Cancelar',
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => void this.run('moments:clear', async () => {
+        this.script.set(await firstValueFrom(this.api.clearMoments(this.bookId())));
+        this.pickedMoments.set([]);
+      }),
+    });
   }
 
   async save(scene: NovelaScene): Promise<void> {

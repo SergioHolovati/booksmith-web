@@ -3,12 +3,15 @@ import { describe, expect, it } from 'vitest';
 import {
   MAX_FILM_SCENES, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene, NovelaScript,
 } from '../../core/api/novela.api';
-import { anyRunning, filmSeconds, isOpen, momentsByChapter, playlist, sceneStatus, togglePick } from './novela-script';
+import {
+  anyRunning, filmSeconds, isOpen, keepSpeakers, linesOf, momentsByChapter, moveLine, playlist, sameLines, sceneStatus,
+  togglePick,
+} from './novela-script';
 
 function scene(position: number, videoState: NovelaScene['videoState'], videoUrl: string | null = null): NovelaScene {
   return {
     id: 's' + position, position, description: 'cena', narration: null, characterIds: [], frameImageId: null,
-    frameUrl: null, frameApproved: false, videoState, videoUrl, videoError: null, frameReference: 'sheets', speakerId: null, voice: null,
+    frameUrl: null, frameApproved: false, videoState, videoUrl, videoError: null, frameReference: 'sheets', speakerId: null, voice: null, lines: [],
   };
 }
 
@@ -88,5 +91,28 @@ describe('crédito de vídeo', () => {
     expect(money(8.56)).toBe('US$ 8,56');
     expect(money(-2)).toBe('US$ -2,00');
     expect(money(null)).toBe('');
+  });
+});
+
+describe('falas da cena', () => {
+  const narrador = { speakerId: null, text: 'Eu não estava sozinho.', voice: 'grave' };
+  const monstro = { speakerId: 'w', text: 'Te achei.', voice: 'voz doce de menina de 8 anos' };
+
+  it('a cena antiga vira uma fala; a nova traz a lista', () => {
+    expect(linesOf({ ...scene(1, null), narration: 'Oi', speakerId: 'w', voice: 'rouca' }))
+      .toEqual([{ speakerId: 'w', text: 'Oi', voice: 'rouca' }]);
+    expect(linesOf(scene(1, null))).toEqual([]);
+    expect(linesOf({ ...scene(1, null), narration: 'x', lines: [narrador, monstro] })).toEqual([narrador, monstro]);
+  });
+
+  it('sobe e desce as falas, sem passar das pontas', () => {
+    expect(moveLine([narrador, monstro], 1, -1)).toEqual([monstro, narrador]);
+    expect(moveLine([narrador, monstro], 0, -1)).toEqual([narrador, monstro]);
+  });
+
+  it('quem sai da cena volta a ser o narrador, e espaços não contam como mudança', () => {
+    expect(keepSpeakers([monstro], [])[0].speakerId).toBeNull();
+    expect(sameLines([{ ...monstro, text: ' Te achei. ' }, { speakerId: null, text: ' ', voice: null }], [monstro])).toBe(true);
+    expect(sameLines([monstro, narrador], [narrador, monstro])).toBe(false);
   });
 });
