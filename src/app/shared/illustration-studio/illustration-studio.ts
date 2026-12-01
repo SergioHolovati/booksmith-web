@@ -88,6 +88,9 @@ export class IllustrationStudioComponent {
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   readonly result = signal<IllustrationResult | null>(null);
+  /** "Gerar outra" pergunta o que mudar antes (a imagem atual vai como referência). */
+  readonly adjusting = signal(false);
+  change = '';
 
   framing = 'half';
   expression = 'neutral';
@@ -117,6 +120,7 @@ export class IllustrationStudioComponent {
     }
     this.style.set(savedStyle(universeId));
     this.result.set(null);
+    this.adjusting.set(false);
     this.error.set(null);
     try {
       this.status.set(await firstValueFrom(this.api.status()));
@@ -164,7 +168,28 @@ export class IllustrationStudioComponent {
     }
   }
 
-  async generate(): Promise<void> {
+  askAgain(): void {
+    this.change = '';
+    this.adjusting.set(true);
+  }
+
+  /** Volta ao formulário para gerar do zero. */
+  startOver(): void {
+    this.adjusting.set(false);
+    this.result.set(null);
+  }
+
+  async adjust(imageId: string): Promise<void> {
+    const change = this.change.trim();
+    if (!change) {
+      return;
+    }
+    this.adjusting.set(false);
+    this.result.set(null);
+    await this.generate({ editImageId: imageId, change });
+  }
+
+  async generate(edit: { editImageId: string; change: string } | null = null): Promise<void> {
     const universeId = this.universeId();
     if (!universeId || !this.canGenerate()) {
       return;
@@ -193,6 +218,8 @@ export class IllustrationStudioComponent {
           subject: kind === 'cover' ? this.subject.trim() : null,
           extra: this.extra.trim() || null,
           setAsPortrait: kind === 'portrait' && this.setAsPortrait,
+          editImageId: edit?.editImageId ?? null,
+          change: edit?.change ?? null,
         }),
       );
       this.result.set(result);

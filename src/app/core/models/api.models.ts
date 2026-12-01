@@ -1559,6 +1559,9 @@ export interface IllustrationRequest extends IllustrationStyle {
   /** Capa: o livro (concluído) e o que ela mostra. */
   bookId?: string | null;
   subject?: string | null;
+  /** Ajuste: a imagem atual (vai como referência) e o que mudar nela; sem o que mudar, gera do zero. */
+  editImageId?: string | null;
+  change?: string | null;
 }
 
 export interface IllustrationResult {

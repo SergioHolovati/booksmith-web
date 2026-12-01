@@ -42,7 +42,14 @@ export interface NovelaScene {
   videoError: string | null;
   /** De onde o quadro tira a cara dos personagens: as folhas de referência ou os retratos. */
   frameReference: FrameReference;
+  /** Quem diz a narração em voz no vídeo (do elenco); null = o narrador, em off. */
+  speakerId: string | null;
+  /** O tipo de voz (ex.: "voz de menina de 8 anos"). */
+  voice: string | null;
 }
+
+/** O que o autor edita numa cena. */
+export type SceneDraft = Pick<NovelaScene, 'description' | 'narration' | 'characterIds' | 'speakerId' | 'voice'>;
 
 export type FrameReference = 'sheets' | 'portraits';
 
@@ -118,8 +125,9 @@ export class NovelaApi {
   }
 
   /** Gera a folha de referência (leva alguns segundos e conta na cota semanal de ilustrações). */
-  generateSheet(bookId: string, characterId: string): Observable<CastMember> {
-    return this.http.post<CastMember>(`${this.base(bookId)}/cast/${characterId}/sheet`, null);
+  /** {@code change}: o que mudar na folha atual (ela vai como referência); vazio = do zero. */
+  generateSheet(bookId: string, characterId: string, change: string | null = null): Observable<CastMember> {
+    return this.http.post<CastMember>(`${this.base(bookId)}/cast/${characterId}/sheet`, { change });
   }
 
   script(bookId: string): Observable<NovelaScript> {
@@ -141,7 +149,7 @@ export class NovelaApi {
     return this.http.delete<void>(`${this.base(bookId)}/films/${filmId}`);
   }
 
-  editScene(bookId: string, sceneId: string, scene: Pick<NovelaScene, 'description' | 'narration' | 'characterIds'>):
+  editScene(bookId: string, sceneId: string, scene: SceneDraft):
     Observable<NovelaScene> {
     return this.http.put<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}`, scene);
   }
@@ -168,8 +176,9 @@ export class NovelaApi {
   }
 
   /** Pede o vídeo da cena; fica pronto em alguns minutos (o app consulta o roteiro até lá). */
-  video(bookId: string, sceneId: string): Observable<NovelaScene> {
-    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, null);
+  /** {@code change}: ao refazer, o que mudar no movimento. */
+  video(bookId: string, sceneId: string, change: string | null = null): Observable<NovelaScene> {
+    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change });
   }
 
   approve(bookId: string, characterId: string, approved: boolean): Observable<Novela> {

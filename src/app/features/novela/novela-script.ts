@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { DialogModule } from 'primeng/dialog';
 import { MessageModule } from 'primeng/message';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
@@ -11,10 +10,11 @@ import { firstValueFrom } from 'rxjs';
 import { ManuscriptApi } from '../../core/api/manuscript.api';
 import {
   CastMember, FrameReference, MAX_FILM_SCENES, NovelaApi, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene,
-  NovelaScript,
+  NovelaScript, SceneDraft,
 } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
 import { ChapterSummary } from '../../core/models/api.models';
+import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
 
 /** As cenas que já têm vídeo, na ordem, para tocar o episódio em sequência. */
 export function playlist(episode: NovelaEpisode): NovelaScene[] {
@@ -66,7 +66,7 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
  */
 @Component({
   selector: 'app-novela-script',
-  imports: [FormsModule, ButtonModule, ConfirmDialogModule, DialogModule, MessageModule, ProgressSpinnerModule],
+  imports: [FormsModule, ButtonModule, ChangeDialogComponent, ConfirmDialogModule, MessageModule, ProgressSpinnerModule],
   providers: [ConfirmationService],
   template: `
     @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" data-script-error /> }
@@ -166,6 +166,19 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                   <label class="visually-hidden" [for]="'n-' + sc.id">Narração</label>
                   <input [id]="'n-' + sc.id" class="bs-input" maxlength="160" placeholder="Fala ou narração (vira legenda)"
                     [ngModel]="draftOf(sc).narration ?? ''" (ngModelChange)="setDraft(sc, 'narration', $event)" />
+                  <div class="speech">
+                    <label class="small" [for]="'s-' + sc.id">Quem fala</label>
+                    <select [id]="'s-' + sc.id" class="bs-input" [ngModel]="draftOf(sc).speakerId"
+                      (ngModelChange)="setDraft(sc, 'speakerId', $event)" data-scene-speaker>
+                      <option [ngValue]="null">Narrador (voz em off)</option>
+                      @for (m of cast(); track m.characterId) {
+                        @if (draftOf(sc).characterIds.includes(m.characterId)) { <option [ngValue]="m.characterId">{{ m.name }}</option> }
+                      }
+                    </select>
+                    <label class="small" [for]="'v-' + sc.id">Voz</label>
+                    <input [id]="'v-' + sc.id" class="bs-input" maxlength="80" placeholder="Ex.: voz de menina de 8 anos"
+                      [ngModel]="draftOf(sc).voice ?? ''" (ngModelChange)="setDraft(sc, 'voice', $event)" data-scene-voice />
+                  </div>
                   <div class="who" role="group" aria-label="Quem aparece">
                     @for (m of cast(); track m.characterId) {
                       <button type="button" class="chip" [class.on]="draftOf(sc).characterIds.includes(m.characterId)"
@@ -279,22 +292,15 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
       <div class="center"><p-progress-spinner strokeWidth="4" /></div>
     }
     <p-confirmdialog [style]="{ width: 'min(420px, calc(100vw - 32px))' }" />
-    <p-dialog header="Refazer o quadro" [modal]="true" [visible]="!!redoing()" (visibleChange)="!$event && redoing.set(null)"
-      [style]="{ width: 'min(440px, calc(100vw - 32px))' }" data-frame-dialog>
-      @if (redoing(); as sc) {
-        <label for="frame-change" class="small">O que mudar neste quadro?</label>
-        <textarea id="frame-change" class="bs-input change" rows="3" maxlength="300" [(ngModel)]="change"
-          placeholder="Ex.: o lampião na mão esquerda; ela olhando para o mar; mais escuro" data-frame-change></textarea>
-        <p class="small muted">Com o que mudar, o quadro atual é ajustado e o resto fica igual (enquadramento,
-          rostos, roupa, luz). Uma mudança por vez sai melhor. Gerar do zero faz um quadro novo pela descrição da cena.
-          Os dois contam como 1 ilustração.</p>
-        <div class="actions">
-          <p-button label="Ajustar este quadro" icon="pi pi-pencil" [disabled]="!change.trim()" (onClick)="redo(sc, true)"
-            data-frame-adjust />
-          <p-button label="Gerar do zero" severity="secondary" [outlined]="true" (onClick)="redo(sc, false)" data-frame-fresh />
-        </div>
-      }
-    </p-dialog>
+    <app-change-dialog [open]="!!redoing()" header="Refazer o quadro" adjustLabel="Ajustar este quadro"
+      label="O que mudar neste quadro?" placeholder="Ex.: o lampião na mão esquerda; ela olhando para o mar; mais escuro"
+      hint="O quadro atual vai como referência e só muda o que você escrever; enquadramento, rostos, roupa e luz ficam. Uma mudança por vez sai melhor. Gerar do zero faz outro pela descrição da cena. Os dois contam como 1 ilustração."
+      (adjust)="redo($event)" (fresh)="redo(null)" (closed)="redoing.set(null)" />
+    <app-change-dialog [open]="!!redoingVideo()" header="Refazer o vídeo" adjustLabel="Refazer com esta mudança"
+      freshLabel="Refazer igual" label="O que mudar no movimento?"
+      placeholder="Ex.: câmera parada; ela vira o rosto devagar; sem mudar de roupa"
+      hint="O vídeo sai do quadro aprovado; o que você escrever vai junto no pedido ao gerador. É a parte que custa: um vídeo novo de 5 segundos."
+      (adjust)="redoVideo($event)" (fresh)="redoVideo(null)" (closed)="redoingVideo.set(null)" />
   `,
   styles: `
     .block { margin-bottom: 1rem; }
@@ -325,6 +331,8 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
     .scene-n { font-size: .78rem; color: var(--bs-text-soft); }
     .scene textarea, .scene input { width: 100%; font: inherit; }
     .who { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .speech { display: grid; grid-template-columns: auto 1fr; gap: .35rem .5rem; align-items: center; }
+    .speech select, .speech input { width: 100%; font: inherit; min-width: 0; }
     .chip { min-height: 36px; padding: 0 .75rem; border: 1px solid var(--bs-border); border-radius: 999px;
       background: var(--bs-surface); color: var(--bs-text-soft); font: inherit; font-size: .85rem; cursor: pointer; }
     .chip.on { border-color: var(--bs-ember); color: var(--bs-text); }
@@ -366,7 +374,7 @@ export class NovelaScriptComponent {
   readonly script = signal<NovelaScript | null>(null);
   readonly error = signal<string | null>(null);
   readonly busy = signal<string | null>(null);
-  readonly drafts = signal<Record<string, Pick<NovelaScene, 'description' | 'narration' | 'characterIds'>>>({});
+  readonly drafts = signal<Record<string, SceneDraft>>({});
   readonly playing = signal<NovelaEpisode | null>(null);
   readonly playIndex = signal(0);
   readonly current = computed(() => {
@@ -391,7 +399,7 @@ export class NovelaScriptComponent {
   /** A escolha de referência de cada cena antes de gerar (sem escolha, vale a guardada). */
   readonly referenceChoice = signal<Record<string, FrameReference>>({});
   readonly redoing = signal<NovelaScene | null>(null);
-  change = '';
+  readonly redoingVideo = signal<NovelaScene | null>(null);
   episodes = 3;
   /** null = o livro inteiro; senão, o id do capítulo. */
   source: string | null = null;
@@ -465,13 +473,23 @@ export class NovelaScriptComponent {
       void this.frame(scene, null);
       return;
     }
-    this.change = '';
     this.redoing.set(scene);
   }
 
-  redo(scene: NovelaScene, adjust: boolean): void {
+  redo(change: string | null): void {
+    const scene = this.redoing();
     this.redoing.set(null);
-    void this.frame(scene, adjust ? this.change.trim() : null);
+    if (scene) {
+      void this.frame(scene, change);
+    }
+  }
+
+  redoVideo(change: string | null): void {
+    const scene = this.redoingVideo();
+    this.redoingVideo.set(null);
+    if (scene) {
+      void this.video(scene, change);
+    }
   }
 
   writeLabel(): string {
@@ -523,11 +541,11 @@ export class NovelaScriptComponent {
     });
   }
 
-  draftOf(scene: NovelaScene): Pick<NovelaScene, 'description' | 'narration' | 'characterIds'> {
+  draftOf(scene: NovelaScene): SceneDraft {
     return this.drafts()[scene.id] ?? scene;
   }
 
-  setDraft(scene: NovelaScene, key: 'description' | 'narration', value: string): void {
+  setDraft(scene: NovelaScene, key: 'description' | 'narration' | 'voice' | 'speakerId', value: string | null): void {
     const current = this.draftOf(scene);
     this.drafts.update((d) => ({ ...d, [scene.id]: { ...current, [key]: value } }));
   }
@@ -537,13 +555,16 @@ export class NovelaScriptComponent {
     const ids = current.characterIds.includes(characterId)
       ? current.characterIds.filter((id) => id !== characterId)
       : [...current.characterIds, characterId].slice(0, 4);
-    this.drafts.update((d) => ({ ...d, [scene.id]: { ...current, characterIds: ids } }));
+    // Quem fala precisa estar na cena: se saiu, a fala volta para o narrador
+    const speakerId = current.speakerId && ids.includes(current.speakerId) ? current.speakerId : null;
+    this.drafts.update((d) => ({ ...d, [scene.id]: { ...current, characterIds: ids, speakerId } }));
   }
 
   dirty(scene: NovelaScene): boolean {
     const draft = this.drafts()[scene.id];
     return !!draft && (draft.description !== scene.description || (draft.narration ?? '') !== (scene.narration ?? '')
-      || draft.characterIds.join() !== scene.characterIds.join());
+      || draft.characterIds.join() !== scene.characterIds.join() || (draft.speakerId ?? null) !== (scene.speakerId ?? null)
+      || (draft.voice ?? '') !== (scene.voice ?? ''));
   }
 
   async save(scene: NovelaScene): Promise<void> {
@@ -568,20 +589,25 @@ export class NovelaScriptComponent {
       async () => this.replace(await firstValueFrom(this.api.approveFrame(this.bookId(), scene.id, approved))));
   }
 
+  /** O primeiro vídeo confirma o custo; refazer pergunta o que mudar. */
   askVideo(scene: NovelaScene): void {
+    if (scene.videoState === 'ready' || scene.videoState === 'failed' || scene.videoState === 'moderated') {
+      this.redoingVideo.set(scene);
+      return;
+    }
     this.confirm.confirm({
       header: 'Gerar o vídeo desta cena?',
       message: 'O quadro aprovado vira um vídeo de 5 segundos. É a parte que custa: confira o quadro antes.',
       acceptLabel: 'Gerar vídeo',
       rejectLabel: 'Cancelar',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
-      accept: () => void this.video(scene),
+      accept: () => void this.video(scene, null),
     });
   }
 
-  private async video(scene: NovelaScene): Promise<void> {
+  private async video(scene: NovelaScene, change: string | null): Promise<void> {
     await this.run(scene.id + ':video', async () => {
-      this.replace(await firstValueFrom(this.api.video(this.bookId(), scene.id)));
+      this.replace(await firstValueFrom(this.api.video(this.bookId(), scene.id, change)));
       this.schedulePoll();
     });
   }
