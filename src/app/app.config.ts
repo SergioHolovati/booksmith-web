@@ -1,4 +1,13 @@
-import { ApplicationConfig, inject, isDevMode, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localePt from '@angular/common/locales/pt';
+import {
+  ApplicationConfig,
+  LOCALE_ID,
+  inject,
+  isDevMode,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { RouteReuseStrategy, provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -16,6 +25,9 @@ import { AppUpdates } from './core/pwa/app-updates';
 import { ErrorTrail, errorTrailInterceptor } from './core/support/error-trail';
 import { timeZoneInterceptor } from './core/api/writing.api';
 import { uploadBypassInterceptor } from './core/api/upload-bypass';
+import { I18n, appLocale, languageInterceptor } from './core/i18n/i18n';
+
+registerLocaleData(localePt, 'pt-BR');
 
 const BooksmithTheme = definePreset(Aura, {
   semantic: {
@@ -38,6 +50,8 @@ const BooksmithTheme = definePreset(Aura, {
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // Idioma do app (português ou inglês): datas e números dos pipes do Angular
+    { provide: LOCALE_ID, useFactory: appLocale },
     providePrimeNG({
       theme: {
         preset: BooksmithTheme,
@@ -49,7 +63,9 @@ export const appConfig: ApplicationConfig = {
     // Próxima página do livro ilustrado: outro capítulo no editor é outra tela
     { provide: RouteReuseStrategy, useClass: EditorReuseStrategy },
     provideAnimationsAsync(),
-    provideHttpClient(withInterceptors([authInterceptor, timeZoneInterceptor, uploadBypassInterceptor, errorTrailInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, languageInterceptor, timeZoneInterceptor, uploadBypassInterceptor, errorTrailInterceptor])),
+    // Antes de tudo: o dicionário do idioma (o inglês é baixado só por quem usa)
+    provideAppInitializer(() => inject(I18n).init()),
     // Desde o início, para o pedido de suporte saber a tela de onde a pessoa veio
     provideAppInitializer(() => void inject(ErrorTrail)),
     // Antes da primeira tela: retoma a sessão pelo cookie HttpOnly (o token de acesso não fica salvo no aparelho)

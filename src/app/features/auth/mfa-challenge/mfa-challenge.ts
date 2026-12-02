@@ -9,6 +9,8 @@ import { MessageModule } from 'primeng/message';
 import { problemMessage, problemOf } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
 import { MfaChallenge, MfaMethod, ProblemDetail } from '../../../core/models/api.models';
+import { I18n, translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** O que a tela do código recebe do login (ou da volta do Google), pelo estado da navegação. */
 export function mfaState(problem: ProblemDetail): MfaChallenge {
@@ -18,12 +20,12 @@ export function mfaState(problem: ProblemDetail): MfaChallenge {
 /** O texto da tela conforme os métodos da conta. */
 export function mfaHint(methods: MfaMethod[], recovery: boolean): string {
   if (recovery) {
-    return 'Digite um dos códigos de recuperação que você guardou (ex.: ABCD-2345). Cada um vale uma vez.';
+    return translate('auth.mfa.hintRecovery');
   }
   if (methods.includes('totp')) {
-    return 'Abra o app autenticador e digite o código de 6 números do Booksmith.';
+    return translate('auth.mfa.hintTotp');
   }
-  return 'Toque em "Enviar código por e-mail" e digite o código de 6 números que chegar.';
+  return translate('auth.mfa.hintEmail');
 }
 
 /**
@@ -32,14 +34,14 @@ export function mfaHint(methods: MfaMethod[], recovery: boolean): string {
  */
 @Component({
   selector: 'app-mfa-challenge',
-  imports: [FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
+  imports: [TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card">
         <div class="brand">
           <div class="brand-icon">⚒</div>
-          <h1 class="brand-title">Verificação em duas etapas</h1>
+          <h1 class="brand-title">{{ 'auth.mfa.title' | t }}</h1>
           <p class="brand-subtitle" data-mfa-hint>{{ hint() }}</p>
         </div>
 
@@ -49,24 +51,24 @@ export function mfaHint(methods: MfaMethod[], recovery: boolean): string {
 
         <form class="form" (ngSubmit)="verify()">
           <div class="field">
-            <label for="mfa-code">{{ recovery() ? 'Código de recuperação' : 'Código' }}</label>
+            <label for="mfa-code">{{ (recovery() ? 'auth.mfa.recoveryCode' : 'common.code') | t }}</label>
             <input id="mfa-code" name="code" pInputText required autocomplete="one-time-code"
               [attr.inputmode]="recovery() ? 'text' : 'numeric'" maxlength="12" class="code-input"
               [(ngModel)]="code" />
           </div>
-          <p-button label="Entrar" type="submit" styleClass="full-width" [loading]="loading()" [disabled]="!code.trim()" />
+          <p-button [label]="'auth.mfa.submit' | t" type="submit" styleClass="full-width" [loading]="loading()" [disabled]="!code.trim()" />
         </form>
 
         <div class="options">
           @if (state.methods.includes('email') && !recovery()) {
-            <p-button label="Enviar código por e-mail" icon="pi pi-envelope" [text]="true" [loading]="sending()"
+            <p-button [label]="'auth.mfa.sendEmail' | t" icon="pi pi-envelope" [text]="true" [loading]="sending()"
               (onClick)="sendEmail()" />
           }
-          <p-button [label]="recovery() ? 'Usar o código do app ou do e-mail' : 'Usar um código de recuperação'"
+          <p-button [label]="(recovery() ? 'auth.mfa.useApp' : 'auth.mfa.useRecovery') | t"
             [text]="true" severity="secondary" (onClick)="recovery.set(!recovery())" />
         </div>
 
-        <div class="footer-link"><a routerLink="/login">Voltar para o login</a></div>
+        <div class="footer-link"><a routerLink="/login">{{ 'common.backToLogin' | t }}</a></div>
       </div>
     </div>
   `,
@@ -77,6 +79,7 @@ export function mfaHint(methods: MfaMethod[], recovery: boolean): string {
   `,
 })
 export class MfaChallengeComponent {
+  private readonly i18n = inject(I18n);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toast = inject(MessageService);
@@ -112,7 +115,7 @@ export class MfaChallengeComponent {
         await this.router.navigate(['/login'], { replaceUrl: true });
         return;
       }
-      this.message.set(problemMessage(error, 'Não foi possível conferir o código.'));
+      this.message.set(problemMessage(error, this.i18n.t('auth.mfa.failed')));
     } finally {
       this.loading.set(false);
     }
@@ -123,9 +126,9 @@ export class MfaChallengeComponent {
     this.message.set(null);
     try {
       await this.auth.sendMfaEmail(this.state.challenge);
-      this.toast.add({ severity: 'info', summary: 'Código enviado', detail: 'Confira sua caixa de entrada.' });
+      this.toast.add({ severity: 'info', summary: this.i18n.t('common.codeSent'), detail: this.i18n.t('common.checkInbox') });
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível enviar o código.'));
+      this.message.set(problemMessage(error, this.i18n.t('auth.verifyEmail.resendFailed')));
     } finally {
       this.sending.set(false);
     }

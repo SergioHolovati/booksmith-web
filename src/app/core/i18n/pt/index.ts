@@ -1,0 +1,10 @@
+import { auth } from './auth';
+import { common } from './common';
+import { home } from './home';
+import { primeng } from './primeng';
+
+/**
+ * Os textos do app em português do Brasil: a fonte. Toda chave nova entra aqui e no inglês (`../en`), que tem a
+ * mesma forma (o build confere).
+ */
+export const pt = { common, auth, home, primeng };

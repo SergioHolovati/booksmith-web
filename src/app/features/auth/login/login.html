@@ -4,8 +4,8 @@
   <div class="auth-card">
     <div class="brand">
       <div class="brand-icon">⚒</div>
-      <h1 class="brand-title">Booksmith AI</h1>
-      <p class="brand-subtitle">Forje suas histórias, do primeiro personagem ao livro pronto</p>
+      <h1 class="brand-title">{{ 'common.brand' | t }}</h1>
+      <p class="brand-subtitle">{{ 'auth.login.subtitle' | t }}</p>
     </div>
 
     @if (googleError(); as text) {
@@ -17,38 +17,40 @@
 
     <form class="form" (ngSubmit)="loginWithForm()" #form="ngForm">
       <div class="field">
-        <label for="email">E-mail</label>
+        <label for="email">{{ 'common.email' | t }}</label>
         <input id="email" name="email" type="email" pInputText required autocomplete="email" inputmode="email"
           [(ngModel)]="address" />
       </div>
 
       <div class="field">
-        <label for="password">Senha</label>
+        <label for="password">{{ 'common.password' | t }}</label>
         <input id="password" name="password" type="password" pInputText required autocomplete="current-password"
           [(ngModel)]="password" />
       </div>
 
       <div class="link-row">
-        <a routerLink="/forgot-password">Esqueceu a senha?</a>
+        <a routerLink="/forgot-password">{{ 'auth.login.forgot' | t }}</a>
       </div>
 
       @if (captchaSiteKey()) {
         <div class="captcha" #captcha data-captcha></div>
       }
 
-      <p-button label="Entrar" type="submit" styleClass="full-width" [loading]="loading()"
+      <p-button [label]="'auth.login.submit' | t" type="submit" styleClass="full-width" [loading]="loading()"
         [disabled]="(form.invalid ?? true) || (!!captchaSiteKey() && !captchaToken())" />
     </form>
 
-    <div class="divider"><span>OU</span></div>
+    <div class="divider"><span>{{ 'common.or' | t }}</span></div>
 
     <div class="google-btn">
-      <p-button label="Continuar com Google" icon="pi pi-google" styleClass="full-width" (onClick)="loginWithGoogle()" />
+      <p-button [label]="'auth.login.google' | t" icon="pi pi-google" styleClass="full-width" (onClick)="loginWithGoogle()" />
     </div>
 
     <div class="footer-link">
-      <span>Primeira vez aqui? </span>
-      <a routerLink="/register">Criar conta</a>
+      <span>{{ 'auth.login.firstTime' | t }} </span>
+      <a routerLink="/register">{{ 'auth.login.createAccount' | t }}</a>
     </div>
+
+    <app-language-picker [compact]="true" class="language-row" />
   </div>
 </div>

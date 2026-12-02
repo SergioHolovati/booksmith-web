@@ -6,12 +6,12 @@
   </div>
 
   <div class="greeting desktop-only">
-    <h3>Bem-vindo de volta, {{ firstName() }}</h3>
-    <small class="subtitle">Pronto para escrever hoje?</small>
+    <h3>{{ 'common.nav.welcomeBack' | t: { name: firstName() } }}</h3>
+    <small class="subtitle">{{ 'common.nav.readyToWrite' | t }}</small>
   </div>
 
   <div class="account">
-    <button type="button" class="avatar-button" (click)="toggleMenu($event)" aria-label="Abrir menu da conta">
+    <button type="button" class="avatar-button" (click)="toggleMenu($event)" [attr.aria-label]="'common.nav.accountMenu' | t">
       {{ initial() }}
     </button>
     <p-menu #menu [model]="menuItems" [popup]="true" appendTo="body" />

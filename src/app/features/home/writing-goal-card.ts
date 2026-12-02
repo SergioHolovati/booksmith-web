@@ -9,12 +9,14 @@ import { problemMessage } from '../../core/api/problem';
 import { WritingApi } from '../../core/api/writing.api';
 import { WritingDay, WritingStats } from '../../core/models/api.models';
 import { formatCount } from '../../core/util/word-count';
+import { I18n, appLocale } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Dias no gráfico do cartão. */
 export const CHART_DAYS = 14;
 export const GOAL_PRESETS = [250, 500, 1000, 2000];
 
-const WEEKDAY = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+const WEEKDAY = new Intl.DateTimeFormat(appLocale(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 /** "2026-11-10" → "ter., 10 de nov." (a data vem sem hora: lida em UTC para não andar um dia). */
 export function dayLabel(day: string): string {
@@ -33,11 +35,13 @@ export function barHeights(days: WritingDay[], goal: number | null): { max: numb
  */
 @Component({
   selector: 'app-writing-goal-card',
-  imports: [FormsModule, ButtonModule, InputNumberModule],
+  imports: [TPipe, FormsModule, ButtonModule, InputNumberModule],
   templateUrl: './writing-goal-card.html',
   styleUrl: './writing-goal-card.scss',
 })
 export class WritingGoalCardComponent {
+  private readonly i18n = inject(I18n);
+  readonly locale = appLocale();
   private readonly api = inject(WritingApi);
   private readonly toast = inject(MessageService);
 
@@ -90,7 +94,7 @@ export class WritingGoalCardComponent {
       await this.load();
       this.toast.add({
         severity: 'success',
-        summary: goal ? `Meta: ${formatCount(goal)} palavras por dia` : 'Meta removida',
+        summary: goal ? this.i18n.t('home.goal.saved', { words: formatCount(goal) }) : this.i18n.t('home.goal.removed'),
         life: 3000,
       });
     } catch (error) {

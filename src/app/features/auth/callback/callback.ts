@@ -5,6 +5,7 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { problemOf } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
 import { mfaState } from '../mfa-challenge/mfa-challenge';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * Recebe o código de uso único do login com Google no fragmento (#code=...), que não vai para servidores nem logs,
@@ -12,11 +13,11 @@ import { mfaState } from '../mfa-challenge/mfa-challenge';
  */
 @Component({
   selector: 'app-callback',
-  imports: [ProgressSpinnerModule],
+  imports: [TPipe, ProgressSpinnerModule],
   template: `
     <div class="callback">
       <p-progress-spinner strokeWidth="4" />
-      <h2>Entrando...</h2>
+      <h2>{{ 'auth.callback.signingIn' | t }}</h2>
     </div>
   `,
   styles: `

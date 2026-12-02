@@ -9,25 +9,29 @@ import { problemMessage, problemOf } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
 import { mfaState } from '../mfa-challenge/mfa-challenge';
 import { renderTurnstile } from '../../../core/auth/turnstile';
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { LanguagePickerComponent } from '../../../core/i18n/language-picker';
+import { I18n } from '../../../core/i18n/i18n';
+import type { TranslationKey } from '../../../core/i18n/types';
 
-const GOOGLE_ERRORS: Record<string, string> = {
-  google: 'Não foi possível entrar com o Google. Tente novamente.',
-  google_email_not_verified: 'Seu e-mail do Google não está verificado.',
-  google_invite_required:
-    'Não há conta do Booksmith com este Google. Para criar uma, toque em "Criar conta" e use seu código de convite.',
-  google_account_exists:
-    'Já existe uma conta com este e-mail. Entre com sua senha e, no Perfil, toque em "Ligar ao Google" para entrar com o Google das próximas vezes.',
+/** O ?error= da volta do Google, pela chave do texto. */
+const GOOGLE_ERRORS: Record<string, TranslationKey> = {
+  google: 'auth.login.googleErrors.google',
+  google_email_not_verified: 'auth.login.googleErrors.emailNotVerified',
+  google_invite_required: 'auth.login.googleErrors.inviteRequired',
+  google_account_exists: 'auth.login.googleErrors.accountExists',
 };
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
+  imports: [FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule, TPipe, LanguagePickerComponent],
   templateUrl: './login.html',
   styleUrl: '../auth-page.scss',
 })
 export class LoginComponent implements OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18n);
 
   /** ?error= vindo do fluxo do Google */
   readonly error = input<string>();
@@ -52,7 +56,7 @@ export class LoginComponent implements OnDestroy {
 
   googleError(): string | null {
     const code = this.error();
-    return code ? (GOOGLE_ERRORS[code] ?? GOOGLE_ERRORS['google']) : null;
+    return code ? this.i18n.t(GOOGLE_ERRORS[code] ?? GOOGLE_ERRORS['google']) : null;
   }
 
   async loginWithForm(): Promise<void> {
@@ -81,7 +85,7 @@ export class LoginComponent implements OnDestroy {
         await this.router.navigate(['/verificar-email'], { queryParams: { email: this.address.trim(), sent: '0' } });
         return;
       }
-      this.message.set(problemMessage(error, 'Não foi possível entrar.'));
+      this.message.set(problemMessage(error, this.i18n.t('auth.login.failed')));
     } finally {
       this.loading.set(false);
     }
@@ -101,7 +105,7 @@ export class LoginComponent implements OnDestroy {
     try {
       this.captchaWidget = await renderTurnstile(box, siteKey, (token) => this.captchaToken.set(token));
     } catch {
-      this.message.set('Não foi possível carregar a verificação de segurança. Confira a internet e tente de novo.');
+      this.message.set(this.i18n.t('auth.login.captchaFailed'));
     }
   }
 

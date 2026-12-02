@@ -19,10 +19,12 @@ import { GoogleAccountComponent } from './google-account/google-account';
 import { MfaSettingsComponent } from './mfa-settings/mfa-settings';
 import { DriveBackupComponent } from './drive-backup/drive-backup';
 import { compressImage } from '../../core/util/image';
+import { LanguagePickerComponent } from '../../core/i18n/language-picker';
 
 @Component({
   selector: 'app-profile',
   imports: [
+    LanguagePickerComponent,
     GoogleAccountComponent,
     MfaSettingsComponent,
     DriveBackupComponent,

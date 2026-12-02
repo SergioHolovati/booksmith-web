@@ -1,8 +1,8 @@
 <div class="page">
   <div class="page-header">
     <div>
-      <h1 class="page-title">Olá, {{ firstName() }}</h1>
-      <p class="page-subtitle">Pronto para escrever hoje?</p>
+      <h1 class="page-title">{{ 'home.greeting' | t: { name: firstName() } }}</h1>
+      <p class="page-subtitle">{{ 'home.subtitle' | t }}</p>
     </div>
   </div>
 
@@ -12,19 +12,19 @@
     <div class="glass-card empty-state">
       <i class="pi pi-wifi"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+      <p-button [label]="'common.retry' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else if (current(); as book) {
     <a class="glass-card continue-card" [routerLink]="['/books', book.id]">
       <app-book-cover class="cover" [url]="book.coverUrl" [title]="book.title" />
       <div class="continue-info">
-        <span class="eyebrow">Continuar escrevendo</span>
+        <span class="eyebrow">{{ 'home.continueWriting' | t }}</span>
         <h2>{{ book.title }}</h2>
         <p class="muted small">
-          {{ book.chapterCount }} {{ book.chapterCount === 1 ? 'capítulo' : 'capítulos' }} ·
-          {{ formatCount(book.wordCount) }} palavras
+          {{ book.chapterCount }} {{ (book.chapterCount === 1 ? 'common.count.chapterOne' : 'common.count.chapterOther') | t }} ·
+          {{ formatCount(book.wordCount) }} {{ 'common.count.wordOther' | t }}
         </p>
-        <span class="open"><i class="pi pi-pencil"></i> Abrir</span>
+        <span class="open"><i class="pi pi-pencil"></i> {{ 'common.open' | t }}</span>
       </div>
     </a>
 
@@ -33,23 +33,23 @@
     <div class="stats">
       <div class="glass-card stat">
         <span class="value">{{ totalBooks() }}</span>
-        <span class="label">{{ totalBooks() === 1 ? 'livro' : 'livros' }}</span>
+        <span class="label">{{ (totalBooks() === 1 ? 'common.count.bookOne' : 'common.count.bookOther') | t }}</span>
       </div>
       <div class="glass-card stat">
         <span class="value">{{ totalChapters() }}</span>
-        <span class="label">{{ totalChapters() === 1 ? 'capítulo' : 'capítulos' }}</span>
+        <span class="label">{{ (totalChapters() === 1 ? 'common.count.chapterOne' : 'common.count.chapterOther') | t }}</span>
       </div>
       <div class="glass-card stat">
         <span class="value">{{ formatCount(totalWords()) }}</span>
-        <span class="label">palavras</span>
+        <span class="label">{{ 'common.count.wordOther' | t }}</span>
       </div>
     </div>
 
     @if (recent().length > 0) {
       <section>
         <div class="section-header">
-          <h2>Outros livros</h2>
-          <a routerLink="/books">Ver todos</a>
+          <h2>{{ 'home.otherBooks' | t }}</h2>
+          <a routerLink="/books">{{ 'common.seeAll' | t }}</a>
         </div>
         <div class="recent">
           @for (item of recent(); track item.id) {
@@ -65,9 +65,9 @@
   } @else {
     <div class="glass-card empty-state">
       <i class="pi pi-sparkles"></i>
-      <h3>Sua primeira história começa aqui</h3>
-      <p class="muted">Fanfic ou universo original: crie um livro e escreva onde estiver, até no celular.</p>
-      <p-button label="Criar meu primeiro livro" icon="pi pi-plus" routerLink="/books/new" />
+      <h3>{{ 'home.emptyTitle' | t }}</h3>
+      <p class="muted">{{ 'home.emptyText' | t }}</p>
+      <p-button [label]="'home.emptyAction' | t" icon="pi pi-plus" routerLink="/books/new" />
     </div>
   }
 </div>

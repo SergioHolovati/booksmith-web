@@ -4,8 +4,8 @@
   <div class="auth-card">
     <div class="brand">
       <div class="brand-icon">⚒</div>
-      <h1 class="brand-title">Criar conta</h1>
-      <p class="brand-subtitle">Comece sua próxima história</p>
+      <h1 class="brand-title">{{ 'auth.register.title' | t }}</h1>
+      <p class="brand-subtitle">{{ 'auth.register.subtitle' | t }}</p>
     </div>
 
     @if (message(); as text) {
@@ -15,98 +15,99 @@
     <form class="form" [formGroup]="form" (ngSubmit)="register()">
       @if (inviteRequired()) {
         <div class="field invite">
-          <label for="inviteCode">Código de convite</label>
+          <label for="inviteCode">{{ 'auth.register.invite' | t }}</label>
           <input id="inviteCode" pInputText formControlName="inviteCode" autocapitalize="characters"
             autocomplete="off" placeholder="BETA-XXXX-XXXX" />
-          <small class="field-hint">O Booksmith está em beta fechado: só cria conta quem recebeu um convite.</small>
+          <small class="field-hint">{{ 'auth.register.inviteHint' | t }}</small>
         </div>
       }
 
       <div class="field">
-        <label for="firstName">Nome</label>
+        <label for="firstName">{{ 'auth.register.firstName' | t }}</label>
         <input id="firstName" pInputText formControlName="firstName" autocomplete="given-name" />
         @if (showError('firstName')) {
-          <small class="error-text">Informe seu nome.</small>
+          <small class="error-text">{{ 'auth.register.firstNameError' | t }}</small>
         }
       </div>
 
       <div class="field">
-        <label for="lastName">Sobrenome <span class="muted small">(opcional)</span></label>
+        <label for="lastName">{{ 'auth.register.lastName' | t }} <span class="muted small">{{ 'auth.register.optional' | t }}</span></label>
         <input id="lastName" pInputText formControlName="lastName" autocomplete="family-name" />
       </div>
 
       <div class="field">
-        <label for="email">E-mail</label>
+        <label for="email">{{ 'common.email' | t }}</label>
         <input id="email" type="email" pInputText formControlName="email" autocomplete="email" inputmode="email" />
         @if (showError('email')) {
-          <small class="error-text">Informe um e-mail válido.</small>
+          <small class="error-text">{{ 'auth.register.emailError' | t }}</small>
         }
       </div>
 
       <div class="field">
-        <label for="birthDate">Data de nascimento</label>
+        <label for="birthDate">{{ 'common.birthDate' | t }}</label>
         <input id="birthDate" type="date" class="bs-input" formControlName="birthDate" [max]="today"
           autocomplete="bday" />
-        <small class="field-hint">Usamos para proteger contas de menores de idade.</small>
+        <small class="field-hint">{{ 'common.birthDateHint' | t }}</small>
         @if (showError('birthDate')) {
-          <small class="error-text">Informe sua data de nascimento.</small>
+          <small class="error-text">{{ 'auth.register.birthDateError' | t }}</small>
         }
       </div>
 
       <div class="field">
-        <label for="cpf">CPF</label>
+        <label for="cpf">{{ 'auth.register.cpf' | t }}</label>
         <input id="cpf" pInputText formControlName="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"
           maxlength="14" (input)="formatCpfField()" data-register-cpf />
-        <small class="field-hint">Conferimos na Receita Federal com a data de nascimento, só para confirmar a idade. Ninguém
-          vê o seu CPF.</small>
+        <small class="field-hint">{{ 'auth.register.cpfHint' | t }}</small>
         @if (showError('cpf')) {
-          <small class="error-text">Confira o CPF: os números não formam um CPF válido.</small>
+          <small class="error-text">{{ 'auth.register.cpfError' | t }}</small>
         }
       </div>
 
       <div class="field">
-        <label for="password">Senha</label>
+        <label for="password">{{ 'common.password' | t }}</label>
         <input id="password" type="password" pInputText formControlName="password" autocomplete="new-password" />
         <div class="password-rules">
           @for (rule of checks(); track rule.label) {
             <span [class.ok]="rule.ok">
-              <i class="pi" [class.pi-check]="rule.ok" [class.pi-circle]="!rule.ok"></i> {{ rule.label }}
+              <i class="pi" [class.pi-check]="rule.ok" [class.pi-circle]="!rule.ok"></i> {{ rule.label | t }}
             </span>
           }
         </div>
       </div>
 
       <div class="field">
-        <label for="confirmPassword">Confirmar senha</label>
+        <label for="confirmPassword">{{ 'auth.register.confirmPassword' | t }}</label>
         <input id="confirmPassword" type="password" pInputText formControlName="confirmPassword"
           autocomplete="new-password" />
         @if (passwordsDoNotMatch) {
-          <small class="error-text">As senhas não conferem.</small>
+          <small class="error-text">{{ 'auth.register.passwordMismatch' | t }}</small>
         }
       </div>
 
       <label class="consent" [class.invalid]="showError('acceptTerms')">
         <input id="acceptTerms" type="checkbox" formControlName="acceptTerms" />
-        <span>Li e aceito os <a routerLink="/termos" target="_blank">Termos de uso e o Termo de responsabilidade</a>
-          e a <a routerLink="/privacidade" target="_blank">Política de privacidade</a>.</span>
+        <span>{{ 'auth.consent.before' | t }} <a routerLink="/termos" target="_blank">{{ 'auth.consent.terms' | t }}</a>
+          {{ 'auth.consent.middle' | t }} <a routerLink="/privacidade" target="_blank">{{ 'auth.consent.privacy' | t }}</a>{{ 'auth.consent.after' | t }}</span>
       </label>
       @if (showError('acceptTerms')) {
-        <small class="error-text">Para criar a conta, é preciso aceitar os termos.</small>
+        <small class="error-text">{{ 'auth.register.termsError' | t }}</small>
       }
 
-      <p-button label="Criar conta" type="submit" icon="pi pi-user-plus" styleClass="full-width" [loading]="loading()" />
+      <p-button [label]="'auth.register.submit' | t" type="submit" icon="pi pi-user-plus" styleClass="full-width" [loading]="loading()" />
     </form>
 
-    <div class="divider"><span>OU</span></div>
+    <div class="divider"><span>{{ 'common.or' | t }}</span></div>
 
     <div class="google-btn">
-      <p-button label="Criar conta com Google" icon="pi pi-google" styleClass="full-width" [loading]="googleLoading()"
+      <p-button [label]="'auth.register.google' | t" icon="pi pi-google" styleClass="full-width" [loading]="googleLoading()"
         (onClick)="registerWithGoogle()" />
     </div>
 
     <div class="footer-link">
-      <span>Já tem conta? </span>
-      <a routerLink="/login">Entrar</a>
+      <span>{{ 'auth.register.haveAccount' | t }} </span>
+      <a routerLink="/login">{{ 'auth.register.signIn' | t }}</a>
     </div>
+
+    <app-language-picker [compact]="true" class="language-row" />
   </div>
 </div>

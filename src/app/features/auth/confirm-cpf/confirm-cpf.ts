@@ -8,6 +8,8 @@ import { MessageModule } from 'primeng/message';
 import { problemMessage } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
 import { cpfDigits, formatCpf, validCpf } from '../../../core/util/cpf';
+import { I18n } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * Informar o CPF (`/confirmar-cpf`): contas criadas antes de 29/11/2026 e as do Google, depois de completar o
@@ -15,16 +17,15 @@ import { cpfDigits, formatCpf, validCpf } from '../../../core/util/cpf';
  */
 @Component({
   selector: 'app-confirm-cpf',
-  imports: [FormsModule, ButtonModule, InputTextModule, MessageModule],
+  imports: [TPipe, FormsModule, ButtonModule, InputTextModule, MessageModule],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card">
         <div class="brand">
           <div class="brand-icon">⚒</div>
-          <h1 class="brand-title">Confirme seu CPF</h1>
-          <p class="brand-subtitle">Agora pedimos o CPF de todas as contas, para confirmar a idade de quem escreve e lê na
-            Estante.</p>
+          <h1 class="brand-title">{{ 'auth.confirmCpf.title' | t }}</h1>
+          <p class="brand-subtitle">{{ 'auth.confirmCpf.subtitle' | t }}</p>
         </div>
 
         @if (message(); as text) {
@@ -33,22 +34,20 @@ import { cpfDigits, formatCpf, validCpf } from '../../../core/util/cpf';
 
         <form class="form" (ngSubmit)="submit()">
           <div class="field">
-            <label for="cpf">CPF</label>
+            <label for="cpf">{{ 'auth.register.cpf' | t }}</label>
             <input id="cpf" name="cpf" pInputText inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"
               maxlength="14" [ngModel]="cpf()" (ngModelChange)="cpf.set(format($event))" data-confirm-cpf />
-            <small class="field-hint">Conferimos na Receita Federal com a data de nascimento da sua conta. Ninguém vê o
-              seu CPF.</small>
+            <small class="field-hint">{{ 'auth.confirmCpf.hint' | t }}</small>
             @if (cpf().length === 14 && !valid()) {
-              <small class="error-text">Confira o CPF: os números não formam um CPF válido.</small>
+              <small class="error-text">{{ 'auth.register.cpfError' | t }}</small>
             }
           </div>
-          <p-button label="Confirmar" type="submit" styleClass="full-width" [loading]="loading()" [disabled]="!valid()"
+          <p-button [label]="'common.confirm' | t" type="submit" styleClass="full-width" [loading]="loading()" [disabled]="!valid()"
             data-confirm-cpf-submit />
         </form>
-        <p class="small muted note">Se a data de nascimento da sua conta estiver errada, fale com o suporte pelo e-mail
-          contact&#64;booksmith.com.br.</p>
+        <p class="small muted note">{{ 'auth.confirmCpf.wrongBirthDate' | t }} contact&#64;booksmith.com.br.</p>
 
-        <div class="footer-link"><button type="button" class="link-button" (click)="leave()">Sair</button></div>
+        <div class="footer-link"><button type="button" class="link-button" (click)="leave()">{{ 'common.signOut' | t }}</button></div>
       </div>
     </div>
   `,
@@ -60,6 +59,7 @@ import { cpfDigits, formatCpf, validCpf } from '../../../core/util/cpf';
   `,
 })
 export class ConfirmCpfComponent {
+  private readonly i18n = inject(I18n);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -83,7 +83,7 @@ export class ConfirmCpfComponent {
       await this.auth.attachDocument(cpfDigits(this.cpf()));
       await this.router.navigate(['/home'], { replaceUrl: true });
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível confirmar o CPF.'));
+      this.message.set(problemMessage(error, this.i18n.t('auth.confirmCpf.failed')));
     } finally {
       this.loading.set(false);
     }

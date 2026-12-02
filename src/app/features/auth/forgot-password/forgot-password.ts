@@ -7,23 +7,24 @@ import { MessageModule } from 'primeng/message';
 
 import { problemMessage } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
+  imports: [TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card">
         <div class="brand">
           <div class="brand-icon">⚒</div>
-          <h1 class="brand-title">Esqueceu a senha?</h1>
-          <p class="brand-subtitle">Enviamos um link para você criar uma nova</p>
+          <h1 class="brand-title">{{ 'auth.forgot.title' | t }}</h1>
+          <p class="brand-subtitle">{{ 'auth.forgot.subtitle' | t }}</p>
         </div>
 
         @if (sent()) {
           <div class="success-box">
-            Se existir uma conta com este e-mail, você vai receber o link em instantes. Confira também o spam.
+            {{ 'auth.forgot.sent' | t }}
           </div>
         } @else {
           @if (message(); as text) {
@@ -31,16 +32,16 @@ import { AuthService } from '../../../core/auth/auth.service';
           }
           <form class="form" (ngSubmit)="submit()" #form="ngForm">
             <div class="field">
-              <label for="email">E-mail</label>
+              <label for="email">{{ 'common.email' | t }}</label>
               <input id="email" name="email" type="email" pInputText required email autocomplete="email"
                 inputmode="email" [(ngModel)]="email" />
             </div>
-            <p-button label="Enviar link" type="submit" styleClass="full-width" [loading]="loading()"
+            <p-button [label]="'auth.forgot.submit' | t" type="submit" styleClass="full-width" [loading]="loading()"
               [disabled]="form.invalid ?? true" />
           </form>
         }
 
-        <div class="footer-link"><a routerLink="/login">Voltar para o login</a></div>
+        <div class="footer-link"><a routerLink="/login">{{ 'common.backToLogin' | t }}</a></div>
       </div>
     </div>
   `,
