@@ -30,7 +30,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       return auth.refresh().pipe(
         catchError((refreshError: unknown) => {
           // Sessão expirada de verdade: volta ao login (o rascunho local do editor é preservado)
-          void auth.logout();
+          void auth.logout({ keepDrafts: true });
           return throwError(() => refreshError);
         }),
         switchMap((token) => next(withToken(req, token))),

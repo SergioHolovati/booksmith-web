@@ -41,6 +41,20 @@ export class DraftStore {
     await this.request(DRAFTS, 'readwrite', (store) => store.delete(chapterId));
   }
 
+  /** Quantos capítulos têm texto deste aparelho que ainda não chegou ao servidor. */
+  async pendingCount(): Promise<number> {
+    return (await this.request<number>(DRAFTS, 'readonly', (store) => store.count())) ?? 0;
+  }
+
+  /**
+   * Apaga tudo o que o editor guardou neste aparelho (rascunhos e cópias de conflito). Chamado ao sair da conta:
+   * num aparelho compartilhado, o texto não fica para quem usar depois.
+   */
+  async clear(): Promise<void> {
+    await this.request(DRAFTS, 'readwrite', (store) => store.clear());
+    await this.request(BACKUPS, 'readwrite', (store) => store.clear());
+  }
+
   /** Guarda uma cópia antes de descartar texto local num conflito. */
   async backup(chapterId: string, content: JSONContent): Promise<void> {
     const backup: ConflictBackup = { id: `${chapterId}:${Date.now()}`, chapterId, content, savedAt: Date.now() };

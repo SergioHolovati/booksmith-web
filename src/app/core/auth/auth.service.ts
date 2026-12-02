@@ -5,6 +5,7 @@ import { Observable, finalize, firstValueFrom, map, shareReplay, tap } from 'rxj
 
 import { environment } from '../../../environments/environment';
 import { RegisterRequest, SessionResponse } from '../models/api.models';
+import { DraftStore } from '../util/draft-store';
 import { sessionHint } from './session-hint';
 
 /** Marca requisições que não devem disparar a renovação automática do token. */
@@ -24,10 +25,15 @@ export interface SessionUser {
   mfaPending: boolean;
 }
 
+const UNSYNCED_WARNING =
+  'Há texto escrito neste aparelho que ainda não foi salvo no servidor. Ao sair, ele é apagado deste aparelho. ' +
+  'Sair mesmo assim?';
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly drafts = inject(DraftStore);
   private readonly base = `${environment.apiBaseUrl}/auth`;
   private readonly noRefresh = () => new HttpContext().set(SKIP_AUTH_REFRESH, true);
 
@@ -186,7 +192,15 @@ export class AuthService {
     return this.refreshInFlight;
   }
 
-  async logout(): Promise<void> {
+  /**
+   * Sai da conta. Quando a pessoa pede, o texto que o editor guardou no aparelho é apagado junto (aparelho
+   * compartilhado); se houver texto que ainda não chegou ao servidor, pergunta antes. Quando a sessão expira sozinha
+   * (`keepDrafts`), o rascunho fica: a pessoa entra de novo e o editor envia o que faltava.
+   */
+  async logout(options: { keepDrafts?: boolean } = {}): Promise<void> {
+    if (!options.keepDrafts && (await this.drafts.pendingCount()) > 0 && !confirm(UNSYNCED_WARNING)) {
+      return;
+    }
     try {
       // O cookie vai junto: o servidor encerra a sessão e apaga o cookie
       await firstValueFrom(this.http.post<void>(`${this.base}/logout`, {}, { context: this.noRefresh() }));
@@ -195,6 +209,9 @@ export class AuthService {
     } finally {
       this.clearSession();
       await this.router.navigate(['/login']);
+      if (!options.keepDrafts) {
+        await this.drafts.clear();
+      }
     }
   }
 
