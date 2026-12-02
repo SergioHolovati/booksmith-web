@@ -3,14 +3,15 @@ import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 
 import { HELP_ARTICLES, HelpBlock, richParts } from './help-articles';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Um artigo da central de ajuda (`/ajuda/:slug`). */
 @Component({
   selector: 'app-help-article',
-  imports: [RouterLink, ButtonModule],
+  imports: [TPipe, RouterLink, ButtonModule],
   template: `
     <div class="page narrow">
-      <a routerLink="/ajuda" class="back-link"><i class="pi pi-arrow-left"></i> Ajuda</a>
+      <a routerLink="/ajuda" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'help.helpArticle.ajuda' | t }}</a>
       @if (article(); as article) {
         <article class="article">
           <h1 class="page-title">{{ article.title }}</h1>
@@ -44,14 +45,14 @@ import { HELP_ARTICLES, HelpBlock, richParts } from './help-articles';
           }
         </article>
         <div class="glass-card helped">
-          <span class="muted small">Não resolveu?</span>
-          <p-button label="Falar com o suporte" icon="pi pi-comments" size="small" routerLink="/ajuda/contato" />
+          <span class="muted small">{{ 'help.helpArticle.naoResolveu' | t }}</span>
+          <p-button [label]="'help.helpArticle.falarComOSuporte' | t" icon="pi pi-comments" size="small" routerLink="/ajuda/contato" />
         </div>
       } @else {
         <div class="glass-card empty-state">
           <i class="pi pi-question-circle"></i>
-          <p>Este artigo não existe mais.</p>
-          <p-button label="Ver a ajuda" severity="secondary" [outlined]="true" routerLink="/ajuda" />
+          <p>{{ 'help.helpArticle.esteArtigoNaoExiste' | t }}</p>
+          <p-button [label]="'help.helpArticle.verAAjuda' | t" severity="secondary" [outlined]="true" routerLink="/ajuda" />
         </div>
       }
     </div>

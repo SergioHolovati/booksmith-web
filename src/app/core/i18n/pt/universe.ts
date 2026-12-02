@@ -13,6 +13,7 @@ export const universe = {
     quandoHouverOpcoesUse: 'Quando houver opções, use exatamente o texto de uma delas. Apague a linha do que a descrição não disser.',
     naoDescrevaNudezNem: 'Não descreva nudez nem sensualize o personagem.',
     descricaoDoPersonagemCole: 'Descrição do personagem (cole aqui o que você já sabe dele ou trechos do livro):',
+    semNome: 'sem nome',
   },
   characterEditor: {
     ficha: 'Ficha',

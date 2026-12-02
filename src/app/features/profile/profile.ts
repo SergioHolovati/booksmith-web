@@ -20,10 +20,12 @@ import { MfaSettingsComponent } from './mfa-settings/mfa-settings';
 import { DriveBackupComponent } from './drive-backup/drive-backup';
 import { compressImage } from '../../core/util/image';
 import { LanguagePickerComponent } from '../../core/i18n/language-picker';
+import { TPipe } from '../../core/i18n/t.pipe';
+import { translate } from '../../core/i18n/i18n';
 
 @Component({
   selector: 'app-profile',
-  imports: [
+  imports: [TPipe, 
     LanguagePickerComponent,
     GoogleAccountComponent,
     MfaSettingsComponent,
@@ -52,8 +54,8 @@ export class ProfileComponent {
   /** ?drive= da volta do Google (ligar o backup no Drive) */
   readonly drive = input<string>();
 
-  readonly audiences = ['Infantil', 'Juvenil', 'Jovem adulto', 'Adulto'];
-  readonly languages = ['Português', 'Inglês', 'Espanhol', 'Francês'];
+  readonly audiences = [translate('account.profile.infantil'), translate('account.profile.juvenil'), translate('account.profile.jovemAdulto'), translate('account.profile.adulto')];
+  readonly languages = [translate('account.profile.portugues'), translate('account.profile.ingles'), translate('account.profile.espanhol'), translate('account.profile.frances')];
 
   readonly profile = signal<Profile | null>(null);
   readonly loading = signal(true);
@@ -69,7 +71,7 @@ export class ProfileComponent {
     penName: ['', [Validators.required, Validators.maxLength(80)]],
     bio: ['', [Validators.required, Validators.maxLength(2000)]],
     audience: ['', Validators.required],
-    language: ['Português', Validators.required],
+    language: [translate('account.profile.portugues'), Validators.required],
     bookGenres: [[] as string[], Validators.required],
     writingStyles: [[] as string[]],
     authorReferences: [[] as string[]],
@@ -90,7 +92,7 @@ export class ProfileComponent {
         this.avatarPreview.set(profile.author.avatarUrl);
       }
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível carregar o perfil.'));
+      this.message.set(problemMessage(error, translate('account.profile.naoFoiPossivelCarregar')));
     } finally {
       this.loading.set(false);
     }
@@ -105,7 +107,7 @@ export class ProfileComponent {
       this.newAvatar = await compressImage(file, 512);
       this.avatarPreview.set(this.newAvatar);
     } catch (error) {
-      this.message.set(error instanceof Error ? error.message : 'Imagem inválida.');
+      this.message.set(error instanceof Error ? error.message : translate('account.profile.imagemInvalida'));
     }
   }
 
@@ -119,7 +121,7 @@ export class ProfileComponent {
     this.formError.set(null);
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.formError.set('Falta preencher os campos marcados.');
+      this.formError.set(translate('account.profile.faltaPreencherOsCampos'));
       // Leva a pessoa até o primeiro campo com problema, em vez de parecer que o botão não fez nada
       setTimeout(() =>
         this.host.nativeElement.querySelector('.error-text')?.closest('.field')?.scrollIntoView({ block: 'center' }),
@@ -138,9 +140,9 @@ export class ProfileComponent {
       this.profile.update((p) => (p ? { ...p, author } : p));
       this.newAvatar = null;
       this.editingAuthor.set(false);
-      this.toast.add({ severity: 'success', summary: 'Perfil de autor salvo' });
+      this.toast.add({ severity: 'success', summary: translate('account.profile.perfilDeAutorSalvo') });
     } catch (error) {
-      this.formError.set(problemMessage(error, 'Não foi possível salvar o perfil.'));
+      this.formError.set(problemMessage(error, translate('account.profile.naoFoiPossivelSalvar')));
     } finally {
       this.saving.set(false);
     }

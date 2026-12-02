@@ -1,3 +1,6 @@
+import { appLocale } from '../../core/i18n/i18n';
+import { HELP_ARTICLES_EN, HELP_TOPICS_EN } from './help-articles.en';
+
 /**
  * Central de ajuda: artigos curtos, no próprio app (funcionam offline pelo service worker, junto com o código).
  * Cada bloco é texto simples; `**negrito**` é o único destaque. Ao mudar uma tela, revise o artigo dela.
@@ -17,14 +20,14 @@ export interface HelpArticle {
 
 export type HelpTopic = 'texto' | 'livros' | 'universo' | 'conta';
 
-export const HELP_TOPICS: Record<HelpTopic, { label: string; icon: string }> = {
+const HELP_TOPICS_PT: Record<HelpTopic, { label: string; icon: string }> = {
   texto: { label: 'Seu texto', icon: 'pi-pencil' },
   livros: { label: 'Livros, importar e exportar', icon: 'pi-book' },
   universo: { label: 'Universo e personagens', icon: 'pi-globe' },
   conta: { label: 'Conta e aparelhos', icon: 'pi-user' },
 };
 
-export const HELP_ARTICLES: HelpArticle[] = [
+const HELP_ARTICLES_PT: HelpArticle[] = [
   {
     slug: 'texto-sumiu',
     title: 'Meu texto sumiu',
@@ -702,6 +705,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
     ],
   },
 ];
+
+/** Os temas no idioma do app (o inglês em `help-articles.en.ts`, com os mesmos artigos). */
+export const HELP_TOPICS = appLocale() === 'en-US' ? HELP_TOPICS_EN : HELP_TOPICS_PT;
+export const HELP_ARTICLES = appLocale() === 'en-US' ? HELP_ARTICLES_EN : HELP_ARTICLES_PT;
+/** Os artigos em português, para conferir que o inglês tem os mesmos. */
+export const HELP_ARTICLES_SOURCE = HELP_ARTICLES_PT;
 
 /** Busca sem acento e sem diferença de maiúsculas, no título, resumo, palavras-chave e texto. */
 export function searchHelp(query: string, articles: HelpArticle[] = HELP_ARTICLES): HelpArticle[] {

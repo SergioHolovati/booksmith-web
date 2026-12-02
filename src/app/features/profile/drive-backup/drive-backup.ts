@@ -8,14 +8,15 @@ import { firstValueFrom } from 'rxjs';
 import { DriveApi } from '../../../core/api/drive.api';
 import { problemMessage } from '../../../core/api/problem';
 import { DriveStatus } from '../../../core/models/api.models';
-import { appLocale } from '../../../core/i18n/i18n';
+import { appLocale, translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** O que a volta do Google ({@code /profile?drive=}) quer dizer. */
 export const DRIVE_RESULTS: Record<string, { severity: 'success' | 'warn' | 'error'; text: string }> = {
-  connected: { severity: 'success', text: 'Google Drive ligado. Toque em "Fazer backup agora" para a primeira cópia.' },
-  denied: { severity: 'warn', text: 'Você não autorizou o Google Drive. Nada foi ligado.' },
-  expired: { severity: 'warn', text: 'O pedido venceu antes de voltar do Google. Tente de novo.' },
-  error: { severity: 'error', text: 'Não foi possível ligar o Google Drive. Tente de novo em alguns minutos.' },
+  connected: { severity: 'success', text: translate('account.driveBackup.googleDriveLigadoToque') },
+  denied: { severity: 'warn', text: translate('account.driveBackup.voceNaoAutorizouO') },
+  expired: { severity: 'warn', text: translate('account.driveBackup.oPedidoVenceuAntes') },
+  error: { severity: 'error', text: translate('account.driveBackup.naoFoiPossivelLigar') },
 };
 
 /** "12/11/2026 às 20:30". */
@@ -23,7 +24,7 @@ export function whenText(iso: string): string {
   const date = new Date(iso);
   const day = date.toLocaleDateString(appLocale());
   const time = date.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
-  return `${day} às ${time}`;
+  return translate('account.driveBackup.as', { p0: day, p1: time });
 }
 
 /**
@@ -32,27 +33,27 @@ export function whenText(iso: string): string {
  */
 @Component({
   selector: 'app-drive-backup',
-  imports: [ButtonModule, ConfirmDialogModule, MessageModule],
+  imports: [TPipe, ButtonModule, ConfirmDialogModule, MessageModule],
   providers: [ConfirmationService],
   template: `
     <section class="glass-card drive" data-drive>
       <div class="head">
         <i class="pi pi-cloud-upload" aria-hidden="true"></i>
         <div>
-          <h3>Backup no Google Drive</h3>
+          <h3>{{ 'account.driveBackup.backupNoGoogleDrive' | t }}</h3>
           @if (status(); as s) {
             @if (s.connected) {
               <p class="muted small" data-drive-status>
-                Ligado{{ s.googleEmail ? ' a ' + s.googleEmail : '' }}.
+                {{ 'account.driveBackup.ligado' | t: { p0: (s.googleEmail ? ' a ' + s.googleEmail : '') } }}
                 @if (s.lastBackupAt) {
-                  Último backup em {{ when(s.lastBackupAt) }} ({{ s.books === 1 ? '1 livro' : s.books + ' livros' }}).
+                  {{ 'account.driveBackup.ultimoBackupEm' | t: { p0: when(s.lastBackupAt), p1: (s.books === 1 ? ('account.driveBackup.n1Livro' | t) : s.books + ' livros') } }}
                 } @else {
-                  Ainda sem backup.
+                  {{ 'account.driveBackup.aindaSemBackup' | t }}
                 }
               </p>
             } @else {
               <p class="muted small" data-drive-status>
-                Uma cópia de cada livro em Word, na pasta "Booksmith" do seu Drive, todo dia de madrugada.
+                {{ 'account.driveBackup.umaCopiaDeCada' | t }}
               </p>
             }
           }
@@ -72,12 +73,12 @@ export function whenText(iso: string): string {
       @if (status(); as s) {
         @if (s.connected) {
           <div class="actions">
-            <p-button label="Fazer backup agora" icon="pi pi-cloud-upload" [loading]="busy()" (onClick)="backup()" />
-            <p-button label="Desligar" severity="secondary" [text]="true" (onClick)="confirmDisconnect()" />
+            <p-button [label]="'account.driveBackup.fazerBackupAgora' | t" icon="pi pi-cloud-upload" [loading]="busy()" (onClick)="backup()" />
+            <p-button [label]="'account.driveBackup.desligar' | t" severity="secondary" [text]="true" (onClick)="confirmDisconnect()" />
           </div>
         } @else {
-          <p class="muted small">O Booksmith só vê os arquivos que ele mesmo cria no seu Drive, nunca o resto.</p>
-          <p-button label="Ligar o Google Drive" icon="pi pi-google" [loading]="busy()" (onClick)="connect()" />
+          <p class="muted small">{{ 'account.driveBackup.oBooksmithSoVe' | t }}</p>
+          <p-button [label]="'account.driveBackup.ligarOGoogleDrive' | t" icon="pi pi-google" [loading]="busy()" (onClick)="connect()" />
         }
       }
     </section>
@@ -118,7 +119,7 @@ export class DriveBackupComponent {
     try {
       this.status.set(await firstValueFrom(this.api.status()));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível carregar o backup.'));
+      this.error.set(problemMessage(error, translate('account.driveBackup.naoFoiPossivelCarregar')));
     }
   }
 
@@ -129,7 +130,7 @@ export class DriveBackupComponent {
       const { url } = await firstValueFrom(this.api.connect());
       window.location.href = url;
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível ligar o Google Drive.'));
+      this.error.set(problemMessage(error, translate('account.driveBackup.naoFoiPossivelLigar2')));
       this.busy.set(false);
     }
   }
@@ -141,11 +142,11 @@ export class DriveBackupComponent {
       const done = await firstValueFrom(this.api.backup());
       this.toast.add({
         severity: 'success',
-        summary: 'Backup feito',
-        detail: done.books === 1 ? '1 livro salvo no seu Drive.' : `${done.books} livros salvos no seu Drive.`,
+        summary: translate('account.driveBackup.backupFeito'),
+        detail: done.books === 1 ? translate('account.driveBackup.n1LivroSalvoNo') : translate('account.driveBackup.livrosSalvosNoSeu', { p0: done.books }),
       });
     } catch (error) {
-      this.error.set(problemMessage(error, 'O backup não saiu. Tente de novo.'));
+      this.error.set(problemMessage(error, translate('account.driveBackup.oBackupNaoSaiu')));
     } finally {
       await this.load();
       this.busy.set(false);
@@ -154,10 +155,10 @@ export class DriveBackupComponent {
 
   confirmDisconnect(): void {
     this.confirm.confirm({
-      header: 'Desligar o backup?',
-      message: 'O Booksmith para de salvar no seu Drive. Os arquivos que já estão lá continuam com você.',
-      acceptLabel: 'Desligar',
-      rejectLabel: 'Cancelar',
+      header: translate('account.driveBackup.desligarOBackup'),
+      message: translate('account.driveBackup.oBooksmithParaDe'),
+      acceptLabel: translate('account.driveBackup.desligar'),
+      rejectLabel: translate('account.driveBackup.cancelar'),
       accept: () => void this.disconnect(),
     });
   }
@@ -168,7 +169,7 @@ export class DriveBackupComponent {
       await firstValueFrom(this.api.disconnect());
       await this.load();
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível desligar.'));
+      this.error.set(problemMessage(error, translate('account.driveBackup.naoFoiPossivelDesligar')));
     } finally {
       this.busy.set(false);
     }

@@ -5,7 +5,7 @@ import { Observable, finalize, firstValueFrom, map, shareReplay, tap } from 'rxj
 
 import { environment } from '../../../environments/environment';
 import { RegisterRequest, SessionResponse } from '../models/api.models';
-import { I18n } from '../i18n/i18n';
+import { I18n, translate } from '../i18n/i18n';
 import { DraftStore } from '../util/draft-store';
 import { sessionHint } from './session-hint';
 
@@ -240,7 +240,7 @@ function decodeUser(token: string | null): SessionUser | null {
     return {
       id: claims.sub,
       username: claims.username ?? '',
-      displayName: claims.name || claims.username || 'Escritor',
+      displayName: claims.name || claims.username || translate('account.authService.escritor'),
       profilePending: claims.pending === 'profile',
       documentPending: claims.pending === 'document',
       termsPending: claims.pending === 'terms',

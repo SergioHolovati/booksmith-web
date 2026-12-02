@@ -45,7 +45,7 @@ import { TPipe } from '../../../core/i18n/t.pipe';
           <p-button [label]="'common.confirm' | t" type="submit" styleClass="full-width" [loading]="loading()" [disabled]="!valid()"
             data-confirm-cpf-submit />
         </form>
-        <p class="small muted note">{{ 'auth.confirmCpf.wrongBirthDate' | t }} contact&#64;booksmith.com.br.</p>
+        <p class="small muted note">{{ 'account.confirmCpf.contactBooksmithComBr' | t: { p0: ('auth.confirmCpf.wrongBirthDate' | t) } }}</p>
 
         <div class="footer-link"><button type="button" class="link-button" (click)="leave()">{{ 'common.signOut' | t }}</button></div>
       </div>

@@ -60,7 +60,7 @@ export function aiPrompt(form: AppearanceFormDefinition, characterName: string):
   const names = fieldNames(form);
   const byField = new Map([...names].map(([name, field]) => [field, name]));
   const lines = [
-    translate('universe.appearanceAi.preenchaAFichaDo', { p0: characterName || 'sem nome' }),
+    translate('universe.appearanceAi.preenchaAFichaDo', { p0: characterName || translate('universe.appearanceAi.semNome') }),
     translate('universe.appearanceAi.respondaSomenteComAs'),
     translate('universe.appearanceAi.quandoHouverOpcoesUse'),
     translate('universe.appearanceAi.naoDescrevaNudezNem'),

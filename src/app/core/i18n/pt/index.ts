@@ -7,9 +7,11 @@ import { editor } from './editor';
 import { universe } from './universe';
 import { shelf } from './shelf';
 import { ai } from './ai';
+import { account } from './account';
+import { help } from './help';
 
 /**
  * Os textos do app em português do Brasil: a fonte. Toda chave nova entra aqui e no inglês (`../en`), que tem a
  * mesma forma (o build confere).
  */
-export const pt = { common, auth, home, books, editor, universe, shelf, ai, primeng };
+export const pt = { common, auth, home, books, editor, universe, shelf, ai, account, help, primeng };

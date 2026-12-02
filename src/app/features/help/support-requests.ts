@@ -9,11 +9,13 @@ import { problemMessage } from '../../core/api/problem';
 import { SupportApi } from '../../core/api/support.api';
 import { SupportRequest } from '../../core/models/api.models';
 import { SUPPORT_CATEGORIES } from './support-form';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 export const SUPPORT_STATUS: Record<SupportRequest['status'], string> = {
-  open: 'Aguardando a equipe',
-  waiting_user: 'Respondido',
-  resolved: 'Resolvido',
+  open: translate('help.supportRequests.aguardandoAEquipe'),
+  waiting_user: translate('help.supportRequests.respondido'),
+  resolved: translate('help.supportRequests.resolvido'),
 };
 
 /**
@@ -22,14 +24,14 @@ export const SUPPORT_STATUS: Record<SupportRequest['status'], string> = {
  */
 @Component({
   selector: 'app-support-requests',
-  imports: [DatePipe, RouterLink, ButtonModule, ProgressSpinnerModule],
+  imports: [TPipe, DatePipe, RouterLink, ButtonModule, ProgressSpinnerModule],
   template: `
     <div class="page narrow">
-      <a routerLink="/ajuda" class="back-link"><i class="pi pi-arrow-left"></i> Ajuda</a>
+      <a routerLink="/ajuda" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'help.supportRequests.ajuda' | t }}</a>
       <div class="page-header">
         <div>
-          <h1 class="page-title">Meus pedidos</h1>
-          <p class="page-subtitle">As respostas aparecem aqui e chegam no e-mail da sua conta.</p>
+          <h1 class="page-title">{{ 'help.supportRequests.meusPedidos' | t }}</h1>
+          <p class="page-subtitle">{{ 'help.supportRequests.asRespostasAparecemAqui' | t }}</p>
         </div>
       </div>
       @if (loading()) {
@@ -38,7 +40,7 @@ export const SUPPORT_STATUS: Record<SupportRequest['status'], string> = {
         <div class="glass-card empty-state">
           <i class="pi pi-wifi"></i>
           <p>{{ message }}</p>
-          <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+          <p-button [label]="'help.supportRequests.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
         </div>
       } @else {
         <ul class="requests">
@@ -52,15 +54,15 @@ export const SUPPORT_STATUS: Record<SupportRequest['status'], string> = {
                     {{ status[request.status] }}
                   </span>
                 </span>
-                <small class="muted">{{ category(request) }} · {{ request.createdAt | date: "d 'de' MMM, HH:mm" }}</small>
+                <small class="muted">{{ category(request) }} · {{ request.createdAt | date: ('help.supportRequests.dDeMmmHh' | t) }}</small>
                 <span class="message">{{ request.message }}</span>
               </a>
             </li>
           } @empty {
             <li class="glass-card empty-state">
               <i class="pi pi-inbox"></i>
-              <p>Você ainda não mandou nenhum pedido.</p>
-              <p-button label="Falar com o suporte" icon="pi pi-comments" routerLink="/ajuda/contato" />
+              <p>{{ 'help.supportRequests.voceAindaNaoMandou' | t }}</p>
+              <p-button [label]="'help.supportRequests.falarComOSuporte' | t" icon="pi pi-comments" routerLink="/ajuda/contato" />
             </li>
           }
         </ul>
@@ -96,7 +98,7 @@ export class SupportRequestsComponent {
     try {
       this.requests.set(await firstValueFrom(this.api.mine()));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível carregar os pedidos.'));
+      this.error.set(problemMessage(error, translate('help.supportRequests.naoFoiPossivelCarregar')));
     } finally {
       this.loading.set(false);
     }

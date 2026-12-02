@@ -7,11 +7,12 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 
 import { HELP_ARTICLES, HELP_TOPICS, HelpTopic, searchHelp } from './help-articles';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Central de ajuda (`/ajuda`): artigos por tema, busca e o caminho para falar com o suporte. */
 @Component({
   selector: 'app-help-center',
-  imports: [FormsModule, RouterLink, ButtonModule, IconFieldModule, InputIconModule, InputTextModule],
+  imports: [TPipe, FormsModule, RouterLink, ButtonModule, IconFieldModule, InputIconModule, InputTextModule],
   templateUrl: './help-center.html',
   styleUrl: './help-center.scss',
 })

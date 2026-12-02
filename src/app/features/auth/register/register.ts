@@ -17,7 +17,7 @@ import { problemMessage } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
 import { cpfDigits, formatCpf, validCpf } from '../../../core/util/cpf';
 import { PASSWORD_PATTERN, passwordChecks } from '../password-rules';
-import { I18n } from '../../../core/i18n/i18n';
+import { I18n, translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { LanguagePickerComponent } from '../../../core/i18n/language-picker';
 
@@ -148,7 +148,7 @@ export class RegisterComponent {
         inviteCode: inviteCode.trim() || null,
         acceptTerms,
       });
-      this.toast.add({ severity: 'success', summary: 'Conta criada', detail: 'Falta confirmar o e-mail.' });
+      this.toast.add({ severity: 'success', summary: translate('account.register.contaCriada'), detail: translate('account.register.faltaConfirmarOE') });
       await this.router.navigate(['/verificar-email'], { queryParams: { email: email.trim() } });
     } catch (error) {
       this.message.set(problemMessage(error, this.i18n.t('auth.register.failed')));

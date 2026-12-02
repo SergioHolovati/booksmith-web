@@ -10,12 +10,14 @@ import { firstValueFrom } from 'rxjs';
 import { MfaApi } from '../../../core/api/mfa.api';
 import { problemMessage } from '../../../core/api/problem';
 import { MfaMethod, MfaStatus } from '../../../core/models/api.models';
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { translate } from '../../../core/i18n/i18n';
 
 type Step = 'idle' | 'totp' | 'email' | 'codes' | 'regenerate' | 'disable';
 
 export const METHOD_LABEL: Record<MfaMethod, string> = {
-  totp: 'App autenticador',
-  email: 'Código por e-mail',
+  totp: translate('account.mfaSettings.appAutenticador'),
+  email: translate('account.mfaSettings.codigoPorEMail'),
 };
 
 /** QR code do link otpauth:// como imagem (data URL), para ler com o app autenticador. */
@@ -33,8 +35,8 @@ export function groupSecret(secret: string): string {
 
 /** O arquivo .txt dos códigos de recuperação. */
 export function recoveryText(codes: string[], email: string): string {
-  return ['Booksmith: códigos de recuperação da verificação em duas etapas', `Conta: ${email}`, '',
-    'Cada código vale uma vez. Guarde num lugar seguro, fora do celular.', '', ...codes, ''].join('\n');
+  return [translate('account.mfaSettings.booksmithCodigosDeRecuperacao'), translate('account.mfaSettings.conta', { p0: email }), '',
+    translate('account.mfaSettings.cadaCodigoValeUma'), '', ...codes, ''].join('\n');
 }
 
 /**
@@ -44,7 +46,7 @@ export function recoveryText(codes: string[], email: string): string {
  */
 @Component({
   selector: 'app-mfa-settings',
-  imports: [FormsModule, ButtonModule, InputTextModule, MessageModule],
+  imports: [TPipe, FormsModule, ButtonModule, InputTextModule, MessageModule],
   templateUrl: './mfa-settings.html',
   styleUrl: './mfa-settings.scss',
 })
@@ -78,7 +80,7 @@ export class MfaSettingsComponent {
     try {
       this.status.set(await firstValueFrom(this.api.status()));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível carregar a verificação em duas etapas.'));
+      this.error.set(problemMessage(error, translate('account.mfaSettings.naoFoiPossivelCarregar')));
     }
   }
 
@@ -99,7 +101,7 @@ export class MfaSettingsComponent {
   async startEmail(): Promise<void> {
     await this.run(async () => {
       await firstValueFrom(this.api.startEmail());
-      this.toast.add({ severity: 'info', summary: 'Código enviado', detail: `Confira ${this.email()}.` });
+      this.toast.add({ severity: 'info', summary: translate('account.mfaSettings.codigoEnviado'), detail: translate('account.mfaSettings.confira', { p0: this.email() }) });
       this.go('email');
     });
   }
@@ -108,7 +110,7 @@ export class MfaSettingsComponent {
     await this.run(async () => {
       const { recoveryCodes } = await firstValueFrom(this.api.confirm(method, this.code.trim()));
       await this.load();
-      this.toast.add({ severity: 'success', summary: 'Verificação em duas etapas ativada' });
+      this.toast.add({ severity: 'success', summary: translate('account.mfaSettings.verificacaoEmDuasEtapas2') });
       if (recoveryCodes.length) {
         this.showCodes(recoveryCodes);
       } else {
@@ -122,7 +124,7 @@ export class MfaSettingsComponent {
   async sendCode(): Promise<void> {
     await this.run(async () => {
       await firstValueFrom(this.api.sendCode());
-      this.toast.add({ severity: 'info', summary: 'Código enviado', detail: `Confira ${this.email()}.` });
+      this.toast.add({ severity: 'info', summary: translate('account.mfaSettings.codigoEnviado'), detail: translate('account.mfaSettings.confira', { p0: this.email() }) });
     });
   }
 
@@ -138,14 +140,14 @@ export class MfaSettingsComponent {
     await this.run(async () => {
       await firstValueFrom(this.api.disable(this.hasPassword() ? this.password : null, this.code.trim()));
       await this.load();
-      this.toast.add({ severity: 'success', summary: 'Verificação em duas etapas desativada' });
+      this.toast.add({ severity: 'success', summary: translate('account.mfaSettings.verificacaoEmDuasEtapas3') });
       this.go('idle');
     });
   }
 
   copyCodes(): void {
     void navigator.clipboard?.writeText(this.codes().join('\n'));
-    this.toast.add({ severity: 'success', summary: 'Códigos copiados' });
+    this.toast.add({ severity: 'success', summary: translate('account.mfaSettings.codigosCopiados') });
   }
 
   downloadCodes(): void {
@@ -188,7 +190,7 @@ export class MfaSettingsComponent {
     try {
       await action();
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível concluir.'));
+      this.error.set(problemMessage(error, translate('account.mfaSettings.naoFoiPossivelConcluir')));
     } finally {
       this.busy.set(false);
     }

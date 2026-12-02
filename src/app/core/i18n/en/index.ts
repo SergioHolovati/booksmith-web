@@ -8,6 +8,8 @@ import { editor } from './editor';
 import { universe } from './universe';
 import { shelf } from './shelf';
 import { ai } from './ai';
+import { account } from './account';
+import { help } from './help';
 
 /** The app in English. Same shape as the Portuguese source (`../pt`): a missing key breaks the build. */
-export const en: Dictionary = { common, auth, home, books, editor, universe, shelf, ai, primeng };
+export const en: Dictionary = { common, auth, home, books, editor, universe, shelf, ai, account, help, primeng };

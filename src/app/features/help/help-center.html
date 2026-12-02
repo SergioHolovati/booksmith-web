@@ -1,26 +1,26 @@
 <div class="page narrow">
   <div class="page-header">
     <div>
-      <h1 class="page-title">Ajuda</h1>
-      <p class="page-subtitle">Respostas rápidas para o dia a dia. Se não achar, fale com a gente.</p>
+      <h1 class="page-title">{{ 'help.helpCenter.ajuda' | t }}</h1>
+      <p class="page-subtitle">{{ 'help.helpCenter.respostasRapidasParaO' | t }}</p>
     </div>
   </div>
 
   <p-iconfield styleClass="search">
     <p-inputicon styleClass="pi pi-search" />
     <input pInputText type="search" [ngModel]="query()" (ngModelChange)="query.set($event)"
-      placeholder="Ex.: meu texto sumiu, importar do Word" aria-label="Buscar na ajuda" class="full-width" />
+      [placeholder]="'help.helpCenter.exMeuTextoSumiu' | t" [attr.aria-label]="'help.helpCenter.buscarNaAjuda' | t" class="full-width" />
   </p-iconfield>
 
   @if (results(); as found) {
-    <section aria-label="Resultados da busca" class="topic">
+    <section [attr.aria-label]="'help.helpCenter.resultadosDaBusca' | t" class="topic">
       @for (article of found; track article.slug) {
         <a class="glass-card article-link" [routerLink]="['/ajuda', article.slug]">
           <strong>{{ article.title }}</strong>
           <small class="muted">{{ article.summary }}</small>
         </a>
       } @empty {
-        <p class="muted">Nada encontrado para "{{ query() }}". Tente outras palavras ou fale com o suporte.</p>
+        <p class="muted">{{ 'help.helpCenter.nadaEncontradoParaTente' | t: { p0: query() } }}</p>
       }
     </section>
   } @else {
@@ -40,11 +40,11 @@
   }
 
   <section class="glass-card contact" aria-labelledby="contact-title">
-    <h2 id="contact-title" class="topic-title">Ainda precisa de ajuda?</h2>
-    <p class="muted small">A equipe responde no e-mail da sua conta. Seu texto nunca vai junto.</p>
+    <h2 id="contact-title" class="topic-title">{{ 'help.helpCenter.aindaPrecisaDeAjuda' | t }}</h2>
+    <p class="muted small">{{ 'help.helpCenter.aEquipeRespondeNo' | t }}</p>
     <div class="contact-actions">
-      <p-button label="Falar com o suporte" icon="pi pi-comments" routerLink="/ajuda/contato" />
-      <p-button label="Meus pedidos" icon="pi pi-inbox" severity="secondary" [text]="true" routerLink="/ajuda/pedidos" />
+      <p-button [label]="'help.helpCenter.falarComOSuporte' | t" icon="pi pi-comments" routerLink="/ajuda/contato" />
+      <p-button [label]="'help.helpCenter.meusPedidos' | t" icon="pi pi-inbox" severity="secondary" [text]="true" routerLink="/ajuda/pedidos" />
     </div>
   </section>
 </div>

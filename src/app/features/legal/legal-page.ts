@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { LEGAL_TEXTS, LegalDocument } from './legal-documents';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /**
  * Páginas públicas `/termos` e `/privacidade` (a rota diz qual documento em `data.document`). Abrem sem login, do
@@ -10,14 +11,14 @@ import { LEGAL_TEXTS, LegalDocument } from './legal-documents';
  */
 @Component({
   selector: 'app-legal-page',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   template: `
     <div class="legal-page">
       <article class="legal">
         <a routerLink="/login" class="back"><i class="pi pi-arrow-left" aria-hidden="true"></i> Booksmith</a>
         <h1>{{ text.title }}</h1>
         <p class="muted small" data-legal-version>
-          Versão {{ version() ?? '…' }}. Minuta em revisão por advogado: o texto pode mudar antes da versão final.
+          {{ 'help.legalPage.versaoMinutaEmRevisao' | t: { p0: (version() ?? '…') } }}
         </p>
         <p class="intro">{{ text.intro }}</p>
         @for (section of text.sections; track section.title) {
@@ -37,9 +38,9 @@ import { LEGAL_TEXTS, LegalDocument } from './legal-documents';
         }
         <p class="other">
           @if (document === 'terms') {
-            Veja também a <a routerLink="/privacidade">Política de privacidade</a>.
+            {{ 'help.legalPage.vejaTambemA' | t }} <a routerLink="/privacidade">{{ 'help.legalPage.politicaDePrivacidade' | t }}</a>.
           } @else {
-            Veja também os <a routerLink="/termos">Termos de uso</a>.
+            {{ 'help.legalPage.vejaTambemOs' | t }} <a routerLink="/termos">{{ 'help.legalPage.termosDeUso' | t }}</a>.
           }
         </p>
       </article>

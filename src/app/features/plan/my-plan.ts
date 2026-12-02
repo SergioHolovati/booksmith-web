@@ -7,12 +7,14 @@ import { firstValueFrom } from 'rxjs';
 
 import { MyPlan, PlanApi, PlanLimits, PlanOffer } from '../../core/api/plan.api';
 import { problemMessage } from '../../core/api/problem';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** O preço mensal de cada plano, para o cabeçalho da comparação. */
 export const PRICES: Record<string, string> = {
   GRATIS: 'R$ 0',
-  ESCRITOR: 'R$ 24,90/mês',
-  AUTOR: 'R$ 49,90/mês',
+  ESCRITOR: translate('account.myPlan.r2490Mes'),
+  AUTOR: translate('account.myPlan.r4990Mes'),
 };
 
 /** Só as ofertas com link de pagamento; fundador primeiro. */
@@ -22,25 +24,25 @@ export function buyable(offers: PlanOffer[] | undefined): PlanOffer[] {
 
 /** As linhas da comparação: o nome e como mostrar o valor de cada plano. */
 export const ROWS: { label: string; value: (l: PlanLimits) => string }[] = [
-  { label: 'Livros', value: (l) => count(l.books) },
-  { label: 'Universos', value: (l) => count(l.universes) },
-  { label: 'Personagens por universo', value: (l) => count(l.charactersPerUniverse) },
-  { label: 'Usos de IA (revisão, ideias, perguntas)', value: (l) => `${l.aiUses} ${l.aiWindowHours >= 168 ? 'por semana' : 'por dia'}` },
-  { label: 'Ilustrações com IA', value: (l) => (l.illustrationsPerWeek === 0 ? '—' : `${l.illustrationsPerWeek} por semana`) },
-  { label: 'ePub', value: (l) => (l.epub ? 'Sim' : '—') },
-  { label: 'PDF e capa para gráfica', value: (l) => (l.print ? 'Sim' : '—') },
+  { label: translate('account.myPlan.livros'), value: (l) => count(l.books) },
+  { label: translate('account.myPlan.universos'), value: (l) => count(l.universes) },
+  { label: translate('account.myPlan.personagensPorUniverso'), value: (l) => count(l.charactersPerUniverse) },
+  { label: translate('account.myPlan.usosDeIaRevisao'), value: (l) => `${l.aiUses} ${l.aiWindowHours >= 168 ? 'por semana' : 'por dia'}` },
+  { label: translate('account.myPlan.ilustracoesComIa'), value: (l) => (l.illustrationsPerWeek === 0 ? '—' : translate('account.myPlan.porSemana', { p0: l.illustrationsPerWeek })) },
+  { label: 'ePub', value: (l) => (l.epub ? translate('account.myPlan.sim') : '—') },
+  { label: translate('account.myPlan.pdfECapaPara'), value: (l) => (l.print ? translate('account.myPlan.sim') : '—') },
 ];
 
 export function count(value: number): string {
-  return value < 0 ? 'Ilimitados' : String(value);
+  return value < 0 ? translate('account.myPlan.ilimitados') : String(value);
 }
 
 /** "Fundador", "Cortesia" ou nada (o plano padrão). */
 export function sourceLabel(plan: MyPlan): string | null {
   if (plan.founder) {
-    return 'Fundador';
+    return translate('account.myPlan.fundador');
   }
-  return plan.source === 'courtesy' ? 'Cortesia' : null;
+  return plan.source === 'courtesy' ? translate('account.myPlan.cortesia') : null;
 }
 
 /**
@@ -49,29 +51,29 @@ export function sourceLabel(plan: MyPlan): string | null {
  */
 @Component({
   selector: 'app-my-plan',
-  imports: [DatePipe, RouterLink, ButtonModule, ProgressSpinnerModule],
+  imports: [TPipe, DatePipe, RouterLink, ButtonModule, ProgressSpinnerModule],
   template: `
     <div class="page narrow">
-      <a routerLink="/profile" class="back-link"><i class="pi pi-arrow-left"></i> Perfil</a>
+      <a routerLink="/profile" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'account.myPlan.perfil' | t }}</a>
       <div class="page-header">
         <div>
-          <h1 class="page-title">Meu plano</h1>
-          <p class="page-subtitle">O que a sua conta libera. Nada do que você escreveu some se o plano mudar.</p>
+          <h1 class="page-title">{{ 'account.myPlan.meuPlano' | t }}</h1>
+          <p class="page-subtitle">{{ 'account.myPlan.oQueASua' | t }}</p>
         </div>
       </div>
 
       @if (plan(); as p) {
         <section class="glass-card current" data-my-plan [attr.data-plan]="p.plan">
-          <span class="muted small">Seu plano</span>
+          <span class="muted small">{{ 'account.myPlan.seuPlano' | t }}</span>
           <strong class="plan-name">{{ p.label }}
             @if (source(); as s) { <span class="badge" data-plan-source>{{ s }}</span> }
           </strong>
           @if (p.expiresAt) {
-            <span class="small">Vale até {{ p.expiresAt | date: 'dd/MM/yyyy' }}</span>
+            <span class="small">{{ 'account.myPlan.valeAte' | t: { p0: (p.expiresAt | date: 'dd/MM/yyyy') } }}</span>
           }
         </section>
 
-        <div class="compare" role="table" aria-label="Comparação dos planos">
+        <div class="compare" role="table" [attr.aria-label]="'account.myPlan.comparacaoDosPlanos' | t">
           <div class="row head" role="row">
             <span role="columnheader"></span>
             @for (option of p.plans; track option.plan) {
@@ -92,29 +94,28 @@ export function sourceLabel(plan: MyPlan): string | null {
         </div>
 
         @if (offers().length > 0) {
-          <h2 class="offers-title">Assinar</h2>
+          <h2 class="offers-title">{{ 'account.myPlan.assinar' | t }}</h2>
           <ul class="offers">
             @for (o of offers(); track o.key) {
               <li class="offer glass-card" [class.founder]="o.founder" [attr.data-offer]="o.key">
                 <span class="offer-head">
                   <strong>{{ planName(o.plan) }}</strong>
-                  @if (o.founder) { <span class="badge">Fundador</span> }
+                  @if (o.founder) { <span class="badge">{{ 'account.myPlan.fundador' | t }}</span> }
                 </span>
                 <span class="offer-price"><strong>{{ o.price }}</strong> {{ o.period }}</span>
                 @if (o.founder) {
-                  <small class="muted">Preço de fundador garantido nas renovações, enquanto a assinatura continuar.</small>
+                  <small class="muted">{{ 'account.myPlan.precoDeFundadorGarantido' | t }}</small>
                 }
                 <a class="subscribe" [href]="o.url" target="_blank" rel="noopener">
-                  <p-button [label]="o.founder ? 'Quero ser fundador' : 'Assinar'" icon="pi pi-star" size="small"
+                  <p-button [label]="o.founder ? ('account.myPlan.queroSerFundador' | t) : ('account.myPlan.assinar' | t)" icon="pi pi-star" size="small"
                     [outlined]="!o.founder" styleClass="full-width" />
                 </a>
               </li>
             }
           </ul>
-          <p class="muted small">O pagamento é feito no Asaas (Pix ou cartão). O plano é liberado na sua conta em até 1 dia
-            útil. Você pode desistir em até 7 dias e receber o valor de volta.</p>
+          <p class="muted small">{{ 'account.myPlan.oPagamentoEFeito' | t }}</p>
         } @else {
-          <p class="muted small">A assinatura abre em breve. Dúvidas? <a routerLink="/ajuda/contato">Fale com o suporte</a>.</p>
+          <p class="muted small">{{ 'account.myPlan.aAssinaturaAbreEm' | t }} <a routerLink="/ajuda/contato">{{ 'account.myPlan.faleComOSuporte' | t }}</a>.</p>
         }
       } @else if (error(); as message) {
         <p class="muted">{{ message }}</p>
@@ -169,7 +170,7 @@ export class MyPlanComponent {
     try {
       this.plan.set(await firstValueFrom(this.api.mine()));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível carregar o seu plano.'));
+      this.error.set(problemMessage(error, translate('account.myPlan.naoFoiPossivelCarregar')));
     }
   }
 }

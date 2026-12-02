@@ -1,4 +1,5 @@
-import { HELP_ARTICLES, HELP_TOPICS, richParts, searchHelp } from './help-articles';
+import { HELP_ARTICLES, HELP_ARTICLES_SOURCE, HELP_TOPICS, richParts, searchHelp } from './help-articles';
+import { HELP_ARTICLES_EN, HELP_TOPICS_EN } from './help-articles.en';
 
 describe('central de ajuda', () => {
   it('acha "meu texto sumiu" mesmo sem acento e com outras palavras', () => {
@@ -27,5 +28,12 @@ describe('central de ajuda', () => {
       { text: 'Restaurar', bold: true },
       { text: ' agora', bold: false },
     ]);
+  });
+});
+
+describe('ajuda em inglês', () => {
+  it('tem os mesmos artigos, na mesma ordem e nos mesmos temas', () => {
+    expect(HELP_ARTICLES_EN.map((a) => [a.slug, a.topic])).toEqual(HELP_ARTICLES_SOURCE.map((a) => [a.slug, a.topic]));
+    expect(Object.keys(HELP_TOPICS_EN).sort()).toEqual(['conta', 'livros', 'texto', 'universo']);
   });
 });

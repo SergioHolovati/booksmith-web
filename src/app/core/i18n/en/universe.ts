@@ -14,6 +14,7 @@ export const universe: Dictionary['universe'] = {
     quandoHouverOpcoesUse: "When there are options, use exactly the text of one of them. Delete the line for anything the description doesn't say.",
     naoDescrevaNudezNem: "Don't describe nudity or sexualize the character.",
     descricaoDoPersonagemCole: 'Character description (paste here what you already know about them or passages from the book):',
+    semNome: 'unnamed',
   },
   characterEditor: {
     ficha: 'Profile',
