@@ -12,6 +12,8 @@ import { ChapterView, ShelfApi, ShelfComment } from '../../core/api/shelf.api';
 import { AuthService } from '../../core/auth/auth.service';
 import { ReportFormComponent } from './report-form';
 import { RATING_LABEL, readingMinutes } from './shelf-labels';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 export type ReaderTheme = 'dark' | 'light' | 'sepia';
 export type ReaderFont = 'serif' | 'sans';
@@ -91,23 +93,23 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
  */
 @Component({
   selector: 'app-reader-page',
-  imports: [DatePipe, FormsModule, RouterLink, ButtonModule, ProgressSpinnerModule, ReportFormComponent],
+  imports: [TPipe, DatePipe, FormsModule, RouterLink, ButtonModule, ProgressSpinnerModule, ReportFormComponent],
   template: `
     <div class="reader" [attr.data-theme]="prefs().theme" [class.sans]="prefs().font === 'sans'"
       [style.--reader-size.rem]="prefs().size">
       <header class="bar">
         <a [routerLink]="['/estante/obra', slug()]" class="back" data-reader-back>
           <i class="pi pi-arrow-left" aria-hidden="true"></i>
-          <span class="bar-title">{{ chapter()?.workTitle ?? 'Estante' }}</span>
+          <span class="bar-title">{{ chapter()?.workTitle ?? ('shelf.readerPage.estante' | t) }}</span>
         </a>
         <button type="button" class="icon-button" (click)="showSettings.set(!showSettings())"
-          [attr.aria-expanded]="showSettings()" aria-label="Ajustes de leitura" data-reader-settings>
-          <span aria-hidden="true">Aa</span>
+          [attr.aria-expanded]="showSettings()" [attr.aria-label]="'shelf.readerPage.ajustesDeLeitura' | t" data-reader-settings>
+          <span aria-hidden="true">{{ 'shelf.readerPage.aa' | t }}</span>
         </button>
       </header>
 
       @if (showSettings()) {
-        <div class="settings" role="group" aria-label="Ajustes de leitura" data-reader-settings-panel>
+        <div class="settings" role="group" [attr.aria-label]="'shelf.readerPage.ajustesDeLeitura' | t" data-reader-settings-panel>
           <div class="row-set">
             @for (t of themes; track t.value) {
               <button type="button" class="pick" [class.on]="prefs().theme === t.value" (click)="set({ theme: t.value })"
@@ -115,11 +117,11 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
             }
           </div>
           <div class="row-set">
-            <button type="button" class="pick" (click)="resize(-1)" aria-label="Letra menor" [disabled]="prefs().size === sizes[0]">A−</button>
-            <button type="button" class="pick" (click)="resize(1)" aria-label="Letra maior" data-reader-bigger
+            <button type="button" class="pick" (click)="resize(-1)" [attr.aria-label]="'shelf.readerPage.letraMenor' | t" [disabled]="prefs().size === sizes[0]">A−</button>
+            <button type="button" class="pick" (click)="resize(1)" [attr.aria-label]="'shelf.readerPage.letraMaior' | t" data-reader-bigger
               [disabled]="prefs().size === sizes[sizes.length - 1]">A+</button>
-            <button type="button" class="pick" [class.on]="prefs().font === 'serif'" (click)="set({ font: 'serif' })">Serifa</button>
-            <button type="button" class="pick" [class.on]="prefs().font === 'sans'" (click)="set({ font: 'sans' })">Sem serifa</button>
+            <button type="button" class="pick" [class.on]="prefs().font === 'serif'" (click)="set({ font: 'serif' })">{{ 'shelf.readerPage.serifa' | t }}</button>
+            <button type="button" class="pick" [class.on]="prefs().font === 'sans'" (click)="set({ font: 'sans' })">{{ 'shelf.readerPage.semSerifa' | t }}</button>
           </div>
         </div>
       }
@@ -127,13 +129,12 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
       <main class="page-text">
         @if (chapter(); as c) {
           <article data-reader-chapter [attr.data-number]="c.number">
-            <p class="kicker">Capítulo {{ c.number }} de {{ c.total }} · {{ minutes(c.words) }} min ·
-              {{ ratingLabel[c.rating] }}</p>
+            <p class="kicker">{{ 'shelf.readerPage.capituloDeMin' | t: { p0: c.number, p1: c.total, p2: minutes(c.words), p3: ratingLabel[c.rating] } }}</p>
             <h1>{{ c.title }}</h1>
             <a class="author" [routerLink]="['/estante/autor', c.authorId]">{{ c.authorName }}</a>
             <div class="prose" #prose [innerHTML]="c.html" (click)="pickParagraph($event)"
               (keydown)="pickParagraphByKey($event)" tabindex="-1" data-reader-text></div>
-            <p class="small hint">Toque num parágrafo para ver ou deixar um comentário sobre aquele trecho.</p>
+            <p class="small hint">{{ 'shelf.readerPage.toqueNumParagrafoPara' | t }}</p>
           </article>
 
           <div class="after">
@@ -142,40 +143,40 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
               <i [class]="c.liked ? 'pi pi-heart-fill' : 'pi pi-heart'" aria-hidden="true"></i>
               {{ c.likes }} {{ c.likes === 1 ? 'curtida' : 'curtidas' }}
             </button>
-            <nav class="pager" aria-label="Capítulos">
+            <nav class="pager" [attr.aria-label]="'shelf.readerPage.capitulos' | t">
               @if (c.number > 1) {
                 <a [routerLink]="['/estante/obra', slug(), c.number - 1]" class="pager-link" data-reader-prev>
-                  <i class="pi pi-chevron-left" aria-hidden="true"></i> Anterior</a>
+                  <i class="pi pi-chevron-left" aria-hidden="true"></i> {{ 'shelf.readerPage.anterior' | t }}</a>
               }
               @if (c.number < c.total) {
                 <a [routerLink]="['/estante/obra', slug(), c.number + 1]" class="pager-link next" data-reader-next>
-                  Próximo <i class="pi pi-chevron-right" aria-hidden="true"></i></a>
+                  {{ 'shelf.readerPage.proximo' | t }} <i class="pi pi-chevron-right" aria-hidden="true"></i></a>
               } @else {
-                <span class="small muted end" data-reader-end>Fim do que já foi publicado.</span>
+                <span class="small muted end" data-reader-end>{{ 'shelf.readerPage.fimDoQueJa' | t }}</span>
               }
             </nav>
           </div>
 
           <section class="comments" aria-labelledby="comments-title" data-reader-comments>
-            <h2 id="comments-title">Comentários ({{ comments().length }})</h2>
+            <h2 id="comments-title">{{ 'shelf.readerPage.comentarios' | t: { p0: comments().length } }}</h2>
             @if (selectedBlock(); as block) {
               <div class="quote" data-selected-paragraph>
-                <span class="small">Sobre o trecho: “{{ excerpt(block) }}”</span>
-                <button type="button" class="text-button" (click)="clearParagraph()" data-clear-paragraph>Ver todos</button>
+                <span class="small">{{ 'shelf.readerPage.sobreOTrecho' | t: { p0: excerpt(block) } }}</span>
+                <button type="button" class="text-button" (click)="clearParagraph()" data-clear-paragraph>{{ 'shelf.readerPage.verTodos' | t }}</button>
               </div>
             }
             @if (auth.isAuthenticated()) {
               <form class="comment-form" (ngSubmit)="sendComment()">
-                <label for="comment" class="sr-only">Seu comentário</label>
+                <label for="comment" class="sr-only">{{ 'shelf.readerPage.seuComentario' | t }}</label>
                 <textarea id="comment" name="comment" rows="3" maxlength="2000" [(ngModel)]="draft"
-                  [placeholder]="selectedBlock() ? 'O que você achou deste trecho?' : 'O que você achou deste capítulo?'"
+                  [placeholder]="selectedBlock() ? ('shelf.readerPage.oQueVoceAchou' | t) : ('shelf.readerPage.oQueVoceAchou2' | t)"
                   data-reader-comment-input></textarea>
                 @if (commentError(); as text) { <p class="small error">{{ text }}</p> }
-                <p-button type="submit" label="Comentar" size="small" [disabled]="!draft.trim()" [loading]="sending()"
+                <p-button type="submit" [label]="'shelf.readerPage.comentar' | t" size="small" [disabled]="!draft.trim()" [loading]="sending()"
                   data-reader-comment-send />
               </form>
             } @else {
-              <p class="small">Para comentar, <a routerLink="/login">entre</a> ou <a routerLink="/register">crie uma conta</a>.</p>
+              <p class="small">{{ 'shelf.readerPage.paraComentar' | t }} <a routerLink="/login">{{ 'shelf.readerPage.entre' | t }}</a> {{ 'shelf.readerPage.ou' | t }} <a routerLink="/register">{{ 'shelf.readerPage.crieUmaConta' | t }}</a>.</p>
             }
             <ul class="comment-list">
               @for (m of visibleComments(); track m.id) {
@@ -188,17 +189,17 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
                     @if (m.authorName) {
                       <a [routerLink]="['/estante/autor', m.authorId]" class="comment-author">{{ m.authorName }}</a>
                     } @else {
-                      <span class="comment-author">Leitor</span>
+                      <span class="comment-author">{{ 'shelf.readerPage.leitor' | t }}</span>
                     }
                     <small>{{ m.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
                   </div>
                   <p class="comment-body">{{ m.body }}</p>
                   <div class="comment-actions">
                     @if (m.mine || mine()) {
-                      <button type="button" class="text-button" (click)="deleteComment(m)" data-comment-delete>Apagar</button>
+                      <button type="button" class="text-button" (click)="deleteComment(m)" data-comment-delete>{{ 'shelf.readerPage.apagar' | t }}</button>
                     }
                     @if (!m.mine && auth.isAuthenticated()) {
-                      <button type="button" class="text-button" (click)="reportingComment.set(m.id)" data-comment-report>Denunciar</button>
+                      <button type="button" class="text-button" (click)="reportingComment.set(m.id)" data-comment-report>{{ 'shelf.readerPage.denunciar' | t }}</button>
                     }
                   </div>
                   @if (reportingComment() === m.id) {
@@ -210,8 +211,8 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
           </section>
         } @else if (error(); as text) {
           <p class="muted" data-reader-error>{{ text }}
-          @if (ageLogin()) { <a routerLink="/login" data-age-login>Entrar</a> · }
-          <a routerLink="/estante">Voltar à Estante</a></p>
+          @if (ageLogin()) { <a routerLink="/login" data-age-login>{{ 'shelf.readerPage.entrar' | t }}</a> · }
+          <a routerLink="/estante">{{ 'shelf.readerPage.voltarAEstante' | t }}</a></p>
         } @else {
           <div class="center"><p-progress-spinner strokeWidth="4" /></div>
         }
@@ -321,9 +322,9 @@ export class ReaderPageComponent implements OnDestroy {
   readonly minutes = readingMinutes;
   readonly sizes = SIZES;
   readonly themes: { value: ReaderTheme; label: string }[] = [
-    { value: 'dark', label: 'Escuro' },
-    { value: 'light', label: 'Claro' },
-    { value: 'sepia', label: 'Sépia' },
+    { value: 'dark', label: translate('shelf.readerPage.escuro') },
+    { value: 'light', label: translate('shelf.readerPage.claro') },
+    { value: 'sepia', label: translate('shelf.readerPage.sepia') },
   ];
   readonly chapterNumber = computed(() => Number(this.number()));
   draft = '';
@@ -421,7 +422,7 @@ export class ReaderPageComponent implements OnDestroy {
     } catch (error) {
       const problem = problemOf(error) as { code?: string; signedIn?: boolean } | null;
       this.ageLogin.set(problem?.code === 'shelf_age_restricted' && !problem.signedIn);
-      this.error.set(problemMessage(error, 'Não foi possível abrir o capítulo.'));
+      this.error.set(problemMessage(error, translate('shelf.readerPage.naoFoiPossivelAbrir')));
     }
   }
 
@@ -451,7 +452,7 @@ export class ReaderPageComponent implements OnDestroy {
       return;
     }
     if (!this.auth.isAuthenticated()) {
-      this.commentError.set('Entre na sua conta para curtir.');
+      this.commentError.set(translate('shelf.readerPage.entreNaSuaConta'));
       return;
     }
     const liked = !c.liked;
@@ -476,7 +477,7 @@ export class ReaderPageComponent implements OnDestroy {
       this.comments.set([...this.comments(), comment]);
       this.draft = '';
     } catch (error) {
-      this.commentError.set(problemMessage(error, 'Não foi possível comentar.'));
+      this.commentError.set(problemMessage(error, translate('shelf.readerPage.naoFoiPossivelComentar')));
     } finally {
       this.sending.set(false);
     }

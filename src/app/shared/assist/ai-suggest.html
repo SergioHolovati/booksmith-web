@@ -6,30 +6,30 @@
   }
 
   @if (open()) {
-    <section class="ai-panel" [attr.aria-label]="'Sugestões da IA' + (fieldLabel() ? ' para ' + fieldLabel() : '')">
+    <section class="ai-panel" [attr.aria-label]="('ai.aiSuggest.sugestoesDaIa' | t) + (fieldLabel() ? ' para ' + fieldLabel() : '')">
       <p class="ai-note">
-        <span class="ai-badge">IA</span>
-        A IA só sugere. Você escolhe o que usar e escreve do seu jeito.
+        <span class="ai-badge">{{ 'ai.aiSuggest.ia' | t }}</span>
+        {{ 'ai.aiSuggest.aIaSoSugere' | t }}
       </p>
 
-      <div class="ai-modes" role="group" aria-label="O que pedir">
+      <div class="ai-modes" role="group" [attr.aria-label]="'ai.aiSuggest.oQuePedir' | t">
         <button type="button" class="chip" [class.on]="mode() === 'ideas'" [attr.aria-pressed]="mode() === 'ideas'"
-          (click)="setMode('ideas')">Ideias</button>
+          (click)="setMode('ideas')">{{ 'ai.aiSuggest.ideias' | t }}</button>
         <button type="button" class="chip" [class.on]="mode() === 'questions'"
-          [attr.aria-pressed]="mode() === 'questions'" (click)="setMode('questions')">Perguntas para mim</button>
+          [attr.aria-pressed]="mode() === 'questions'" (click)="setMode('questions')">{{ 'ai.aiSuggest.perguntasParaMim' | t }}</button>
       </div>
 
       <input pInputText class="ai-hint" [ngModel]="hint()" (ngModelChange)="hint.set($event)" maxlength="300"
-        placeholder="Quer algo específico? (opcional)" [attr.aria-label]="'Pedido específico' + (fieldLabel() ? ' para ' + fieldLabel() : '')"
+        [placeholder]="'ai.aiSuggest.querAlgoEspecificoOpcional' | t" [attr.aria-label]="('ai.aiSuggest.pedidoEspecifico' | t) + (fieldLabel() ? ' para ' + fieldLabel() : '')"
         (keydown.enter)="ask()" />
 
-      <p-button [label]="mode() === 'ideas' ? 'Pedir ideias' : 'Pedir perguntas'" icon="pi pi-lightbulb"
+      <p-button [label]="mode() === 'ideas' ? ('ai.aiSuggest.pedirIdeias' | t) : ('ai.aiSuggest.pedirPerguntas' | t)" icon="pi pi-lightbulb"
         severity="secondary" [outlined]="true" size="small" [loading]="loading()" (onClick)="ask()"
         styleClass="ai-ask" [disabled]="status()?.remaining === 0" />
 
       @if (loading()) {
         <p class="muted small ai-wait" role="status">
-          Pensando…
+          {{ 'ai.aiSuggest.pensando' | t }}
         </p>
       }
       @if (error(); as message) {
@@ -46,11 +46,11 @@
               <span class="ai-text">{{ idea.text }}</span>
               <div class="ai-actions">
                 @if (appendable() && askedMode() === 'ideas') {
-                  <p-button [label]="used().has(i) ? 'Usada' : 'Usar no campo'"
+                  <p-button [label]="used().has(i) ? ('ai.aiSuggest.usada' | t) : ('ai.aiSuggest.usarNoCampo' | t)"
                     [icon]="used().has(i) ? 'pi pi-check' : 'pi pi-plus'" size="small" [text]="true"
                     [disabled]="used().has(i)" (onClick)="useIdea(i, idea)" />
                 }
-                <p-button label="Copiar" icon="pi pi-copy" size="small" [text]="true" severity="secondary"
+                <p-button [label]="'ai.aiSuggest.copiar' | t" icon="pi pi-copy" size="small" [text]="true" severity="secondary"
                   (onClick)="copy(idea)" />
               </div>
             </li>
@@ -61,12 +61,11 @@
       @if (status(); as s) {
         <p class="muted small ai-footer">
           @if (s.remaining > 0) {
-            Cada pedido usa 1 dos seus usos de IA: restam {{ s.remaining }} de {{ s.dailyLimit }}
-            {{ s.windowHours | aiWindow: 'nas' }}.
+            {{ 'ai.aiSuggest.cadaPedidoUsa1' | t: { p0: s.remaining, p1: s.dailyLimit, p2: (s.windowHours | aiWindow: 'nas') } }}
           } @else {
-            Você já usou os {{ s.dailyLimit }} usos de IA {{ s.windowHours | aiWindow: 'das' }} (revisões, ideias e perguntas).
+            {{ 'ai.aiSuggest.voceJaUsouOs' | t: { p0: s.dailyLimit, p1: (s.windowHours | aiWindow: 'das') } }}
           }
-          O trecho usado no pedido vai para a Anthropic (Claude), que não o usa para treinar modelos.
+          {{ 'ai.aiSuggest.oTrechoUsadoNo' | t }}
         </p>
       }
     </section>

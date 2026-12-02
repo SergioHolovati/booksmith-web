@@ -36,6 +36,8 @@ import {
   saveStyle,
   savedStyle,
 } from './illustration-options';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /**
  * Estúdio Visual (§4.8): gera com IA o retrato de um personagem (a partir da aparência da ficha), a cena de um
@@ -45,7 +47,7 @@ import {
  */
 @Component({
   selector: 'app-illustration-studio',
-  imports: [FormsModule, ButtonModule, DialogModule, MessageModule, ProgressSpinnerModule],
+  imports: [TPipe, FormsModule, ButtonModule, DialogModule, MessageModule, ProgressSpinnerModule],
   templateUrl: './illustration-studio.html',
   styleUrl: './illustration-studio.scss',
 })
@@ -107,9 +109,9 @@ export class IllustrationStudioComponent {
   readonly nextSlotText = computed(() => nextSlot(this.status()?.nextAt ?? null));
   readonly title = computed(() => {
     switch (this.kind()) {
-      case 'portrait': return 'Retrato com IA';
-      case 'cover': return 'Arte da capa com IA';
-      default: return 'Ilustração da cena com IA';
+      case 'portrait': return translate('ai.illustrationStudio.retratoComIa');
+      case 'cover': return translate('ai.illustrationStudio.arteDaCapaCom');
+      default: return translate('ai.illustrationStudio.ilustracaoDaCenaCom');
     }
   });
 
@@ -131,7 +133,7 @@ export class IllustrationStudioComponent {
         this.places.set(await firstValueFrom(this.universes.listPlaces(universeId)));
       }
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o Estúdio.'));
+      this.error.set(problemMessage(error, translate('ai.illustrationStudio.naoFoiPossivelAbrir')));
     }
   }
 
@@ -226,7 +228,7 @@ export class IllustrationStudioComponent {
       this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s));
       this.generated.emit(result);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível gerar a ilustração.'));
+      this.error.set(problemMessage(error, translate('ai.illustrationStudio.naoFoiPossivelGerar')));
     } finally {
       this.busy.set(false);
     }

@@ -12,6 +12,8 @@ import { ContextLine, Suggestion, SuggestionKind, SuggestionMode } from '../../c
 import { copyText } from '../../core/util/copy-text';
 import { ideaText } from './ideas';
 import { AiWindowPipe } from './ai-window.pipe';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /**
  * "Ideias da IA" para um campo: a IA sugere possibilidades ou faz perguntas, e o autor decide. Nada entra no
@@ -20,7 +22,7 @@ import { AiWindowPipe } from './ai-window.pipe';
  */
 @Component({
   selector: 'app-ai-suggest',
-  imports: [AiWindowPipe, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule],
+  imports: [TPipe, AiWindowPipe, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule],
   templateUrl: './ai-suggest.html',
   styleUrl: './ai-suggest.scss',
 })
@@ -43,7 +45,7 @@ export class AiSuggestComponent {
   /** Mostra "Usar no campo" (fichas); no enredo só dá para copiar. */
   readonly appendable = input(true);
   /** Texto do botão fechado. */
-  readonly label = input('Ideias da IA');
+  readonly label = input(translate('ai.aiSuggest.ideiasDaIa'));
   /** Já abre o painel (o enredo tem o próprio cartão). */
   readonly startOpen = input(false);
 
@@ -101,7 +103,7 @@ export class AiSuggestComponent {
       this.askedMode.set(mode);
       this.used.set(new Set());
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível pedir sugestões agora.'));
+      this.error.set(problemMessage(error, translate('ai.aiSuggest.naoFoiPossivelPedir')));
     } finally {
       this.loading.set(false);
     }
@@ -117,7 +119,7 @@ export class AiSuggestComponent {
     const ok = await copyText(idea.title ? `${idea.title}\n${idea.text}` : idea.text);
     this.toast.add({
       severity: ok ? 'success' : 'warn',
-      summary: ok ? 'Copiado' : 'Não deu para copiar. Selecione o texto e copie.',
+      summary: ok ? translate('ai.aiSuggest.copiado') : translate('ai.aiSuggest.naoDeuParaCopiar'),
       life: 2000,
     });
   }

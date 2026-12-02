@@ -12,13 +12,15 @@ import { GALLERY_MAX_DIMENSION } from '../../shared/gallery/image-gallery';
 import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
 import { NovelaScriptComponent } from './novela-script';
 import { NovelaVideoKeyComponent } from './novela-video-key';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 export const NOVELA_STYLES: { value: NovelaStyle; label: string; hint: string }[] = [
-  { value: 'anime', label: 'Anime', hint: 'Traço japonês, olhos expressivos' },
-  { value: 'realistic', label: 'Realista', hint: 'Como um filme' },
-  { value: 'render3d', label: 'Animação 3D', hint: 'Como os filmes de estúdio' },
-  { value: 'watercolor', label: 'Aquarela', hint: 'Suave, pintado à mão' },
-  { value: 'comic', label: 'Quadrinhos', hint: 'Traço de HQ, contornos fortes' },
+  { value: 'anime', label: translate('ai.novelaPage.anime'), hint: translate('ai.novelaPage.tracoJaponesOlhosExpressivos') },
+  { value: 'realistic', label: translate('ai.novelaPage.realista'), hint: translate('ai.novelaPage.comoUmFilme') },
+  { value: 'render3d', label: translate('ai.novelaPage.animacao3d'), hint: translate('ai.novelaPage.comoOsFilmesDe') },
+  { value: 'watercolor', label: translate('ai.novelaPage.aquarela'), hint: translate('ai.novelaPage.suavePintadoAMao') },
+  { value: 'comic', label: translate('ai.novelaPage.quadrinhos'), hint: translate('ai.novelaPage.tracoDeHqContornos') },
 ];
 
 /** Quantos personagens já têm a folha aprovada (o vídeo só usa os aprovados). */
@@ -33,19 +35,18 @@ export function approvedCount(cast: CastMember[]): number {
  */
 @Component({
   selector: 'app-novela-page',
-  imports: [RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, NovelaScriptComponent, NovelaVideoKeyComponent, ChangeDialogComponent],
+  imports: [TPipe, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, NovelaScriptComponent, NovelaVideoKeyComponent, ChangeDialogComponent],
   template: `
     <div class="page narrow">
-      <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> Livro</a>
+      <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'ai.novelaPage.livro' | t }}</a>
       <div class="page-header">
         <div>
-          <h1 class="page-title">Novela em vídeo</h1>
-          <p class="page-subtitle">Sua história em episódios curtos e verticais, para as redes: o elenco com a aparência
-            travada, o roteiro em cenas de 5 segundos e o vídeo de cada cena.</p>
+          <h1 class="page-title">{{ 'ai.novelaPage.novelaEmVideo' | t }}</h1>
+          <p class="page-subtitle">{{ 'ai.novelaPage.suaHistoriaEmEpisodios' | t }}</p>
         </div>
       </div>
 
-      <nav class="steps" aria-label="Etapas da novela">
+      <nav class="steps" [attr.aria-label]="'ai.novelaPage.etapasDaNovela' | t">
         @for (s of steps; track s.key; let i = $index) {
           <button type="button" class="step" [class.on]="step() === s.key" [attr.aria-current]="step() === s.key ? 'step' : null"
             (click)="step.set(s.key)" [attr.data-novela-step]="s.key">{{ i + 1 }}. {{ s.label }}</button>
@@ -62,8 +63,8 @@ export function approvedCount(cast: CastMember[]): number {
           }
         } @else {
         <section class="block" aria-labelledby="style-title">
-          <h2 id="style-title">Estilo</h2>
-          <div class="styles" role="radiogroup" aria-label="Estilo da novela">
+          <h2 id="style-title">{{ 'ai.novelaPage.estilo' | t }}</h2>
+          <div class="styles" role="radiogroup" [attr.aria-label]="'ai.novelaPage.estiloDaNovela' | t">
             @for (s of styles; track s.value) {
               <button type="button" class="glass-card style" role="radio" [attr.aria-checked]="n.style === s.value"
                 [class.on]="n.style === s.value" [disabled]="busy() !== null" (click)="chooseStyle(s.value)"
@@ -73,82 +74,79 @@ export function approvedCount(cast: CastMember[]): number {
             }
           </div>
           @if (n.style && approvedOf(n) > 0) {
-            <p class="small muted">Trocar o estilo não apaga as folhas já aprovadas; gere de novo as que quiser no
-              estilo novo.</p>
+            <p class="small muted">{{ 'ai.novelaPage.trocarOEstiloNao' | t }}</p>
           }
         </section>
 
         <section class="block" aria-labelledby="cast-title">
-          <h2 id="cast-title">Elenco <small class="muted">{{ approvedOf(n) }} de {{ n.cast.length }} aprovados</small></h2>
+          <h2 id="cast-title">{{ 'ai.novelaPage.elenco' | t }} <small class="muted">{{ 'ai.novelaPage.deAprovados' | t: { p0: approvedOf(n), p1: n.cast.length } }}</small></h2>
           @if (n.cast.length === 0) {
-            <p class="muted">O universo do livro ainda não tem personagens. Crie os personagens e volte aqui.</p>
+            <p class="muted">{{ 'ai.novelaPage.oUniversoDoLivro' | t }}</p>
           }
           <ul class="cast">
             @for (m of n.cast; track m.characterId) {
               <li class="glass-card member" [attr.data-cast]="m.characterId">
                 <div class="member-head">
                   <strong>{{ m.name }}</strong>
-                  @if (m.approved) { <span class="tag ok" data-cast-approved>Aprovada</span> }
-                  @else if (m.sheetUrl) { <span class="tag">Esperando aprovação</span> }
+                  @if (m.approved) { <span class="tag ok" data-cast-approved>{{ 'ai.novelaPage.aprovada' | t }}</span> }
+                  @else if (m.sheetUrl) { <span class="tag">{{ 'ai.novelaPage.esperandoAprovacao' | t }}</span> }
                 </div>
                 @if (m.missing.length) {
-                  <p class="small">Falta na ficha: {{ m.missing.join(', ') }}.
-                    <a [routerLink]="['/books', bookId(), 'characters', m.characterId]">Completar a ficha</a></p>
+                  <p class="small">{{ 'ai.novelaPage.faltaNaFicha' | t: { p0: m.missing.join(', ') } }}
+                    <a [routerLink]="['/books', bookId(), 'characters', m.characterId]">{{ 'ai.novelaPage.completarAFicha' | t }}</a></p>
                 }
                 <div class="example" data-cast-example>
                   @if (m.exampleUrl) {
-                    <img class="example-img" [src]="m.exampleUrl" [alt]="'Imagem de exemplo de ' + m.name" loading="lazy"
+                    <img class="example-img" [src]="m.exampleUrl" [alt]="('ai.novelaPage.imagemDeExemploDe' | t) + m.name" loading="lazy"
                       data-cast-example-img />
                   }
                   <div class="example-text">
-                    <p class="small"><strong>Imagem de exemplo</strong> <span class="muted">(opcional)</span></p>
+                    <p class="small"><strong>{{ 'ai.novelaPage.imagemDeExemplo' | t }}</strong> <span class="muted">{{ 'ai.novelaPage.opcional' | t }}</span></p>
                     <p class="small muted">
-                      @if (m.exampleUrl) { A próxima folha sai seguindo esta imagem, no estilo da novela. }
-                      @else { Tem uma imagem que mostra como você imagina {{ m.name }}? Ela vai junto na hora de gerar a
-                        folha e o resultado fica bem mais parecido. Não gasta ilustração. }
+                      @if (m.exampleUrl) { {{ 'ai.novelaPage.aProximaFolhaSai' | t }} }
+                      @else { {{ 'ai.novelaPage.temUmaImagemQue' | t: { p0: m.name } }} }
                     </p>
                     <div class="actions">
                       <label class="file-btn" [class.disabled]="busy() !== null">
                         <input type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden"
                           [disabled]="busy() !== null" (change)="pickExample(m, $event)" data-cast-example-input />
                         <i class="pi pi-image" aria-hidden="true"></i>
-                        {{ m.exampleUrl ? 'Trocar imagem' : 'Enviar imagem de exemplo' }}
+                        {{ m.exampleUrl ? ('ai.novelaPage.trocarImagem' | t) : ('ai.novelaPage.enviarImagemDeExemplo' | t) }}
                       </label>
                       @if (m.exampleUrl) {
-                        <p-button label="Tirar" size="small" severity="secondary" [text]="true"
+                        <p-button [label]="'ai.novelaPage.tirar' | t" size="small" severity="secondary" [text]="true"
                           [disabled]="busy() !== null" (onClick)="removeExample(m)" data-cast-example-remove />
                       }
                     </div>
                   </div>
                 </div>
                 @if (m.sheetUrl) {
-                  <img class="sheet" [src]="m.sheetUrl" [alt]="'Folha de referência de ' + m.name" loading="lazy"
+                  <img class="sheet" [src]="m.sheetUrl" [alt]="('ai.novelaPage.folhaDeReferenciaDe' | t) + m.name" loading="lazy"
                     data-cast-sheet />
                 }
                 <div class="actions">
-                  <p-button [label]="m.sheetUrl ? 'Gerar de novo' : 'Gerar folha de referência'" icon="pi pi-sparkles"
+                  <p-button [label]="m.sheetUrl ? ('ai.novelaPage.gerarDeNovo' | t) : ('ai.novelaPage.gerarFolhaDeReferencia' | t)" icon="pi pi-sparkles"
                     size="small" [severity]="m.sheetUrl ? 'secondary' : 'primary'" [outlined]="!!m.sheetUrl"
                     [disabled]="!n.style || m.missing.length > 0 || (busy() !== null && busy() !== m.characterId)"
                     [loading]="busy() === m.characterId" (onClick)="askGenerate(m)" data-cast-generate />
                   @if (m.sheetUrl) {
-                    <p-button [label]="m.approved ? 'Desaprovar' : 'Aprovar'" size="small"
+                    <p-button [label]="m.approved ? ('ai.novelaPage.desaprovar' | t) : ('ai.novelaPage.aprovar' | t)" size="small"
                       [severity]="m.approved ? 'secondary' : 'success'" [text]="m.approved"
                       [disabled]="busy() !== null" (onClick)="approve(m, !m.approved)" data-cast-approve />
                   }
                 </div>
                 @if (busy() === m.characterId) {
-                  <p class="small muted" aria-live="polite">Desenhando… leva uns 20 segundos.</p>
+                  <p class="small muted" aria-live="polite">{{ 'ai.novelaPage.desenhandoLevaUns20' | t }}</p>
                 }
                 @if (busy() === 'ex-' + m.characterId) {
-                  <p class="small muted" aria-live="polite" data-cast-example-busy>Enviando a imagem…</p>
+                  <p class="small muted" aria-live="polite" data-cast-example-busy>{{ 'ai.novelaPage.enviandoAImagem' | t }}</p>
                 }
               </li>
             }
           </ul>
-          <p class="small muted">Cada folha gerada conta uma ilustração da sua cota da semana. A novela é só para obras
-            originais e não aceita conteúdo sexual nem sexualização de personagens.</p>
+          <p class="small muted">{{ 'ai.novelaPage.cadaFolhaGeradaConta' | t }}</p>
           @if (approvedOf(n) > 0) {
-            <p-button label="Próximo: roteiro" icon="pi pi-arrow-right" iconPos="right" size="small"
+            <p-button [label]="'ai.novelaPage.proximoRoteiro' | t" icon="pi pi-arrow-right" iconPos="right" size="small"
               (onClick)="step.set('script')" data-novela-next />
           }
         </section>
@@ -157,8 +155,8 @@ export function approvedCount(cast: CastMember[]): number {
         <div class="center"><p-progress-spinner strokeWidth="4" /></div>
       }
     </div>
-    <app-change-dialog [open]="!!redoing()" header="Refazer a folha" adjustLabel="Ajustar esta folha"
-      label="O que mudar na folha de referência?" placeholder="Ex.: cabelo mais curto; olhos verdes; jaqueta preta"
+    <app-change-dialog [open]="!!redoing()" [header]="'ai.novelaPage.refazerAFolha' | t" adjustLabel="Ajustar esta folha"
+      [label]="'ai.novelaPage.oQueMudarNa' | t" [placeholder]="'ai.novelaPage.exCabeloMaisCurto' | t"
       hint="A folha atual vai como referência e só muda o que você escrever; o resto fica igual. Uma mudança por vez sai melhor. Gerar do zero faz outra pela ficha. Os dois contam como 1 ilustração."
       (adjust)="redo($event)" (fresh)="redo(null)" (closed)="redoing.set(null)" />
   `,
@@ -204,9 +202,9 @@ export class NovelaPageComponent {
   readonly busy = signal<string | null>(null);
   readonly styles = NOVELA_STYLES;
   readonly steps = [
-    { key: 'cast', label: 'Elenco' },
-    { key: 'script', label: 'Roteiro' },
-    { key: 'videos', label: 'Vídeos' },
+    { key: 'cast', label: translate('ai.novelaPage.elenco') },
+    { key: 'script', label: translate('ai.novelaPage.roteiro') },
+    { key: 'videos', label: translate('ai.novelaPage.videos') },
   ] as const;
   readonly step = signal<'cast' | 'script' | 'videos'>('cast');
   /** Muda quando a chave da fal.ai muda: o roteiro recarrega (os botões de vídeo dependem dela). */
@@ -222,7 +220,7 @@ export class NovelaPageComponent {
     try {
       this.novela.set(await firstValueFrom(this.api.get(this.bookId())));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir a novela.'));
+      this.error.set(problemMessage(error, translate('ai.novelaPage.naoFoiPossivelAbrir')));
     }
   }
 
@@ -287,7 +285,7 @@ export class NovelaPageComponent {
     try {
       await action();
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível concluir.'));
+      this.error.set(problemMessage(error, translate('ai.novelaPage.naoFoiPossivelConcluir')));
     } finally {
       this.busy.set(null);
     }

@@ -15,6 +15,8 @@ import {
 import { problemMessage } from '../../core/api/problem';
 import { ChapterSummary } from '../../core/models/api.models';
 import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** As cenas que já têm vídeo, na ordem, para tocar o episódio em sequência. */
 export function playlist(episode: NovelaEpisode): NovelaScene[] {
@@ -45,7 +47,7 @@ export function momentsByChapter(moments: NovelaMoment[]): { title: string; mome
     const key = m.chapterId ?? '';
     let group = groups.find((g) => g.key === key);
     if (!group) {
-      const title = m.chapterPosition ? `Capítulo ${m.chapterPosition}${m.chapterTitle ? ': ' + m.chapterTitle : ''}` : 'Livro';
+      const title = m.chapterPosition ? translate('ai.novelaScript.capitulo', { p0: m.chapterPosition, p1: m.chapterTitle ? ': ' + m.chapterTitle : '' }) : translate('ai.novelaScript.livro');
       group = { key, title, moments: [] };
       groups.push(group);
     }
@@ -92,11 +94,11 @@ export function isOpen(state: Record<string, boolean>, id: string, kind: 'episod
 
 /** Resumo de uma linha da cena fechada. */
 export function sceneStatus(scene: NovelaScene): string {
-  if (scene.videoState === 'ready') return 'vídeo pronto';
-  if (scene.videoState === 'queued') return 'fazendo o vídeo';
-  if (scene.videoState === 'failed' || scene.videoState === 'moderated') return 'vídeo com problema';
-  if (scene.frameApproved) return 'quadro aprovado';
-  if (scene.frameUrl) return 'quadro feito';
+  if (scene.videoState === 'ready') return translate('ai.novelaScript.videoPronto');
+  if (scene.videoState === 'queued') return translate('ai.novelaScript.fazendoOVideo');
+  if (scene.videoState === 'failed' || scene.videoState === 'moderated') return translate('ai.novelaScript.videoComProblema');
+  if (scene.frameApproved) return translate('ai.novelaScript.quadroAprovado');
+  if (scene.frameUrl) return translate('ai.novelaScript.quadroFeito');
   return '';
 }
 
@@ -112,23 +114,22 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
  */
 @Component({
   selector: 'app-novela-script',
-  imports: [FormsModule, ButtonModule, ChangeDialogComponent, ConfirmDialogModule, MessageModule, ProgressSpinnerModule],
+  imports: [TPipe, FormsModule, ButtonModule, ChangeDialogComponent, ConfirmDialogModule, MessageModule, ProgressSpinnerModule],
   providers: [ConfirmationService],
   template: `
     @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" data-script-error /> }
 
     @if (mode() === 'script') {
       <section class="block" aria-labelledby="script-title">
-        <h2 id="script-title">Roteiro</h2>
-        <p class="small muted">A IA lê o livro e divide a história em episódios de ~30 segundos (6 cenas de 5 s),
-          só com o elenco aprovado. Depois você ajusta cada cena. Gasta 1 uso de IA.</p>
+        <h2 id="script-title">{{ 'ai.novelaScript.roteiro' | t }}</h2>
+        <p class="small muted">{{ 'ai.novelaScript.aIaLeO' | t }}</p>
         <div class="write-row">
-          <label for="source" class="small">De onde</label>
+          <label for="source" class="small">{{ 'ai.novelaScript.deOnde' | t }}</label>
           <select id="source" class="bs-input source" [(ngModel)]="source" data-script-source>
-            <option [ngValue]="null">O livro inteiro</option>
-            @for (c of chapters(); track c.id) { <option [ngValue]="c.id">Capítulo {{ c.position }}: {{ c.title }}</option> }
+            <option [ngValue]="null">{{ 'ai.novelaScript.oLivroInteiro' | t }}</option>
+            @for (c of chapters(); track c.id) { <option [ngValue]="c.id">{{ 'ai.novelaScript.capitulo2' | t: { p0: c.position, p1: c.title } }}</option> }
           </select>
-          <label for="episodes" class="small">Episódios</label>
+          <label for="episodes" class="small">{{ 'ai.novelaScript.episodios' | t }}</label>
           <select id="episodes" class="bs-input episodes" [(ngModel)]="episodes" data-script-episodes>
             @for (n of episodeOptions; track n) { <option [ngValue]="n">{{ n }}</option> }
           </select>
@@ -136,21 +137,20 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
             [loading]="busy() === 'script'" [disabled]="busy() !== null || approvedCast() === 0"
             (onClick)="askWrite()" data-script-write />
         </div>
-        <p class="small muted">Por capítulo, os episódios daquele capítulo entram no roteiro na ordem do livro;
-          escrever de novo o mesmo capítulo troca só os episódios dele.</p>
+        <p class="small muted">{{ 'ai.novelaScript.porCapituloOsEpisodios' | t }}</p>
         @if (approvedCast() === 0) {
-          <p class="small muted">Aprove a folha de pelo menos um personagem no Elenco antes do roteiro.</p>
+          <p class="small muted">{{ 'ai.novelaScript.aproveAFolhaDe' | t }}</p>
         }
-        @if (busy() === 'script') { <p class="small muted" aria-live="polite">Lendo o livro e escrevendo… leva até um minuto.</p> }
+        @if (busy() === 'script') { <p class="small muted" aria-live="polite">{{ 'ai.novelaScript.lendoOLivroE' | t }}</p> }
         <div class="write-row">
-          <label class="visually-hidden" for="new-episode">Nome do episódio novo</label>
-          <input id="new-episode" class="bs-input source" maxlength="80" placeholder="Ou crie um episódio à mão: o nome"
+          <label class="visually-hidden" for="new-episode">{{ 'ai.novelaScript.nomeDoEpisodioNovo' | t }}</label>
+          <input id="new-episode" class="bs-input source" maxlength="80" [placeholder]="'ai.novelaScript.ouCrieUmEpisodio' | t"
             [(ngModel)]="newEpisode" data-episode-new-title />
-          <p-button label="Criar episódio" icon="pi pi-plus" size="small" severity="secondary" [outlined]="true"
+          <p-button [label]="'ai.novelaScript.criarEpisodio' | t" icon="pi pi-plus" size="small" severity="secondary" [outlined]="true"
             [disabled]="busy() !== null || !newEpisode.trim()" [loading]="busy() === 'episode'" (onClick)="addEpisode()"
             data-episode-new />
           @if (hasScript()) {
-            <p-button label="Excluir tudo" icon="pi pi-trash" size="small" severity="danger" [text]="true"
+            <p-button [label]="'ai.novelaScript.excluirTudo' | t" icon="pi pi-trash" size="small" severity="danger" [text]="true"
               [disabled]="busy() !== null" (onClick)="askDeleteScript()" data-script-delete />
           }
         </div>
@@ -161,23 +161,21 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
           <button type="button" class="fold" [attr.aria-expanded]="opened('moments', 'episode')" aria-controls="moments-body"
             (click)="toggle('moments', 'episode')" data-moments-toggle>
             <i class="pi" [class.pi-chevron-down]="opened('moments', 'episode')" [class.pi-chevron-right]="!opened('moments', 'episode')"></i>
-            <h2 id="moments-title">Escolher os momentos</h2>
-            @if (script()?.moments?.length) { <span class="small muted count">{{ script()?.moments?.length }} sugeridos</span> }
+            <h2 id="moments-title">{{ 'ai.novelaScript.escolherOsMomentos' | t }}</h2>
+            @if (script()?.moments?.length) { <span class="small muted count">{{ 'ai.novelaScript.sugeridos' | t: { p0: (script()?.moments?.length) } }}</span> }
           </button>
           @if (script()?.moments?.length) {
-            <p-button label="Limpar" icon="pi pi-eraser" size="small" severity="secondary" [text]="true"
+            <p-button [label]="'ai.novelaScript.limpar' | t" icon="pi pi-eraser" size="small" severity="secondary" [text]="true"
               [disabled]="busy() !== null" (onClick)="askClearMoments()" data-moments-clear />
           }
         </div>
         @if (opened('moments', 'episode')) {
         <div class="ep-body" id="moments-body">
-        <p class="small muted">Mais preciso: a IA separa os momentos do livro que rendem cena (de “{{ sourceName() }}”,
-          a escolha acima) e você marca quais viram episódio, um por momento, escrito a partir do trecho dele.
-          Separar e escrever gastam 1 uso de IA cada.</p>
-        <p-button [label]="(script()?.moments?.length ? 'Separar de novo' : 'Separar momentos')" icon="pi pi-list"
+        <p class="small muted">{{ 'ai.novelaScript.maisPrecisoAIa' | t: { p0: sourceName() } }}</p>
+        <p-button [label]="(script()?.moments?.length ? ('ai.novelaScript.separarDeNovo' | t) : ('ai.novelaScript.separarMomentos' | t))" icon="pi pi-list"
           severity="secondary" [outlined]="true" [loading]="busy() === 'moments'" [disabled]="busy() !== null"
           (onClick)="findMoments()" data-moments-find />
-        @if (busy() === 'moments') { <p class="small muted" aria-live="polite">Lendo e separando os momentos… leva até um minuto.</p> }
+        @if (busy() === 'moments') { <p class="small muted" aria-live="polite">{{ 'ai.novelaScript.lendoESeparandoOs' | t }}</p> }
         @for (group of momentGroups(); track group.title) {
           <h3 class="moment-chapter">{{ group.title }}</h3>
           <ul class="moment-list">
@@ -188,7 +186,7 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                     [disabled]="!pickedMoments().includes(m.id) && pickedMoments().length >= maxMoments" data-moment-pick />
                   <span>
                     <strong>{{ m.title }}</strong>
-                    @if (m.used) { <span class="badge" data-moment-used>já é episódio</span> }
+                    @if (m.used) { <span class="badge" data-moment-used>{{ 'ai.novelaScript.jaEEpisodio' | t }}</span> }
                     <span class="small muted block">{{ m.summary }}</span>
                     @if (m.excerpt) { <span class="small excerpt block">“{{ m.excerpt }}”</span> }
                   </span>
@@ -198,10 +196,10 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
           </ul>
         }
         @if (pickedMoments().length) {
-          <p-button [label]="'Escrever ' + pickedMoments().length + (pickedMoments().length === 1 ? ' episódio' : ' episódios')"
+          <p-button [label]="('ai.novelaScript.escrever' | t) + pickedMoments().length + (pickedMoments().length === 1 ? ('ai.novelaScript.episodio' | t) : ('ai.novelaScript.episodios2' | t))"
             icon="pi pi-sparkles" [loading]="busy() === 'script'" [disabled]="busy() !== null || approvedCast() === 0"
             (onClick)="writeFromMoments()" data-moments-write />
-          <p class="small muted">Momento que já é episódio tem o episódio trocado pelo novo; os outros ficam.</p>
+          <p class="small muted">{{ 'ai.novelaScript.momentoQueJaE' | t }}</p>
         }
         </div>
         }
@@ -210,17 +208,16 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
 
     @if (script(); as s) {
       @if (mode() === 'videos' && s.videoEnabled && s.videoCredit === 'missing') {
-        <p class="small muted" data-video-key-needed>Para gerar os vídeos, cadastre a sua chave da fal.ai em “Crédito de
-          vídeo”, acima. Os quadros funcionam sem ela.</p>
+        <p class="small muted" data-video-key-needed>{{ 'ai.novelaScript.paraGerarOsVideos' | t }}</p>
       } @else if (mode() === 'videos' && s.videoEnabled && s.videoPaused) {
         <p-message severity="warn" styleClass="block-message" data-video-paused
-          [text]="s.videoCredit === 'own' ? 'Sua conta na fal.ai está sem crédito. Recarregue lá e volte: os botões de vídeo voltam sozinhos em até 2 minutos.' : 'A geração de vídeo está pausada: acabou o crédito do fornecedor de vídeo. Os quadros, os vídeos já feitos e os filmes continuam funcionando.'" />
+          [text]="s.videoCredit === 'own' ? ('ai.novelaScript.suaContaNaFal' | t) : ('ai.novelaScript.aGeracaoDeVideo' | t)" />
       }
       @if (s.episodes.length) {
         <div class="fold-all">
-          <p-button label="Abrir tudo" icon="pi pi-angle-double-down" size="small" severity="secondary" [text]="true"
+          <p-button [label]="'ai.novelaScript.abrirTudo' | t" icon="pi pi-angle-double-down" size="small" severity="secondary" [text]="true"
             (onClick)="setAll(true)" data-open-all />
-          <p-button label="Fechar tudo" icon="pi pi-angle-double-up" size="small" severity="secondary" [text]="true"
+          <p-button [label]="'ai.novelaScript.fecharTudo' | t" icon="pi pi-angle-double-up" size="small" severity="secondary" [text]="true"
             (onClick)="setAll(false)" data-close-all />
         </div>
       }
@@ -230,31 +227,31 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
             <button type="button" class="fold" [attr.aria-expanded]="opened(ep.id, 'episode')"
               [attr.aria-controls]="'ep-' + ep.id" (click)="toggle(ep.id, 'episode')" data-episode-toggle>
               <i class="pi" [class.pi-chevron-down]="opened(ep.id, 'episode')" [class.pi-chevron-right]="!opened(ep.id, 'episode')"></i>
-              <h3>Episódio {{ ep.number }}: {{ ep.title }}</h3>
+              <h3>{{ 'ai.novelaScript.episodio2' | t: { p0: ep.number, p1: ep.title } }}</h3>
               <span class="small muted count">{{ ep.scenes.length }} {{ ep.scenes.length === 1 ? 'cena' : 'cenas' }}</span>
             </button>
             <div class="tools">
               <p-button icon="pi pi-arrow-up" size="small" severity="secondary" [text]="true" [disabled]="ei === 0 || busy() !== null"
-                [ariaLabel]="'Subir o episódio ' + ep.number" (onClick)="moveEpisode(ep, ei)" data-episode-up />
+                [ariaLabel]="('ai.novelaScript.subirOEpisodio' | t) + ep.number" (onClick)="moveEpisode(ep, ei)" data-episode-up />
               <p-button icon="pi pi-arrow-down" size="small" severity="secondary" [text]="true" [disabled]="elast || busy() !== null"
-                [ariaLabel]="'Descer o episódio ' + ep.number" (onClick)="moveEpisode(ep, ei + 2)" data-episode-down />
+                [ariaLabel]="('ai.novelaScript.descerOEpisodio' | t) + ep.number" (onClick)="moveEpisode(ep, ei + 2)" data-episode-down />
               <p-button icon="pi pi-trash" size="small" severity="danger" [text]="true" [disabled]="busy() !== null"
-                [ariaLabel]="'Apagar o episódio ' + ep.number" (onClick)="askDeleteEpisode(ep)" data-episode-delete />
+                [ariaLabel]="('ai.novelaScript.apagarOEpisodio' | t) + ep.number" (onClick)="askDeleteEpisode(ep)" data-episode-delete />
             </div>
           </div>
           @if (opened(ep.id, 'episode')) {
           <div class="ep-body" [id]="'ep-' + ep.id">
           @if (mode() === 'videos' && playlistOf(ep).length) {
-            <p-button label="Assistir o episódio" icon="pi pi-play" size="small" (onClick)="play(ep)" data-episode-play />
+            <p-button [label]="'ai.novelaScript.assistirOEpisodio' | t" icon="pi pi-play" size="small" (onClick)="play(ep)" data-episode-play />
           }
-          @if (ep.chapterTitle) { <p class="small chapter-tag" data-episode-chapter>Do capítulo: {{ ep.chapterTitle }}</p> }
+          @if (ep.chapterTitle) { <p class="small chapter-tag" data-episode-chapter>{{ 'ai.novelaScript.doCapitulo' | t: { p0: ep.chapterTitle } }}</p> }
           @if (ep.synopsis) { <p class="small muted">{{ ep.synopsis }}</p> }
 
           @if (playing()?.id === ep.id) {
             <div class="player" data-player>
               <video #player [src]="current()?.videoUrl" autoplay playsinline controls (ended)="next(player)"></video>
               @if (current()?.narration) { <p class="caption">{{ current()?.narration }}</p> }
-              <p-button label="Fechar" size="small" severity="secondary" [text]="true" (onClick)="playing.set(null)" />
+              <p-button [label]="'ai.novelaScript.fechar' | t" size="small" severity="secondary" [text]="true" (onClick)="playing.set(null)" />
             </div>
           }
 
@@ -265,7 +262,7 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                   <button type="button" class="fold" [attr.aria-expanded]="opened(sc.id, 'scene')"
                     [attr.aria-controls]="'sc-' + sc.id" (click)="toggle(sc.id, 'scene')" data-scene-toggle>
                     <i class="pi" [class.pi-chevron-down]="opened(sc.id, 'scene')" [class.pi-chevron-right]="!opened(sc.id, 'scene')"></i>
-                    <span class="scene-n">Cena {{ sc.position }}</span>
+                    <span class="scene-n">{{ 'ai.novelaScript.cena' | t: { p0: sc.position } }}</span>
                     @if (!opened(sc.id, 'scene')) {
                       <span class="small peek">{{ sc.description }}</span>
                     }
@@ -273,45 +270,45 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                   </button>
                   <div class="tools">
                     <p-button icon="pi pi-arrow-up" size="small" severity="secondary" [text]="true" [disabled]="si === 0 || busy() !== null"
-                      [ariaLabel]="'Subir a cena ' + sc.position" (onClick)="moveScene(sc, si)" data-scene-up />
+                      [ariaLabel]="('ai.novelaScript.subirACena' | t) + sc.position" (onClick)="moveScene(sc, si)" data-scene-up />
                     <p-button icon="pi pi-arrow-down" size="small" severity="secondary" [text]="true" [disabled]="slast || busy() !== null"
-                      [ariaLabel]="'Descer a cena ' + sc.position" (onClick)="moveScene(sc, si + 2)" data-scene-down />
+                      [ariaLabel]="('ai.novelaScript.descerACena' | t) + sc.position" (onClick)="moveScene(sc, si + 2)" data-scene-down />
                     <p-button icon="pi pi-trash" size="small" severity="danger" [text]="true" [disabled]="busy() !== null"
-                      [ariaLabel]="'Apagar a cena ' + sc.position" (onClick)="askDeleteScene(sc)" data-scene-delete />
+                      [ariaLabel]="('ai.novelaScript.apagarACena' | t) + sc.position" (onClick)="askDeleteScene(sc)" data-scene-delete />
                   </div>
                 </div>
                 @if (opened(sc.id, 'scene')) {
                 <div class="scene-body" [id]="'sc-' + sc.id">
                 @if (mode() === 'script') {
-                  <label class="visually-hidden" [for]="'d-' + sc.id">O que a câmera mostra</label>
+                  <label class="visually-hidden" [for]="'d-' + sc.id">{{ 'ai.novelaScript.oQueACamera' | t }}</label>
                   <textarea [id]="'d-' + sc.id" class="bs-input" rows="3" maxlength="400" [ngModel]="draftOf(sc).description"
                     (ngModelChange)="setDraft(sc, 'description', $event)" data-scene-description></textarea>
-                  <div class="lines" role="group" [attr.aria-label]="'Falas da cena ' + sc.position">
-                    <span class="small muted">Falas, em ordem (viram a legenda e são ditas no vídeo)</span>
+                  <div class="lines" role="group" [attr.aria-label]="('ai.novelaScript.falasDaCena' | t) + sc.position">
+                    <span class="small muted">{{ 'ai.novelaScript.falasEmOrdemViram' | t }}</span>
                     @for (l of draftOf(sc).lines; track $index; let li = $index, llast = $last) {
                       <div class="line" [attr.data-scene-line]="li">
-                        <label class="visually-hidden" [for]="'s-' + sc.id + '-' + li">Quem fala</label>
+                        <label class="visually-hidden" [for]="'s-' + sc.id + '-' + li">{{ 'ai.novelaScript.quemFala' | t }}</label>
                         <select [id]="'s-' + sc.id + '-' + li" class="bs-input who-says" [ngModel]="l.speakerId"
                           (ngModelChange)="setLine(sc, li, 'speakerId', $event)" data-scene-speaker>
-                          <option [ngValue]="null">Narrador</option>
+                          <option [ngValue]="null">{{ 'ai.novelaScript.narrador' | t }}</option>
                           @for (m of cast(); track m.characterId) {
                             @if (draftOf(sc).characterIds.includes(m.characterId)) { <option [ngValue]="m.characterId">{{ m.name }}</option> }
                           }
                         </select>
                         <div class="line-tools">
                           <p-button icon="pi pi-arrow-up" size="small" severity="secondary" [text]="true" [disabled]="li === 0"
-                            [ariaLabel]="'Subir a fala ' + (li + 1)" (onClick)="shiftLine(sc, li, -1)" />
+                            [ariaLabel]="('ai.novelaScript.subirAFala' | t) + (li + 1)" (onClick)="shiftLine(sc, li, -1)" />
                           <p-button icon="pi pi-arrow-down" size="small" severity="secondary" [text]="true" [disabled]="llast"
-                            [ariaLabel]="'Descer a fala ' + (li + 1)" (onClick)="shiftLine(sc, li, 1)" />
+                            [ariaLabel]="('ai.novelaScript.descerAFala' | t) + (li + 1)" (onClick)="shiftLine(sc, li, 1)" />
                           <p-button icon="pi pi-times" size="small" severity="danger" [text]="true"
-                            [ariaLabel]="'Tirar a fala ' + (li + 1)" (onClick)="removeLine(sc, li)" data-scene-line-remove />
+                            [ariaLabel]="('ai.novelaScript.tirarAFala' | t) + (li + 1)" (onClick)="removeLine(sc, li)" data-scene-line-remove />
                         </div>
-                        <label class="visually-hidden" [for]="'t-' + sc.id + '-' + li">Texto da fala</label>
-                        <input [id]="'t-' + sc.id + '-' + li" class="bs-input line-text" maxlength="160" placeholder="O que é dito"
+                        <label class="visually-hidden" [for]="'t-' + sc.id + '-' + li">{{ 'ai.novelaScript.textoDaFala' | t }}</label>
+                        <input [id]="'t-' + sc.id + '-' + li" class="bs-input line-text" maxlength="160" [placeholder]="'ai.novelaScript.oQueEDito' | t"
                           [ngModel]="l.text" (ngModelChange)="setLine(sc, li, 'text', $event)" data-scene-line-text />
-                        <label class="visually-hidden" [for]="'v-' + sc.id + '-' + li">Voz</label>
+                        <label class="visually-hidden" [for]="'v-' + sc.id + '-' + li">{{ 'ai.novelaScript.voz' | t }}</label>
                         <input [id]="'v-' + sc.id + '-' + li" class="bs-input line-text" maxlength="80"
-                          placeholder="Voz (ex.: voz doce de menina de 8 anos)" [ngModel]="l.voice ?? ''"
+                          [placeholder]="'ai.novelaScript.vozExVozDoce' | t" [ngModel]="l.voice ?? ''"
                           (ngModelChange)="setLine(sc, li, 'voice', $event)" data-scene-voice />
                       </div>
                     }
@@ -320,7 +317,7 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                         (onClick)="addLine(sc)" data-scene-line-add />
                     }
                   </div>
-                  <div class="who" role="group" aria-label="Quem aparece">
+                  <div class="who" role="group" [attr.aria-label]="'ai.novelaScript.quemAparece' | t">
                     @for (m of cast(); track m.characterId) {
                       <button type="button" class="chip" [class.on]="draftOf(sc).characterIds.includes(m.characterId)"
                         [attr.aria-pressed]="draftOf(sc).characterIds.includes(m.characterId)"
@@ -328,7 +325,7 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                     }
                   </div>
                   @if (dirty(sc)) {
-                    <p-button label="Salvar cena" size="small" [loading]="busy() === sc.id" [disabled]="busy() !== null"
+                    <p-button [label]="'ai.novelaScript.salvarCena' | t" size="small" [loading]="busy() === sc.id" [disabled]="busy() !== null"
                       (onClick)="save(sc)" data-scene-save />
                   }
                 } @else {
@@ -340,29 +337,29 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                     <div class="compare" data-scene-compare>
                       @if (sc.frameUrl) {
                         <figure>
-                          <figcaption class="small muted">Quadro</figcaption>
-                          <img class="frame" [src]="sc.frameUrl" [alt]="'Quadro da cena ' + sc.position" loading="lazy" data-scene-frame />
+                          <figcaption class="small muted">{{ 'ai.novelaScript.quadro' | t }}</figcaption>
+                          <img class="frame" [src]="sc.frameUrl" [alt]="('ai.novelaScript.quadroDaCena' | t) + sc.position" loading="lazy" data-scene-frame />
                         </figure>
                       }
                       <figure>
-                        <figcaption class="small muted">Vídeo</figcaption>
+                        <figcaption class="small muted">{{ 'ai.novelaScript.video' | t }}</figcaption>
                         <video class="clip" [src]="sc.videoUrl" controls playsinline preload="metadata" data-scene-video></video>
                       </figure>
                     </div>
                     <label class="pick" [class.on]="picked().includes(sc.id)">
                       <input type="checkbox" [checked]="picked().includes(sc.id)" (change)="pick(sc)"
                         [disabled]="!picked().includes(sc.id) && picked().length >= maxFilm" data-scene-pick />
-                      @if (picked().includes(sc.id)) { No filme ({{ picked().indexOf(sc.id) + 1 }}º) } @else { Pôr no filme }
+                      @if (picked().includes(sc.id)) { {{ 'ai.novelaScript.noFilme' | t: { p0: picked().indexOf(sc.id) + 1 } }} } @else { {{ 'ai.novelaScript.porNoFilme' | t }} }
                     </label>
                   } @else if (sc.frameUrl) {
-                    <img class="frame" [src]="sc.frameUrl" [alt]="'Quadro da cena ' + sc.position" loading="lazy" data-scene-frame />
+                    <img class="frame" [src]="sc.frameUrl" [alt]="('ai.novelaScript.quadroDaCena' | t) + sc.position" loading="lazy" data-scene-frame />
                   }
                   @if (sc.videoState === 'queued') {
-                    <p class="small muted" aria-live="polite"><i class="pi pi-spin pi-spinner"></i> Fazendo o vídeo… leva de 1 a 5 minutos.</p>
+                    <p class="small muted" aria-live="polite"><i class="pi pi-spin pi-spinner"></i> {{ 'ai.novelaScript.fazendoOVideoLeva' | t }}</p>
                   }
                   @if (sc.videoError && sc.videoState !== 'queued') { <p class="small error-text">{{ sc.videoError }}</p> }
-                  <div class="ref" role="group" [attr.aria-label]="'Referência do quadro da cena ' + sc.position">
-                    <span class="small muted">Rostos:</span>
+                  <div class="ref" role="group" [attr.aria-label]="('ai.novelaScript.referenciaDoQuadroDa' | t) + sc.position">
+                    <span class="small muted">{{ 'ai.novelaScript.rostos' | t }}</span>
                     @for (r of references; track r.value) {
                       <button type="button" class="chip" [class.on]="referenceOf(sc) === r.value"
                         [attr.aria-pressed]="referenceOf(sc) === r.value" (click)="setReference(sc, r.value)"
@@ -370,16 +367,16 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
                     }
                   </div>
                   <div class="actions">
-                    <p-button [label]="sc.frameUrl ? 'Refazer quadro' : 'Gerar quadro'" icon="pi pi-image" size="small"
+                    <p-button [label]="sc.frameUrl ? ('ai.novelaScript.refazerQuadro' | t) : ('ai.novelaScript.gerarQuadro' | t)" icon="pi pi-image" size="small"
                       severity="secondary" [outlined]="true" [loading]="busy() === sc.id + ':frame'"
                       [disabled]="busy() !== null || sc.videoState === 'queued'" (onClick)="askFrame(sc)" data-scene-frame-generate />
                     @if (sc.frameUrl) {
-                      <p-button [label]="sc.frameApproved ? 'Quadro aprovado' : 'Aprovar quadro'" size="small"
+                      <p-button [label]="sc.frameApproved ? ('ai.novelaScript.quadroAprovado2' | t) : ('ai.novelaScript.aprovarQuadro' | t)" size="small"
                         [severity]="sc.frameApproved ? 'secondary' : 'success'" [text]="sc.frameApproved"
                         [disabled]="busy() !== null" (onClick)="approve(sc, !sc.frameApproved)" data-scene-frame-approve />
                     }
                     @if (sc.frameApproved && s.videoEnabled) {
-                      <p-button [label]="sc.videoState === 'ready' ? 'Refazer vídeo' : 'Gerar vídeo (' + s.sceneSeconds + ' s)'"
+                      <p-button [label]="sc.videoState === 'ready' ? ('ai.novelaScript.refazerVideo' | t) : ('ai.novelaScript.gerarVideo' | t) + s.sceneSeconds + ' s)'"
                         icon="pi pi-video" size="small" [loading]="busy() === sc.id + ':video'"
                         [disabled]="busy() !== null || sc.videoState === 'queued' || s.videoPaused || s.videoCredit === 'missing'" (onClick)="askVideo(sc)" data-scene-video-generate />
                     }
@@ -392,11 +389,11 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
           </ol>
           @if (mode() === 'script') {
             <div class="new-scene" data-scene-new>
-              <label class="visually-hidden" [for]="'ns-' + ep.id">Nova cena: o que a câmera mostra</label>
+              <label class="visually-hidden" [for]="'ns-' + ep.id">{{ 'ai.novelaScript.novaCenaOQue' | t }}</label>
               <textarea [id]="'ns-' + ep.id" class="bs-input" rows="2" maxlength="400"
-                placeholder="Nova cena à mão: o que a câmera mostra (quem, fazendo o quê, onde, luz e enquadramento)"
+                [placeholder]="'ai.novelaScript.novaCenaAMao' | t"
                 [ngModel]="newScene()[ep.id] ?? ''" (ngModelChange)="setNewScene(ep.id, $event)" data-scene-new-description></textarea>
-              <p-button label="Adicionar cena" icon="pi pi-plus" size="small" severity="secondary" [outlined]="true"
+              <p-button [label]="'ai.novelaScript.adicionarCena' | t" icon="pi pi-plus" size="small" severity="secondary" [outlined]="true"
                 [disabled]="busy() !== null || !(newScene()[ep.id] ?? '').trim()" [loading]="busy() === 'scene:' + ep.id"
                 (onClick)="addScene(ep)" data-scene-new-add />
             </div>
@@ -406,33 +403,31 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
         </section>
       } @empty {
         @if (mode() === 'videos') {
-          <p class="muted">Escreva o roteiro primeiro (aba Roteiro).</p>
+          <p class="muted">{{ 'ai.novelaScript.escrevaORoteiroPrimeiro' | t }}</p>
         }
       }
       @if (mode() === 'videos') {
         <section class="glass-card films" aria-labelledby="films-title" data-films>
-          <h2 id="films-title">Filmes</h2>
-          <p class="small muted">Marque “Pôr no filme” nas cenas prontas, na ordem em que devem passar (de qualquer
-            episódio, até {{ maxFilm }}). O filme sai num vídeo só, vertical, com a narração em legenda, pronto para
-            baixar e postar. Montar não gasta vídeo novo.</p>
+          <h2 id="films-title">{{ 'ai.novelaScript.filmes' | t }}</h2>
+          <p class="small muted">{{ 'ai.novelaScript.marquePorNoFilme' | t: { p0: maxFilm } }}</p>
           @if (picked().length) {
             <div class="film-row">
-              <label class="visually-hidden" for="film-title">Nome do filme</label>
-              <input id="film-title" class="bs-input" maxlength="80" placeholder="Nome do filme (opcional)"
+              <label class="visually-hidden" for="film-title">{{ 'ai.novelaScript.nomeDoFilme' | t }}</label>
+              <input id="film-title" class="bs-input" maxlength="80" [placeholder]="'ai.novelaScript.nomeDoFilmeOpcional' | t"
                 [(ngModel)]="filmTitle" data-film-title />
-              <p-button [label]="'Montar filme (' + picked().length + ' cenas, ' + seconds(s) + ' s)'" icon="pi pi-film"
+              <p-button [label]="('ai.novelaScript.montarFilme' | t) + picked().length + ' cenas, ' + seconds(s) + ' s)'" icon="pi pi-film"
                 [loading]="busy() === 'film'" [disabled]="busy() !== null || rendering()" (onClick)="createFilm()" data-film-create />
-              <p-button label="Limpar" severity="secondary" [text]="true" size="small" (onClick)="picked.set([])" />
+              <p-button [label]="'ai.novelaScript.limpar' | t" severity="secondary" [text]="true" size="small" (onClick)="picked.set([])" />
             </div>
           }
           @for (f of s.films; track f.id) {
             <article class="film" [attr.data-film]="f.status">
               <div class="ep-head">
                 <h3>{{ f.title }}</h3>
-                <span class="small muted">{{ f.sceneIds.length }} cenas @if (f.seconds) { · {{ f.seconds }} s }</span>
+                <span class="small muted">{{ 'ai.novelaScript.cenas' | t: { p0: f.sceneIds.length } }} @if (f.seconds) { {{ 'ai.novelaScript.s' | t: { p0: f.seconds } }} }</span>
               </div>
               @if (f.status === 'rendering') {
-                <p class="small muted" aria-live="polite"><i class="pi pi-spin pi-spinner"></i> Montando… leva cerca de um minuto.</p>
+                <p class="small muted" aria-live="polite"><i class="pi pi-spin pi-spinner"></i> {{ 'ai.novelaScript.montandoLevaCercaDe' | t }}</p>
               } @else if (f.status === 'ready' && f.url) {
                 <video class="clip" [src]="f.url" controls playsinline preload="metadata" data-film-video></video>
               } @else if (f.error) {
@@ -441,33 +436,33 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
               <div class="actions">
                 @if (f.status === 'ready' && f.url) {
                   <a class="p-button p-button-sm p-button-outlined download" [href]="f.url" [attr.download]="fileName(f)"
-                    data-film-download><i class="pi pi-download"></i> Baixar</a>
+                    data-film-download><i class="pi pi-download"></i> {{ 'ai.novelaScript.baixar' | t }}</a>
                 }
                 @if (f.status !== 'rendering') {
-                  <p-button label="Apagar" icon="pi pi-trash" size="small" severity="danger" [text]="true"
+                  <p-button [label]="'ai.novelaScript.apagar' | t" icon="pi pi-trash" size="small" severity="danger" [text]="true"
                     [disabled]="busy() !== null" (onClick)="askDeleteFilm(f)" data-film-delete />
                 }
               </div>
             </article>
           } @empty {
-            @if (!picked().length) { <p class="small muted">Nenhum filme ainda.</p> }
+            @if (!picked().length) { <p class="small muted">{{ 'ai.novelaScript.nenhumFilmeAinda' | t }}</p> }
           }
         </section>
       }
       @if (mode() === 'videos' && !s.videoEnabled) {
-        <p class="small muted">O gerador de vídeo está desligado neste servidor; os quadros funcionam.</p>
+        <p class="small muted">{{ 'ai.novelaScript.oGeradorDeVideo' | t }}</p>
       }
     } @else if (!error()) {
       <div class="center"><p-progress-spinner strokeWidth="4" /></div>
     }
     <p-confirmdialog [style]="{ width: 'min(420px, calc(100vw - 32px))' }" />
-    <app-change-dialog [open]="!!redoing()" header="Refazer o quadro" adjustLabel="Ajustar este quadro"
-      label="O que mudar neste quadro?" placeholder="Ex.: o lampião na mão esquerda; ela olhando para o mar; mais escuro"
+    <app-change-dialog [open]="!!redoing()" [header]="'ai.novelaScript.refazerOQuadro' | t" adjustLabel="Ajustar este quadro"
+      [label]="'ai.novelaScript.oQueMudarNeste' | t" [placeholder]="'ai.novelaScript.exOLampiaoNa' | t"
       hint="O quadro atual vai como referência e só muda o que você escrever; enquadramento, rostos, roupa e luz ficam. Uma mudança por vez sai melhor. Gerar do zero faz outro pela descrição da cena. Os dois contam como 1 ilustração."
       (adjust)="redo($event)" (fresh)="redo(null)" (closed)="redoing.set(null)" />
-    <app-change-dialog [open]="!!redoingVideo()" header="Refazer o vídeo" adjustLabel="Refazer com esta mudança"
-      freshLabel="Refazer igual" label="O que mudar no movimento?"
-      placeholder="Ex.: câmera parada; ela vira o rosto devagar; sem mudar de roupa"
+    <app-change-dialog [open]="!!redoingVideo()" [header]="'ai.novelaScript.refazerOVideo' | t" adjustLabel="Refazer com esta mudança"
+      freshLabel="Refazer igual" [label]="'ai.novelaScript.oQueMudarNo' | t"
+      [placeholder]="'ai.novelaScript.exCameraParadaEla' | t"
       hint="O vídeo sai do quadro aprovado; o que você escrever vai junto no pedido ao gerador. É a parte que custa: um vídeo novo de 5 segundos."
       (adjust)="redoVideo($event)" (fresh)="redoVideo(null)" (closed)="redoingVideo.set(null)" />
   `,
@@ -589,7 +584,7 @@ export class NovelaScriptComponent {
   readonly pickedMoments = signal<string[]>([]);
   readonly momentGroups = computed(() => momentsByChapter(this.script()?.moments ?? []));
   readonly references: { value: FrameReference; label: string }[] = [
-    { value: 'sheets', label: 'Folha' }, { value: 'portraits', label: 'Retrato' },
+    { value: 'sheets', label: translate('ai.novelaScript.folha') }, { value: 'portraits', label: translate('ai.novelaScript.retrato') },
   ];
   /** A escolha de referência de cada cena antes de gerar (sem escolha, vale a guardada). */
   readonly referenceChoice = signal<Record<string, FrameReference>>({});
@@ -622,7 +617,7 @@ export class NovelaScriptComponent {
       this.script.set(script);
       this.schedulePoll();
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o roteiro.'));
+      this.error.set(problemMessage(error, translate('ai.novelaScript.naoFoiPossivelAbrir')));
     }
   }
 
@@ -686,11 +681,11 @@ export class NovelaScriptComponent {
   askDeleteEpisode(episode: NovelaEpisode): void {
     const videos = episode.scenes.filter((s) => s.videoUrl).length;
     this.confirm.confirm({
-      header: `Apagar o episódio ${episode.number}?`,
-      message: `As ${episode.scenes.length} cenas dele saem do roteiro` + (videos ? ` e os ${videos} vídeos são apagados` : '')
-        + '. Os quadros ficam na galeria e os filmes já montados continuam.',
-      acceptLabel: 'Apagar',
-      rejectLabel: 'Cancelar',
+      header: translate('ai.novelaScript.apagarOEpisodio2', { p0: episode.number }),
+      message: translate('ai.novelaScript.asCenasDeleSaem', { p0: episode.scenes.length }) + (videos ? translate('ai.novelaScript.eOsVideosSao', { p0: videos }) : '')
+        + translate('ai.novelaScript.osQuadrosFicamNa'),
+      acceptLabel: translate('ai.novelaScript.apagar'),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.run('delete:' + episode.id, async () =>
@@ -700,11 +695,11 @@ export class NovelaScriptComponent {
 
   askDeleteScene(scene: NovelaScene): void {
     this.confirm.confirm({
-      header: `Apagar a cena ${scene.position}?`,
-      message: 'A cena sai do episódio' + (scene.videoUrl ? ' e o vídeo dela é apagado' : '')
-        + '. O quadro fica na galeria e os filmes já montados continuam.',
-      acceptLabel: 'Apagar',
-      rejectLabel: 'Cancelar',
+      header: translate('ai.novelaScript.apagarACena2', { p0: scene.position }),
+      message: translate('ai.novelaScript.aCenaSaiDo') + (scene.videoUrl ? translate('ai.novelaScript.eOVideoDela') : '')
+        + translate('ai.novelaScript.oQuadroFicaNa'),
+      acceptLabel: translate('ai.novelaScript.apagar'),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.run('delete:' + scene.id, async () =>
@@ -714,7 +709,7 @@ export class NovelaScriptComponent {
 
   sourceName(): string {
     const chapter = this.chapters().find((c) => c.id === this.source);
-    return chapter ? `Capítulo ${chapter.position}: ${chapter.title}` : 'o livro inteiro';
+    return chapter ? translate('ai.novelaScript.capitulo2', { p0: chapter.position, p1: chapter.title }) : translate('ai.novelaScript.oLivroInteiro2');
   }
 
   async findMoments(): Promise<void> {
@@ -776,9 +771,9 @@ export class NovelaScriptComponent {
   writeLabel(): string {
     if (this.source) {
       return this.script()?.episodes.some((e) => e.chapterId === this.source)
-        ? 'Reescrever este capítulo' : 'Escrever este capítulo com IA';
+        ? translate('ai.novelaScript.reescreverEsteCapitulo') : translate('ai.novelaScript.escreverEsteCapituloCom');
     }
-    return this.hasScript() ? 'Reescrever roteiro' : 'Escrever roteiro com IA';
+    return this.hasScript() ? translate('ai.novelaScript.reescreverRoteiro') : translate('ai.novelaScript.escreverRoteiroComIa');
   }
 
   /** Enquanto houver vídeo sendo feito, consulta a cada 10 segundos. */
@@ -804,12 +799,12 @@ export class NovelaScriptComponent {
       return;
     }
     this.confirm.confirm({
-      header: chapter ? 'Reescrever este capítulo?' : 'Reescrever o roteiro?',
+      header: chapter ? translate('ai.novelaScript.reescreverEsteCapitulo2') : translate('ai.novelaScript.reescreverORoteiro'),
       message: chapter
-        ? 'Os episódios deste capítulo são trocados por novos; os dos outros capítulos ficam. Os quadros e vídeos já feitos ficam na galeria.'
-        : 'O roteiro atual e as cenas editadas (inclusive as escritas por capítulo) são trocados por um novo. Os quadros e vídeos já feitos ficam na galeria.',
-      acceptLabel: 'Reescrever',
-      rejectLabel: 'Cancelar',
+        ? translate('ai.novelaScript.osEpisodiosDesteCapitulo')
+        : translate('ai.novelaScript.oRoteiroAtualE'),
+      acceptLabel: translate('ai.novelaScript.reescrever'),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.write(),
     });
@@ -859,7 +854,7 @@ export class NovelaScriptComponent {
   }
 
   speakerName(speakerId: string | null): string {
-    return speakerId ? (this.cast().find((m) => m.characterId === speakerId)?.name ?? 'Personagem') : 'Narrador';
+    return speakerId ? (this.cast().find((m) => m.characterId === speakerId)?.name ?? translate('ai.novelaScript.personagem')) : translate('ai.novelaScript.narrador');
   }
 
   toggleWho(scene: NovelaScene, characterId: string): void {
@@ -905,10 +900,10 @@ export class NovelaScriptComponent {
 
   askDeleteScript(): void {
     this.confirm.confirm({
-      header: 'Excluir o roteiro inteiro?',
-      message: 'Todos os episódios e cenas saem e os vídeos das cenas são apagados. Os quadros ficam na galeria e os filmes já montados continuam.',
-      acceptLabel: 'Excluir tudo',
-      rejectLabel: 'Cancelar',
+      header: translate('ai.novelaScript.excluirORoteiroInteiro'),
+      message: translate('ai.novelaScript.todosOsEpisodiosE'),
+      acceptLabel: translate('ai.novelaScript.excluirTudo'),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.run('script:delete', async () => {
@@ -920,10 +915,10 @@ export class NovelaScriptComponent {
 
   askClearMoments(): void {
     this.confirm.confirm({
-      header: 'Limpar os momentos sugeridos?',
-      message: 'A lista de momentos some; os episódios já escritos a partir deles ficam. Dá para separar de novo depois.',
-      acceptLabel: 'Limpar',
-      rejectLabel: 'Cancelar',
+      header: translate('ai.novelaScript.limparOsMomentosSugeridos'),
+      message: translate('ai.novelaScript.aListaDeMomentos'),
+      acceptLabel: translate('ai.novelaScript.limpar'),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.run('moments:clear', async () => {
         this.script.set(await firstValueFrom(this.api.clearMoments(this.bookId())));
@@ -961,10 +956,10 @@ export class NovelaScriptComponent {
       return;
     }
     this.confirm.confirm({
-      header: 'Gerar o vídeo desta cena?',
-      message: 'O quadro aprovado vira um vídeo de 5 segundos. É a parte que custa: confira o quadro antes.',
-      acceptLabel: 'Gerar vídeo',
-      rejectLabel: 'Cancelar',
+      header: translate('ai.novelaScript.gerarOVideoDesta'),
+      message: translate('ai.novelaScript.oQuadroAprovadoVira'),
+      acceptLabel: translate('ai.novelaScript.gerarVideo2'),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.video(scene, null),
     });
@@ -1003,10 +998,10 @@ export class NovelaScriptComponent {
 
   askDeleteFilm(film: NovelaFilm): void {
     this.confirm.confirm({
-      header: 'Apagar o filme?',
-      message: 'O arquivo do filme é apagado. As cenas continuam; dá para montar de novo.',
-      acceptLabel: 'Apagar',
-      rejectLabel: 'Cancelar',
+      header: translate('ai.novelaScript.apagarOFilme'),
+      message: translate('ai.novelaScript.oArquivoDoFilme'),
+      acceptLabel: translate('ai.novelaScript.apagar'),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.run('film:' + film.id, async () => {
@@ -1045,7 +1040,7 @@ export class NovelaScriptComponent {
     try {
       await action();
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível concluir.'));
+      this.error.set(problemMessage(error, translate('ai.novelaScript.naoFoiPossivelConcluir')));
     } finally {
       this.busy.set(null);
     }

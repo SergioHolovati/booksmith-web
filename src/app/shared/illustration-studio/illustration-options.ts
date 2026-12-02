@@ -1,5 +1,5 @@
 import { IllustrationStyle } from '../../core/models/api.models';
-import { appLocale } from '../../core/i18n/i18n';
+import { appLocale, translate } from '../../core/i18n/i18n';
 
 /** Opção do formulário: o valor é o que o servidor aceita; o rótulo é o que a tela mostra. */
 export interface Option {
@@ -9,97 +9,97 @@ export interface Option {
 
 /** Os mesmos estilos que o servidor conhece (IllustrationPrompt.STYLES). */
 export const ART_STYLES: Option[] = [
-  { value: 'watercolor', label: 'Aquarela' },
-  { value: 'ink', label: 'Nanquim' },
-  { value: 'pencil', label: 'Lápis' },
-  { value: 'lineart', label: 'Traço fino' },
-  { value: 'anime', label: 'Anime/mangá' },
-  { value: 'comic', label: 'Quadrinho' },
-  { value: 'cartoon', label: 'Cartoon' },
-  { value: 'childrens', label: 'Livro infantil' },
-  { value: 'realistic', label: 'Realista' },
-  { value: 'digital', label: 'Pintura digital' },
-  { value: 'oil', label: 'Pintura a óleo' },
-  { value: 'celshading', label: 'Cel shading' },
-  { value: 'pixel', label: 'Pixel art' },
-  { value: 'woodcut', label: 'Xilogravura' },
+  { value: 'watercolor', label: translate('ai.illustrationOptions.aquarela') },
+  { value: 'ink', label: translate('ai.illustrationOptions.nanquim') },
+  { value: 'pencil', label: translate('ai.illustrationOptions.lapis') },
+  { value: 'lineart', label: translate('ai.illustrationOptions.tracoFino') },
+  { value: 'anime', label: translate('ai.illustrationOptions.animeManga') },
+  { value: 'comic', label: translate('ai.illustrationOptions.quadrinho') },
+  { value: 'cartoon', label: translate('ai.illustrationOptions.cartoon') },
+  { value: 'childrens', label: translate('ai.illustrationOptions.livroInfantil') },
+  { value: 'realistic', label: translate('ai.illustrationOptions.realista') },
+  { value: 'digital', label: translate('ai.illustrationOptions.pinturaDigital') },
+  { value: 'oil', label: translate('ai.illustrationOptions.pinturaAOleo') },
+  { value: 'celshading', label: translate('ai.illustrationOptions.celShading') },
+  { value: 'pixel', label: translate('ai.illustrationOptions.pixelArt') },
+  { value: 'woodcut', label: translate('ai.illustrationOptions.xilogravura') },
 ];
 
 export const PALETTES: Option[] = [
-  { value: 'warm', label: 'Quente' },
-  { value: 'cool', label: 'Fria' },
-  { value: 'neutral', label: 'Neutra' },
-  { value: 'vibrant', label: 'Vibrante' },
-  { value: 'pastel', label: 'Pastel' },
+  { value: 'warm', label: translate('ai.illustrationOptions.quente') },
+  { value: 'cool', label: translate('ai.illustrationOptions.fria') },
+  { value: 'neutral', label: translate('ai.illustrationOptions.neutra') },
+  { value: 'vibrant', label: translate('ai.illustrationOptions.vibrante') },
+  { value: 'pastel', label: translate('ai.illustrationOptions.pastel') },
 ];
 
 export const DETAILS: Option[] = [
-  { value: 'simple', label: 'Simples' },
-  { value: 'medium', label: 'Médio' },
-  { value: 'rich', label: 'Detalhado' },
+  { value: 'simple', label: translate('ai.illustrationOptions.simples') },
+  { value: 'medium', label: translate('ai.illustrationOptions.medio') },
+  { value: 'rich', label: translate('ai.illustrationOptions.detalhado') },
 ];
 
 export const BACKGROUNDS: Option[] = [
-  { value: 'scene', label: 'Com cenário' },
-  { value: 'plain', label: 'Fundo liso' },
-  { value: 'white', label: 'Fundo branco' },
+  { value: 'scene', label: translate('ai.illustrationOptions.comCenario') },
+  { value: 'plain', label: translate('ai.illustrationOptions.fundoLiso') },
+  { value: 'white', label: translate('ai.illustrationOptions.fundoBranco') },
 ];
 
 export const FRAMINGS: Option[] = [
-  { value: 'face', label: 'Rosto' },
-  { value: 'half', label: 'Meio corpo' },
-  { value: 'full', label: 'Corpo inteiro' },
+  { value: 'face', label: translate('ai.illustrationOptions.rosto') },
+  { value: 'half', label: translate('ai.illustrationOptions.meioCorpo') },
+  { value: 'full', label: translate('ai.illustrationOptions.corpoInteiro') },
 ];
 
 export const EXPRESSIONS: Option[] = [
-  { value: 'neutral', label: 'Neutra' },
-  { value: 'smile', label: 'Sorriso' },
-  { value: 'laugh', label: 'Rindo' },
-  { value: 'serious', label: 'Séria' },
-  { value: 'thoughtful', label: 'Pensativa' },
-  { value: 'smirk', label: 'Confiante' },
-  { value: 'surprise', label: 'Surpresa' },
-  { value: 'sad', label: 'Triste' },
-  { value: 'angry', label: 'Com raiva' },
-  { value: 'fear', label: 'Com medo' },
+  { value: 'neutral', label: translate('ai.illustrationOptions.neutra') },
+  { value: 'smile', label: translate('ai.illustrationOptions.sorriso') },
+  { value: 'laugh', label: translate('ai.illustrationOptions.rindo') },
+  { value: 'serious', label: translate('ai.illustrationOptions.seria') },
+  { value: 'thoughtful', label: translate('ai.illustrationOptions.pensativa') },
+  { value: 'smirk', label: translate('ai.illustrationOptions.confiante') },
+  { value: 'surprise', label: translate('ai.illustrationOptions.surpresa') },
+  { value: 'sad', label: translate('ai.illustrationOptions.triste') },
+  { value: 'angry', label: translate('ai.illustrationOptions.comRaiva') },
+  { value: 'fear', label: translate('ai.illustrationOptions.comMedo') },
 ];
 
 /** Formato da cena no livro (o servidor escolhe o tamanho da imagem). */
 export const FORMATS: Option[] = [
-  { value: 'page', label: 'Página inteira (em pé)' },
-  { value: 'opening', label: 'Abertura de capítulo (deitada)' },
-  { value: 'vignette', label: 'Vinheta (quadrada)' },
+  { value: 'page', label: translate('ai.illustrationOptions.paginaInteiraEmPe') },
+  { value: 'opening', label: translate('ai.illustrationOptions.aberturaDeCapituloDeitada') },
+  { value: 'vignette', label: translate('ai.illustrationOptions.vinhetaQuadrada') },
 ];
 
 /** Luz e hora da cena (opcional). */
 export const TIMES: Option[] = [
-  { value: 'day', label: 'Dia' },
-  { value: 'dawn', label: 'Amanhecer' },
-  { value: 'dusk', label: 'Fim de tarde' },
-  { value: 'night', label: 'Noite' },
-  { value: 'storm', label: 'Tempestade' },
-  { value: 'indoor', label: 'Interior' },
+  { value: 'day', label: translate('ai.illustrationOptions.dia') },
+  { value: 'dawn', label: translate('ai.illustrationOptions.amanhecer') },
+  { value: 'dusk', label: translate('ai.illustrationOptions.fimDeTarde') },
+  { value: 'night', label: translate('ai.illustrationOptions.noite') },
+  { value: 'storm', label: translate('ai.illustrationOptions.tempestade') },
+  { value: 'indoor', label: translate('ai.illustrationOptions.interior') },
 ];
 
 /** Clima da cena ou da capa (opcional). */
 export const MOODS: Option[] = [
-  { value: 'calm', label: 'Calmo' },
-  { value: 'tense', label: 'Tenso' },
-  { value: 'joyful', label: 'Alegre' },
-  { value: 'melancholic', label: 'Melancólico' },
-  { value: 'mysterious', label: 'Misterioso' },
-  { value: 'epic', label: 'Épico' },
-  { value: 'romantic', label: 'Romântico' },
-  { value: 'eerie', label: 'Sinistro' },
+  { value: 'calm', label: translate('ai.illustrationOptions.calmo') },
+  { value: 'tense', label: translate('ai.illustrationOptions.tenso') },
+  { value: 'joyful', label: translate('ai.illustrationOptions.alegre') },
+  { value: 'melancholic', label: translate('ai.illustrationOptions.melancolico') },
+  { value: 'mysterious', label: translate('ai.illustrationOptions.misterioso') },
+  { value: 'epic', label: translate('ai.illustrationOptions.epico') },
+  { value: 'romantic', label: translate('ai.illustrationOptions.romantico') },
+  { value: 'eerie', label: translate('ai.illustrationOptions.sinistro') },
 ];
 
 /** Enquadramento da cena (opcional). */
 export const SHOTS: Option[] = [
-  { value: 'wide', label: 'Plano aberto' },
-  { value: 'medium', label: 'Plano médio' },
-  { value: 'close', label: 'Close' },
-  { value: 'low', label: 'De baixo' },
-  { value: 'high', label: 'De cima' },
+  { value: 'wide', label: translate('ai.illustrationOptions.planoAberto') },
+  { value: 'medium', label: translate('ai.illustrationOptions.planoMedio') },
+  { value: 'close', label: translate('ai.illustrationOptions.close') },
+  { value: 'low', label: translate('ai.illustrationOptions.deBaixo') },
+  { value: 'high', label: translate('ai.illustrationOptions.deCima') },
 ];
 
 export const MAX_SUBJECT = 300;
@@ -153,7 +153,7 @@ export function nextSlot(nextAt: string | null): string {
   }
   const day = date.toLocaleDateString(appLocale(), { day: '2-digit', month: '2-digit' });
   const hour = date.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
-  return `Volta a ter vaga em ${day} às ${hour}.`;
+  return translate('ai.illustrationOptions.voltaATerVaga', { p0: day, p1: hour });
 }
 
 function valid(options: Option[], value: unknown): string | null {
