@@ -1,4 +1,5 @@
 import { IllustrationStyle } from '../../core/models/api.models';
+import { appLocale } from '../../core/i18n/i18n';
 
 /** Opção do formulário: o valor é o que o servidor aceita; o rótulo é o que a tela mostra. */
 export interface Option {
@@ -150,8 +151,8 @@ export function nextSlot(nextAt: string | null): string {
   if (Number.isNaN(date.getTime())) {
     return '';
   }
-  const day = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-  const hour = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const day = date.toLocaleDateString(appLocale(), { day: '2-digit', month: '2-digit' });
+  const hour = date.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
   return `Volta a ter vaga em ${day} às ${hour}.`;
 }
 

@@ -1,40 +1,37 @@
-<p-drawer [visible]="visible()" (visibleChange)="visible.set($event)" position="right" header="Revisão do capítulo"
+<p-drawer [visible]="visible()" (visibleChange)="visible.set($event)" position="right" [header]="'editor.chapterReview.revisaoDoCapitulo' | t"
   styleClass="review-drawer" [style]="{ width: 'min(440px, 100vw)' }">
   <section class="action" aria-labelledby="format-title">
     <div class="action-head">
-      <h3 id="format-title">Formatação e ortografia</h3>
-      <span class="free-badge">sem IA · livre</span>
+      <h3 id="format-title">{{ 'editor.chapterReview.formatacaoEOrtografia' | t }}</h3>
+      <span class="free-badge">{{ 'editor.chapterReview.semIaLivre' | t }}</span>
     </div>
     <p class="muted small help">
-      Formatação comparada com o resto do livro (aspas ou travessão, maiúsculas, nomes, marcação de fala repetida) e
-      ortografia pelo corretor do Booksmith, que conhece os nomes do seu universo. Na hora e sem limite.
+      {{ 'editor.chapterReview.formatacaoComparadaComO' | t }}
     </p>
-    <p-button [label]="freeStarted() ? 'Revisar sem IA de novo' : 'Revisar sem IA'" icon="pi pi-align-left"
+    <p-button [label]="freeStarted() ? ('editor.chapterReview.revisarSemIaDe' | t) : ('editor.chapterReview.revisarSemIa' | t)" icon="pi pi-align-left"
       severity="secondary" (onClick)="runFree()" styleClass="run" [disabled]="!bookId() || running()" />
     <ng-container *ngTemplateOutlet="groupList; context: { $implicit: freeGroups() }" />
   </section>
 
   <section class="action ai" aria-labelledby="ai-title">
     <div class="action-head">
-      <h3 id="ai-title">Revisão com IA</h3>
-      <span class="ai-badge">IA</span>
+      <h3 id="ai-title">{{ 'editor.chapterReview.revisaoComIa' | t }}</h3>
+      <span class="ai-badge">{{ 'editor.chapterReview.ia' | t }}</span>
     </div>
     <p class="muted small help">
-      Um bônus depois da revisão sem IA: ortografia e gramática mais finas (concordância, vírgula da fala), frases e
-      estilo, furos de roteiro, continuidade e melhorias no enredo, de uma vez. A IA aponta; você decide.
+      {{ 'editor.chapterReview.umBonusDepoisDa' | t }}
     </p>
     @if (!aiEnabled()) {
-      <p class="muted small">A IA está desligada neste servidor. A formatação continua funcionando.</p>
+      <p class="muted small">{{ 'editor.chapterReview.aIaEstaDesligada' | t }}</p>
     } @else {
       <p class="usage small" [class.out]="remaining() === 0">
         @if (remaining() > 0) {
-          Usa 1 dos seus usos de IA: restam {{ remaining() }} de {{ status()?.dailyLimit }} {{ status()?.windowHours | aiWindow: 'nas' }}.
+          {{ 'editor.chapterReview.usa1DosSeus' | t: { p0: remaining(), p1: (status()?.dailyLimit), p2: (status()?.windowHours | aiWindow: 'nas') } }}
         } @else {
-          Você já usou os {{ status()?.dailyLimit }} usos de IA {{ status()?.windowHours | aiWindow: 'das' }} (revisões, ideias e perguntas).
-          A formatação continua livre.
+          {{ 'editor.chapterReview.voceJaUsouOs' | t: { p0: (status()?.dailyLimit), p1: (status()?.windowHours | aiWindow: 'das') } }}
         }
       </p>
-      <p-button [label]="aiStarted() ? 'Revisar com IA de novo' : 'Revisão com IA'" icon="pi pi-sparkles"
+      <p-button [label]="aiStarted() ? ('editor.chapterReview.revisarComIaDe' | t) : ('editor.chapterReview.revisaoComIa' | t)" icon="pi pi-sparkles"
         (onClick)="runAi()" styleClass="run" [disabled]="!bookId() || running() || remaining() === 0" />
     }
     <ng-container *ngTemplateOutlet="groupList; context: { $implicit: aiGroups() }" />
@@ -45,14 +42,14 @@
       <p-progressbar [value]="percent()" [showValue]="false" styleClass="bar" />
       <span class="muted small">
         @if (progress(); as p) {
-          Revisando {{ currentLabel().toLowerCase() }} ({{ p.step + 1 }} de {{ runningChecks().length }})
+          {{ 'editor.chapterReview.revisandoDe' | t: { p0: currentLabel().toLowerCase(), p1: p.step + 1, p2: runningChecks().length } }}
           @if (p.parts > 1) {
-            · parte {{ p.part > p.parts ? p.parts : p.part }} de {{ p.parts }}
+            {{ 'editor.chapterReview.parteDe' | t: { p0: (p.part > p.parts ? p.parts : p.part), p1: p.parts } }}
           }
           …
         }
       </span>
-      <p-button label="Parar" severity="secondary" [text]="true" size="small" (onClick)="stop()" />
+      <p-button [label]="'editor.chapterReview.parar' | t" severity="secondary" [text]="true" size="small" (onClick)="stop()" />
     </div>
   }
 
@@ -62,8 +59,7 @@
 
   @if (status(); as s) {
     <p class="muted small footer">
-      Na revisão com IA, o texto vai para a Anthropic (Claude), que não o usa para treinar modelos. A formatação não
-      sai do Booksmith.
+      {{ 'editor.chapterReview.naRevisaoComIa' | t }}
     </p>
   }
 </p-drawer>
@@ -84,9 +80,9 @@
       @if (group.error) {
         <p class="error small" role="alert">{{ group.error }}</p>
       } @else if (group.state === 'stopped' && !group.found) {
-        <p class="muted small">Parada antes de terminar.</p>
+        <p class="muted small">{{ 'editor.chapterReview.paradaAntesDeTerminar' | t }}</p>
       } @else if (group.state === 'done' && !group.items.length) {
-        <p class="muted small empty">{{ group.found ? 'Tudo visto.' : 'Nada para apontar.' }}</p>
+        <p class="muted small empty">{{ group.found ? ('editor.chapterReview.tudoVisto' | t) : ('editor.chapterReview.nadaParaApontar' | t) }}</p>
       }
 
       @if (group.fixable.length > 1) {
@@ -95,9 +91,9 @@
             <input type="checkbox" [checked]="group.marked.length === group.fixable.length"
               [indeterminate]="group.marked.length > 0 && group.marked.length < group.fixable.length"
               (change)="toggleAll(group.items)" />
-            Marcar todos ({{ group.fixable.length }})
+            {{ 'editor.chapterReview.marcarTodos' | t: { p0: group.fixable.length } }}
           </label>
-          <p-button [label]="'Corrigir marcados (' + group.marked.length + ')'" icon="pi pi-check-circle"
+          <p-button [label]="('editor.chapterReview.corrigirMarcados' | t) + group.marked.length + ')'" icon="pi pi-check-circle"
             size="small" [disabled]="!group.marked.length" (onClick)="fixMarked(group.items)" />
         </div>
       }
@@ -109,16 +105,16 @@
               @if (item.fix && item.quote) {
                 <label class="mark">
                   <input type="checkbox" [checked]="selected().has(item.id)" (change)="toggle(item)"
-                    [attr.aria-label]="'Marcar para corrigir: ' + item.quote" />
-                  <span class="muted small">Marcar</span>
+                    [attr.aria-label]="('editor.chapterReview.marcarParaCorrigir' | t) + item.quote" />
+                  <span class="muted small">{{ 'editor.chapterReview.marcar' | t }}</span>
                 </label>
               }
               @if (item.quote) {
-                <button type="button" class="quote" (click)="goTo(item)" [attr.aria-label]="'Ir ao trecho: ' + item.quote">
+                <button type="button" class="quote" (click)="goTo(item)" [attr.aria-label]="('editor.chapterReview.irAoTrecho' | t) + item.quote">
                   {{ item.quote }}
                 </button>
               } @else {
-                <span class="muted small whole">O capítulo todo</span>
+                <span class="muted small whole">{{ 'editor.chapterReview.oCapituloTodo' | t }}</span>
               }
               @if (item.problem) {
                 <p class="problem">{{ item.problem }}</p>
@@ -126,7 +122,7 @@
               @if (item.suggestion) {
                 <p class="suggestion">
                   @if (item.fix) {
-                    <span class="muted small">Sugestão: </span><strong>{{ item.suggestion }}</strong>
+                    <span class="muted small">{{ 'editor.chapterReview.sugestao' | t }} </span><strong>{{ item.suggestion }}</strong>
                   } @else {
                     {{ item.suggestion }}
                   }
@@ -134,9 +130,9 @@
               }
               <div class="actions">
                 @if (item.fix && item.quote) {
-                  <p-button label="Corrigir" icon="pi pi-check" size="small" (onClick)="fix(item)" />
+                  <p-button [label]="'editor.chapterReview.corrigir' | t" icon="pi pi-check" size="small" (onClick)="fix(item)" />
                 }
-                <p-button label="Dispensar" severity="secondary" [text]="true" size="small" (onClick)="dismiss(item)" />
+                <p-button [label]="'editor.chapterReview.dispensar' | t" severity="secondary" [text]="true" size="small" (onClick)="dismiss(item)" />
               </div>
             </li>
           }

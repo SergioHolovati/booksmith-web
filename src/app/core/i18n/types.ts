@@ -20,4 +20,5 @@ type Paths<T, Prefix extends string = ''> = {
 
 export type TranslationKey = Paths<Omit<typeof pt, 'primeng'>>;
 
-export type TranslationParams = Record<string, string | number>;
+/** Valores para `{nome}`; vazio (null/undefined) vira texto vazio. */
+export type TranslationParams = Record<string, string | number | null | undefined>;

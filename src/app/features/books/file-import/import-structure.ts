@@ -1,27 +1,28 @@
 import { DivisionKind, ImportDivision, ImportStructure, OutlineItem, OutlineKind, StructureRequest } from '../../../core/models/api.models';
+import { translate } from '../../../core/i18n/i18n';
 
 /** O que a tela mostra para cada tipo de divisão. */
 export const DIVISION_KINDS: { value: DivisionKind; label: string }[] = [
-  { value: 'chapter', label: 'Capítulo' },
-  { value: 'unnumbered', label: 'Sem número' },
-  { value: 'section', label: 'Subcapítulo' },
-  { value: 'part', label: 'Parte' },
-  { value: 'dedication', label: 'Dedicatória' },
-  { value: 'text', label: 'É texto' },
-  { value: 'remove', label: 'Tirar' },
+  { value: 'chapter', label: translate('books.importStructure.capitulo') },
+  { value: 'unnumbered', label: translate('books.importStructure.semNumero') },
+  { value: 'section', label: translate('books.importStructure.subcapitulo') },
+  { value: 'part', label: translate('books.importStructure.parte') },
+  { value: 'dedication', label: translate('books.importStructure.dedicatoria') },
+  { value: 'text', label: translate('books.importStructure.eTexto') },
+  { value: 'remove', label: translate('books.importStructure.tirar') },
 ];
 
 export const OUTLINE_KINDS: { value: OutlineKind; label: string }[] = [
-  { value: 'chapter', label: 'Capítulo' },
-  { value: 'unnumbered', label: 'Sem número' },
-  { value: 'section', label: 'Subcapítulo' },
-  { value: 'part', label: 'Parte' },
+  { value: 'chapter', label: translate('books.importStructure.capitulo') },
+  { value: 'unnumbered', label: translate('books.importStructure.semNumero') },
+  { value: 'section', label: translate('books.importStructure.subcapitulo') },
+  { value: 'part', label: translate('books.importStructure.parte') },
 ];
 
 export const CONFIDENCE_LABEL: Record<ImportDivision['confidence'], string> = {
-  high: 'Certeza',
-  medium: 'Provável',
-  low: 'Talvez',
+  high: translate('books.importStructure.certeza'),
+  medium: translate('books.importStructure.provavel'),
+  low: translate('books.importStructure.talvez'),
 };
 
 const CHAPTER_KINDS = new Set<string>(['chapter', 'unnumbered']);

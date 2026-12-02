@@ -1,18 +1,19 @@
 import { Component, effect, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Legenda e remoção da ilustração selecionada no texto (o toque na imagem a seleciona). */
 @Component({
   selector: 'app-illustration-panel',
-  imports: [FormsModule],
+  imports: [TPipe, FormsModule],
   template: `
-    <section class="ill-panel" role="dialog" aria-label="Ilustração selecionada">
-      <label for="ill-caption" class="ill-label">Legenda</label>
+    <section class="ill-panel" role="dialog" [attr.aria-label]="'editor.illustrationPanel.ilustracaoSelecionada' | t">
+      <label for="ill-caption" class="ill-label">{{ 'editor.illustrationPanel.legenda' | t }}</label>
       <input id="ill-caption" class="ill-input" [ngModel]="draft()" (ngModelChange)="draft.set($event)" maxlength="300"
-        placeholder="Ex.: O mapa de Vel (opcional)" (keydown.enter)="save()" (blur)="save()" />
+        [placeholder]="'editor.illustrationPanel.exOMapaDe' | t" (keydown.enter)="save()" (blur)="save()" />
       <div class="ill-actions">
-        <button type="button" class="ill-link" (click)="save()">Salvar legenda</button>
-        <button type="button" class="ill-link danger" (click)="remove.emit()">Tirar do texto</button>
+        <button type="button" class="ill-link" (click)="save()">{{ 'editor.illustrationPanel.salvarLegenda' | t }}</button>
+        <button type="button" class="ill-link danger" (click)="remove.emit()">{{ 'editor.illustrationPanel.tirarDoTexto' | t }}</button>
       </div>
     </section>
   `,

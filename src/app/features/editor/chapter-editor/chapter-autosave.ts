@@ -6,6 +6,7 @@ import { ManuscriptApi } from '../../../core/api/manuscript.api';
 import { isNetworkError, problemMessage, problemOf } from '../../../core/api/problem';
 import { Chapter, ChapterVersionSummary, PageDesign } from '../../../core/models/api.models';
 import { DraftStore } from '../../../core/util/draft-store';
+import { translate } from '../../../core/i18n/i18n';
 
 export type SaveStatus = 'saved' | 'pending' | 'saving' | 'offline' | 'conflict' | 'error';
 
@@ -115,7 +116,7 @@ export class ChapterAutosave {
     return this.enqueue(async () => {
       await this.save();
       if (this.status() === 'conflict' || this.hasUnsavedChanges()) {
-        throw new Error('Resolva o salvamento pendente antes de salvar uma versão.');
+        throw new Error(translate('editor.chapterAutosave.resolvaOSalvamentoPendente'));
       }
       return firstValueFrom(this.api.saveVersion(this.chapterId, label));
     });
@@ -129,7 +130,7 @@ export class ChapterAutosave {
     return this.enqueue(async () => {
       await this.save();
       if (this.status() === 'conflict' || this.hasUnsavedChanges()) {
-        throw new Error('Resolva o salvamento pendente antes de restaurar uma versão.');
+        throw new Error(translate('editor.chapterAutosave.resolvaOSalvamentoPendente2'));
       }
       const restored = await firstValueFrom(this.api.restoreVersion(this.chapterId, versionId, this.version()));
       this.version.set(restored.version);
@@ -206,7 +207,7 @@ export class ChapterAutosave {
       return;
     }
     // O texto continua no rascunho local; o usuário pode tentar de novo
-    this.errorMessage.set(problemMessage(error, 'Não foi possível salvar.'));
+    this.errorMessage.set(problemMessage(error, translate('editor.chapterAutosave.naoFoiPossivelSalvar')));
     this.status.set('error');
   }
 

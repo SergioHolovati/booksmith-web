@@ -1,4 +1,9 @@
 import { BookGenre } from '../../../core/models/api.models';
+import { translate } from '../../../core/i18n/i18n';
+import type { pt } from '../../../core/i18n/pt';
+
+/** As palavras dos modelos de sumário (`books.outlineTemplates.words`). */
+type OutlineWord = keyof (typeof pt)['books']['outlineTemplates']['words'];
 
 /** Um modelo de estrutura: o texto do sumário que ele preenche (o autor ajusta antes de criar). */
 export interface OutlineTemplate {
@@ -17,83 +22,85 @@ function repeat(times: number, block: (n: number) => string): string {
 
 const SECTIONS = (titles: string[]) => titles.map((t) => `  ${t}`).join('\n');
 
-const devotional = (days: number) => `Apresentação
-Como usar este devocional
-${repeat(days, (n) => `Dia ${n}\n${SECTIONS(['Versículo-chave', 'Reflexão', 'Oração', 'Para praticar hoje'])}`)}
-Conclusão`;
+const word = (key: OutlineWord, n?: number) => translate(`books.outlineTemplates.words.${key}`, { n });
+
+const devotional = (days: number) => `${word('foreword')}
+${word('howToUseDevotional')}
+${repeat(days, (n) => `${word('day', n)}\n${SECTIONS([word('keyVerse'), word('reflection'), word('prayer'), word('practiceToday')])}`)}
+${word('conclusion')}`;
 
 export const OUTLINE_TEMPLATES: OutlineTemplate[] = [
   {
     id: 'devocional-30',
-    name: 'Devocional de 30 dias',
-    hint: 'Cada dia com versículo-chave, reflexão, oração e prática',
+    name: translate('books.outlineTemplates.names.devotional30'),
+    hint: translate('books.outlineTemplates.cadaDiaComVersiculo'),
     genres: ['CHRISTIAN', 'SPIRITUAL'],
     text: devotional(30),
   },
   {
     id: 'devocional-40',
-    name: 'Devocional de 40 dias',
-    hint: 'Para jornadas de 40 dias (quaresma, jejum, propósito)',
+    name: translate('books.outlineTemplates.names.devotional40'),
+    hint: translate('books.outlineTemplates.paraJornadasDe40'),
     genres: ['CHRISTIAN', 'SPIRITUAL'],
     text: devotional(40),
   },
   {
     id: 'estudo-biblico',
-    name: 'Estudo bíblico (8 lições)',
-    hint: 'Para células, pequenos grupos e escola bíblica',
+    name: translate('books.outlineTemplates.names.bibleStudy'),
+    hint: translate('books.outlineTemplates.paraCelulasPequenosGrupos'),
     genres: ['CHRISTIAN'],
-    text: `Apresentação
-Introdução
-${repeat(8, (n) => `Lição ${n}\n${SECTIONS(['Texto base', 'Estudo', 'Para refletir', 'Perguntas para o grupo', 'Oração'])}`)}
-Conclusão`,
+    text: `${word('foreword')}
+${word('introduction')}
+${repeat(8, (n) => `${word('lesson', n)}\n${SECTIONS([word('baseText'), word('study'), word('toReflect'), word('groupQuestions'), word('prayer')])}`)}
+${word('conclusion')}`,
   },
   {
     id: 'cristao-partes',
-    name: 'Livro cristão em partes',
-    hint: 'Apresentação, introdução, partes com capítulos e conclusão',
+    name: translate('books.outlineTemplates.names.christianParts'),
+    hint: translate('books.outlineTemplates.apresentacaoIntroducaoPartesCom'),
     genres: ['CHRISTIAN', 'SPIRITUAL'],
-    text: `Apresentação
-Introdução
-Parte 1
-${repeat(4, (n) => `Capítulo ${n}\n${SECTIONS([`${n}.1`, `${n}.2`, `${n}.3`])}`)}
-Parte 2
-${repeat(4, (n) => `Capítulo ${n + 4}\n${SECTIONS([`${n + 4}.1`, `${n + 4}.2`, `${n + 4}.3`])}`)}
-Conclusão
-Oração final`,
+    text: `${word('foreword')}
+${word('introduction')}
+${word('part', 1)}
+${repeat(4, (n) => `${word('chapter', n)}\n${SECTIONS([`${n}.1`, `${n}.2`, `${n}.3`])}`)}
+${word('part', 2)}
+${repeat(4, (n) => `${word('chapter', n + 4)}\n${SECTIONS([`${n + 4}.1`, `${n + 4}.2`, `${n + 4}.3`])}`)}
+${word('conclusion')}
+${word('finalPrayer')}`,
   },
   {
     id: 'autoajuda',
-    name: 'Autoajuda (10 capítulos)',
-    hint: 'Cada capítulo com ideia central, história, exercício e resumo',
+    name: translate('books.outlineTemplates.names.selfHelp'),
+    hint: translate('books.outlineTemplates.cadaCapituloComIdeia'),
     genres: ['SELF_HELP', 'SPIRITUAL'],
-    text: `Introdução: como usar este livro
-${repeat(10, (n) => `Capítulo ${n}\n${SECTIONS(['A ideia central', 'Uma história', 'Exercício', 'Resumo do capítulo'])}`)}
-Conclusão: seu plano de ação`,
+    text: `${word('introHowToUse')}
+${repeat(10, (n) => `${word('chapter', n)}\n${SECTIONS([word('centralIdea'), word('aStory'), word('exercise'), word('chapterSummary')])}`)}
+${word('conclusionPlan')}`,
   },
   {
     id: 'didatico',
-    name: 'Didático (6 unidades)',
-    hint: 'Unidades com objetivos, conteúdo e exercícios; gabarito e glossário no fim',
+    name: translate('books.outlineTemplates.names.educational'),
+    hint: translate('books.outlineTemplates.unidadesComObjetivosConteudo'),
     genres: ['EDUCATIONAL'],
-    text: `Apresentação
-${repeat(6, (n) => `Unidade ${n}\n${SECTIONS(['Objetivos', 'Conteúdo', 'Exemplos', 'Exercícios', 'Resumo'])}`)}
-Gabarito
-Glossário
-Referências`,
+    text: `${word('foreword')}
+${repeat(6, (n) => `${word('unit', n)}\n${SECTIONS([word('objectives'), word('content'), word('examples'), word('exercises'), word('summary')])}`)}
+${word('answerKey')}
+${word('glossary')}
+${word('references')}`,
   },
   {
     id: 'romance',
-    name: 'Romance em três atos',
-    hint: 'Prólogo, três partes e epílogo',
+    name: translate('books.outlineTemplates.names.novel'),
+    hint: translate('books.outlineTemplates.prologoTresPartesE'),
     genres: ['FICTION', 'OTHER'],
-    text: `Prólogo
-Parte 1 - O começo
-${repeat(6, (n) => `Capítulo ${n}`)}
-Parte 2 - O meio
-${repeat(8, (n) => `Capítulo ${n + 6}`)}
-Parte 3 - O fim
-${repeat(6, (n) => `Capítulo ${n + 14}`)}
-Epílogo`,
+    text: `${word('prologue')}
+${word('part1Beginning')}
+${repeat(6, (n) => word('chapter', n))}
+${word('part2Middle')}
+${repeat(8, (n) => word('chapter', n + 6))}
+${word('part3End')}
+${repeat(6, (n) => word('chapter', n + 14))}
+${word('epilogue')}`,
   },
 ];
 

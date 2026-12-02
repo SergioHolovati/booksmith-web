@@ -1,11 +1,10 @@
 <div class="page narrow">
-  <a [routerLink]="['/books', bookId(), 'export']" class="back-link"><i class="pi pi-arrow-left"></i> Baixar o livro</a>
+  <a [routerLink]="['/books', bookId(), 'export']" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'books.bookLayout.baixarOLivro' | t }}</a>
 
   <div class="page-header">
     <div>
-      <h1 class="page-title">Diagramação</h1>
-      <p class="page-subtitle">Como o livro fica no PDF. Escolha um modelo e ajuste o que quiser; a prévia mostra as
-        páginas de verdade.</p>
+      <h1 class="page-title">{{ 'books.bookLayout.diagramacao' | t }}</h1>
+      <p class="page-subtitle">{{ 'books.bookLayout.comoOLivroFica' | t }}</p>
     </div>
   </div>
 
@@ -13,10 +12,10 @@
     <div class="glass-card empty-state">
       <i class="pi pi-exclamation-circle"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+      <p-button [label]="'books.bookLayout.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else if (book(); as book) {
-    <div class="models" role="radiogroup" aria-label="Modelos">
+    <div class="models" role="radiogroup" [attr.aria-label]="'books.bookLayout.modelos' | t">
       @for (m of models; track m.name) {
         <button type="button" class="model" role="radio" [class.on]="model() === m.name"
           [attr.aria-checked]="model() === m.name" (click)="useModel(m.layout)">
@@ -26,13 +25,13 @@
       }
     </div>
 
-    <section class="glass-card preview" aria-label="Prévia">
+    <section class="glass-card preview" [attr.aria-label]="'books.bookLayout.previa' | t">
       @if (book.chapters.length === 0) {
-        <p class="muted center-text">Escreva o primeiro capítulo para ver a prévia.</p>
+        <p class="muted center-text">{{ 'books.bookLayout.escrevaOPrimeiroCapitulo' | t }}</p>
       } @else {
         <div class="sheet" [class.loading]="previewLoading()">
           @if (image(); as src) {
-            <img [src]="src" [alt]="'Página ' + page() + ' do livro'" />
+            <img [src]="src" [alt]="('books.bookLayout.pagina' | t) + page() + ('books.bookLayout.doLivro' | t)" />
           } @else if (previewError(); as message) {
             <p class="muted center-text">{{ message }}</p>
           } @else {
@@ -40,12 +39,12 @@
           }
         </div>
         <div class="pager">
-          <p-button icon="pi pi-angle-left" severity="secondary" [text]="true" ariaLabel="Página anterior"
+          <p-button icon="pi pi-angle-left" severity="secondary" [text]="true" [ariaLabel]="'books.bookLayout.paginaAnterior' | t"
             [disabled]="page() <= 1" (onClick)="go(-1)" />
           <span class="small" aria-live="polite">
-            Página {{ page() }}@if (pageCount(); as total) { de {{ total }}}
+            {{ 'books.bookLayout.pagina2' | t: { p0: page() } }}@if (pageCount(); as total) { {{ 'books.bookLayout.de' | t: { p0: total } }} }
           </span>
-          <p-button icon="pi pi-angle-right" severity="secondary" [text]="true" ariaLabel="Próxima página"
+          <p-button icon="pi pi-angle-right" severity="secondary" [text]="true" [ariaLabel]="'books.bookLayout.proximaPagina' | t"
             [disabled]="pageCount() !== null && page() >= (pageCount() ?? 0)" (onClick)="go(1)" />
         </div>
       }
@@ -56,7 +55,7 @@
     }
 
     <div class="choice" data-choice="format">
-      <span class="choice-label" id="choice-format">Formato</span>
+      <span class="choice-label" id="choice-format">{{ 'books.bookLayout.formato' | t }}</span>
       <div class="chips" role="radiogroup" aria-labelledby="choice-format">
         @for (group of trimGroups; track group.value) {
           <button type="button" class="chip" role="radio" [class.on]="orientation() === group.value"
@@ -68,14 +67,14 @@
     </div>
     @if (orientation() === 'custom') {
       <div class="choice custom-size" data-choice="custom">
-        <span class="choice-label">Tamanho, em mm ({{ customMin }} a {{ customMax }})</span>
+        <span class="choice-label">{{ 'books.bookLayout.tamanhoEmMmA' | t: { p0: customMin, p1: customMax } }}</span>
         <div class="custom-fields">
-          <label>Largura
+          <label>{{ 'books.bookLayout.largura' | t }}
             <input type="number" inputmode="decimal" [min]="customMin" [max]="customMax" step="1" data-custom-width
               [value]="layout().customWidthMm" (change)="setCustom('customWidthMm', $any($event.target).value)" />
           </label>
           <span aria-hidden="true">×</span>
-          <label>Altura
+          <label>{{ 'books.bookLayout.altura' | t }}
             <input type="number" inputmode="decimal" [min]="customMin" [max]="customMax" step="1" data-custom-height
               [value]="layout().customHeightMm" (change)="setCustom('customHeightMm', $any($event.target).value)" />
           </label>
@@ -83,7 +82,7 @@
       </div>
     } @else {
       <div class="choice" data-choice="trim">
-        <span class="choice-label" id="choice-trim">Tamanho (cm)</span>
+        <span class="choice-label" id="choice-trim">{{ 'books.bookLayout.tamanhoCm' | t }}</span>
         <div class="chips" role="radiogroup" aria-labelledby="choice-trim">
           @for (option of trimsOfOrientation(); track option.value) {
             <button type="button" class="chip" role="radio" [class.on]="layout().trim === option.value"
@@ -96,7 +95,7 @@
     }
 
     <div class="choice" data-choice="font">
-      <span class="choice-label" id="choice-font">Fonte do texto</span>
+      <span class="choice-label" id="choice-font">{{ 'books.bookLayout.fonteDoTexto' | t }}</span>
       @for (group of fontGroups(); track group.label) {
         <span class="font-group muted small">{{ group.label }}</span>
         <div class="chips fonts" role="radiogroup" aria-labelledby="choice-font">
@@ -128,19 +127,19 @@
       }
       @if (layout().autoPages) {
         <div class="choice" data-choice="pagesBackground">
-          <span class="choice-label">Fundo das páginas geradas (créditos, dedicatória, sobre o autor…)</span>
+          <span class="choice-label">{{ 'books.bookLayout.fundoDasPaginasGeradas' | t }}</span>
           <div class="chips">
             <label class="chip color-chip">
               <input type="color" [value]="layout().pagesColor" (change)="choose('pagesColor', $any($event.target).value)"
-                aria-label="Cor de fundo das páginas geradas" data-pages-color />
-              Cor
+                [attr.aria-label]="'books.bookLayout.corDeFundoDas' | t" data-pages-color />
+              {{ 'books.bookLayout.cor' | t }}
             </label>
             <button type="button" class="chip" (click)="pickingBackground.set(true)" data-pages-image>
               <i class="pi pi-image" aria-hidden="true"></i>
-              {{ layout().pagesImageId ? 'Trocar ilustração' : 'Ilustração de fundo' }}
+              {{ layout().pagesImageId ? ('books.bookLayout.trocarIlustracao' | t) : ('books.bookLayout.ilustracaoDeFundo' | t) }}
             </button>
             @if (layout().pagesImageId) {
-              <button type="button" class="chip" (click)="chooseBackground(null)">Tirar a ilustração</button>
+              <button type="button" class="chip" (click)="chooseBackground(null)">{{ 'books.bookLayout.tirarAIlustracao' | t }}</button>
             }
           </div>
         </div>
@@ -148,9 +147,7 @@
           (picked)="chooseBackground($event)" />
       }
       <app-print-checklist [items]="printPages()" [pageCount]="printPageCount()" />
-      <p class="muted small hint" data-picture-layout-hint>Montando todas as páginas, faça a capa ilustrada, os
-        créditos (com a ficha catalográfica), a dedicatória e o "sobre o autor" como páginas do livro, com fundo e
-        texto livre.</p>
+      <p class="muted small hint" data-picture-layout-hint>{{ 'books.bookLayout.montandoTodasAsPaginas' | t }}</p>
     }
 
     @for (choice of choices; track choice.key) {
@@ -167,17 +164,14 @@
       </div>
     }
 
-    <p class="muted small hint"><i class="pi pi-info-circle" aria-hidden="true"></i> Vale para o PDF. No ePub, a fonte
-      escolhida vai junto (o leitor ainda pode trocar); no Word, ela é a fonte do texto (com a Literata, o Word sai em
-      Times New Roman, o formato de manuscrito). Com sangria, o PDF é o miolo para a gráfica:
-      sem a capa (ela vai na capa aberta) e com as marcas de corte que a gráfica lê.</p>
+    <p class="muted small hint"><i class="pi pi-info-circle" aria-hidden="true"></i> {{ 'books.bookLayout.valeParaOPdf' | t }}</p>
 
     @if (dirty()) {
-      <div class="save-bar" role="region" aria-label="Alterações não salvas">
-        <span class="muted small">Alterações não salvas</span>
+      <div class="save-bar" role="region" [attr.aria-label]="'books.bookLayout.alteracoesNaoSalvas' | t">
+        <span class="muted small">{{ 'books.bookLayout.alteracoesNaoSalvas' | t }}</span>
         <div class="save-actions">
-          <p-button label="Descartar" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="discard()" />
-          <p-button label="Salvar" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
+          <p-button [label]="'books.bookLayout.descartar' | t" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="discard()" />
+          <p-button [label]="'books.bookLayout.salvar' | t" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
         </div>
       </div>
     }

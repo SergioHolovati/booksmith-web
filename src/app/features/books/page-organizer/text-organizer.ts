@@ -15,10 +15,12 @@ import { IllustrationPickerComponent } from '../../editor/illustration/illustrat
 import { BookPreviewComponent } from './book-preview';
 import { PageThumbsComponent } from './page-thumbs';
 import { artSlots, canMoveArt, moveArt, moveChapter, newArtPlace, pageRange } from './text-organizer-items';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 const KIND_LABEL: Record<PageMapBlock['kind'], string> = {
-  cover: 'Capa', title: 'Folha de rosto', front: 'Abertura', toc: 'Sumário', chapter: 'Capítulo',
-  illustration: 'Ilustração', back: 'Fim do livro',
+  cover: translate('books.textOrganizer.capa'), title: translate('books.textOrganizer.folhaDeRosto'), front: translate('books.textOrganizer.abertura'), toc: translate('books.textOrganizer.sumario'), chapter: translate('books.textOrganizer.capitulo'),
+  illustration: translate('books.textOrganizer.ilustracao'), back: translate('books.textOrganizer.fimDoLivro'),
 };
 
 /**
@@ -28,23 +30,21 @@ const KIND_LABEL: Record<PageMapBlock['kind'], string> = {
  */
 @Component({
   selector: 'app-text-organizer',
-  imports: [RouterLink, ButtonModule, ProgressSpinnerModule, BookPreviewComponent, IllustrationPickerComponent,
+  imports: [TPipe, RouterLink, ButtonModule, ProgressSpinnerModule, BookPreviewComponent, IllustrationPickerComponent,
     PageThumbsComponent],
   template: `
     <div class="organizer narrow">
       <a class="back-link" [routerLink]="['/books', bookId()]"><i class="pi pi-arrow-left" aria-hidden="true"></i>
-        Voltar ao livro</a>
+        {{ 'books.textOrganizer.voltarAoLivro' | t }}</a>
       <div class="title-row">
-        <h1>Organizar páginas</h1>
+        <h1>{{ 'books.textOrganizer.organizarPaginas' | t }}</h1>
         @if (book(); as b) {
-          <p-button label="Visualizar prévia" icon="pi pi-eye" size="small" severity="secondary" [outlined]="true"
+          <p-button [label]="'books.textOrganizer.visualizarPrevia' | t" icon="pi pi-eye" size="small" severity="secondary" [outlined]="true"
             [disabled]="!blocks().length" (onClick)="preview.start()" data-organizer-preview />
           <app-book-preview #preview [bookId]="b.id" [layout]="b.layout" />
         }
       </div>
-      <p class="muted small">Todas as páginas do livro, como saem no PDF. As páginas de um capítulo andam juntas
-        com ele. Toque num trecho para mudar de lugar ou pôr uma <strong>página de ilustração</strong> logo depois
-        (no começo do livro, entre os capítulos ou no fim).</p>
+      <p class="muted small">{{ 'books.textOrganizer.todasAsPaginasDo' | t }} <strong>{{ 'books.textOrganizer.paginaDeIlustracao' | t }}</strong> {{ 'books.textOrganizer.logoDepoisNoComeco' | t }}</p>
 
       @if (error(); as message) {
         <p class="error" role="alert">{{ message }}</p>
@@ -54,9 +54,9 @@ const KIND_LABEL: Record<PageMapBlock['kind'], string> = {
       } @else if (book(); as b) {
         @if (updating()) {
           <p class="muted small updating" role="status" data-text-updating>
-            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> Atualizando as páginas…</p>
+            <i class="pi pi-spin pi-spinner" aria-hidden="true"></i> {{ 'books.textOrganizer.atualizandoAsPaginas' | t }}</p>
         }
-        <p class="muted small">{{ total() }} páginas</p>
+        <p class="muted small">{{ 'books.textOrganizer.paginas' | t: { p0: total() } }}</p>
         <ol class="blocks" data-text-organizer>
           @for (block of blocks(); track key(block) + ':' + version(); let i = $index) {
             <li [class.selected]="selected() === key(block)" [class]="'k-' + block.kind">
@@ -80,8 +80,8 @@ const KIND_LABEL: Record<PageMapBlock['kind'], string> = {
         </ol>
 
         <div class="add-row">
-          <span class="small muted">{{ selected() ? 'Depois do trecho escolhido:' : 'Depois do último capítulo:' }}</span>
-          <p-button icon="pi pi-image" label="Página de ilustração" severity="secondary" [outlined]="true" size="small"
+          <span class="small muted">{{ selected() ? ('books.textOrganizer.depoisDoTrechoEscolhido' | t) : ('books.textOrganizer.depoisDoUltimoCapitulo' | t) }}</span>
+          <p-button icon="pi pi-image" [label]="'books.textOrganizer.paginaDeIlustracao2' | t" severity="secondary" [outlined]="true" size="small"
             [disabled]="busy() || !b.universeId" (onClick)="pickNew()" data-text-add-art />
         </div>
 
@@ -89,26 +89,26 @@ const KIND_LABEL: Record<PageMapBlock['kind'], string> = {
           <div class="toolbar glass-card" data-text-toolbar>
             <span class="small">{{ label(s) }}</span>
             @if (s.kind === 'chapter' || s.kind === 'illustration') {
-              <p-button icon="pi pi-arrow-up" label="Antes" severity="secondary" [outlined]="true" size="small"
+              <p-button icon="pi pi-arrow-up" [label]="'books.textOrganizer.antes' | t" severity="secondary" [outlined]="true" size="small"
                 [disabled]="busy() || !canMove(s, -1)" (onClick)="move(s, -1)" data-text-before />
-              <p-button icon="pi pi-arrow-down" label="Depois" severity="secondary" [outlined]="true" size="small"
+              <p-button icon="pi pi-arrow-down" [label]="'books.textOrganizer.depois' | t" severity="secondary" [outlined]="true" size="small"
                 [disabled]="busy() || !canMove(s, 1)" (onClick)="move(s, 1)" data-text-after />
             }
             @if (s.kind === 'illustration') {
               @let art = artOf(s);
               <p-button [icon]="art?.bleed ? 'pi pi-stop' : 'pi pi-expand'"
-                [label]="art?.bleed ? 'Dentro das margens' : 'Até a borda'" severity="secondary" [outlined]="true"
+                [label]="art?.bleed ? ('books.textOrganizer.dentroDasMargens' | t) : ('books.textOrganizer.ateABorda' | t)" severity="secondary" [outlined]="true"
                 size="small" [disabled]="busy()" (onClick)="toggleBleed(s)" data-art-bleed />
-              <p-button icon="pi pi-images" label="Trocar" severity="secondary" [outlined]="true" size="small"
+              <p-button icon="pi pi-images" [label]="'books.textOrganizer.trocar' | t" severity="secondary" [outlined]="true" size="small"
                 [disabled]="busy()" (onClick)="pickChange()" data-art-change />
-              <p-button icon="pi pi-times" label="Tirar" severity="danger" [text]="true" size="small"
+              <p-button icon="pi pi-times" [label]="'books.textOrganizer.tirar' | t" severity="danger" [text]="true" size="small"
                 [disabled]="busy()" (onClick)="removeArt(s)" data-art-remove />
             } @else if (s.kind === 'chapter') {
-              <p-button icon="pi pi-pencil" label="Abrir" size="small" [routerLink]="['/write', s.ref]" data-text-open />
+              <p-button icon="pi pi-pencil" [label]="'books.textOrganizer.abrir' | t" size="small" [routerLink]="['/write', s.ref]" data-text-open />
             } @else if (s.kind === 'cover') {
-              <p-button icon="pi pi-pencil" label="Capa" size="small" [routerLink]="['/books', bookId(), 'capa']" />
+              <p-button icon="pi pi-pencil" [label]="'books.textOrganizer.capa' | t" size="small" [routerLink]="['/books', bookId(), 'capa']" />
             } @else if (s.kind !== 'toc') {
-              <p-button icon="pi pi-pencil" label="Texto" size="small" [routerLink]="['/books', bookId(), 'paginas']"
+              <p-button icon="pi pi-pencil" [label]="'books.textOrganizer.texto' | t" size="small" [routerLink]="['/books', bookId(), 'paginas']"
                 data-text-edit />
             }
           </div>
@@ -196,7 +196,7 @@ export class TextOrganizerComponent {
       this.arts.set(extras.filter((e): e is ArtPage => e.key === 'illustration'));
       await this.loadMap();
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir as páginas.'));
+      this.error.set(problemMessage(error, translate('books.textOrganizer.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
@@ -221,7 +221,7 @@ export class TextOrganizerComponent {
   label(block: PageMapBlock): string {
     if (block.kind === 'chapter') {
       const n = this.chapterIds().findIndex((id) => id === block.ref) + 1;
-      return `Capítulo ${n}`;
+      return translate('books.textOrganizer.capitulo2', { p0: n });
     }
     return KIND_LABEL[block.kind];
   }
@@ -257,7 +257,7 @@ export class TextOrganizerComponent {
     }
     await this.run(async () => {
       await firstValueFrom(this.api.reorderChapters(this.bookId(), moveChapter(this.chapterIds(), block.ref as string, direction)));
-    }, 'Não foi possível mudar a ordem.');
+    }, translate('books.textOrganizer.naoFoiPossivelMudar'));
   }
 
   pickNew(): void {
@@ -301,7 +301,7 @@ export class TextOrganizerComponent {
     return this.run(async () => {
       const saved = await firstValueFrom(this.api.updateExtraPages(this.bookId(), [...this.generated, ...next]));
       this.arts.set(saved.filter((e): e is ArtPage => e.key === 'illustration'));
-    }, 'Não foi possível salvar a página de ilustração.');
+    }, translate('books.textOrganizer.naoFoiPossivelSalvar'));
   }
 
   private async run(action: () => Promise<void>, failure: string): Promise<boolean> {
@@ -318,7 +318,7 @@ export class TextOrganizerComponent {
     try {
       await this.loadMap();
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível atualizar as páginas.'));
+      this.error.set(problemMessage(error, translate('books.textOrganizer.naoFoiPossivelAtualizar')));
     } finally {
       this.updating.set(false);
     }

@@ -1,3 +1,4 @@
+import { appLocale } from '../i18n/i18n';
 /** Arquivo gerado pela API e já baixado pelo app. */
 export interface DownloadedFile {
   filename: string;
@@ -21,5 +22,5 @@ export function formatSize(bytes: number): string {
   if (bytes < 1024 * 1024) {
     return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   }
-  return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
+  return `${(bytes / (1024 * 1024)).toLocaleString(appLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
 }

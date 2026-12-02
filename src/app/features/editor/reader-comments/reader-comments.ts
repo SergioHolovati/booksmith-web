@@ -5,6 +5,7 @@ import { DrawerModule } from 'primeng/drawer';
 import { firstValueFrom } from 'rxjs';
 
 import { ReaderComment, ShelfApi } from '../../../core/api/shelf.api';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Onde está, no texto do editor, o bloco com este id (o parágrafo comentado); null se saiu do texto. */
 export function blockPosition(editor: Editor, blockId: string): number | null {
@@ -28,23 +29,23 @@ export function blockPosition(editor: Editor, blockId: string): number | null {
  */
 @Component({
   selector: 'app-reader-comments',
-  imports: [DatePipe, DrawerModule],
+  imports: [TPipe, DatePipe, DrawerModule],
   template: `
-    <p-drawer [visible]="visible()" (visibleChange)="visible.set($event)" position="right" header="O que os leitores disseram"
+    <p-drawer [visible]="visible()" (visibleChange)="visible.set($event)" position="right" [header]="'editor.readerComments.oQueOsLeitores' | t"
       [style]="{ width: 'min(420px, 100vw)' }">
-      <p class="muted small intro">Comentários deste capítulo na Estante. Toque no trecho para ir ao parágrafo.</p>
+      <p class="muted small intro">{{ 'editor.readerComments.comentariosDesteCapituloNa' | t }}</p>
       <ul class="list" data-editor-reader-comments>
         @for (m of comments(); track m.id) {
           <li class="item" [class.fresh]="m.fresh" [attr.data-reader-comment]="m.id">
-            @if (m.fresh) { <span class="fresh-tag">Novo</span> }
+            @if (m.fresh) { <span class="fresh-tag">{{ 'editor.readerComments.novo' | t }}</span> }
             @if (m.quote) {
               @let inText = m.blockId !== null && hasBlock(m.blockId);
               <button type="button" class="quote" [disabled]="!inText" (click)="goTo(m)"
-                [attr.aria-label]="'Ir para o trecho: ' + m.quote">“{{ m.quote }}”</button>
-              @if (!inText) { <span class="small muted">Esse parágrafo não está mais no texto.</span> }
+                [attr.aria-label]="('editor.readerComments.irParaOTrecho' | t) + m.quote">“{{ m.quote }}”</button>
+              @if (!inText) { <span class="small muted">{{ 'editor.readerComments.esseParagrafoNaoEsta' | t }}</span> }
             }
             <p class="body">{{ m.body }}</p>
-            <small class="muted">{{ m.authorName ?? 'Leitor' }} · {{ m.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+            <small class="muted">{{ m.authorName ?? ('editor.readerComments.leitor' | t) }} · {{ m.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
           </li>
         }
       </ul>

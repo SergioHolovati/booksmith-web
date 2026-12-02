@@ -8,12 +8,14 @@ import { AssistApi } from '../../../core/api/assist.api';
 import { problemMessage } from '../../../core/api/problem';
 import { AskResult } from '../../../core/models/api.models';
 import { AiWindowPipe } from '../../../shared/assist/ai-window.pipe';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Exemplos para quem não sabe o que perguntar; tocar preenche a caixa. */
 export const ASK_EXAMPLES = [
-  'Quem já sabe do segredo?',
-  'Quantos anos ela tem nesta parte da história?',
-  'Onde estava cada personagem no último capítulo?',
+  translate('books.askBook.quemJaSabeDo'),
+  translate('books.askBook.quantosAnosElaTem'),
+  translate('books.askBook.ondeEstavaCadaPersonagem'),
 ];
 
 export const MAX_QUESTION = 500;
@@ -32,7 +34,7 @@ export interface AskEntry {
  */
 @Component({
   selector: 'app-ask-book',
-  imports: [AiWindowPipe, FormsModule, RouterLink, ButtonModule],
+  imports: [TPipe, AiWindowPipe, FormsModule, RouterLink, ButtonModule],
   templateUrl: './ask-book.html',
   styleUrl: './ask-book.scss',
 })
@@ -81,7 +83,7 @@ export class AskBookComponent {
       entry = { question, result, error: null };
       this.question.set('');
     } catch (error) {
-      entry = { question, result: null, error: problemMessage(error, 'Não foi possível responder agora.') };
+      entry = { question, result: null, error: problemMessage(error, translate('books.askBook.naoFoiPossivelResponder')) };
     } finally {
       this.loading.set(false);
     }
@@ -89,6 +91,6 @@ export class AskBookComponent {
   }
 
   chapterLabel(chapter: number, title: string | null): string {
-    return title ? `Cap. ${chapter} · ${title}` : `Capítulo ${chapter}`;
+    return title ? translate('books.askBook.cap', { p0: chapter, p1: title }) : translate('books.askBook.capitulo', { p0: chapter });
   }
 }

@@ -2,23 +2,24 @@ import { Component, effect, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { MAX_FOOTNOTE } from '../schema/footnote';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Escrever uma nota de rodapé nova, ou editar e tirar a que foi tocada no texto. */
 @Component({
   selector: 'app-footnote-panel',
-  imports: [FormsModule],
+  imports: [TPipe, FormsModule],
   template: `
-    <section class="fn-panel" role="dialog" aria-label="Nota de rodapé" data-footnote-panel>
-      <label for="fn-text" class="fn-label">{{ editing() ? 'Nota de rodapé' : 'Nova nota de rodapé' }}</label>
+    <section class="fn-panel" role="dialog" [attr.aria-label]="'editor.footnotePanel.notaDeRodape' | t" data-footnote-panel>
+      <label for="fn-text" class="fn-label">{{ editing() ? ('editor.footnotePanel.notaDeRodape' | t) : ('editor.footnotePanel.novaNotaDeRodape' | t) }}</label>
       <textarea id="fn-text" class="fn-input" rows="3" [maxlength]="max" [ngModel]="draft()"
-        (ngModelChange)="draft.set($event)" placeholder="Ex.: Mateus 6:9, na versão Almeida Revista e Atualizada."></textarea>
+        (ngModelChange)="draft.set($event)" [placeholder]="'editor.footnotePanel.exMateus69' | t"></textarea>
       <div class="fn-actions">
         <button type="button" class="fn-link" [disabled]="!draft().trim()" (click)="save()" data-footnote-save>
-          {{ editing() ? 'Salvar nota' : 'Inserir nota' }}</button>
+          {{ editing() ? ('editor.footnotePanel.salvarNota' | t) : ('editor.footnotePanel.inserirNota' | t) }}</button>
         @if (editing()) {
-          <button type="button" class="fn-link danger" (click)="remove.emit()">Tirar a nota</button>
+          <button type="button" class="fn-link danger" (click)="remove.emit()">{{ 'editor.footnotePanel.tirarANota' | t }}</button>
         }
-        <button type="button" class="fn-link muted" (click)="closed.emit()">Fechar</button>
+        <button type="button" class="fn-link muted" (click)="closed.emit()">{{ 'editor.footnotePanel.fechar' | t }}</button>
       </div>
     </section>
   `,

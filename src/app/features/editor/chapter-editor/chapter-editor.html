@@ -9,20 +9,20 @@
   <div class="center-state">
     <i class="pi pi-exclamation-circle"></i>
     <p>{{ error }}</p>
-    <p-button label="Voltar aos livros" (onClick)="back()" />
+    <p-button [label]="'editor.chapterEditor.voltarAosLivros' | t" (onClick)="back()" />
   </div>
 } @else {
   <div class="editor-page" [class.focus-mode]="focusMode()">
     <header class="editor-header">
-      <button type="button" class="icon-btn" (click)="back()" aria-label="Voltar">
+      <button type="button" class="icon-btn" (click)="back()" [attr.aria-label]="'editor.chapterEditor.voltar' | t">
         <i class="pi pi-arrow-left"></i>
       </button>
 
       <div class="title-area">
         <input class="title-input" [attr.lang]="language()" spellcheck="true" [ngModel]="title()" (ngModelChange)="title.set($event)" (blur)="saveTitle()"
           (keydown.enter)="$any($event.target).blur()" maxlength="200"
-          [attr.aria-label]="pictureBook() ? 'Nome da página' : 'Título do capítulo'"
-          [placeholder]="pictureBook() ? 'Nome da página (não sai no livro)' : 'Título do capítulo'" />
+          [attr.aria-label]="pictureBook() ? ('editor.chapterEditor.nomeDaPagina' | t) : ('editor.chapterEditor.tituloDoCapitulo' | t)"
+          [placeholder]="pictureBook() ? ('editor.chapterEditor.nomeDaPaginaNao' | t) : ('editor.chapterEditor.tituloDoCapitulo' | t)" />
         <div class="meta" aria-live="polite">
           <span>{{ wordsLabel() }}</span>
           @if (goalLabel(); as goal) {
@@ -32,13 +32,13 @@
           <span class="dot">·</span>
           <span class="save-status" [attr.data-status]="status()">{{ statusLabel() }}</span>
           @if (status() === 'error' || status() === 'offline') {
-            <button type="button" class="retry" (click)="retrySave()">Tentar de novo</button>
+            <button type="button" class="retry" (click)="retrySave()">{{ 'editor.chapterEditor.tentarDeNovo' | t }}</button>
           }
         </div>
       </div>
 
       <button type="button" class="icon-btn notes-btn" (click)="openNotesPanel()"
-        [attr.aria-label]="openNotes() ? 'Notas do capítulo (' + openNotes() + ' abertas)' : 'Notas do capítulo'">
+        [attr.aria-label]="openNotes() ? ('editor.chapterEditor.notasDoCapitulo' | t) + openNotes() + ' abertas)' : ('editor.chapterEditor.notasDoCapitulo2' | t)">
         <i class="pi pi-comment"></i>
         @if (openNotes()) {
           <span class="badge" aria-hidden="true">{{ openNotes() }}</span>
@@ -47,7 +47,7 @@
 
       @if (readerComments()) {
         <button type="button" class="icon-btn notes-btn" (click)="readersOpen.set(true)" data-editor-readers
-          [attr.aria-label]="freshReaderComments() ? 'Comentários dos leitores (' + freshReaderComments() + ' novos)' : 'Comentários dos leitores'">
+          [attr.aria-label]="freshReaderComments() ? ('editor.chapterEditor.comentariosDosLeitores' | t) + freshReaderComments() + ' novos)' : ('editor.chapterEditor.comentariosDosLeitores2' | t)">
           <i class="pi pi-users"></i>
           @if (freshReaderComments()) {
             <span class="badge" aria-hidden="true">{{ freshReaderComments() }}</span>
@@ -56,16 +56,16 @@
       }
 
       <!-- A revisão de formatação não usa IA: o botão aparece mesmo com a IA desligada -->
-      <button type="button" class="icon-btn" (click)="reviewOpen.set(true)" aria-label="Revisão do capítulo">
+      <button type="button" class="icon-btn" (click)="reviewOpen.set(true)" [attr.aria-label]="'editor.chapterEditor.revisaoDoCapitulo' | t">
         <i class="pi pi-check-square"></i>
       </button>
 
-      <button type="button" class="icon-btn" (click)="historyOpen.set(true)" aria-label="Histórico de versões">
+      <button type="button" class="icon-btn" (click)="historyOpen.set(true)" [attr.aria-label]="'editor.chapterEditor.historicoDeVersoes' | t">
         <i class="pi pi-history"></i>
       </button>
 
       <button type="button" class="icon-btn" (click)="toggleFocusMode()"
-        [attr.aria-pressed]="focusMode()" aria-label="Modo foco">
+        [attr.aria-pressed]="focusMode()" [attr.aria-label]="'editor.chapterEditor.modoFoco' | t">
         <i class="pi" [class.pi-eye]="!focusMode()" [class.pi-eye-slash]="focusMode()"></i>
       </button>
     </header>
@@ -76,25 +76,25 @@
 
     <main class="editor-scroll" [class.picture]="pictureBook()">
       @if (pictureBook() && pageNumber()) {
-        <nav class="page-nav" aria-label="Páginas do livro" data-page-nav>
+        <nav class="page-nav" [attr.aria-label]="'editor.chapterEditor.paginasDoLivro' | t" data-page-nav>
           <button type="button" class="page-nav-btn" [disabled]="!previousPageId() || changingPage()"
-            (click)="goToPage(previousPageId())" data-page-prev aria-label="Página anterior">
-            <i class="pi pi-chevron-left" aria-hidden="true"></i><span>Anterior</span>
+            (click)="goToPage(previousPageId())" data-page-prev [attr.aria-label]="'editor.chapterEditor.paginaAnterior' | t">
+            <i class="pi pi-chevron-left" aria-hidden="true"></i><span>{{ 'editor.chapterEditor.anterior' | t }}</span>
           </button>
           <button type="button" class="page-nav-count" (click)="openOrganizer()" [disabled]="changingPage()"
-            aria-label="Organizar as páginas" title="Organizar as páginas" data-page-organize>
+            [attr.aria-label]="'editor.chapterEditor.organizarAsPaginas' | t" [title]="'editor.chapterEditor.organizarAsPaginas' | t" data-page-organize>
             <i class="pi pi-th-large" aria-hidden="true"></i>
-            <span data-page-count>Página {{ pageNumber() }} de {{ pageIds().length }}</span>
+            <span data-page-count>{{ 'editor.chapterEditor.paginaDe' | t: { p0: pageNumber(), p1: pageIds().length } }}</span>
           </button>
           @if (nextPageId(); as next) {
             <button type="button" class="page-nav-btn" [disabled]="changingPage()" (click)="goToPage(next)"
-              data-page-next aria-label="Próxima página">
-              <span>Próxima</span><i class="pi pi-chevron-right" aria-hidden="true"></i>
+              data-page-next [attr.aria-label]="'editor.chapterEditor.proximaPagina' | t">
+              <span>{{ 'editor.chapterEditor.proxima' | t }}</span><i class="pi pi-chevron-right" aria-hidden="true"></i>
             </button>
           } @else {
             <button type="button" class="page-nav-btn new" [disabled]="changingPage()" (click)="newPageAfter()"
               data-page-new>
-              <i class="pi pi-plus" aria-hidden="true"></i><span>Nova página</span>
+              <i class="pi pi-plus" aria-hidden="true"></i><span>{{ 'editor.chapterEditor.novaPagina' | t }}</span>
             </button>
           }
         </nav>
@@ -114,53 +114,53 @@
     }
 
     <!-- Fica logo acima do teclado virtual no celular -->
-    <nav class="toolbar" aria-label="Formatação">
+    <nav class="toolbar" [attr.aria-label]="'editor.chapterEditor.formatacao' | t">
       <button type="button" class="tool" [class.active]="toolbar().bold" (mousedown)="$event.preventDefault()"
-        (click)="toggleBold()" aria-label="Negrito"><b>B</b></button>
+        (click)="toggleBold()" [attr.aria-label]="'editor.chapterEditor.negrito' | t"><b>B</b></button>
       <button type="button" class="tool" [class.active]="toolbar().italic" (mousedown)="$event.preventDefault()"
-        (click)="toggleItalic()" aria-label="Itálico"><i class="serif">I</i></button>
+        (click)="toggleItalic()" [attr.aria-label]="'editor.chapterEditor.italico' | t"><i class="serif">I</i></button>
       <button type="button" class="tool" [class.active]="toolbar().underline" (mousedown)="$event.preventDefault()"
-        (click)="toggleUnderline()" aria-label="Sublinhado"><u>U</u></button>
+        (click)="toggleUnderline()" [attr.aria-label]="'editor.chapterEditor.sublinhado' | t"><u>U</u></button>
       <button type="button" class="tool" [class.active]="toolbar().heading" (mousedown)="$event.preventDefault()"
-        (click)="toggleHeading()" aria-label="Título">H</button>
+        (click)="toggleHeading()" [attr.aria-label]="'editor.chapterEditor.titulo' | t">H</button>
       <button type="button" class="tool" [class.active]="toolbar().blockquote" (mousedown)="$event.preventDefault()"
-        (click)="toggleQuote()" aria-label="Citação">❝</button>
+        (click)="toggleQuote()" [attr.aria-label]="'editor.chapterEditor.citacao' | t">❝</button>
       <button type="button" class="tool" [class.active]="!!toolbar().callout" (mousedown)="$event.preventDefault()"
-        (click)="calloutMenu.set(!calloutMenu())" aria-label="Quadro de destaque" title="Quadro de destaque"
+        (click)="calloutMenu.set(!calloutMenu())" [attr.aria-label]="'editor.chapterEditor.quadroDeDestaque' | t" [title]="'editor.chapterEditor.quadroDeDestaque' | t"
         [attr.aria-expanded]="calloutMenu()" data-callout-menu><i class="pi pi-bookmark"></i></button>
       <button type="button" class="tool" [class.active]="toolbar().indent" (mousedown)="$event.preventDefault()"
-        (click)="toggleIndent()" aria-label="Recuo de parágrafo" title="Recuo de parágrafo (Tab)">⇥</button>
+        (click)="toggleIndent()" [attr.aria-label]="'editor.chapterEditor.recuoDeParagrafo' | t" [title]="'editor.chapterEditor.recuoDeParagrafoTab' | t">⇥</button>
       <button type="button" class="tool" (mousedown)="$event.preventDefault()" (click)="insertSceneBreak()"
-        aria-label="Quebra de cena">✱✱✱</button>
+        [attr.aria-label]="'editor.chapterEditor.quebraDeCena' | t">✱✱✱</button>
       <button type="button" class="tool" (mousedown)="$event.preventDefault()" (click)="addNote()"
-        aria-label="Nota no trecho selecionado" title="Nota no trecho selecionado"><i class="pi pi-comment"></i></button>
+        [attr.aria-label]="'editor.chapterEditor.notaNoTrechoSelecionado' | t" [title]="'editor.chapterEditor.notaNoTrechoSelecionado' | t"><i class="pi pi-comment"></i></button>
       <button type="button" class="tool" (mousedown)="$event.preventDefault()" (click)="openIllustrationPicker()"
-        aria-label="Inserir ilustração" title="Inserir ilustração"><i class="pi pi-image"></i></button>
+        [attr.aria-label]="'editor.chapterEditor.inserirIlustracao' | t" [title]="'editor.chapterEditor.inserirIlustracao' | t"><i class="pi pi-image"></i></button>
       <button type="button" class="tool" (mousedown)="$event.preventDefault()" (click)="newFootnote()"
-        aria-label="Nota de rodapé" title="Nota de rodapé" data-footnote-new><span class="tool-text">¹</span></button>
+        [attr.aria-label]="'editor.chapterEditor.notaDeRodape' | t" [title]="'editor.chapterEditor.notaDeRodape' | t" data-footnote-new><span class="tool-text">¹</span></button>
       <button type="button" class="tool" [class.active]="toolbar().proofreadOff" (mousedown)="$event.preventDefault()"
-        (click)="toggleProofreadOff()" aria-label="Não revisar este trecho" [attr.aria-pressed]="toolbar().proofreadOff"
-        title="Não revisar este trecho (fala de personagem)"><i class="pi pi-eye-slash"></i></button>
+        (click)="toggleProofreadOff()" [attr.aria-label]="'editor.chapterEditor.naoRevisarEsteTrecho' | t" [attr.aria-pressed]="toolbar().proofreadOff"
+        [title]="'editor.chapterEditor.naoRevisarEsteTrecho2' | t"><i class="pi pi-eye-slash"></i></button>
       <span class="tool-spacer"></span>
       <button type="button" class="tool" [disabled]="!toolbar().canUndo" (mousedown)="$event.preventDefault()"
-        (click)="undo()" aria-label="Desfazer">↶</button>
+        (click)="undo()" [attr.aria-label]="'editor.chapterEditor.desfazer' | t">↶</button>
       <button type="button" class="tool" [disabled]="!toolbar().canRedo" (mousedown)="$event.preventDefault()"
-        (click)="redo()" aria-label="Refazer">↷</button>
+        (click)="redo()" [attr.aria-label]="'editor.chapterEditor.refazer' | t">↷</button>
     </nav>
   </div>
 }
 
-<p-dialog header="Este capítulo mudou em outro aparelho" [visible]="showConflict()" [modal]="true" [closable]="false"
+<p-dialog [header]="'editor.chapterEditor.esteCapituloMudouEm' | t" [visible]="showConflict()" [modal]="true" [closable]="false"
   [draggable]="false" [style]="{ width: 'min(480px, calc(100vw - 32px))' }">
   <div class="conflict-body">
-    <p>Você editou este capítulo aqui enquanto ele também foi salvo em outro dispositivo.</p>
-    <p class="muted small">Seja qual for a escolha, uma cópia da versão descartada fica guardada neste aparelho.</p>
+    <p>{{ 'editor.chapterEditor.voceEditouEsteCapitulo' | t }}</p>
+    <p class="muted small">{{ 'editor.chapterEditor.sejaQualForA' | t }}</p>
   </div>
   <ng-template #footer>
     <div class="conflict-actions">
-      <p-button label="Usar a versão do outro aparelho" severity="secondary" [outlined]="true"
+      <p-button [label]="'editor.chapterEditor.usarAVersaoDo' | t" severity="secondary" [outlined]="true"
         [disabled]="resolving()" (onClick)="useServer()" styleClass="full-width" />
-      <p-button label="Manter o que escrevi aqui" [loading]="resolving()" (onClick)="keepMine()"
+      <p-button [label]="'editor.chapterEditor.manterOQueEscrevi' | t" [loading]="resolving()" (onClick)="keepMine()"
         styleClass="full-width" />
     </div>
   </ng-template>
@@ -180,7 +180,7 @@
       (remove)="removeIllustration()" />
   }
   @if (calloutMenu()) {
-    <section class="callout-menu" role="menu" aria-label="Quadro de destaque" data-callout-kinds>
+    <section class="callout-menu" role="menu" [attr.aria-label]="'editor.chapterEditor.quadroDeDestaque' | t" data-callout-kinds>
       @for (k of calloutKinds; track k.value) {
         <button type="button" role="menuitem" class="callout-option" [class.on]="toolbar().callout === k.value"
           (mousedown)="$event.preventDefault()" (click)="setCallout(k.value)" [attr.data-callout-kind]="k.value">
@@ -188,7 +188,7 @@
       }
       @if (toolbar().callout) {
         <button type="button" role="menuitem" class="callout-option remove" (mousedown)="$event.preventDefault()"
-          (click)="unsetCallout()">Tirar o destaque</button>
+          (click)="unsetCallout()">{{ 'editor.chapterEditor.tirarODestaque' | t }}</button>
       }
     </section>
   }

@@ -9,6 +9,7 @@ import {
   dpiHint,
   printDpi,
 } from '../../../core/util/print-geometry';
+import { translate } from '../../../core/i18n/i18n';
 
 /** Evento disparado quando os endereços das imagens chegam (o capítulo abre antes). */
 export const ILLUSTRATIONS_LOADED = 'booksmith:illustrations-loaded';
@@ -131,7 +132,7 @@ export function illustrationExtension(source?: IllustrationSource, geometry?: Pr
         const image = (url: string) => {
           const img = document.createElement('img');
           img.src = url;
-          img.alt = captionText || 'Ilustração';
+          img.alt = captionText || translate('editor.illustration.ilustracao');
           img.draggable = false;
           img.addEventListener('load', () => showDpi(img));
           return img;
@@ -143,7 +144,7 @@ export function illustrationExtension(source?: IllustrationSource, geometry?: Pr
         } else {
           const missing = document.createElement('div');
           missing.className = 'illustration-missing';
-          missing.textContent = 'Ilustração';
+          missing.textContent = translate('editor.illustration.ilustracao');
           figure.appendChild(missing);
           // A lista de imagens chega depois que o capítulo abre: quando chegar, troca o aviso pela imagem
           const fill = () => {
@@ -170,11 +171,11 @@ export function illustrationExtension(source?: IllustrationSource, geometry?: Pr
               return true;
             }).run();
           };
-          const sizeSelect = select('Lugar da ilustração na página', ILLUSTRATION_SIZES, size ?? '', 'Automático');
+          const sizeSelect = select(translate('editor.illustration.lugarDaIlustracaoNa'), ILLUSTRATION_SIZES, size ?? '', translate('editor.illustration.automatico'));
           sizeSelect.addEventListener('change', () => update({ size: sizeSelect.value || null }));
           tools.appendChild(sizeSelect);
           if (size && SIDE_SIZES.has(size)) {
-            const alignSelect = select('Lado da ilustração', ILLUSTRATION_ALIGNS, align ?? 'center');
+            const alignSelect = select(translate('editor.illustration.ladoDaIlustracao'), ILLUSTRATION_ALIGNS, align ?? 'center');
             alignSelect.addEventListener('change', () => update({ align: alignSelect.value === 'center' ? null : alignSelect.value }));
             tools.appendChild(alignSelect);
           }
@@ -182,7 +183,7 @@ export function illustrationExtension(source?: IllustrationSource, geometry?: Pr
           if (size && FULL_PAGE.has(size) && captionText) {
             const note = document.createElement('span');
             note.className = 'illustration-note';
-            note.textContent = 'Até a borda, a legenda não aparece no PDF.';
+            note.textContent = translate('editor.illustration.ateABordaA');
             tools.appendChild(note);
           }
           figure.appendChild(tools);

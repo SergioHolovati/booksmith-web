@@ -1,19 +1,21 @@
 import { Component, computed, input } from '@angular/core';
 
 import { PrintPageCheck } from '../../core/models/api.models';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /**
  * A conferência do livro ilustrado para a gráfica: as páginas que o miolo tem e o que falta (créditos, ficha
  * catalográfica, ISBN, sobre o autor…), o total de páginas, a sangria e a resolução das ilustrações.
  */
 @Component({
+  imports: [TPipe],
   selector: 'app-print-checklist',
   template: `
     @if (items().length) {
-      <section class="checklist" aria-label="Conferência para a gráfica" data-print-checklist>
+      <section class="checklist" [attr.aria-label]="'books.printChecklist.conferenciaParaAGrafica' | t" data-print-checklist>
         <p class="summary">
-          <strong>Conferência para a gráfica</strong>
-          <span class="muted small">{{ pageCount() }} páginas · {{ warnings() ? warnings() + (warnings() === 1 ? ' pendência' : ' pendências') : 'tudo certo' }}</span>
+          <strong>{{ 'books.printChecklist.conferenciaParaAGrafica' | t }}</strong>
+          <span class="muted small">{{ 'books.printChecklist.paginas' | t: { p0: pageCount(), p1: (warnings() ? warnings() + (warnings() === 1 ? ('books.printChecklist.pendencia' | t) : ('books.printChecklist.pendencias' | t)) : ('books.printChecklist.tudoCerto' | t)) } }}</span>
         </p>
         <ul>
           @for (item of items(); track item.key) {

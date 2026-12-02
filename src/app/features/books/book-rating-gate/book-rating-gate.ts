@@ -8,6 +8,8 @@ import { ManuscriptApi } from '../../../core/api/manuscript.api';
 import { problemMessage } from '../../../core/api/problem';
 import { AgeRating, BookDetail } from '../../../core/models/api.models';
 import { AGE_RATINGS, AGE_RATING_HINT, AGE_RATING_LABEL } from '../book-labels';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * Livro criado antes da classificação indicativa: o autor escolhe antes de continuar (não fecha sem escolher).
@@ -15,14 +17,13 @@ import { AGE_RATINGS, AGE_RATING_HINT, AGE_RATING_LABEL } from '../book-labels';
  */
 @Component({
   selector: 'app-book-rating-gate',
-  imports: [ButtonModule, DialogModule, MessageModule],
+  imports: [TPipe, ButtonModule, DialogModule, MessageModule],
   template: `
-    <p-dialog header="Qual a classificação do livro?" [visible]="true" [modal]="true" [closable]="false"
+    <p-dialog [header]="'books.bookRatingGate.qualAClassificacaoDo' | t" [visible]="true" [modal]="true" [closable]="false"
       [closeOnEscape]="false" [draggable]="false" [style]="{ width: 'min(460px, calc(100vw - 32px))' }"
       data-rating-gate>
-      <p class="small">Agora todo livro tem uma classificação indicativa. Ela vale de prévia para a Estante e para
-        as ferramentas de IA. Você pode mudar depois em <strong>Editar livro</strong>.</p>
-      <div class="ratings" role="radiogroup" aria-label="Classificação indicativa">
+      <p class="small">{{ 'books.bookRatingGate.agoraTodoLivroTem' | t }} <strong>{{ 'books.bookRatingGate.editarLivro' | t }}</strong>.</p>
+      <div class="ratings" role="radiogroup" [attr.aria-label]="'books.bookRatingGate.classificacaoIndicativa' | t">
         @for (r of ratings; track r) {
           <button type="button" class="chip" role="radio" [class.on]="chosen() === r" [attr.aria-checked]="chosen() === r"
             (click)="chosen.set(r)" [attr.data-gate-rating]="r">{{ label[r] }}</button>
@@ -31,7 +32,7 @@ import { AGE_RATINGS, AGE_RATING_HINT, AGE_RATING_LABEL } from '../book-labels';
       @if (chosen(); as r) { <p class="small muted">{{ hint[r] }}</p> }
       @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" /> }
       <ng-template #footer>
-        <p-button label="Salvar" icon="pi pi-check" [disabled]="!chosen()" [loading]="saving()" (onClick)="save()"
+        <p-button [label]="'books.bookRatingGate.salvar' | t" icon="pi pi-check" [disabled]="!chosen()" [loading]="saving()" (onClick)="save()"
           data-gate-save />
       </ng-template>
     </p-dialog>
@@ -66,7 +67,7 @@ export class BookRatingGateComponent {
     try {
       this.saved.emit(await firstValueFrom(this.api.updateAgeRating(this.bookId(), rating)));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível salvar a classificação.'));
+      this.error.set(problemMessage(error, translate('books.bookRatingGate.naoFoiPossivelSalvar')));
     } finally {
       this.saving.set(false);
     }

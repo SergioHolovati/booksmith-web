@@ -9,6 +9,7 @@ import { ContinuityApi } from '../../core/api/continuity.api';
 import { problemMessage } from '../../core/api/problem';
 import { AlertStatus, ContinuityAlert, ContinuityOverview } from '../../core/models/api.models';
 import { since } from '../../core/util/relative-time';
+import { appLocale } from '../../core/i18n/i18n';
 
 /** Trecho de citação: texto normal ou a parte destacada. */
 export interface QuotePart {
@@ -18,7 +19,7 @@ export interface QuotePart {
 
 /** Divide a citação em volta da primeira ocorrência do destaque (sem diferenciar maiúsculas). */
 export function quoteParts(quote: string, highlight: string): QuotePart[] {
-  const index = highlight ? quote.toLocaleLowerCase('pt-BR').indexOf(highlight.toLocaleLowerCase('pt-BR')) : -1;
+  const index = highlight ? quote.toLocaleLowerCase(appLocale()).indexOf(highlight.toLocaleLowerCase(appLocale())) : -1;
   if (index < 0) {
     return [{ text: quote, mark: false }];
   }

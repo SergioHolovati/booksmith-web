@@ -1,25 +1,27 @@
+import { translate } from '../../../core/i18n/i18n';
+
 /**
  * Os modelos das páginas do livro (os mesmos do servidor, Manuscripts.BookPages.TEMPLATE): o que fica entre colchetes
  * é para completar. Linha com colchete não sai no livro, e a conferência para a gráfica avisa.
  */
 export const CREDIT_ROLES = [
-  { role: 'Edição', hint: 'editora, ou edição independente' },
-  { role: 'Revisão', hint: 'nome de quem revisou' },
-  { role: 'Ilustração', hint: 'nome de quem ilustrou' },
-  { role: 'Capa', hint: 'nome de quem fez a capa' },
-  { role: 'Projeto gráfico e diagramação', hint: 'nome' },
+  { role: translate('books.pageTemplates.edicao'), hint: translate('books.pageTemplates.editoraOuEdicaoIndependente') },
+  { role: translate('books.pageTemplates.revisao'), hint: translate('books.pageTemplates.nomeDeQuemRevisou') },
+  { role: translate('books.pageTemplates.ilustracao'), hint: translate('books.pageTemplates.nomeDeQuemIlustrou') },
+  { role: translate('books.pageTemplates.capa'), hint: translate('books.pageTemplates.nomeDeQuemFez') },
+  { role: translate('books.pageTemplates.projetoGraficoEDiagramacao'), hint: 'nome' },
 ] as const;
 
 export const ABOUT_TEMPLATE =
-  '[Conte em poucas linhas quem você é: onde vive, o que faz, o que escreve e por que escreveu este livro.]';
+  translate('books.pageTemplates.conteEmPoucasLinhas');
 
-export const DEDICATION_TEMPLATE = '[Para quem é este livro? Ex.: Para a Lia, que me ensinou a ver cores.]';
-export const EPIGRAPH_TEMPLATE = '[Uma frase que abre o livro, de um livro, música ou pessoa]';
-export const EPIGRAPH_SOURCE_TEMPLATE = '[De quem é a frase]';
-export const ACKNOWLEDGMENTS_TEMPLATE = '[A quem você quer agradecer: quem leu antes, revisou, ilustrou, apoiou.]';
+export const DEDICATION_TEMPLATE = translate('books.pageTemplates.paraQuemEEste');
+export const EPIGRAPH_TEMPLATE = translate('books.pageTemplates.umaFraseQueAbre');
+export const EPIGRAPH_SOURCE_TEMPLATE = translate('books.pageTemplates.deQuemEA');
+export const ACKNOWLEDGMENTS_TEMPLATE = translate('books.pageTemplates.aQuemVoceQuer');
 
 export const COLOPHON_TEMPLATE =
-  'Este livro foi composto em [fonte] e impresso em [papel] pela [gráfica], em [mês e ano].';
+  translate('books.pageTemplates.esteLivroFoiComposto');
 
 const PLACEHOLDER = /\[[^\]\n]{1,120}\]/;
 

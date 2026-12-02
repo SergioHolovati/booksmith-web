@@ -19,6 +19,8 @@ import { AgeRating, BookGenre, BookKind, BookLanguage, BookStatus, Universe } fr
 import { compressImage } from '../../../core/util/image';
 import { BookCoverComponent } from '../book-cover';
 import { AGE_RATINGS, AGE_RATING_HINT, AGE_RATING_LABEL, GENRE_LABEL, KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL } from '../book-labels';
+import { appLocale, translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * Cria (/books/new) ou edita (/books/:bookId/edit) um livro. Ao criar, o livro pode entrar num universo que
@@ -26,7 +28,7 @@ import { AGE_RATINGS, AGE_RATING_HINT, AGE_RATING_LABEL, GENRE_LABEL, KIND_LABEL
  */
 @Component({
   selector: 'app-book-form',
-  imports: [
+  imports: [TPipe, 
     FormsModule,
     ReactiveFormsModule,
     RouterLink,
@@ -71,7 +73,8 @@ export class BookFormComponent {
     genre: ['FICTION' as BookGenre, Validators.required],
     fandom: ['', Validators.maxLength(200)],
     synopsis: ['', Validators.maxLength(4000)],
-    language: ['pt-BR' as BookLanguage, Validators.required],
+    // Livro novo no idioma do app (o corretor do editor segue o idioma do livro)
+    language: [(appLocale() === 'en-US' ? 'en' : 'pt-BR') as BookLanguage, Validators.required],
     status: ['DRAFT' as BookStatus],
     /** Obrigatória: vale de prévia para a Estante e para as ferramentas de IA. */
     ageRating: ['' as AgeRating | '', Validators.required],
@@ -101,7 +104,7 @@ export class BookFormComponent {
   readonly moveTarget = signal<string | null>(null);
   readonly moving = signal(false);
   readonly universeOptions = computed(() => [
-    { id: null, name: 'Um universo novo, só deste livro' },
+    { id: null, name: translate('books.bookForm.umUniversoNovoSo') },
     ...this.universes().map((u) => ({ id: u.id as string | null, name: u.name })),
   ]);
   readonly currentUniverse = computed(() => this.universes().find((u) => u.id === this.currentUniverseId()) ?? null);
@@ -134,12 +137,12 @@ export class BookFormComponent {
       return;
     }
     this.confirm.confirm({
-      header: `Levar para "${target.name}"?`,
+      header: translate('books.bookForm.levarPara', { p0: target.name }),
       message:
-        'O livro passa a usar os personagens, lugares e a linha do tempo desse universo. Se ele era o único livro ' +
-        'do universo atual, tudo o que você criou nele vai junto; nada é apagado.',
-      acceptLabel: 'Levar',
-      rejectLabel: 'Cancelar',
+        translate('books.bookForm.oLivroPassaA') +
+        translate('books.bookForm.doUniversoAtualTudo'),
+      acceptLabel: translate('books.bookForm.levar'),
+      rejectLabel: translate('books.bookForm.cancelar'),
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.move(target),
     });
@@ -156,19 +159,19 @@ export class BookFormComponent {
       this.currentUniverseId.set(result.universeId);
       this.moveTarget.set(null);
       await this.loadUniverses();
-      this.toast.add({ severity: 'success', summary: `O livro agora está em "${target.name}"`, life: 4000 });
+      this.toast.add({ severity: 'success', summary: translate('books.bookForm.oLivroAgoraEsta', { p0: target.name }), life: 4000 });
       if (result.duplicateNames.length > 0) {
         this.toast.add({
           severity: 'warn',
-          summary: 'Nomes repetidos',
+          summary: translate('books.bookForm.nomesRepetidos'),
           detail:
-            `${result.duplicateNames.join(', ')} já existia(m) no universo. Os dois ficaram; ` +
-            'abra Personagens ou Lugares e exclua a cópia que sobrar.',
+            translate('books.bookForm.jaExistiaMNo', { p0: result.duplicateNames.join(', ') }) +
+            translate('books.bookForm.abraPersonagensOuLugares'),
           sticky: true,
         });
       }
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível mudar o universo.') });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.bookForm.naoFoiPossivelMudar')) });
     } finally {
       this.moving.set(false);
     }
@@ -195,7 +198,7 @@ export class BookFormComponent {
       this.coverPreview.set(book.coverUrl);
       this.currentUniverseId.set(book.universeId);
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível carregar o livro.'));
+      this.message.set(problemMessage(error, translate('books.bookForm.naoFoiPossivelCarregar')));
     } finally {
       this.loading.set(false);
     }
@@ -210,7 +213,7 @@ export class BookFormComponent {
       this.newCover = await compressImage(file, 1600);
       this.coverPreview.set(this.newCover);
     } catch (error) {
-      this.message.set(error instanceof Error ? error.message : 'Imagem inválida.');
+      this.message.set(error instanceof Error ? error.message : translate('books.bookForm.imagemInvalida'));
     }
   }
 
@@ -218,8 +221,8 @@ export class BookFormComponent {
     const { title, kind, genre, fandom, synopsis, language, status, ageRating } = this.form.getRawValue();
     if (this.form.invalid || (kind === 'FANFIC' && !fandom.trim())) {
       this.form.markAllAsTouched();
-      this.message.set(kind === 'FANFIC' && !fandom.trim() ? 'Informe o fandom da fanfic.'
-        : !ageRating ? 'Escolha a classificação indicativa do livro.' : null);
+      this.message.set(kind === 'FANFIC' && !fandom.trim() ? translate('books.bookForm.informeOFandomDa')
+        : !ageRating ? translate('books.bookForm.escolhaAClassificacaoIndicativa') : null);
       return;
     }
 
@@ -243,10 +246,10 @@ export class BookFormComponent {
       const book = bookId
         ? await firstValueFrom(this.api.updateBook(bookId, request))
         : await firstValueFrom(this.api.createBook(request));
-      this.toast.add({ severity: 'success', summary: bookId ? 'Livro atualizado' : 'Livro criado' });
+      this.toast.add({ severity: 'success', summary: bookId ? translate('books.bookForm.livroAtualizado') : translate('books.bookForm.livroCriado') });
       await this.router.navigate(['/books', book.id], { replaceUrl: true });
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível salvar o livro.'));
+      this.message.set(problemMessage(error, translate('books.bookForm.naoFoiPossivelSalvar')));
     } finally {
       this.saving.set(false);
     }

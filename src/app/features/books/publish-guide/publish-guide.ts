@@ -23,6 +23,8 @@ import {
   normalizePublishing,
   progress,
 } from './publish-guide-steps';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 const STATUS_ICON: Record<GuideItem['status'], string> = {
   ok: 'pi-check-circle',
@@ -38,7 +40,7 @@ const STATUS_ICON: Record<GuideItem['status'], string> = {
  */
 @Component({
   selector: 'app-publish-guide',
-  imports: [RouterLink, FormsModule, AutoCompleteModule, ButtonModule, InputTextModule, MessageModule],
+  imports: [TPipe, RouterLink, FormsModule, AutoCompleteModule, ButtonModule, InputTextModule, MessageModule],
   templateUrl: './publish-guide.html',
   styleUrl: './publish-guide.scss',
 })
@@ -94,7 +96,7 @@ export class PublishGuideComponent {
         this.illustrations.set([]);
       }
     } catch (error) {
-      this.loadError.set(problemMessage(error, 'Não foi possível abrir o livro.'));
+      this.loadError.set(problemMessage(error, translate('books.publishGuide.naoFoiPossivelAbrir')));
     }
   }
 
@@ -138,7 +140,7 @@ export class PublishGuideComponent {
   setKeywords(keywords: string[] | null): void {
     const clean = [...new Set((keywords ?? []).map((k) => k.trim()).filter((k) => k))];
     if (clean.length > MAX_KEYWORDS) {
-      this.toast.add({ severity: 'warn', summary: `São até ${MAX_KEYWORDS} palavras-chave.` });
+      this.toast.add({ severity: 'warn', summary: translate('books.publishGuide.saoAtePalavrasChave', { p0: MAX_KEYWORDS }) });
       this.publishing.set({ ...this.publishing() });
       return;
     }
@@ -151,7 +153,7 @@ export class PublishGuideComponent {
     }
     void this.save(
       { ...this.publishing(), isbnPrint: this.isbnPrint().trim() || null, isbnEbook: this.isbnEbook().trim() || null },
-      'ISBN salvo: sai nos créditos do livro.',
+      translate('books.publishGuide.isbnSalvoSaiNos'),
     );
   }
 
@@ -170,7 +172,7 @@ export class PublishGuideComponent {
       }
     } catch (error) {
       this.publishing.set(before);
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível salvar.') });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.publishGuide.naoFoiPossivelSalvar')) });
     } finally {
       this.saving.set(false);
     }

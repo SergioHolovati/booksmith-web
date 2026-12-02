@@ -3,6 +3,8 @@ import { Component, ElementRef, computed, input, output, signal, viewChild } fro
 import { BOOK_FONTS, bookFont, fontFamilyCss, loadBookFonts } from '../../../core/fonts/book-fonts';
 import { PageDesign, TextBox } from '../../../core/models/api.models';
 import { hazeBackground } from '../../../core/util/haze';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Corpo da letra de cada tamanho, em pontos (o mesmo do PageDesign no servidor). */
 export const PAGE_FONT_PT: Record<PageDesign['size'], number> = { s: 16, m: 20, l: 26, xl: 34 };
@@ -37,16 +39,16 @@ export function artStyle(page: PageDesign, canvasRatio: number, imageRatio: numb
 }
 
 const TEXTS: { value: PageDesign['text']; label: string }[] = [
-  { value: 'top', label: 'Em cima' },
-  { value: 'middle', label: 'No meio' },
-  { value: 'bottom', label: 'Embaixo' },
-  { value: 'free', label: 'Livre (arraste)' },
-  { value: 'none', label: 'Sem texto' },
+  { value: 'top', label: translate('editor.pageDesigner.emCima') },
+  { value: 'middle', label: translate('editor.pageDesigner.noMeio') },
+  { value: 'bottom', label: translate('editor.pageDesigner.embaixo') },
+  { value: 'free', label: translate('editor.pageDesigner.livreArraste') },
+  { value: 'none', label: translate('editor.pageDesigner.semTexto') },
 ];
 const ALIGNS: { value: PageDesign['align']; label: string; icon: string }[] = [
-  { value: 'left', label: 'À esquerda', icon: 'pi-align-left' },
-  { value: 'center', label: 'No centro', icon: 'pi-align-center' },
-  { value: 'right', label: 'À direita', icon: 'pi-align-right' },
+  { value: 'left', label: translate('editor.pageDesigner.aEsquerda'), icon: 'pi-align-left' },
+  { value: 'center', label: translate('editor.pageDesigner.noCentro'), icon: 'pi-align-center' },
+  { value: 'right', label: translate('editor.pageDesigner.aDireita'), icon: 'pi-align-right' },
 ];
 const SIZES: { value: PageDesign['size']; label: string }[] = [
   { value: 's', label: 'P' },
@@ -179,23 +181,24 @@ export function textBoxStyle(page: PageDesign, trimMm: [number, number]): Record
  * sai em {@link pageChange}; o editor salva pela fila do salvamento automático.
  */
 @Component({
+  imports: [TPipe],
   selector: 'app-page-designer',
   template: `
-    <section class="page-designer" aria-label="Desenho da página" data-page-designer>
+    <section class="page-designer" [attr.aria-label]="'editor.pageDesigner.desenhoDaPagina' | t" data-page-designer>
       <div class="preview-wrap" [class.spread]="page().spread">
         <div #preview class="preview" [style.aspect-ratio]="ratio()" [style.background-color]="page().background"
           data-page-preview>
           @if (imageUrl(); as url) {
             <img class="art" [src]="url" alt="" draggable="false" [style]="artBox()" (load)="artLoaded($event)"
               (pointerdown)="startArtDrag($event)" (pointermove)="moveDrag($event)" (pointerup)="endDrag($event)"
-              (pointercancel)="endDrag($event)" title="Arraste para enquadrar a ilustração" data-page-art />
+              (pointercancel)="endDrag($event)" [title]="'editor.pageDesigner.arrasteParaEnquadrarA' | t" data-page-art />
           }
           @for (box of textBoxes(); track box.index) {
             <div [class]="box.classes + (box.index === sel() && blockCount() > 1 ? ' selected' : '')
               + (dragging() ? ' dragging' : '')" [style]="box.style" [style.font-family]="box.font"
               [attr.data-page-text]="box.index === 0 ? '' : null" [attr.data-page-block]="box.index + 1"
               (pointerdown)="startDrag($event, box.index)" (pointermove)="moveDrag($event)" (pointerup)="endDrag($event)"
-              (pointercancel)="endDrag($event)" title="Arraste para mudar o texto de lugar">
+              (pointercancel)="endDrag($event)" [title]="'editor.pageDesigner.arrasteParaMudarO' | t">
               @for (p of box.lines; track $index) {
                 <p>{{ p }}</p>
               }
@@ -206,49 +209,49 @@ export function textBoxStyle(page: PageDesign, trimMm: [number, number]): Record
 
       <div class="controls">
         <div class="row">
-          <span class="label">Fundo</span>
+          <span class="label">{{ 'editor.pageDesigner.fundo' | t }}</span>
           <button type="button" class="chip" (click)="pickImage.emit()" data-page-image>
-            <i class="pi pi-image" aria-hidden="true"></i> {{ page().imageId ? 'Trocar ilustração' : 'Escolher ilustração' }}
+            <i class="pi pi-image" aria-hidden="true"></i> {{ page().imageId ? ('editor.pageDesigner.trocarIlustracao' | t) : ('editor.pageDesigner.escolherIlustracao' | t) }}
           </button>
           @if (page().imageId) {
-            <button type="button" class="chip" (click)="set({ imageId: null })">Tirar</button>
+            <button type="button" class="chip" (click)="set({ imageId: null })">{{ 'editor.pageDesigner.tirar' | t }}</button>
           }
           <label class="chip color">
             <input type="color" [value]="page().background" (change)="set({ background: $any($event.target).value })"
-              aria-label="Cor de fundo" />
-            Cor
+              [attr.aria-label]="'editor.pageDesigner.corDeFundo' | t" />
+            {{ 'editor.pageDesigner.cor' | t }}
           </label>
         </div>
         @if (page().imageId) {
           <div class="row">
-            <span class="label">Zoom</span>
+            <span class="label">{{ 'editor.pageDesigner.zoom' | t }}</span>
             <input type="range" min="30" max="400" step="5" [value]="round(shown().zoom * 100)"
-              aria-label="Zoom da ilustração" (input)="previewZoom($any($event.target).value)"
+              [attr.aria-label]="'editor.pageDesigner.zoomDaIlustracao' | t" (input)="previewZoom($any($event.target).value)"
               (change)="commitZoom($any($event.target).value)" data-page-zoom />
             <span class="muted small zoom-value">{{ round(shown().zoom * 100) }}%</span>
             <button type="button" class="chip" (click)="set({ zoom: 1, imageX: 50, imageY: 50 })" data-page-art-reset>
-              Enquadrar</button>
+              {{ 'editor.pageDesigner.enquadrar' | t }}</button>
           </div>
         }
         <div class="row" data-page-blocks>
-          <span class="label">Blocos</span>
+          <span class="label">{{ 'editor.pageDesigner.blocos' | t }}</span>
           @if (blockCount() > 1) {
             @for (n of blockNumbers(); track n) {
               <button type="button" class="chip" [class.on]="sel() === n - 1" [attr.aria-pressed]="sel() === n - 1"
-                [attr.aria-label]="'Bloco de texto ' + n" (click)="selected.set(n - 1)" [attr.data-page-pick-block]="n">
+                [attr.aria-label]="('editor.pageDesigner.blocoDeTexto' | t) + n" (click)="selected.set(n - 1)" [attr.data-page-pick-block]="n">
                 {{ n }}</button>
             }
           }
           <button type="button" class="chip" (click)="addBlock.emit()" [disabled]="blockCount() > maxBoxes"
-            data-page-add-block><i class="pi pi-plus" aria-hidden="true"></i> Bloco de texto</button>
+            data-page-add-block><i class="pi pi-plus" aria-hidden="true"></i> {{ 'editor.pageDesigner.blocoDeTexto2' | t }}</button>
           @if (sel() > 0) {
             <button type="button" class="chip" (click)="removeBlock.emit(sel())" data-page-remove-block>
-              Tirar o bloco {{ sel() + 1 }}</button>
+              {{ 'editor.pageDesigner.tirarOBloco' | t: { p0: sel() + 1 } }}</button>
           }
         </div>
         @if (sel() === 0) {
-          <div class="row" role="radiogroup" aria-label="Onde fica o texto">
-            <span class="label">Texto</span>
+          <div class="row" role="radiogroup" [attr.aria-label]="'editor.pageDesigner.ondeFicaOTexto' | t">
+            <span class="label">{{ 'editor.pageDesigner.texto' | t }}</span>
             @for (t of texts; track t.value) {
               <button type="button" class="chip" role="radio" [class.on]="page().text === t.value"
                 [attr.aria-checked]="page().text === t.value" (click)="set({ text: t.value })">{{ t.label }}</button>
@@ -257,19 +260,19 @@ export function textBoxStyle(page: PageDesign, trimMm: [number, number]): Record
         }
         @if (current().text === 'free') {
           <div class="row">
-            <span class="label">Largura</span>
-            <input type="range" min="15" max="100" step="1" [value]="shownBox().w" aria-label="Largura da caixa de texto"
+            <span class="label">{{ 'editor.pageDesigner.largura' | t }}</span>
+            <input type="range" min="15" max="100" step="1" [value]="shownBox().w" [attr.aria-label]="'editor.pageDesigner.larguraDaCaixaDe' | t"
               (input)="previewWidth($any($event.target).value)" (change)="commitWidth($any($event.target).value)"
               data-page-width />
-            <span class="muted small">Arraste o texto na página para mudar de lugar.</span>
+            <span class="muted small">{{ 'editor.pageDesigner.arrasteOTextoNa' | t }}</span>
           </div>
         }
         @if (current().text !== 'none') {
           <div class="row">
-            <span class="label">Letra</span>
+            <span class="label">{{ 'editor.pageDesigner.letra' | t }}</span>
             @for (s of sizes; track s.value) {
               <button type="button" class="chip" [class.on]="current().size === s.value" [attr.aria-pressed]="current().size === s.value"
-                [attr.aria-label]="'Letra ' + s.label" (click)="setBox({ size: s.value })">{{ s.label }}</button>
+                [attr.aria-label]="('editor.pageDesigner.letra2' | t) + s.label" (click)="setBox({ size: s.value })">{{ s.label }}</button>
             }
             @for (a of aligns; track a.value) {
               <button type="button" class="chip icon" [class.on]="current().align === a.value" [attr.aria-label]="a.label"
@@ -279,36 +282,36 @@ export function textBoxStyle(page: PageDesign, trimMm: [number, number]): Record
             }
           </div>
           <div class="row">
-            <label class="label" for="page-font">Fonte</label>
+            <label class="label" for="page-font">{{ 'editor.pageDesigner.fonte' | t }}</label>
             <select id="page-font" class="font-select" [value]="current().font ?? ''" data-page-font
               (change)="setBox({ font: $any($event.target).value || null })">
-              <option value="">A do livro ({{ bookFontName() }})</option>
+              <option value="">{{ 'editor.pageDesigner.aDoLivro' | t: { p0: bookFontName() } }}</option>
               @for (f of fonts; track f.id) {
                 <option [value]="f.id">{{ f.family }}{{ f.children ? ' (infantil)' : '' }}</option>
               }
             </select>
           </div>
           <div class="row">
-            <span class="label">Cor</span>
-            <button type="button" class="chip" [class.on]="current().color === 'dark'" (click)="setBox({ color: 'dark' })">Escura</button>
-            <button type="button" class="chip" [class.on]="current().color === 'light'" (click)="setBox({ color: 'light' })">Clara</button>
+            <span class="label">{{ 'editor.pageDesigner.cor' | t }}</span>
+            <button type="button" class="chip" [class.on]="current().color === 'dark'" (click)="setBox({ color: 'dark' })">{{ 'editor.pageDesigner.escura' | t }}</button>
+            <button type="button" class="chip" [class.on]="current().color === 'light'" (click)="setBox({ color: 'light' })">{{ 'editor.pageDesigner.clara' | t }}</button>
           </div>
           <div class="row">
-            <span class="label" title="O que fica atrás do texto">Atrás</span>
+            <span class="label" [title]="'editor.pageDesigner.oQueFicaAtras' | t">{{ 'editor.pageDesigner.atras' | t }}</span>
             <button type="button" class="chip" [class.on]="current().band" [attr.aria-pressed]="current().band"
-              (click)="setBox({ band: !current().band, haze: false, blur: false })" data-page-band>Faixa</button>
+              (click)="setBox({ band: !current().band, haze: false, blur: false })" data-page-band>{{ 'editor.pageDesigner.faixa' | t }}</button>
             <button type="button" class="chip" [class.on]="current().haze" [attr.aria-pressed]="!!current().haze"
               (click)="setBox({ haze: !current().haze, band: false, blur: false })" data-page-haze
-              title="A ilustração clareia atrás do texto, com a borda esfumada">Névoa</button>
+              [title]="'editor.pageDesigner.aIlustracaoClareiaAtras' | t">{{ 'editor.pageDesigner.nevoa' | t }}</button>
             <button type="button" class="chip" [class.on]="current().blur" [attr.aria-pressed]="!!current().blur"
               (click)="setBox({ blur: !current().blur, band: false, haze: false })" data-page-blur
-              title="A ilustração fica desfocada atrás do texto, com a borda esfumada">Desfoque</button>
+              [title]="'editor.pageDesigner.aIlustracaoFicaDesfocada' | t">{{ 'editor.pageDesigner.desfoque' | t }}</button>
           </div>
           @if (current().haze || current().blur) {
             <div class="row">
-              <span class="label">Altura</span>
+              <span class="label">{{ 'editor.pageDesigner.altura' | t }}</span>
               <input type="range" min="50" max="400" step="10" [value]="round((shownBox().backdropHeight ?? 1) * 100)"
-                [attr.aria-label]="'Altura da ' + (current().blur ? 'área desfocada' : 'névoa')"
+                [attr.aria-label]="('editor.pageDesigner.alturaDa' | t) + (current().blur ? ('editor.pageDesigner.areaDesfocada' | t) : ('editor.pageDesigner.nevoa2' | t))"
                 (input)="previewHeight($any($event.target).value)" (change)="commitHeight($any($event.target).value)"
                 data-page-backdrop-height />
               <span class="muted small zoom-value">{{ round((shownBox().backdropHeight ?? 1) * 100) }}%</span>
@@ -316,15 +319,15 @@ export function textBoxStyle(page: PageDesign, trimMm: [number, number]): Record
           }
         }
         <div class="row">
-          <span class="label">Página</span>
-          <button type="button" class="chip" [class.on]="!page().spread" (click)="set({ spread: false })">Simples</button>
+          <span class="label">{{ 'editor.pageDesigner.pagina' | t }}</span>
+          <button type="button" class="chip" [class.on]="!page().spread" (click)="set({ spread: false })">{{ 'editor.pageDesigner.simples' | t }}</button>
           <button type="button" class="chip" [class.on]="page().spread" (click)="set({ spread: true })" data-page-spread>
-            Dupla (livro aberto)</button>
+            {{ 'editor.pageDesigner.duplaLivroAberto' | t }}</button>
           @if (page().spread && page().text !== 'none') {
             <button type="button" class="chip" [class.on]="page().textSide === 'left'" (click)="set({ textSide: 'left' })">
-              Texto à esquerda</button>
+              {{ 'editor.pageDesigner.textoAEsquerda' | t }}</button>
             <button type="button" class="chip" [class.on]="page().textSide === 'right'" (click)="set({ textSide: 'right' })">
-              Texto à direita</button>
+              {{ 'editor.pageDesigner.textoADireita' | t }}</button>
           }
         </div>
         @if (dpiHint(); as hint) {

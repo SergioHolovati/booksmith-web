@@ -1,10 +1,10 @@
 <div class="page narrow">
-  <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ book()?.title ?? 'Livro' }}</a>
+  <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ book()?.title ?? ('books.bookExport.livro' | t) }}</a>
 
   <div class="page-header">
     <div>
-      <h1 class="page-title">Baixar o livro</h1>
-      <p class="page-subtitle">O arquivo é feito na hora, com o texto de agora. Seu livro continua aqui do mesmo jeito.</p>
+      <h1 class="page-title">{{ 'books.bookExport.baixarOLivro' | t }}</h1>
+      <p class="page-subtitle">{{ 'books.bookExport.oArquivoEFeito' | t }}</p>
     </div>
   </div>
 
@@ -14,23 +14,23 @@
     @if (book.chapters.length === 0) {
       <div class="glass-card empty-state">
         <i class="pi pi-file"></i>
-        <h3>Ainda não há o que baixar</h3>
-        <p class="muted">Escreva o primeiro capítulo, ou importe um arquivo, e volte aqui.</p>
+        <h3>{{ 'books.bookExport.aindaNaoHaO' | t }}</h3>
+        <p class="muted">{{ 'books.bookExport.escrevaOPrimeiroCapitulo' | t }}</p>
       </div>
     } @else {
       @if (book.kind === 'FANFIC') {
         <p-message severity="info" styleClass="block-message"
-          text="Fanfic sai como edição de fã: uma página de aviso diz que é para uso pessoal, sem venda, e dá os créditos à obra original." />
+          [text]="'books.bookExport.fanficSaiComoEdicao' | t" />
       }
       <a class="pages-link glass-card book-pages-link" [routerLink]="['/books', book.id, 'paginas']">
         <i class="pi pi-bookmark" aria-hidden="true"></i>
         <span>
-          <strong>Páginas do livro</strong>
+          <strong>{{ 'books.bookExport.paginasDoLivro' | t }}</strong>
           <span class="muted small">
             @if (pageCount(book.pages); as count) {
-              {{ count === 1 ? '1 página' : count + ' páginas' }} antes ou depois da história
+              {{ 'books.bookExport.antesOuDepoisDa' | t: { p0: (count === 1 ? ('books.bookExport.n1Pagina' | t) : count + ('books.bookExport.paginas' | t)) } }}
             } @else {
-              Dedicatória, agradecimentos, sobre você…
+              {{ 'books.bookExport.dedicatoriaAgradecimentosSobreVoce' | t }}
             }
           </span>
         </span>
@@ -39,7 +39,7 @@
       <a class="pages-link glass-card layout-link" [routerLink]="['/books', book.id, 'diagramacao']">
         <i class="pi pi-palette" aria-hidden="true"></i>
         <span>
-          <strong>Diagramação do PDF</strong>
+          <strong>{{ 'books.bookExport.diagramacaoDoPdf' | t }}</strong>
           <span class="muted small">{{ layoutSummary(book) }}</span>
         </span>
         <i class="pi pi-angle-right muted" aria-hidden="true"></i>
@@ -59,18 +59,18 @@
               <div class="ready">
                 <p class="file"><i class="pi pi-check-circle"></i> {{ file.filename }} · {{ fileSize(file.blob.size) }}</p>
                 <div class="ready-actions">
-                  <p-button label="Salvar no aparelho" icon="pi pi-download" (onClick)="save(file)" />
+                  <p-button [label]="'books.bookExport.salvarNoAparelho' | t" icon="pi pi-download" (onClick)="save(file)" />
                   @if (canShare(file)) {
-                    <p-button label="Enviar para…" icon="pi pi-share-alt" severity="secondary" [outlined]="true"
+                    <p-button [label]="'books.bookExport.enviarPara' | t" icon="pi pi-share-alt" severity="secondary" [outlined]="true"
                       (onClick)="share(file)" />
                   }
-                  <p-button label="Gerar de novo" severity="secondary" [text]="true"
+                  <p-button [label]="'books.bookExport.gerarDeNovo' | t" severity="secondary" [text]="true"
                     [loading]="generating() === option.format" [disabled]="generating() !== null"
                     (onClick)="generate(option.format)" />
                 </div>
               </div>
             } @else {
-              <p-button [label]="'Gerar ' + option.title" icon="pi pi-cog" styleClass="full-width"
+              <p-button [label]="('books.bookExport.gerar' | t) + option.title" icon="pi pi-cog" styleClass="full-width"
                 [loading]="generating() === option.format" [disabled]="generating() !== null"
                 (onClick)="generate(option.format)" />
             }
@@ -81,8 +81,7 @@
         }
       </ul>
       <p class="muted small hint">
-        A capa (frente, lombada e contracapa) sai em <a [routerLink]="['/books', book.id, 'capa', 'grafica']">Capa para
-        gráfica</a>. Nas cores de impressão, a tela mostra as cores um pouco mais apagadas: é o que a tinta alcança no papel.
+        {{ 'books.bookExport.aCapaFrenteLombada' | t }} <a [routerLink]="['/books', book.id, 'capa', 'grafica']">{{ 'books.bookExport.capaParaGrafica' | t }}</a>{{ 'books.bookExport.nasCoresDeImpressao' | t }}
       </p>
     }
   } @else {

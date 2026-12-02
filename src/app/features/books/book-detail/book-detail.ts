@@ -33,6 +33,8 @@ import { BookRatingGateComponent } from '../book-rating-gate/book-rating-gate';
 import { BookTextsComponent } from '../book-texts/book-texts';
 import { PlotIdeasComponent } from '../plot-ideas/plot-ideas';
 import { bookPagesSummary } from '../page-organizer/organizer-items';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * Páginas impressas do livro ilustrado: a folha de rosto, cada página e a dupla (2). A dupla começa numa página par
@@ -61,7 +63,7 @@ export function printedPages(chapters: { page?: { spread?: boolean } | null }[])
 
 @Component({
   selector: 'app-book-detail',
-  imports: [BookRatingGateComponent, RouterLink, ButtonModule, ConfirmDialogModule, DialogModule, ProgressSpinnerModule, BookCoverComponent, AskBookComponent, BookTextsComponent,
+  imports: [TPipe, BookRatingGateComponent, RouterLink, ButtonModule, ConfirmDialogModule, DialogModule, ProgressSpinnerModule, BookCoverComponent, AskBookComponent, BookTextsComponent,
     PlotIdeasComponent],
   providers: [ConfirmationService],
   templateUrl: './book-detail.html',
@@ -174,7 +176,7 @@ export class BookDetailComponent {
         );
       }
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o livro.'));
+      this.error.set(problemMessage(error, translate('books.bookDetail.naoFoiPossivelAbrir')));
     }
   }
 
@@ -199,7 +201,7 @@ export class BookDetailComponent {
       const chapter = await firstValueFrom(this.api.createChapter(this.bookId()));
       await this.router.navigate(['/write', chapter.id]);
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível criar o capítulo.') });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.bookDetail.naoFoiPossivelCriar')) });
     } finally {
       this.creatingChapter.set(false);
     }
@@ -243,12 +245,12 @@ export class BookDetailComponent {
     await this.load();
     if (created) {
       this.toast.add({ severity: 'success', life: 5000,
-        summary: created === 1 ? '1 página criada' : `${created} páginas criadas`,
-        detail: this.cancelImport ? 'Importação interrompida: as que já tinham ido ficaram.' : undefined });
+        summary: created === 1 ? translate('books.bookDetail.n1PaginaCriada') : translate('books.bookDetail.paginasCriadas', { p0: created }),
+        detail: this.cancelImport ? translate('books.bookDetail.importacaoInterrompidaAsQue') : undefined });
     }
     if (failed.length) {
-      this.toast.add({ severity: 'warn', life: 8000, summary: 'Algumas ilustrações não foram',
-        detail: failed.slice(0, 5).join(', ') + (failed.length > 5 ? ` e mais ${failed.length - 5}` : '') });
+      this.toast.add({ severity: 'warn', life: 8000, summary: translate('books.bookDetail.algumasIlustracoesNaoForam'),
+        detail: failed.slice(0, 5).join(', ') + (failed.length > 5 ? translate('books.bookDetail.eMais', { p0: failed.length - 5 }) : '') });
     }
   }
 
@@ -273,7 +275,7 @@ export class BookDetailComponent {
       this.book.update((current) => (current ? { ...current, chapters: saved } : current));
     } catch (error) {
       this.book.set(book);
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível reordenar.') });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.bookDetail.naoFoiPossivelReordenar')) });
     } finally {
       this.reordering.set(false);
     }
@@ -281,10 +283,10 @@ export class BookDetailComponent {
 
   confirmDeleteChapter(chapter: ChapterSummary): void {
     this.confirm.confirm({
-      header: 'Excluir capítulo?',
-      message: `"${chapter.title}" vai para a lixeira, onde fica 30 dias e pode ser restaurado.`,
-      acceptLabel: 'Excluir',
-      rejectLabel: 'Cancelar',
+      header: translate('books.bookDetail.excluirCapitulo'),
+      message: translate('books.bookDetail.vaiParaALixeira', { p0: chapter.title }),
+      acceptLabel: translate('books.bookDetail.excluir'),
+      rejectLabel: translate('books.bookDetail.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text',
       accept: async () => {
@@ -304,16 +306,16 @@ export class BookDetailComponent {
       return;
     }
     this.confirm.confirm({
-      header: 'Excluir livro?',
-      message: `"${book.title}" e seus capítulos vão para a lixeira, onde ficam 30 dias e podem ser restaurados.`,
-      acceptLabel: 'Excluir',
-      rejectLabel: 'Cancelar',
+      header: translate('books.bookDetail.excluirLivro'),
+      message: translate('books.bookDetail.eSeusCapitulosVao', { p0: book.title }),
+      acceptLabel: translate('books.bookDetail.excluir'),
+      rejectLabel: translate('books.bookDetail.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text',
       accept: async () => {
         try {
           await firstValueFrom(this.api.deleteBook(book.id));
-          this.toast.add({ severity: 'success', summary: 'Livro movido para a lixeira', detail: 'Pode ser restaurado por 30 dias.' });
+          this.toast.add({ severity: 'success', summary: translate('books.bookDetail.livroMovidoParaA'), detail: translate('books.bookDetail.podeSerRestauradoPor') });
           await this.router.navigate(['/books']);
         } catch (error) {
           this.toast.add({ severity: 'error', summary: problemMessage(error) });

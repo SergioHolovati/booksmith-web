@@ -3,12 +3,15 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { PrimeNG } from 'primeng/config';
 
 import { environment } from '../../../environments/environment';
+import { en } from './en';
 import { pt } from './pt';
 import type { Dictionary, TranslationKey, TranslationParams } from './types';
 
 /**
- * Idioma do app: português do Brasil ou inglês. O português ({@link pt}) é a fonte e vai junto com o app; o inglês é
- * baixado só por quem usa. Os textos têm chave tipada: chave errada ou tradução faltando quebra o build.
+ * Idioma do app: português do Brasil ou inglês. O português ({@link pt}) é a fonte; o inglês tem a mesma forma. Os
+ * textos têm chave tipada: chave errada ou tradução faltando quebra o build.
+ *
+ * <p>Os dois dicionários vão junto com o app (o idioma é decidido ao abrir, antes de qualquer tela).
  *
  * <p>Ordem: o idioma da conta (depois do login) > o escolhido neste aparelho > o do navegador (português para
  * `pt-*`, inglês para o resto). Trocar de idioma recarrega o app: todas as telas, datas e componentes saem no
@@ -20,7 +23,8 @@ const STORAGE_KEY = 'booksmith.lang';
 
 /** O idioma desta abertura do app (trocar recarrega): lido já ao carregar, para datas e números saírem certos. */
 const CURRENT: Lang = stored() ?? fromBrowser();
-let dictionary: Dictionary = pt;
+/** O dicionário desta abertura: os dois vão junto com o app, para listas de rótulos fora dos componentes saírem certas. */
+const dictionary: Dictionary = CURRENT === 'en' ? en : pt;
 
 /** `pt-BR` ou `en-US`, para `Intl`, `toLocaleString` e os pipes de data e número. */
 export function appLocale(): string {
@@ -45,11 +49,8 @@ export class I18n {
   /** Como a API guarda o idioma da conta. */
   readonly accountLocale = computed(() => (this.lang() === 'en' ? 'en' : 'pt-BR'));
 
-  /** Antes da primeira tela: carrega o dicionário do idioma deste aparelho. */
-  async init(): Promise<void> {
-    if (CURRENT === 'en') {
-      dictionary = (await import('./en')).en;
-    }
+  /** Antes da primeira tela: o `lang` da página e os textos da PrimeNG no idioma deste aparelho. */
+  init(): void {
     document.documentElement.lang = CURRENT === 'en' ? 'en' : 'pt-BR';
     this.primeng.setTranslation(dictionary.primeng);
   }
@@ -137,5 +138,5 @@ function lookup(dictionary: object, key: string): string | undefined {
 }
 
 function interpolate(text: string, params: TranslationParams): string {
-  return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match));
+  return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name] ?? '') : match));
 }

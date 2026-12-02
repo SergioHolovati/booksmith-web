@@ -21,6 +21,8 @@ import {
   EXTRA_TITLES, OrganizerItem, REMOVABLE, buildItems, extraBackground, extraLines, extraPending, insertIndex, placedExtras,
   withoutPage,
 } from './organizer-items';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** A lista com o item de {@code from} levado para {@code to} (os outros andam uma casa). */
 export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
@@ -45,29 +47,25 @@ function storyOrder(list: readonly OrganizerItem[]): string[] {
  */
 @Component({
   selector: 'app-page-organizer',
-  imports: [RouterLink, ButtonModule, ProgressSpinnerModule, BookPreviewComponent, IllustrationPickerComponent],
+  imports: [TPipe, RouterLink, ButtonModule, ProgressSpinnerModule, BookPreviewComponent, IllustrationPickerComponent],
   template: `
     <div class="organizer narrow">
       <a class="back-link" [routerLink]="['/books', bookId()]"><i class="pi pi-arrow-left" aria-hidden="true"></i>
-        Voltar ao livro</a>
+        {{ 'books.pageOrganizer.voltarAoLivro' | t }}</a>
       <div class="title-row">
-        <h1>Organizar páginas</h1>
+        <h1>{{ 'books.pageOrganizer.organizarPaginas' | t }}</h1>
         @if (book(); as b) {
-          <p-button label="Visualizar prévia" icon="pi pi-eye" size="small" severity="secondary" [outlined]="true"
+          <p-button [label]="'books.pageOrganizer.visualizarPrevia' | t" icon="pi pi-eye" size="small" severity="secondary" [outlined]="true"
             [disabled]="!pages().length" (onClick)="preview.start()" data-organizer-preview />
           <app-book-preview #preview [bookId]="b.id" [layout]="b.layout" [checks]="checks()" [checkCount]="checkCount()" />
         }
       </div>
-      <p class="muted small">Toque numa página e use as setas para mudar de lugar. No computador, dá para arrastar.
-        A ordem é salva na hora.</p>
+      <p class="muted small">{{ 'books.pageOrganizer.toqueNumaPaginaE' | t }}</p>
       @if (generates()) {
         <p class="muted small extras-hint" data-organizer-extras-hint>
           <i class="pi pi-bookmark" aria-hidden="true"></i>
-          As páginas com a marca <strong>Gerada</strong> (folha de rosto, créditos, dedicatória…) o Booksmith monta
-          com o que você escreveu em
-          <a [routerLink]="['/books', bookId(), 'paginas']" data-organizer-book-pages>Páginas do livro</a>. Toque
-          numa delas para mudar o fundo. As com <strong>Completar</strong> ainda têm só o modelo e não saem no
-          livro até você escrever o texto (ou tirar a página).
+          {{ 'books.pageOrganizer.asPaginasComA' | t }} <strong>{{ 'books.pageOrganizer.gerada' | t }}</strong> {{ 'books.pageOrganizer.folhaDeRostoCreditos' | t }}
+          <a [routerLink]="['/books', bookId(), 'paginas']" data-organizer-book-pages>{{ 'books.pageOrganizer.paginasDoLivro' | t }}</a>{{ 'books.pageOrganizer.toqueNumaDelasPara' | t }} <strong>{{ 'books.pageOrganizer.completar' | t }}</strong> {{ 'books.pageOrganizer.aindaTemSoO' | t }}
         </p>
       }
 
@@ -82,7 +80,7 @@ function storyOrder(list: readonly OrganizerItem[]): string[] {
             <li [class.spread]="item.kind === 'story' && item.page.page.spread" [class.selected]="selected() === item.id"
               [class.over]="dragOver() === i" [class.extra]="item.kind === 'extra'">
               <button type="button" class="card" (click)="select(item.id)" [attr.aria-pressed]="selected() === item.id"
-                [attr.aria-label]="'Página ' + (i + 1) + ': ' + title(item)" [attr.data-organizer-page]="i + 1"
+                [attr.aria-label]="('books.pageOrganizer.pagina' | t) + (i + 1) + ': ' + title(item)" [attr.data-organizer-page]="i + 1"
                 [attr.data-organizer-extra]="item.kind === 'extra' ? item.extra.key : null"
                 draggable="true" (dragstart)="dragStart(i, $event)" (dragover)="dragOverAt(i, $event)"
                 (dragleave)="dragOver.set(null)" (drop)="drop(i, $event)" (dragend)="dragOver.set(null)">
@@ -100,7 +98,7 @@ function storyOrder(list: readonly OrganizerItem[]): string[] {
                       </span>
                     }
                   </span>
-                  <span class="caption"><strong>{{ i + 1 }}</strong> {{ p.title }}@if (p.page.spread) { · dupla }</span>
+                  <span class="caption"><strong>{{ i + 1 }}</strong> {{ p.title }}@if (p.page.spread) { {{ 'books.pageOrganizer.dupla' | t }} }</span>
                 } @else {
                   @let x = item.extra;
                   <span class="thumb" [style.aspect-ratio]="singleRatio()" [style.background-color]="extraColor(x)"
@@ -109,9 +107,9 @@ function storyOrder(list: readonly OrganizerItem[]): string[] {
                       <img class="cover-art" [src]="url" alt="" />
                     }
                     @if (pending(item)) {
-                      <span class="tag pending" data-extra-pending>Completar</span>
+                      <span class="tag pending" data-extra-pending>{{ 'books.pageOrganizer.completar' | t }}</span>
                     } @else {
-                      <span class="tag">Gerada</span>
+                      <span class="tag">{{ 'books.pageOrganizer.gerada' | t }}</span>
                     }
                     @if (!(x.key === 'cover' && book()?.coverUrl)) {
                       <span class="extra-text" [class]="'extra-text k-' + x.key" [style.font-family]="bookFont()">
@@ -129,41 +127,41 @@ function storyOrder(list: readonly OrganizerItem[]): string[] {
         </ol>
 
         <div class="add-row" data-organizer-add>
-          <span class="small muted">{{ selected() ? 'Nova página depois da escolhida:' : 'Nova página:' }}</span>
-          <p-button icon="pi pi-plus" label="Com texto" severity="secondary" [outlined]="true" size="small"
+          <span class="small muted">{{ selected() ? ('books.pageOrganizer.novaPaginaDepoisDa' | t) : ('books.pageOrganizer.novaPagina' | t) }}</span>
+          <p-button icon="pi pi-plus" [label]="'books.pageOrganizer.comTexto' | t" severity="secondary" [outlined]="true" size="small"
             [disabled]="saving()" (onClick)="addTextPage()" data-organizer-add-text />
-          <p-button icon="pi pi-image" label="Só ilustração" severity="secondary" [outlined]="true" size="small"
+          <p-button icon="pi pi-image" [label]="'books.pageOrganizer.soIlustracao' | t" severity="secondary" [outlined]="true" size="small"
             [disabled]="saving() || !book()?.universeId" (onClick)="pickFor.set('new'); pickingImage.set(true)"
             data-organizer-add-art />
         </div>
 
         @if (selectedIndex(); as index) {
           <div class="toolbar glass-card" data-organizer-toolbar>
-            <span class="small">Página {{ index }}</span>
-            <p-button icon="pi pi-arrow-left" label="Antes" severity="secondary" [outlined]="true" size="small"
+            <span class="small">{{ 'books.pageOrganizer.pagina2' | t: { p0: index } }}</span>
+            <p-button icon="pi pi-arrow-left" [label]="'books.pageOrganizer.antes' | t" severity="secondary" [outlined]="true" size="small"
               [disabled]="index === 1 || saving()" (onClick)="moveSelected(-1)" data-organizer-before />
-            <p-button icon="pi pi-arrow-right" iconPos="right" label="Depois" severity="secondary" [outlined]="true"
+            <p-button icon="pi pi-arrow-right" iconPos="right" [label]="'books.pageOrganizer.depois' | t" severity="secondary" [outlined]="true"
               size="small" [disabled]="index === items().length || saving()" (onClick)="moveSelected(1)"
               data-organizer-after />
             @if (selectedExtra(); as x) {
-              <label class="color-pick" title="Cor de fundo desta página">
+              <label class="color-pick" [title]="'books.pageOrganizer.corDeFundoDesta' | t">
                 <input type="color" [value]="extraColor(x)" (change)="setExtraColor($any($event.target).value)"
-                  aria-label="Cor de fundo desta página" data-extra-color />
+                  [attr.aria-label]="'books.pageOrganizer.corDeFundoDesta' | t" data-extra-color />
               </label>
-              <p-button icon="pi pi-image" label="Ilustração" severity="secondary" [outlined]="true" size="small"
+              <p-button icon="pi pi-image" [label]="'books.pageOrganizer.ilustracao' | t" severity="secondary" [outlined]="true" size="small"
                 [disabled]="saving() || !book()?.universeId" (onClick)="pickFor.set('extra'); pickingImage.set(true)"
                 data-extra-image />
               @if (x.imageId || x.color) {
-                <p-button icon="pi pi-undo" label="Fundo padrão" severity="secondary" [text]="true" size="small"
+                <p-button icon="pi pi-undo" [label]="'books.pageOrganizer.fundoPadrao' | t" severity="secondary" [text]="true" size="small"
                   [disabled]="saving()" (onClick)="resetExtraBackground()" data-extra-reset />
               }
               @if (removable(x)) {
-                <p-button icon="pi pi-times" label="Tirar do livro" severity="danger" [text]="true" size="small"
+                <p-button icon="pi pi-times" [label]="'books.pageOrganizer.tirarDoLivro' | t" severity="danger" [text]="true" size="small"
                   [disabled]="saving()" (onClick)="removeExtra()" data-extra-remove />
               }
-              <p-button icon="pi pi-pencil" label="Texto" size="small" [routerLink]="['/books', bookId(), 'paginas']" />
+              <p-button icon="pi pi-pencil" [label]="'books.pageOrganizer.texto' | t" size="small" [routerLink]="['/books', bookId(), 'paginas']" />
             } @else {
-              <p-button icon="pi pi-pencil" label="Abrir" size="small" [routerLink]="['/write', selected()]" />
+              <p-button icon="pi pi-pencil" [label]="'books.pageOrganizer.abrir' | t" size="small" [routerLink]="['/write', selected()]" />
             }
           </div>
         }
@@ -304,7 +302,7 @@ export class PageOrganizerComponent {
       const images = await firstValueFrom(this.universeApi.listImages(book.universeId));
       this.images.set(Object.fromEntries(images.map((image) => [image.id, image.url])));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir as páginas.'));
+      this.error.set(problemMessage(error, translate('books.pageOrganizer.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
@@ -372,7 +370,7 @@ export class PageOrganizerComponent {
     const at = insertIndex(before, this.selected());
     this.saving.set(true);
     try {
-      const title = image ? (image.caption?.trim() || 'Ilustração').slice(0, 200) : undefined;
+      const title = image ? (image.caption?.trim() || translate('books.pageOrganizer.ilustracao')).slice(0, 200) : undefined;
       const chapter = await firstValueFrom(this.api.createChapter(this.bookId(), title));
       let page = { ...DEFAULT_PAGE };
       if (image) {
@@ -388,7 +386,7 @@ export class PageOrganizerComponent {
       await this.saveOrder(before, after, [...storyOrder(before), chapter.id]);
       this.selected.set(chapter.id);
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível criar a página.'), life: 5000 });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.pageOrganizer.naoFoiPossivelCriar')), life: 5000 });
       await this.load();
     } finally {
       this.saving.set(false);
@@ -412,10 +410,10 @@ export class PageOrganizerComponent {
       this.book.set({ ...book, pages });
       this.items.update((items) => items.filter((i) => i.id !== 'extra:' + extra.key));
       this.selected.set(null);
-      this.toast.add({ severity: 'success', summary: EXTRA_TITLES[extra.key] + ' saiu do livro.',
-        detail: 'Para voltar, use o modelo em Páginas do livro.', life: 5000 });
+      this.toast.add({ severity: 'success', summary: EXTRA_TITLES[extra.key] + translate('books.pageOrganizer.saiuDoLivro'),
+        detail: translate('books.pageOrganizer.paraVoltarUseO'), life: 5000 });
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível tirar a página.'), life: 5000 });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.pageOrganizer.naoFoiPossivelTirar')), life: 5000 });
     } finally {
       this.saving.set(false);
     }
@@ -442,7 +440,7 @@ export class PageOrganizerComponent {
       await firstValueFrom(this.api.updateExtraPages(this.bookId(), placedExtras(after)));
     } catch (error) {
       this.items.set(before);
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível mudar o fundo.'), life: 5000 });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.pageOrganizer.naoFoiPossivelMudar')), life: 5000 });
     } finally {
       this.saving.set(false);
     }
@@ -528,7 +526,7 @@ export class PageOrganizerComponent {
       await this.saveOrder(before, after);
     } catch (error) {
       this.items.set(before);
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível mudar a ordem.'), life: 5000 });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.pageOrganizer.naoFoiPossivelMudar2')), life: 5000 });
     } finally {
       this.saving.set(false);
     }

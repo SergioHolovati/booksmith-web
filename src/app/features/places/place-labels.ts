@@ -1,4 +1,5 @@
 import { PlaceSheet, PlaceSummary, PlaceType } from '../../core/models/api.models';
+import { appLocale } from '../../core/i18n/i18n';
 
 export const PLACE_TYPE_LABEL: Record<PlaceType, string> = {
   city: 'Cidade',
@@ -70,7 +71,7 @@ export function placeTree(places: PlaceSummary[]): PlaceNode[] {
   }
   const result: PlaceNode[] = [];
   const visit = (parent: string | null, depth: number, seen: Set<string>) => {
-    const list = [...(children.get(parent) ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    const list = [...(children.get(parent) ?? [])].sort((a, b) => a.name.localeCompare(b.name, appLocale()));
     for (const place of list) {
       if (seen.has(place.id)) {
         continue;

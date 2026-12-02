@@ -1,21 +1,22 @@
 import { Node, mergeAttributes } from '@tiptap/core';
+import { translate } from '../../../core/i18n/i18n';
 
 /** Os tipos de destaque (os mesmos do servidor: ManuscriptDocument.CALLOUT_KINDS). */
 export const CALLOUT_KINDS = [
-  { value: 'verse', label: 'Versículo-chave' },
-  { value: 'reflect', label: 'Para refletir' },
-  { value: 'prayer', label: 'Oração' },
-  { value: 'exercise', label: 'Exercício' },
-  { value: 'summary', label: 'Resumo' },
-  { value: 'objectives', label: 'Objetivos' },
-  { value: 'important', label: 'Importante' },
-  { value: 'quote', label: 'Em destaque' },
+  { value: 'verse', label: translate('editor.callout.versiculoChave') },
+  { value: 'reflect', label: translate('editor.callout.paraRefletir') },
+  { value: 'prayer', label: translate('editor.callout.oracao') },
+  { value: 'exercise', label: translate('editor.callout.exercicio') },
+  { value: 'summary', label: translate('editor.callout.resumo') },
+  { value: 'objectives', label: translate('editor.callout.objetivos') },
+  { value: 'important', label: translate('editor.callout.importante') },
+  { value: 'quote', label: translate('editor.callout.emDestaque') },
 ] as const;
 
 export type CalloutKind = (typeof CALLOUT_KINDS)[number]['value'];
 
 export function calloutLabel(kind: string | null | undefined): string {
-  return CALLOUT_KINDS.find((k) => k.value === kind)?.label ?? 'Importante';
+  return CALLOUT_KINDS.find((k) => k.value === kind)?.label ?? translate('editor.callout.importante');
 }
 
 declare module '@tiptap/core' {

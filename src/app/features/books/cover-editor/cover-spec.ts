@@ -1,4 +1,5 @@
 import { PrintCoverSpec } from '../../../core/models/api.models';
+import { appLocale, translate } from '../../../core/i18n/i18n';
 
 /** Os tamanhos de livro da diagramação, com o rótulo da tela. */
 export const TRIM_OPTIONS: { value: string; label: string; widthMm: number; heightMm: number }[] = [
@@ -57,7 +58,7 @@ export function parseCoverSpec(text: string): Partial<CoverSpecInput> {
 }
 
 function mm(value: number): string {
-  return value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  return value.toLocaleString(appLocale(), { maximumFractionDigits: 1 });
 }
 
 /**
@@ -68,19 +69,19 @@ export function specTemplate(spec: PrintCoverSpec, title: string, author: string
   const trim = TRIM_OPTIONS.find(
     (t) => Math.abs(t.widthMm - spec.trimWidthMm) < 0.5 && Math.abs(t.heightMm - spec.trimHeightMm) < 0.5,
   );
-  const size = trim?.value === '6x9' ? '6 × 9 pol.' : `${mm(spec.trimWidthMm / 10)} × ${mm(spec.trimHeightMm / 10)} cm`;
+  const size = trim?.value === '6x9' ? translate('books.coverSpec.n69Pol') : translate('books.coverSpec.cm', { p0: mm(spec.trimWidthMm / 10), p1: mm(spec.trimHeightMm / 10) });
   const ebookHeight = Math.round((1800 * spec.trimHeightMm) / spec.trimWidthMm);
   return [
-    `Capa — ${title}${author ? ` (${author})` : ''}`,
+    translate('books.coverSpec.capa', { p0: title, p1: author ? ` (${author})` : '' }),
     '',
-    `Tamanho do livro: ${size} (${mm(spec.trimWidthMm)} × ${mm(spec.trimHeightMm)} mm).`,
-    `Miolo: ${spec.pages} páginas. Gráfica: ${profileLabel}.`,
-    `Lombada: ${mm(spec.spineMm)} mm. Confirme com a gráfica antes de fechar a arte: muda com o papel e o número de páginas.`,
-    `Sangria: ${mm(spec.bleedMm)} mm em volta.`,
-    `Capa aberta com sangria: ${mm(spec.widthMm)} × ${mm(spec.heightMm)} mm (contracapa + lombada + frente).`,
+    translate('books.coverSpec.tamanhoDoLivroMm', { p0: size, p1: mm(spec.trimWidthMm), p2: mm(spec.trimHeightMm) }),
+    translate('books.coverSpec.mioloPaginasGrafica', { p0: spec.pages, p1: profileLabel }),
+    translate('books.coverSpec.lombadaMmConfirmeCom', { p0: mm(spec.spineMm) }),
+    translate('books.coverSpec.sangriaMmEmVolta', { p0: mm(spec.bleedMm) }),
+    translate('books.coverSpec.capaAbertaComSangria', { p0: mm(spec.widthMm), p1: mm(spec.heightMm) }),
     '',
-    'Impressão: PDF de uma página deitada nessa medida. Marcas de corte em volta podem vir; o Booksmith tira na hora de entregar à gráfica.',
-    'Cores em CMYK, imagens a 300 dpi; textos e logotipos a pelo menos 3 mm do corte e longe da dobra da lombada.',
-    `E-book: JPG da frente sem sangria, 1800 × ${ebookHeight} px, RGB.`,
+    translate('books.coverSpec.impressaoPdfDeUma'),
+    translate('books.coverSpec.coresEmCmykImagens'),
+    translate('books.coverSpec.eBookJpgDa', { p0: ebookHeight }),
   ].join('\n');
 }

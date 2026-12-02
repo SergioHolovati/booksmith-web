@@ -12,6 +12,8 @@ import { BookDetail } from '../../../core/models/api.models';
 import { saveFile } from '../../../core/util/save-file';
 import { MODELS, normalizeLayout, sameLayout, trimLabel } from '../book-layout/book-layout';
 import { pageCount } from '../book-pages/book-pages';
+import { appLocale, translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 interface FormatOption {
   format: ExportFormat;
@@ -25,27 +27,27 @@ const FORMATS: FormatOption[] = [
     format: 'epub',
     title: 'ePub',
     icon: 'pi pi-book',
-    description: 'Para leitores digitais (Kindle, Kobo, Apple Books, Google Play Livros). O texto se ajusta à tela.',
+    description: translate('books.bookExport.paraLeitoresDigitaisKindle'),
   },
   {
     format: 'pdf',
-    title: 'PDF de leitura',
+    title: translate('books.bookExport.pdfDeLeitura'),
     icon: 'pi pi-file-pdf',
-    description: 'Páginas de livro, com sumário, na diagramação que você escolher. Bom para leitores beta ou imprimir em casa.',
+    description: translate('books.bookExport.paginasDeLivroCom'),
   },
   {
     format: 'pdfx',
-    title: 'PDF para gráfica',
+    title: translate('books.bookExport.pdfParaGrafica'),
     icon: 'pi pi-print',
     description:
-      'O miolo para imprimir: PDF/X-1a em cores de impressão (CMYK, perfil FOGRA39), o padrão que gráficas e o KDP aceitam. O texto preto sai só na tinta preta. Imagem até a borda? Ligue a sangria na Diagramação.',
+      translate('books.bookExport.oMioloParaImprimir'),
   },
   {
     format: 'docx',
-    title: 'Word',
+    title: translate('books.bookExport.word'),
     icon: 'pi pi-file-word',
     description:
-      'Manuscrito para editoras, concursos e revisores: Times 12, espaço 1,5, um capítulo por página. Abre no Word e no Google Docs.',
+      translate('books.bookExport.manuscritoParaEditorasConcursos'),
   },
 ];
 
@@ -54,8 +56,8 @@ export function layoutSummary(book: BookDetail): string {
   const layout = normalizeLayout(book.layout);
   const model = MODELS.find((m) => sameLayout(m.layout, layout));
   const trim = trimLabel(layout);
-  const details = `${trim}, letra ${String(layout.fontSize).replace('.', ',')}`;
-  return model ? `${model.name} · ${details}` : `Personalizada · ${details}`;
+  const details = translate('books.bookExport.letra', { p0: trim, p1: String(layout.fontSize).replace('.', ',') });
+  return model ? `${model.name} · ${details}` : translate('books.bookExport.personalizada', { p0: details });
 }
 
 /** Tamanho legível: "84 KB", "1,2 MB". */
@@ -63,7 +65,7 @@ export function fileSize(bytes: number): string {
   if (bytes < 1024 * 1024) {
     return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   }
-  return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`;
+  return `${(bytes / (1024 * 1024)).toLocaleString(appLocale(), { maximumFractionDigits: 1 })} MB`;
 }
 
 /**
@@ -72,7 +74,7 @@ export function fileSize(bytes: number): string {
  */
 @Component({
   selector: 'app-book-export',
-  imports: [RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
+  imports: [TPipe, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
   templateUrl: './book-export.html',
   styleUrl: './book-export.scss',
 })
@@ -100,7 +102,7 @@ export class BookExportComponent {
     try {
       this.book.set(await firstValueFrom(this.api.getBook(this.bookId())));
     } catch (error) {
-      this.loadError.set(problemMessage(error, 'Não foi possível abrir o livro.'));
+      this.loadError.set(problemMessage(error, translate('books.bookExport.naoFoiPossivelAbrir')));
     }
   }
 
@@ -113,7 +115,7 @@ export class BookExportComponent {
     } catch (error) {
       this.errors.update((errors) => ({
         ...errors,
-        [format]: problemMessage(error, 'Não foi possível gerar o arquivo. Tente novamente.'),
+        [format]: problemMessage(error, translate('books.bookExport.naoFoiPossivelGerar')),
       }));
     } finally {
       this.generating.set(null);

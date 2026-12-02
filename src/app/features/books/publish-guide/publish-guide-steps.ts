@@ -1,13 +1,14 @@
 import { BookDetail, PrintCheckIllustration, Publishing, PublishingDestination, PublishingStep } from '../../../core/models/api.models';
 import { printCheckSummary } from '../print-check';
 import { TRIM_GROUPS } from '../book-layout/book-layout';
+import { appLocale, translate } from '../../../core/i18n/i18n';
 
 /** Para onde o livro vai. O site abre numa aba nova; a gráfica é a que o autor escolher. */
 export const DESTINATIONS: { value: PublishingDestination; label: string; hint: string; site: string | null }[] = [
-  { value: 'kdp', label: 'Amazon KDP', hint: 'Impresso e e-book na Amazon', site: 'https://kdp.amazon.com' },
-  { value: 'clube', label: 'Clube de Autores', hint: 'Impressão sob demanda e e-book', site: 'https://clubedeautores.com.br' },
-  { value: 'uiclap', label: 'UICLAP', hint: 'Impressão sob demanda', site: 'https://uiclap.com' },
-  { value: 'grafica', label: 'Gráfica', hint: 'Uma tiragem numa gráfica', site: null },
+  { value: 'kdp', label: translate('books.publishGuideSteps.amazonKdp'), hint: translate('books.publishGuideSteps.impressoEEBook'), site: 'https://kdp.amazon.com' },
+  { value: 'clube', label: translate('books.publishGuideSteps.clubeDeAutores'), hint: translate('books.publishGuideSteps.impressaoSobDemandaE'), site: 'https://clubedeautores.com.br' },
+  { value: 'uiclap', label: 'UICLAP', hint: translate('books.publishGuideSteps.impressaoSobDemanda'), site: 'https://uiclap.com' },
+  { value: 'grafica', label: translate('books.publishGuideSteps.grafica'), hint: translate('books.publishGuideSteps.umaTiragemNumaGrafica'), site: null },
 ];
 
 /** Regras do KDP que o app confere (as mesmas da capa para gráfica). */
@@ -68,17 +69,17 @@ export function isbnProblem(text: string | null): string | null {
     return null;
   }
   if (!/^[0-9][0-9 -]*[0-9]$/.test(isbn)) {
-    return 'Use só números e hífens.';
+    return translate('books.publishGuideSteps.useSoNumerosE');
   }
   const digits = isbnDigits(isbn);
   if (digits.length !== 13) {
-    return `São 13 números; aqui há ${digits.length}.`;
+    return translate('books.publishGuideSteps.sao13NumerosAqui', { p0: digits.length });
   }
   if (!digits.startsWith('978') && !digits.startsWith('979')) {
-    return 'O ISBN começa com 978 ou 979.';
+    return translate('books.publishGuideSteps.oIsbnComecaCom');
   }
   const sum = [...digits].reduce((total, d, i) => total + Number(d) * (i % 2 === 0 ? 1 : 3), 0);
-  return sum % 10 === 0 ? null : 'O último número não confere: algum número ficou trocado.';
+  return sum % 10 === 0 ? null : translate('books.publishGuideSteps.oUltimoNumeroNao');
 }
 
 function stepItem(publishing: Publishing, step: PublishingStep, title: string, detail: string, route?: string[], routeLabel?: string): GuideItem {
@@ -107,33 +108,33 @@ export function guideSections(
   const text: GuideItem[] = [
     {
       key: 'chapters',
-      title: 'O texto',
+      title: translate('books.publishGuideSteps.oTexto'),
       detail: words > 0
-        ? `${book.chapters.length} ${book.chapters.length === 1 ? 'capítulo' : 'capítulos'}, ${words.toLocaleString('pt-BR')} palavras. Antes de enviar, rode a revisão de cada capítulo.`
-        : 'Escreva ou importe os capítulos.',
+        ? translate('books.publishGuideSteps.palavrasAntesDeEnviar', { p0: book.chapters.length, p1: book.chapters.length === 1 ? translate('books.publishGuideSteps.capitulo') : translate('books.publishGuideSteps.capitulos'), p2: words.toLocaleString(appLocale()) })
+        : translate('books.publishGuideSteps.escrevaOuImporteOs'),
       status: words > 0 ? 'ok' : 'todo',
       route: ['/books', id],
-      routeLabel: 'Capítulos',
+      routeLabel: translate('books.publishGuideSteps.capitulos'),
     },
     {
       key: 'synopsis',
-      title: 'Sinopse',
+      title: translate('books.publishGuideSteps.sinopse'),
       detail: !synopsis
-        ? 'Vai na página do livro na loja e na contracapa.'
+        ? translate('books.publishGuideSteps.vaiNaPaginaDo')
         : kdp && synopsis.length > KDP_DESCRIPTION_MAX
-          ? `O KDP aceita até ${KDP_DESCRIPTION_MAX.toLocaleString('pt-BR')} caracteres na descrição; a sinopse tem ${synopsis.length.toLocaleString('pt-BR')}.`
-          : 'Pronta. A revisão dos textos do livro confere ortografia e nomes.',
+          ? translate('books.publishGuideSteps.oKdpAceitaAte', { p0: KDP_DESCRIPTION_MAX.toLocaleString(appLocale()), p1: synopsis.length.toLocaleString(appLocale()) })
+          : translate('books.publishGuideSteps.prontaARevisaoDos'),
       status: !synopsis ? 'todo' : kdp && synopsis.length > KDP_DESCRIPTION_MAX ? 'warn' : 'ok',
       route: ['/books', id, 'edit'],
-      routeLabel: 'Editar',
+      routeLabel: translate('books.publishGuideSteps.editar'),
     },
     {
       key: 'about',
-      title: 'Sobre o autor',
-      detail: book.pages?.aboutAuthor ? 'Pronto: sai no fim do livro.' : 'Opcional, mas as lojas e os leitores gostam de saber quem escreveu.',
+      title: translate('books.publishGuideSteps.sobreOAutor'),
+      detail: book.pages?.aboutAuthor ? translate('books.publishGuideSteps.prontoSaiNoFim') : translate('books.publishGuideSteps.opcionalMasAsLojas'),
       status: book.pages?.aboutAuthor ? 'ok' : 'todo',
       route: ['/books', id, 'paginas'],
-      routeLabel: 'Páginas',
+      routeLabel: translate('books.publishGuideSteps.paginas'),
     },
   ];
 
@@ -142,48 +143,48 @@ export function guideSections(
   const files: GuideItem[] = [
     {
       key: 'layout',
-      title: `Tamanho ${TRIM_LABEL[trim] ?? trim}`,
+      title: translate('books.publishGuideSteps.tamanho', { p0: TRIM_LABEL[trim] ?? trim }),
       detail: !kdpTrim
-        ? 'O KDP não imprime neste tamanho. Na diagramação, escolha A5 ou 6×9 (em pé), 8,5×8,5" ou 8,25×8,25" (quadrado) ou 8,25×6" (deitado).'
+        ? translate('books.publishGuideSteps.oKdpNaoImprime')
         : kdp
-          ? 'O KDP imprime neste tamanho.'
-          : `Confira se ${site?.label ?? 'a gráfica'} imprime em ${TRIM_LABEL[trim] ?? trim} antes de enviar.`,
+          ? translate('books.publishGuideSteps.oKdpImprimeNeste')
+          : translate('books.publishGuideSteps.confiraSeImprimeEm', { p0: site?.label ?? translate('books.publishGuideSteps.aGrafica'), p1: TRIM_LABEL[trim] ?? trim }),
       status: kdpTrim ? (kdp ? 'ok' : 'info') : 'warn',
       route: ['/books', id, 'diagramacao'],
-      routeLabel: 'Diagramação',
+      routeLabel: translate('books.publishGuideSteps.diagramacao'),
     },
     {
       key: 'pages',
-      title: pages === null ? 'Contando as páginas…' : `${pages} páginas`,
+      title: pages === null ? translate('books.publishGuideSteps.contandoAsPaginas') : translate('books.publishGuideSteps.paginas2', { p0: pages }),
       detail: fewPages
-        ? `O KDP imprime a partir de ${KDP_MIN_PAGES} páginas.`
-        : 'A lombada da capa depende deste número: gere a capa aberta com o texto final.',
+        ? translate('books.publishGuideSteps.oKdpImprimeA', { p0: KDP_MIN_PAGES })
+        : translate('books.publishGuideSteps.aLombadaDaCapa'),
       status: pages === null ? 'info' : fewPages ? 'warn' : 'ok',
     },
     ...illustrationItems(illustrations),
     {
       key: 'cover',
-      title: 'Capa',
-      detail: book.coverUrl ? 'A frente está pronta: vale no e-book e na loja.' : 'Faça a capa no editor ou importe a sua.',
+      title: translate('books.publishGuideSteps.capa'),
+      detail: book.coverUrl ? translate('books.publishGuideSteps.aFrenteEstaPronta') : translate('books.publishGuideSteps.facaACapaNo'),
       status: book.coverUrl ? 'ok' : 'todo',
       route: ['/books', id, 'capa'],
-      routeLabel: 'Capa',
+      routeLabel: translate('books.publishGuideSteps.capa'),
     },
     {
       key: 'print-cover',
-      title: 'Capa aberta para impressão',
-      detail: 'Contracapa, lombada e frente num PDF só, nas medidas da gráfica.',
+      title: translate('books.publishGuideSteps.capaAbertaParaImpressao'),
+      detail: translate('books.publishGuideSteps.contracapaLombadaEFrente'),
       status: 'info',
       route: ['/books', id, 'capa', 'grafica'],
-      routeLabel: 'Capa para gráfica',
+      routeLabel: translate('books.publishGuideSteps.capaParaGrafica'),
     },
     {
       key: 'files',
-      title: 'Miolo em PDF e e-book',
-      detail: 'Baixe o PDF diagramado (miolo) e o ePub com o texto de agora.',
+      title: translate('books.publishGuideSteps.mioloEmPdfE'),
+      detail: translate('books.publishGuideSteps.baixeOPdfDiagramado'),
       status: 'info',
       route: ['/books', id, 'export'],
-      routeLabel: 'Baixar',
+      routeLabel: translate('books.publishGuideSteps.baixar'),
     },
   ];
 
@@ -193,58 +194,58 @@ export function guideSections(
       key: 'isbn',
       title: 'ISBN',
       detail: kdp
-        ? 'O KDP dá um ISBN grátis para o impresso, que só vale na Amazon; o e-book na Amazon não precisa. Com ISBN próprio, digite abaixo.'
-        : 'O ISBN é emitido pela Agência Brasileira do ISBN (Câmara Brasileira do Livro), com taxa por número. Cada formato tem o seu. Pergunte à plataforma se ela fornece um.',
+        ? translate('books.publishGuideSteps.oKdpDaUm')
+        : translate('books.publishGuideSteps.oIsbnEEmitido'),
       status: isbnDone ? 'ok' : 'todo',
     },
-    ...(kdp ? [stepItem(publishing, 'isbn-kdp', 'Vou usar o ISBN grátis do KDP', 'Marque se não for comprar um ISBN próprio. A escolha não muda depois de publicar.')] : []),
-    stepItem(publishing, 'ficha', 'Ficha catalográfica',
-      'Feita por um bibliotecário (CRB), com o ISBN. Vai no verso da folha de rosto: cole o texto nos créditos.',
-      ['/books', id, 'paginas'], 'Créditos'),
+    ...(kdp ? [stepItem(publishing, 'isbn-kdp', translate('books.publishGuideSteps.vouUsarOIsbn'), translate('books.publishGuideSteps.marqueSeNaoFor'))] : []),
+    stepItem(publishing, 'ficha', translate('books.publishGuideSteps.fichaCatalografica'),
+      translate('books.publishGuideSteps.feitaPorUmBibliotecario'),
+      ['/books', id, 'paginas'], translate('books.publishGuideSteps.creditos')),
   ];
 
   const store: GuideItem[] = [
     {
       key: 'keywords',
       title: 'Palavras-chave',
-      detail: `${publishing.keywords.length} de ${MAX_KEYWORDS}. Pense no que o leitor digitaria na busca: gênero, tema, época, lugar.`,
+      detail: translate('books.publishGuideSteps.dePenseNoQue', { p0: publishing.keywords.length, p1: MAX_KEYWORDS }),
       status: publishing.keywords.length > 0 ? 'ok' : 'todo',
     },
-    stepItem(publishing, 'conta', site?.site ? `Conta no ${site.label}` : 'Gráfica escolhida',
-      site?.site ? 'Crie a conta e preencha os dados para receber.' : 'Peça orçamento a mais de uma e mande as medidas da capa.'),
-    stepItem(publishing, 'envio', 'Arquivos enviados', 'O miolo em PDF e a capa aberta; no e-book, o ePub e a capa.'),
-    stepItem(publishing, 'prova', 'Prova impressa conferida', 'Peça um exemplar e leia no papel antes de liberar a venda: é onde aparece o que passou na tela.'),
-    stepItem(publishing, 'preco', 'Preço e lojas definidos', 'Some o custo de impressão e a parte da loja; confira o valor que sobra para você.'),
+    stepItem(publishing, 'conta', site?.site ? translate('books.publishGuideSteps.contaNo', { p0: site.label }) : translate('books.publishGuideSteps.graficaEscolhida'),
+      site?.site ? translate('books.publishGuideSteps.crieAContaE') : translate('books.publishGuideSteps.pecaOrcamentoAMais')),
+    stepItem(publishing, 'envio', translate('books.publishGuideSteps.arquivosEnviados'), translate('books.publishGuideSteps.oMioloEmPdf')),
+    stepItem(publishing, 'prova', translate('books.publishGuideSteps.provaImpressaConferida'), translate('books.publishGuideSteps.pecaUmExemplarE')),
+    stepItem(publishing, 'preco', translate('books.publishGuideSteps.precoELojasDefinidos'), translate('books.publishGuideSteps.someOCustoDe')),
   ];
 
   const after: GuideItem[] = [
-    stepItem(publishing, 'deposito', 'Depósito legal na Biblioteca Nacional',
-      'Pela Lei 10.994/2004, mande pelo menos 1 exemplar à Biblioteca Nacional em até 30 dias depois de publicar. Não tem taxa; o envio é por sua conta.'),
+    stepItem(publishing, 'deposito', translate('books.publishGuideSteps.depositoLegalNaBiblioteca'),
+      translate('books.publishGuideSteps.pelaLei10994')),
   ];
 
   return [
-    { title: 'O livro', items: text },
-    { title: 'Os arquivos', items: files },
-    { title: 'Registro', items: register },
-    { title: 'Na loja', items: store },
-    { title: 'Depois de publicar', items: after },
+    { title: translate('books.publishGuideSteps.oLivro'), items: text },
+    { title: translate('books.publishGuideSteps.osArquivos'), items: files },
+    { title: translate('books.publishGuideSteps.registro'), items: register },
+    { title: translate('books.publishGuideSteps.naLoja'), items: store },
+    { title: translate('books.publishGuideSteps.depoisDePublicar'), items: after },
   ];
 }
 
 /** As ilustrações para impressão (300 DPI); sem ilustração no texto, o item não aparece. */
 function illustrationItems(illustrations: PrintCheckIllustration[] | null): GuideItem[] {
   if (illustrations === null) {
-    return [{ key: 'illustrations', title: 'Conferindo as ilustrações…', detail: 'Em que tamanho cada uma sai na página.', status: 'info' }];
+    return [{ key: 'illustrations', title: translate('books.publishGuideSteps.conferindoAsIlustracoes'), detail: translate('books.publishGuideSteps.emQueTamanhoCada'), status: 'info' }];
   }
   if (!illustrations.length) {
     return [];
   }
   const problem = printCheckSummary(illustrations);
-  const count = illustrations.length === 1 ? '1 ilustração' : `${illustrations.length} ilustrações`;
+  const count = illustrations.length === 1 ? translate('books.publishGuideSteps.n1Ilustracao') : translate('books.publishGuideSteps.ilustracoes', { p0: illustrations.length });
   return [{
     key: 'illustrations',
-    title: 'Ilustrações',
-    detail: problem ?? `${count} com 300 DPI ou mais: saem nítidas na impressão.`,
+    title: translate('books.publishGuideSteps.ilustracoes2'),
+    detail: problem ?? translate('books.publishGuideSteps.com300DpiOu', { p0: count }),
     status: problem ? 'warn' : 'ok',
   }];
 }

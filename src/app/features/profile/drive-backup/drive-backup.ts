@@ -8,6 +8,7 @@ import { firstValueFrom } from 'rxjs';
 import { DriveApi } from '../../../core/api/drive.api';
 import { problemMessage } from '../../../core/api/problem';
 import { DriveStatus } from '../../../core/models/api.models';
+import { appLocale } from '../../../core/i18n/i18n';
 
 /** O que a volta do Google ({@code /profile?drive=}) quer dizer. */
 export const DRIVE_RESULTS: Record<string, { severity: 'success' | 'warn' | 'error'; text: string }> = {
@@ -20,8 +21,8 @@ export const DRIVE_RESULTS: Record<string, { severity: 'success' | 'warn' | 'err
 /** "12/11/2026 às 20:30". */
 export function whenText(iso: string): string {
   const date = new Date(iso);
-  const day = date.toLocaleDateString('pt-BR');
-  const time = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const day = date.toLocaleDateString(appLocale());
+  const time = date.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
   return `${day} às ${time}`;
 }
 

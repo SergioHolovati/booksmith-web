@@ -1,4 +1,5 @@
 import { CharacterSummary, Relation, RelationKind } from '../../core/models/api.models';
+import { appLocale } from '../../core/i18n/i18n';
 
 /**
  * Tipos de relação. `forward` é como se lê de quem a relação parte ("Ana é mãe de Lia"); `backward`, do outro
@@ -60,7 +61,7 @@ export function relationLayout(
   }
   const linked = characters
     .filter((c) => links.has(c.id))
-    .sort((a, b) => (links.get(b.id) ?? 0) - (links.get(a.id) ?? 0) || a.name.localeCompare(b.name, 'pt-BR'));
+    .sort((a, b) => (links.get(b.id) ?? 0) - (links.get(a.id) ?? 0) || a.name.localeCompare(b.name, appLocale()));
   const radius = linked.length <= 2 ? 25 : 38;
   return linked.map((c, i) => {
     const angle = -Math.PI / 2 + (2 * Math.PI * i) / linked.length;

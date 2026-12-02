@@ -1,4 +1,5 @@
 import { AiUse, Rating, ReportReason, WorkStatus } from '../../core/api/shelf.api';
+import { appLocale } from '../../core/i18n/i18n';
 
 /**
  * Classificação indicativa (Brasil). 18 só para quem tem 18 anos ou mais com a idade confirmada pelo CPF (ler e
@@ -54,7 +55,7 @@ export const REPORT_REASON_LABEL: Record<ReportReason, string> = {
 
 export const REPORT_REASONS = Object.keys(REPORT_REASON_LABEL) as ReportReason[];
 
-const NUMBER = new Intl.NumberFormat('pt-BR');
+const NUMBER = new Intl.NumberFormat(appLocale());
 
 /** "12 mil palavras", "850 palavras". */
 export function wordsLabel(words: number): string {

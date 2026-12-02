@@ -13,6 +13,7 @@ import { problemMessage, problemOf } from '../../core/api/problem';
 import { UniverseApi } from '../../core/api/universe.api';
 import { BookSummary, Universe } from '../../core/models/api.models';
 import { BookCoverComponent } from '../books/book-cover';
+import { appLocale } from '../../core/i18n/i18n';
 
 /** Tamanho máximo de página da API de livros. */
 const PAGE_SIZE = 50;
@@ -26,7 +27,7 @@ export interface UniverseCard {
 export function groupBooks(universes: Universe[], books: BookSummary[]): UniverseCard[] {
   return universes
     .map((universe) => ({ universe, books: books.filter((b) => b.universeId === universe.id) }))
-    .sort((a, b) => b.books.length - a.books.length || a.universe.name.localeCompare(b.universe.name, 'pt-BR'));
+    .sort((a, b) => b.books.length - a.books.length || a.universe.name.localeCompare(b.universe.name, appLocale()));
 }
 
 /**

@@ -1,14 +1,13 @@
 <div class="page narrow">
-  <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ book()?.title ?? 'Livro' }}</a>
+  <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ book()?.title ?? ('books.bookPages.livro' | t) }}</a>
 
   <div class="page-header">
     <div>
-      <h1 class="page-title">Páginas do livro</h1>
-      <p class="page-subtitle">O que vem antes e depois da história. Saem no ePub, no PDF e no Word; o que ficar em
-        branco não aparece.</p>
+      <h1 class="page-title">{{ 'books.bookPages.paginasDoLivro' | t }}</h1>
+      <p class="page-subtitle">{{ 'books.bookPages.oQueVemAntes' | t }}</p>
     </div>
     @if (book(); as b) {
-      <p-button label="Ver como fica" icon="pi pi-eye" severity="secondary" [outlined]="true" size="small"
+      <p-button [label]="'books.bookPages.verComoFica' | t" icon="pi pi-eye" severity="secondary" [outlined]="true" size="small"
         [disabled]="dirty()" (onClick)="preview.start()" data-pages-preview />
       <app-book-preview #preview [bookId]="b.id" [layout]="b.layout" />
     }
@@ -17,10 +16,9 @@
     <p class="template-hint glass-card" [class.done]="!pendingTotal()" data-pages-pending>
       <i class="pi" [class]="pendingTotal() ? 'pi pi-pencil' : 'pi pi-check-circle'" aria-hidden="true"></i>
       @if (pendingTotal()) {
-        O livro já vem com o modelo das páginas. Complete o que está <strong>entre colchetes</strong>, como
-        [nome de quem revisou]: até lá, essa linha não sai no livro. Faltam {{ pendingTotal() }}.
+        {{ 'books.bookPages.oLivroJaVem' | t }} <strong>{{ 'books.bookPages.entreColchetes' | t }}</strong>{{ 'books.bookPages.comoNomeDeQuem' | t: { p0: pendingTotal() } }}
       } @else {
-        Nenhum campo do modelo por completar.
+        {{ 'books.bookPages.nenhumCampoDoModelo' | t }}
       }
     </p>
   }
@@ -29,22 +27,21 @@
     <div class="glass-card empty-state">
       <i class="pi pi-exclamation-circle"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+      <p-button [label]="'books.bookPages.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else if (book()) {
-    <p class="muted small group">Antes da história</p>
+    <p class="muted small group">{{ 'books.bookPages.antesDaHistoria' | t }}</p>
 
     <section class="glass-card page-card" data-page="half-title">
       <label class="check">
         <input type="checkbox" [checked]="draft().halfTitle" (change)="setHalfTitle($any($event.target).checked)" />
-        <span><strong>Falsa folha de rosto</strong><br />
-          <span class="muted small">Uma página só com o título, antes da folha de rosto, como nos livros
-            impressos.</span></span>
+        <span><strong>{{ 'books.bookPages.falsaFolhaDeRosto' | t }}</strong><br />
+          <span class="muted small">{{ 'books.bookPages.umaPaginaSoCom' | t }}</span></span>
       </label>
     </section>
 
     <section class="glass-card page-card" data-page="credits">
-      <div class="card-head"><strong>Créditos</strong><span class="status" [class]="'status ' + status('credits')" [attr.data-status]="status('credits')">{{ statusLabel('credits', true) }}</span></div>
+      <div class="card-head"><strong>{{ 'books.bookPages.creditos' | t }}</strong><span class="status" [class]="'status ' + status('credits')" [attr.data-status]="status('credits')">{{ statusLabel('credits', true) }}</span></div>
       <div class="credit-grid" data-credit-roles>
         @for (r of creditRoles; track r.role) {
           <label class="credit-field">
@@ -55,21 +52,19 @@
         }
       </div>
       <div class="field">
-        <label for="credits">Texto dos créditos</label>
+        <label for="credits">{{ 'books.bookPages.textoDosCreditos' | t }}</label>
         <textarea id="credits" pTextarea rows="3" [autoResize]="true" maxlength="3000" [placeholder]="creditsHint()"
           [ngModel]="draft().credits" (ngModelChange)="set('credits', $event)"></textarea>
-        <small class="field-hint">Verso da folha de rosto: direitos, quem fez a capa, as ilustrações, a revisão.</small>
+        <small class="field-hint">{{ 'books.bookPages.versoDaFolhaDe' | t }}</small>
       </div>
       <div class="field">
-        <label for="catalog-card">Ficha catalográfica <span class="status" [class]="'status ' + status('catalogCard')" [attr.data-status]="status('catalogCard')">{{ statusLabel('catalogCard', true) }}</span></label>
+        <label for="catalog-card">{{ 'books.bookPages.fichaCatalografica' | t }} <span class="status" [class]="'status ' + status('catalogCard')" [attr.data-status]="status('catalogCard')">{{ statusLabel('catalogCard', true) }}</span></label>
         <textarea id="catalog-card" pTextarea rows="4" [autoResize]="true" maxlength="3000" class="mono"
-          placeholder="Dados Internacionais de Catalogação na Publicação (CIP)…" [ngModel]="draft().catalogCard"
+          [placeholder]="'books.bookPages.dadosInternacionaisDeCatalogacao2' | t" [ngModel]="draft().catalogCard"
           (ngModelChange)="set('catalogCard', $event)"></textarea>
-        <small class="field-hint">Sai em quadro, no fim dos créditos. Ela é feita por bibliotecária(o) com registro no
-          CRB (muitas gráficas e a Câmara Brasileira do Livro oferecem).
+        <small class="field-hint">{{ 'books.bookPages.saiEmQuadroNo' | t }}
           @if (!draft().catalogCard.trim()) {
-            <button type="button" class="link-button" (click)="useCatalogTemplate()" data-catalog-template>Usar o
-              modelo</button>
+            <button type="button" class="link-button" (click)="useCatalogTemplate()" data-catalog-template>{{ 'books.bookPages.usarOModelo' | t }}</button>
           }
         </small>
       </div>
@@ -77,106 +72,103 @@
 
     <section class="glass-card page-card" data-page="dedication">
       <div class="field">
-        <label for="dedication">Dedicatória <span class="status" [class]="'status ' + status('dedication')" [attr.data-status]="status('dedication')">{{ statusLabel('dedication', false) }}</span></label>
+        <label for="dedication">{{ 'books.bookPages.dedicatoria' | t }} <span class="status" [class]="'status ' + status('dedication')" [attr.data-status]="status('dedication')">{{ statusLabel('dedication', false) }}</span></label>
         <textarea id="dedication" pTextarea rows="2" [autoResize]="true" maxlength="2000"
-          placeholder="Para quem me ensinou a ler." [ngModel]="draft().dedication"
+          [placeholder]="'books.bookPages.paraQuemMeEnsinou' | t" [ngModel]="draft().dedication"
           (ngModelChange)="set('dedication', $event)"></textarea>
         @if (!draft().dedication.trim()) {
           <button type="button" class="link-button" (click)="useTemplate('dedication', dedicationTemplate)"
-            data-dedication-template>Usar o modelo</button>
+            data-dedication-template>{{ 'books.bookPages.usarOModelo' | t }}</button>
         } @else if (status('dedication') === 'pending') {
-          <button type="button" class="link-button" (click)="removePage('dedication')" data-dedication-remove>Tirar do
-            livro</button>
+          <button type="button" class="link-button" (click)="removePage('dedication')" data-dedication-remove>{{ 'books.bookPages.tirarDoLivro' | t }}</button>
         }
       </div>
     </section>
 
     <section class="glass-card page-card" data-page="epigraph">
       <div class="field">
-        <label for="epigraph">Epígrafe <span class="status" [class]="'status ' + status('epigraph')" [attr.data-status]="status('epigraph')">{{ statusLabel('epigraph', false) }}</span></label>
+        <label for="epigraph">{{ 'books.bookPages.epigrafe' | t }} <span class="status" [class]="'status ' + status('epigraph')" [attr.data-status]="status('epigraph')">{{ statusLabel('epigraph', false) }}</span></label>
         <textarea id="epigraph" pTextarea rows="2" [autoResize]="true" maxlength="2000"
-          placeholder="Uma frase que abre o livro." [ngModel]="draft().epigraph"
+          [placeholder]="'books.bookPages.umaFraseQueAbre' | t" [ngModel]="draft().epigraph"
           (ngModelChange)="set('epigraph', $event)"></textarea>
         @if (!draft().epigraph.trim()) {
           <button type="button" class="link-button" (click)="useTemplate('epigraph', epigraphTemplate)"
-            data-epigraph-template>Usar o modelo</button>
+            data-epigraph-template>{{ 'books.bookPages.usarOModelo' | t }}</button>
         } @else if (status('epigraph') === 'pending') {
-          <button type="button" class="link-button" (click)="removePage('epigraph')" data-epigraph-remove>Tirar do
-            livro</button>
+          <button type="button" class="link-button" (click)="removePage('epigraph')" data-epigraph-remove>{{ 'books.bookPages.tirarDoLivro' | t }}</button>
         }
       </div>
       <div class="field">
-        <label for="epigraph-source">De quem é</label>
-        <input id="epigraph-source" pInputText maxlength="200" placeholder="Autor, obra"
+        <label for="epigraph-source">{{ 'books.bookPages.deQuemE' | t }}</label>
+        <input id="epigraph-source" pInputText maxlength="200" [placeholder]="'books.bookPages.autorObra' | t"
           [ngModel]="draft().epigraphSource" (ngModelChange)="set('epigraphSource', $event)" />
       </div>
     </section>
 
-    <p class="muted small group">Depois da história</p>
+    <p class="muted small group">{{ 'books.bookPages.depoisDaHistoria' | t }}</p>
 
     <section class="glass-card page-card" data-page="acknowledgments">
       <div class="field">
-        <label for="acknowledgments">Agradecimentos <span class="status" [class]="'status ' + status('acknowledgments')" [attr.data-status]="status('acknowledgments')">{{ statusLabel('acknowledgments', false) }}</span></label>
+        <label for="acknowledgments">{{ 'books.bookPages.agradecimentos' | t }} <span class="status" [class]="'status ' + status('acknowledgments')" [attr.data-status]="status('acknowledgments')">{{ statusLabel('acknowledgments', false) }}</span></label>
         <textarea id="acknowledgments" pTextarea rows="4" [autoResize]="true" maxlength="20000"
-          placeholder="Quem esteve com você enquanto o livro nascia." [ngModel]="draft().acknowledgments"
+          [placeholder]="'books.bookPages.quemEsteveComVoce' | t" [ngModel]="draft().acknowledgments"
           (ngModelChange)="set('acknowledgments', $event)"></textarea>
         @if (!draft().acknowledgments.trim()) {
           <button type="button" class="link-button" (click)="useTemplate('acknowledgments', acknowledgmentsTemplate)"
-            data-acknowledgments-template>Usar o modelo</button>
+            data-acknowledgments-template>{{ 'books.bookPages.usarOModelo' | t }}</button>
         } @else if (status('acknowledgments') === 'pending') {
-          <button type="button" class="link-button" (click)="removePage('acknowledgments')" data-acknowledgments-remove>Tirar do
-            livro</button>
+          <button type="button" class="link-button" (click)="removePage('acknowledgments')" data-acknowledgments-remove>{{ 'books.bookPages.tirarDoLivro' | t }}</button>
         }
       </div>
     </section>
 
     <section class="glass-card page-card" data-page="about">
       <div class="field photo-field">
-        <span class="field-label">Sua foto</span>
+        <span class="field-label">{{ 'books.bookPages.suaFoto' | t }}</span>
         <div class="photo-row">
           @if (photoUrl(); as url) {
-            <img class="author-photo" [src]="url" alt="Sua foto" data-author-photo />
+            <img class="author-photo" [src]="url" [alt]="'books.bookPages.suaFoto' | t" data-author-photo />
           } @else {
             <div class="author-photo empty"><i class="pi pi-user" aria-hidden="true"></i></div>
           }
           <div class="photo-actions">
-            <p-button [label]="draft().authorPhotoId ? 'Trocar foto' : 'Escolher foto'" icon="pi pi-image"
+            <p-button [label]="draft().authorPhotoId ? ('books.bookPages.trocarFoto' | t) : ('books.bookPages.escolherFoto' | t)" icon="pi pi-image"
               severity="secondary" [outlined]="true" size="small" (onClick)="pickerOpen.set(true)" data-author-photo-pick />
             @if (draft().authorPhotoId) {
-              <p-button label="Tirar" severity="danger" [text]="true" size="small" (onClick)="removePhoto()" />
+              <p-button [label]="'books.bookPages.tirar' | t" severity="danger" [text]="true" size="small" (onClick)="removePhoto()" />
             }
           </div>
         </div>
-        <small class="field-hint">Sai na página sobre você e, se quiser, na contracapa.</small>
+        <small class="field-hint">{{ 'books.bookPages.saiNaPaginaSobre' | t }}</small>
       </div>
       <div class="field">
-        <label for="about-title">Título da página sobre você</label>
+        <label for="about-title">{{ 'books.bookPages.tituloDaPaginaSobre' | t }}</label>
         <input id="about-title" pInputText maxlength="80" [placeholder]="authorName()"
           [ngModel]="draft().aboutAuthorTitle" (ngModelChange)="set('aboutAuthorTitle', $event)" />
-        <small class="field-hint">Sobre a autora, Sobre o autor, Sobre mim… Em branco, vai o seu nome.</small>
+        <small class="field-hint">{{ 'books.bookPages.sobreAAutoraSobre' | t }}</small>
       </div>
       <div class="field">
-        <label for="about">Sobre você <span class="status" [class]="'status ' + status('aboutAuthor')" [attr.data-status]="status('aboutAuthor')">{{ statusLabel('aboutAuthor', true) }}</span></label>
+        <label for="about">{{ 'books.bookPages.sobreVoce' | t }} <span class="status" [class]="'status ' + status('aboutAuthor')" [attr.data-status]="status('aboutAuthor')">{{ statusLabel('aboutAuthor', true) }}</span></label>
         <textarea id="about" pTextarea rows="4" [autoResize]="true" maxlength="5000"
-          placeholder="Onde vive, o que escreve, onde encontrar você." [ngModel]="draft().aboutAuthor"
+          [placeholder]="'books.bookPages.ondeViveOQue' | t" [ngModel]="draft().aboutAuthor"
           (ngModelChange)="set('aboutAuthor', $event)"></textarea>
         @if (!draft().aboutAuthor.trim()) {
           <button type="button" class="link-button" (click)="useTemplate('aboutAuthor', aboutTemplate)"
-            data-about-template>Usar o modelo</button>
+            data-about-template>{{ 'books.bookPages.usarOModelo' | t }}</button>
         }
       </div>
     </section>
 
     <section class="glass-card page-card" data-page="colophon">
       <div class="field">
-        <label for="colophon">Colofão <span class="status" [class]="'status ' + status('colophon')" [attr.data-status]="status('colophon')">{{ statusLabel('colophon', false) }}</span></label>
+        <label for="colophon">{{ 'books.bookPages.colofao' | t }} <span class="status" [class]="'status ' + status('colophon')" [attr.data-status]="status('colophon')">{{ statusLabel('colophon', false) }}</span></label>
         <textarea id="colophon" pTextarea rows="2" [autoResize]="true" maxlength="2000"
-          placeholder="Composto em Literata, impresso em papel pólen 80 g, em novembro de 2026." [ngModel]="draft().colophon"
+          [placeholder]="'books.bookPages.compostoEmLiterataImpresso' | t" [ngModel]="draft().colophon"
           (ngModelChange)="set('colophon', $event)"></textarea>
-        <small class="field-hint">A última página do livro: letra, papel, gráfica, data.
+        <small class="field-hint">{{ 'books.bookPages.aUltimaPaginaDo' | t }}
           @if (!draft().colophon.trim()) {
             <button type="button" class="link-button" (click)="useTemplate('colophon', colophonTemplate)"
-              data-colophon-template>Usar o modelo</button>
+              data-colophon-template>{{ 'books.bookPages.usarOModelo' | t }}</button>
           }
         </small>
       </div>
@@ -185,14 +177,14 @@
     <app-illustration-picker [universeId]="book()?.universeId ?? null" [(visible)]="pickerOpen"
       (picked)="pickPhoto($event)" />
 
-    <p class="muted small hint"><i class="pi pi-info-circle" aria-hidden="true"></i> Cada linha vira um parágrafo.</p>
+    <p class="muted small hint"><i class="pi pi-info-circle" aria-hidden="true"></i> {{ 'books.bookPages.cadaLinhaViraUm' | t }}</p>
 
     @if (dirty()) {
-      <div class="save-bar" role="region" aria-label="Alterações não salvas">
-        <span class="muted small">Alterações não salvas</span>
+      <div class="save-bar" role="region" [attr.aria-label]="'books.bookPages.alteracoesNaoSalvas' | t">
+        <span class="muted small">{{ 'books.bookPages.alteracoesNaoSalvas' | t }}</span>
         <div class="save-actions">
-          <p-button label="Descartar" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="discard()" />
-          <p-button label="Salvar" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
+          <p-button [label]="'books.bookPages.descartar' | t" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="discard()" />
+          <p-button [label]="'books.bookPages.salvar' | t" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
         </div>
       </div>
     }

@@ -17,6 +17,8 @@ import { printCheckSummary } from '../print-check';
 import { PrintChecklistComponent } from '../print-checklist';
 import { IllustrationPickerComponent } from '../../editor/illustration/illustration-picker';
 import { PrintPageCheck, UniverseImage } from '../../../core/models/api.models';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 export const DEFAULT_LAYOUT: BookLayout = {
   trim: 'a5',
@@ -41,26 +43,26 @@ export const DEFAULT_LAYOUT: BookLayout = {
 export const PICTURE_CHOICES = [
   {
     key: 'spreadSheets',
-    label: 'PDF para a gráfica',
+    label: translate('books.bookLayout.pdfParaAGrafica'),
     options: [
-      { value: false, label: 'Uma página por folha' },
-      { value: true, label: 'Páginas lado a lado (o livro aberto)' },
+      { value: false, label: translate('books.bookLayout.umaPaginaPorFolha') },
+      { value: true, label: translate('books.bookLayout.paginasLadoALado') },
     ],
   } as Choice<'spreadSheets'>,
   {
     key: 'autoPages',
-    label: 'Folha de rosto, créditos, dedicatória, sobre o autor…',
+    label: translate('books.bookLayout.folhaDeRostoCreditos'),
     options: [
-      { value: true, label: 'O Booksmith gera' },
-      { value: false, label: 'Eu monto todas as páginas' },
+      { value: true, label: translate('books.bookLayout.oBooksmithGera') },
+      { value: false, label: translate('books.bookLayout.euMontoTodasAs') },
     ],
   } as Choice<'autoPages'>,
   {
     key: 'pageNumbers',
-    label: 'Número de página',
+    label: translate('books.bookLayout.numeroDePagina'),
     options: [
-      { value: false, label: 'Sem' },
-      { value: true, label: 'No canto' },
+      { value: false, label: translate('books.bookLayout.sem') },
+      { value: true, label: translate('books.bookLayout.noCanto') },
     ],
   } as Choice<'pageNumbers'>,
 ];
@@ -71,7 +73,7 @@ export type Orientation = 'portrait' | 'square' | 'landscape' | 'custom';
 export const TRIM_GROUPS: { value: Orientation; label: string; trims: { value: BookTrim; label: string }[] }[] = [
   {
     value: 'portrait',
-    label: 'Em pé',
+    label: translate('books.bookLayout.emPe'),
     trims: [
       { value: 'a5', label: 'A5' },
       { value: '14x21', label: '14×21' },
@@ -82,7 +84,7 @@ export const TRIM_GROUPS: { value: Orientation; label: string; trims: { value: B
   },
   {
     value: 'square',
-    label: 'Quadrado',
+    label: translate('books.bookLayout.quadrado'),
     trims: [
       { value: '15x15', label: '15×15' },
       { value: '20x20', label: '20×20' },
@@ -94,7 +96,7 @@ export const TRIM_GROUPS: { value: Orientation; label: string; trims: { value: B
   },
   {
     value: 'landscape',
-    label: 'Deitado',
+    label: translate('books.bookLayout.deitado'),
     trims: [
       { value: '21x15', label: '21×15' },
       { value: '25x20', label: '25×20' },
@@ -102,7 +104,7 @@ export const TRIM_GROUPS: { value: Orientation; label: string; trims: { value: B
       { value: '8.25x6', label: '8,25×6" KDP' },
     ],
   },
-  { value: 'custom', label: 'Personalizado', trims: [] },
+  { value: 'custom', label: translate('books.bookLayout.personalizado'), trims: [] },
 ];
 
 export const CUSTOM_MIN_MM = 100;
@@ -116,7 +118,7 @@ export function orientationOf(trim: BookTrim): Orientation {
 export function trimLabel(layout: BookLayout): string {
   if (layout.trim === 'custom') {
     const [w, h] = trimSize(layout);
-    return `Personalizado ${String(w).replace('.', ',')}×${String(h).replace('.', ',')} mm`;
+    return translate('books.bookLayout.personalizadoMm', { p0: String(w).replace('.', ','), p1: String(h).replace('.', ',') });
   }
   return TRIM_GROUPS.flatMap((g) => g.trims).find((t) => t.value === layout.trim)?.label ?? layout.trim;
 }
@@ -131,68 +133,68 @@ interface Choice<K extends keyof BookLayout> {
 export const CHOICES = [
   {
     key: 'fontSize',
-    label: 'Letra',
+    label: translate('books.bookLayout.letra'),
     options: [10, 10.5, 11, 11.5, 12].map((size) => ({ value: size, label: String(size).replace('.', ',') })),
   } as Choice<'fontSize'>,
   {
     key: 'leading',
-    label: 'Espaço entre linhas',
+    label: translate('books.bookLayout.espacoEntreLinhas'),
     options: [
-      { value: 'compact', label: 'Justo' },
-      { value: 'normal', label: 'Normal' },
-      { value: 'airy', label: 'Arejado' },
+      { value: 'compact', label: translate('books.bookLayout.justo') },
+      { value: 'normal', label: translate('books.bookLayout.normal') },
+      { value: 'airy', label: translate('books.bookLayout.arejado') },
     ],
   } as Choice<'leading'>,
   {
     key: 'margins',
-    label: 'Margens',
+    label: translate('books.bookLayout.margens'),
     options: [
-      { value: 'narrow', label: 'Estreitas' },
-      { value: 'normal', label: 'Normais' },
-      { value: 'wide', label: 'Largas' },
+      { value: 'narrow', label: translate('books.bookLayout.estreitas') },
+      { value: 'normal', label: translate('books.bookLayout.normais') },
+      { value: 'wide', label: translate('books.bookLayout.largas') },
     ],
   } as Choice<'margins'>,
   {
     key: 'chapterStyle',
-    label: 'Abertura de capítulo',
+    label: translate('books.bookLayout.aberturaDeCapitulo'),
     options: [
-      { value: 'classic', label: 'Clássica' },
-      { value: 'modern', label: 'Moderna' },
-      { value: 'simple', label: 'Simples' },
+      { value: 'classic', label: translate('books.bookLayout.classica') },
+      { value: 'modern', label: translate('books.bookLayout.moderna') },
+      { value: 'simple', label: translate('books.bookLayout.simples') },
     ],
   } as Choice<'chapterStyle'>,
   {
     key: 'sceneBreak',
-    label: 'Quebra de cena',
+    label: translate('books.bookLayout.quebraDeCena'),
     options: [
       { value: 'asterisks', label: '* * *' },
       { value: 'asterism', label: '⁂' },
       { value: 'diamond', label: '◆' },
       { value: 'dots', label: '• • •' },
-      { value: 'space', label: 'Só espaço' },
+      { value: 'space', label: translate('books.bookLayout.soEspaco') },
     ],
   } as Choice<'sceneBreak'>,
   {
     key: 'bleed',
-    label: 'Sangria (imagens até a borda, para a gráfica)',
+    label: translate('books.bookLayout.sangriaImagensAteA'),
     options: [
-      { value: false, label: 'Sem' },
-      { value: true, label: 'Com sangria' },
+      { value: false, label: translate('books.bookLayout.sem') },
+      { value: true, label: translate('books.bookLayout.comSangria') },
     ],
   } as Choice<'bleed'>,
 ];
 
 /** Modelos prontos: um toque muda tudo; depois dá para ajustar cada escolha. */
 export const MODELS: { name: string; hint: string; layout: BookLayout }[] = [
-  { name: 'Clássico', hint: 'Romance tradicional', layout: DEFAULT_LAYOUT },
+  { name: translate('books.bookLayout.classico'), hint: translate('books.bookLayout.romanceTradicional'), layout: DEFAULT_LAYOUT },
   {
-    name: 'Moderno',
-    hint: 'Arejado, títulos à esquerda',
+    name: translate('books.bookLayout.moderno'),
+    hint: translate('books.bookLayout.arejadoTitulosAEsquerda'),
     layout: { ...DEFAULT_LAYOUT, trim: '14x21', leading: 'airy', chapterStyle: 'modern', sceneBreak: 'diamond' },
   },
   {
-    name: 'Econômico',
-    hint: 'Menos páginas para imprimir',
+    name: translate('books.bookLayout.economico'),
+    hint: translate('books.bookLayout.menosPaginasParaImprimir'),
     layout: { ...DEFAULT_LAYOUT, trim: '16x23', fontSize: 10.5, leading: 'compact', margins: 'narrow', chapterStyle: 'simple', sceneBreak: 'dots' },
   },
 ];
@@ -214,7 +216,7 @@ export function normalizeLayout(layout: Partial<BookLayout> | null | undefined):
  */
 @Component({
   selector: 'app-book-layout',
-  imports: [RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, PrintChecklistComponent,
+  imports: [TPipe, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, PrintChecklistComponent,
     IllustrationPickerComponent],
   templateUrl: './book-layout.html',
   styleUrl: './book-layout.scss',
@@ -230,8 +232,8 @@ export class BookLayoutComponent implements HasUnsavedChanges {
   readonly fontFamily = fontFamilyCss;
   /** As fontes em dois grupos; no infantil, as infantis primeiro. */
   readonly fontGroups = computed<{ label: string; fonts: BookFontOption[] }[]>(() => {
-    const reading = { label: 'Leitura', fonts: BOOK_FONTS.filter((f) => !f.children) };
-    const children = { label: 'Infantis', fonts: BOOK_FONTS.filter((f) => f.children) };
+    const reading = { label: translate('books.bookLayout.leitura'), fonts: BOOK_FONTS.filter((f) => !f.children) };
+    const children = { label: translate('books.bookLayout.infantis'), fonts: BOOK_FONTS.filter((f) => f.children) };
     return this.book()?.pictureBook ? [children, reading] : [reading, children];
   });
   readonly pictureChoices = PICTURE_CHOICES;
@@ -298,7 +300,7 @@ export class BookLayoutComponent implements HasUnsavedChanges {
         void this.checkIllustrations();
       }
     } catch (error) {
-      this.loadError.set(problemMessage(error, 'Não foi possível abrir o livro.'));
+      this.loadError.set(problemMessage(error, translate('books.bookLayout.naoFoiPossivelAbrir')));
     }
   }
 
@@ -360,7 +362,7 @@ export class BookLayoutComponent implements HasUnsavedChanges {
       const check = await firstValueFrom(this.exportApi.printCheck(this.bookId(), this.layout()));
       if (id === this.checkRequest) {
         const bleed = check.needsBleed
-          ? 'Há ilustração até a borda e o livro está sem sangria: para a gráfica, ligue a sangria (3,2 mm).'
+          ? translate('books.bookLayout.haIlustracaoAteA')
           : null;
         const text = [bleed, printCheckSummary(check.illustrations)].filter(Boolean).join(' ');
         this.printWarning.set(text || null);
@@ -409,7 +411,7 @@ export class BookLayoutComponent implements HasUnsavedChanges {
       }));
     } catch (error) {
       if (id === this.request) {
-        this.previewError.set(problemMessage(error, 'Não foi possível montar a prévia.'));
+        this.previewError.set(problemMessage(error, translate('books.bookLayout.naoFoiPossivelMontar')));
       }
     } finally {
       if (id === this.request) {
@@ -424,7 +426,7 @@ export class BookLayoutComponent implements HasUnsavedChanges {
       const layout = normalizeLayout(await firstValueFrom(this.api.updateLayout(this.bookId(), this.layout())));
       this.saved.set(layout);
       this.layout.set(layout);
-      this.toast.add({ severity: 'success', summary: 'Diagramação salva', detail: 'O PDF já sai assim.', life: 3000 });
+      this.toast.add({ severity: 'success', summary: translate('books.bookLayout.diagramacaoSalva'), detail: translate('books.bookLayout.oPdfJaSai'), life: 3000 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error), life: 6000 });
     } finally {

@@ -10,15 +10,17 @@ import { UniverseApi } from '../../core/api/universe.api';
 import { problemMessage } from '../../core/api/problem';
 import { TrashItem, UniverseTrashItem } from '../../core/models/api.models';
 import { formatCount } from '../../core/util/word-count';
+import { appLocale, translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Rótulo e ícone de cada tipo de item do universo na lixeira. */
 export const UNIVERSE_TRASH_KIND: Record<UniverseTrashItem['type'], { label: string; icon: string; restored: string }> = {
-  CHARACTER: { label: 'Personagem', icon: 'pi-user', restored: 'Personagem restaurado' },
-  PLACE: { label: 'Lugar', icon: 'pi-map-marker', restored: 'Lugar restaurado' },
-  LORE: { label: 'Ficha do mundo', icon: 'pi-sun', restored: 'Ficha restaurada' },
-  EVENT: { label: 'Evento da linha do tempo', icon: 'pi-clock', restored: 'Evento restaurado' },
-  RELATION: { label: 'Relação', icon: 'pi-share-alt', restored: 'Relação restaurada' },
-  IMAGE: { label: 'Imagem', icon: 'pi-image', restored: 'Imagem restaurada' },
+  CHARACTER: { label: translate('books.trash.personagem'), icon: 'pi-user', restored: translate('books.trash.personagemRestaurado') },
+  PLACE: { label: translate('books.trash.lugar'), icon: 'pi-map-marker', restored: translate('books.trash.lugarRestaurado') },
+  LORE: { label: translate('books.trash.fichaDoMundo'), icon: 'pi-sun', restored: translate('books.trash.fichaRestaurada') },
+  EVENT: { label: translate('books.trash.eventoDaLinhaDo'), icon: 'pi-clock', restored: translate('books.trash.eventoRestaurado') },
+  RELATION: { label: translate('books.trash.relacao'), icon: 'pi-share-alt', restored: translate('books.trash.relacaoRestaurada') },
+  IMAGE: { label: translate('books.trash.imagem'), icon: 'pi-image', restored: translate('books.trash.imagemRestaurada') },
 };
 
 type AnyItem = { kind: 'book'; item: TrashItem } | { kind: 'universe'; item: UniverseTrashItem };
@@ -34,7 +36,7 @@ export function mergeTrash(books: TrashItem[], universe: UniverseTrashItem[]): A
 /** Livros, capítulos, personagens, lugares, eventos e o resto do universo, por 30 dias: voltam com um toque. */
 @Component({
   selector: 'app-trash',
-  imports: [RouterLink, ButtonModule, ProgressSpinnerModule],
+  imports: [TPipe, RouterLink, ButtonModule, ProgressSpinnerModule],
   templateUrl: './trash.html',
   styleUrl: './trash.scss',
 })
@@ -64,7 +66,7 @@ export class TrashComponent {
       ]);
       this.items.set(mergeTrash(books, universe));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir a lixeira.'));
+      this.error.set(problemMessage(error, translate('books.trash.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
@@ -90,8 +92,8 @@ export class TrashComponent {
       this.items.update((items) => items.filter((i) => i.item.id !== item.id));
       this.toast.add({
         severity: 'success',
-        summary: item.type === 'BOOK' ? 'Livro restaurado' : 'Capítulo restaurado',
-        detail: item.type === 'CHAPTER' ? `Voltou para o fim de "${item.bookTitle}".` : undefined,
+        summary: item.type === 'BOOK' ? translate('books.trash.livroRestaurado') : translate('books.trash.capituloRestaurado'),
+        detail: item.type === 'CHAPTER' ? translate('books.trash.voltouParaOFim', { p0: item.bookTitle }) : undefined,
         life: 3500,
       });
     } catch (error) {
@@ -106,6 +108,6 @@ export class TrashComponent {
   }
 
   deletedOn(item: { deletedAt: string }): string {
-    return new Date(item.deletedAt).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+    return new Date(item.deletedAt).toLocaleDateString(appLocale(), { day: 'numeric', month: 'short' });
   }
 }

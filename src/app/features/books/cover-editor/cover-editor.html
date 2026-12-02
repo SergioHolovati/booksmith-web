@@ -1,11 +1,10 @@
 <div class="page narrow">
-  <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ book()?.title ?? 'Livro' }}</a>
+  <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ book()?.title ?? ('books.coverEditor.livro' | t) }}</a>
 
   <div class="page-header">
     <div>
-      <h1 class="page-title">Capa</h1>
-      <p class="page-subtitle">Monte a capa com um modelo, uma cor ou uma imagem do universo. Ela vale no app, no ePub
-        e no PDF.</p>
+      <h1 class="page-title">{{ 'books.coverEditor.capa2' | t }}</h1>
+      <p class="page-subtitle">{{ 'books.coverEditor.monteACapaCom' | t }}</p>
     </div>
   </div>
 
@@ -13,54 +12,53 @@
     <div class="glass-card empty-state">
       <i class="pi pi-exclamation-circle"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+      <p-button [label]="'books.coverEditor.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else if (book(); as book) {
     @if (book.coverPdf; as pdf) {
-      <section class="glass-card pdf-cover" data-pdf-cover aria-label="Capa em PDF">
+      <section class="glass-card pdf-cover" data-pdf-cover [attr.aria-label]="'books.coverEditor.capaEmPdf' | t">
         @if (book.coverUrl) {
-          <img [src]="book.coverUrl" alt="Capa do livro" class="pdf-thumb" />
+          <img [src]="book.coverUrl" [alt]="'books.coverEditor.capaDoLivro' | t" class="pdf-thumb" />
         }
         <div class="pdf-info">
-          <p class="small"><i class="pi pi-file-pdf" aria-hidden="true"></i> A capa do livro é o seu PDF
-            (<strong>{{ pdf.fileName }}</strong>){{ pdf.kind === 'wrap' ? ', capa aberta' : '' }}.</p>
+          <p class="small"><i class="pi pi-file-pdf" aria-hidden="true"></i> {{ 'books.coverEditor.aCapaDoLivro' | t }}<strong>{{ pdf.fileName }}</strong>){{ pdf.kind === 'wrap' ? ('books.coverEditor.capaAberta' | t) : '' }}.</p>
           <a class="print-link" [routerLink]="['/books', book.id, 'capa', 'grafica']">
-            <i class="pi pi-print" aria-hidden="true"></i> Lombada e medidas: capa para gráfica</a>
+            <i class="pi pi-print" aria-hidden="true"></i> {{ 'books.coverEditor.lombadaEMedidasCapa' | t }}</a>
           <div class="pdf-actions">
             <label class="p-button p-button-secondary p-button-outlined p-button-sm ready-upload" [class.p-disabled]="importingPdf()">
               <input type="file" accept="application/pdf,.pdf" hidden (change)="importPdf($event)"
                 [disabled]="importingPdf()" />
-              <i class="pi pi-upload" aria-hidden="true"></i> Trocar o PDF
+              <i class="pi pi-upload" aria-hidden="true"></i> {{ 'books.coverEditor.trocarOPdf' | t }}
             </label>
-            <p-button label="Tirar o PDF" severity="secondary" [text]="true" size="small" [disabled]="importingPdf()"
+            <p-button [label]="'books.coverEditor.tirarOPdf' | t" severity="secondary" [text]="true" size="small" [disabled]="importingPdf()"
               (onClick)="removePdf()" data-pdf-remove />
           </div>
         </div>
       </section>
       @if (!replacing()) {
         <section class="glass-card other-cover" data-other-cover aria-labelledby="other-title">
-          <h2 id="other-title">Fazer outra capa</h2>
-          <p class="muted small">A nova capa substitui o PDF quando você tocar em <strong>Usar como capa</strong>.</p>
+          <h2 id="other-title">{{ 'books.coverEditor.fazerOutraCapa' | t }}</h2>
+          <p class="muted small">{{ 'books.coverEditor.aNovaCapaSubstitui' | t }} <strong>{{ 'books.coverEditor.usarComoCapa' | t }}</strong>.</p>
           <div class="other-actions">
-            <p-button label="Criar capa com IA" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
+            <p-button [label]="'books.coverEditor.criarCapaComIa' | t" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
               [disabled]="!bookComplete()" (onClick)="studioOpen.set(true)" data-pdf-studio />
             <label class="p-button p-button-secondary p-button-outlined ready-upload" [class.p-disabled]="uploading()">
               <input type="file" accept="image/png,image/jpeg,image/webp" hidden (change)="uploadCover($event)"
                 [disabled]="uploading()" data-pdf-image-upload />
               <i class="pi" [class.pi-image]="!uploading()" [class.pi-spin]="uploading()" [class.pi-spinner]="uploading()"
                 aria-hidden="true"></i>
-              Enviar capa por imagem
+              {{ 'books.coverEditor.enviarCapaPorImagem' | t }}
             </label>
           </div>
           @if (!bookComplete()) {
-            <small class="muted">A capa com IA fica disponível quando o livro estiver marcado como
-              <strong>Concluído</strong>.</small>
+            <small class="muted">{{ 'books.coverEditor.aCapaComIa' | t }}
+              <strong>{{ 'books.coverEditor.concluido' | t }}</strong>.</small>
           }
         </section>
       } @else {
         <p class="glass-card replacing-note small" data-replacing>
-          <span>Nova capa: ao tocar em <strong>Usar como capa</strong>, ela substitui o PDF.</span>
-          <p-button label="Cancelar" severity="secondary" [text]="true" size="small" (onClick)="cancelReplace()" />
+          <span>{{ 'books.coverEditor.novaCapaAoTocar' | t }} <strong>{{ 'books.coverEditor.usarComoCapa' | t }}</strong>{{ 'books.coverEditor.elaSubstituiOPdf' | t }}</span>
+          <p-button [label]="'books.coverEditor.cancelar' | t" severity="secondary" [text]="true" size="small" (onClick)="cancelReplace()" />
         </p>
       }
     }
@@ -70,19 +68,19 @@
     @if (showEditor()) {
     <div class="stage">
       <canvas #canvas [width]="width" height="2560" role="img"
-        [attr.aria-label]="'Capa: ' + design().title"></canvas>
+        [attr.aria-label]="('books.coverEditor.capa3' | t) + design().title"></canvas>
       @if (!fontsReady()) {
         <p-progress-spinner strokeWidth="4" styleClass="spinner" />
       }
     </div>
 
     <div class="group" data-group="front-text">
-      <span class="group-label" id="g-front-text">Título na capa</span>
+      <span class="group-label" id="g-front-text">{{ 'books.coverEditor.tituloNaCapa' | t }}</span>
       <div class="chips" role="radiogroup" aria-labelledby="g-front-text">
         <button type="button" class="chip" role="radio" [class.on]="frontText()" [attr.aria-checked]="frontText()"
-          (click)="setFrontText(true)" data-front-text="on">Escrever título e autor</button>
+          (click)="setFrontText(true)" data-front-text="on">{{ 'books.coverEditor.escreverTituloEAutor' | t }}</button>
         <button type="button" class="chip" role="radio" [class.on]="!frontText()" [attr.aria-checked]="!frontText()"
-          (click)="setFrontText(false)" data-front-text="off">Sem título (a imagem já tem)</button>
+          (click)="setFrontText(false)" data-front-text="off">{{ 'books.coverEditor.semTituloAImagem' | t }}</button>
       </div>
       <div class="ready-cover">
         <label class="p-button p-button-secondary p-button-outlined ready-upload" [class.p-disabled]="uploading()">
@@ -90,7 +88,7 @@
             [disabled]="uploading()" data-cover-upload />
           <i class="pi" [class.pi-upload]="!uploading()" [class.pi-spin]="uploading()" [class.pi-spinner]="uploading()"
             aria-hidden="true"></i>
-          Enviar a capa pronta (imagem)
+          {{ 'books.coverEditor.enviarACapaPronta' | t }}
         </label>
         @if (!book.coverPdf) {
           <label class="p-button p-button-secondary p-button-outlined ready-upload" [class.p-disabled]="importingPdf()">
@@ -98,19 +96,18 @@
               [disabled]="importingPdf()" data-cover-pdf />
             <i class="pi" [class.pi-file-pdf]="!importingPdf()" [class.pi-spin]="importingPdf()"
               [class.pi-spinner]="importingPdf()" aria-hidden="true"></i>
-            Usar um PDF como capa
+            {{ 'books.coverEditor.usarUmPdfComo' | t }}
           </label>
         }
       </div>
       @if (!frontText()) {
-        <small class="muted" data-front-text-hint>A frente fica só com a imagem, sem texto por cima. O título e o autor
-          continuam valendo na lombada e nos dados do livro.</small>
+        <small class="muted" data-front-text-hint>{{ 'books.coverEditor.aFrenteFicaSo' | t }}</small>
       }
     </div>
 
     @if (frontText()) {
     <div class="group" data-group="template">
-      <span class="group-label" id="g-template">Modelo</span>
+      <span class="group-label" id="g-template">{{ 'books.coverEditor.modelo' | t }}</span>
       <div class="chips" role="radiogroup" aria-labelledby="g-template">
         @for (t of templates; track t.value) {
           <button type="button" class="chip" role="radio" [class.on]="design().template === t.value"
@@ -122,107 +119,107 @@
     }
 
     <div class="field">
-      <label for="cover-title">Título</label>
+      <label for="cover-title">{{ 'books.coverEditor.titulo' | t }}</label>
       <input id="cover-title" pInputText maxlength="200" [ngModel]="design().title"
         (ngModelChange)="setText('title', $event)" />
     </div>
     <div class="field">
-      <label for="cover-subtitle">Subtítulo</label>
-      <input id="cover-subtitle" pInputText maxlength="200" placeholder="Opcional"
+      <label for="cover-subtitle">{{ 'books.coverEditor.subtitulo' | t }}</label>
+      <input id="cover-subtitle" pInputText maxlength="200" [placeholder]="'books.coverEditor.opcional' | t"
         [ngModel]="design().subtitle ?? ''" (ngModelChange)="setText('subtitle', $event)" />
     </div>
     <div class="field">
-      <label for="cover-author">Autor</label>
+      <label for="cover-author">{{ 'books.coverEditor.autor' | t }}</label>
       <input id="cover-author" pInputText maxlength="120" [ngModel]="design().author ?? ''"
         (ngModelChange)="setText('author', $event)" />
     </div>
 
     <div class="group" data-group="background">
-      <span class="group-label" id="g-background">Fundo</span>
+      <span class="group-label" id="g-background">{{ 'books.coverEditor.fundo' | t }}</span>
       <div class="swatches" role="radiogroup" aria-labelledby="g-background">
         @for (color of backgrounds; track color) {
           <button type="button" class="swatch" role="radio" [style.background]="color"
             [class.on]="design().backgroundColor === color" [attr.aria-checked]="design().backgroundColor === color"
-            [attr.aria-label]="'Fundo ' + color" (click)="setBackground(color)"></button>
+            [attr.aria-label]="('books.coverEditor.fundo2' | t) + color" (click)="setBackground(color)"></button>
         }
-        <label class="swatch custom" title="Outra cor">
+        <label class="swatch custom" [title]="'books.coverEditor.outraCor' | t">
           <input type="color" [ngModel]="design().backgroundColor" (ngModelChange)="setBackground($event)"
-            aria-label="Outra cor de fundo" />
+            [attr.aria-label]="'books.coverEditor.outraCorDeFundo' | t" />
           <i class="pi pi-palette" aria-hidden="true"></i>
         </label>
       </div>
     </div>
 
     <div class="group" data-group="image">
-      <span class="group-label">Imagem</span>
+      <span class="group-label">{{ 'books.coverEditor.imagem' | t }}</span>
       <div class="studio-entry">
-        <p-button label="Gerar arte da capa com IA" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
+        <p-button [label]="'books.coverEditor.gerarArteDaCapa' | t" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
           [disabled]="!bookComplete()" (onClick)="studioOpen.set(true)" data-studio-open />
         @if (!bookComplete()) {
-          <small class="muted">Disponível quando o livro estiver marcado como <strong>Concluído</strong> na tela do livro.</small>
+          <small class="muted">{{ 'books.coverEditor.disponivelQuandoOLivro' | t }} <strong>{{ 'books.coverEditor.concluido' | t }}</strong> {{ 'books.coverEditor.naTelaDoLivro' | t }}</small>
         }
       </div>
       @if (images().length) {
-        <div class="thumbs" role="radiogroup" aria-label="Imagem de fundo">
+        <div class="thumbs" role="radiogroup" [attr.aria-label]="'books.coverEditor.imagemDeFundo' | t">
           <button type="button" class="thumb none" role="radio" [class.on]="!design().imageId"
-            [attr.aria-checked]="!design().imageId" (click)="set('imageId', null)">Sem imagem</button>
+            [attr.aria-checked]="!design().imageId" (click)="set('imageId', null)">{{ 'books.coverEditor.semImagem' | t }}</button>
           @for (image of images(); track image.id) {
             <button type="button" class="thumb" role="radio" [class.on]="design().imageId === image.id"
-              [attr.aria-checked]="design().imageId === image.id" [attr.aria-label]="image.caption || 'Imagem'"
+              [attr.aria-checked]="design().imageId === image.id" [attr.aria-label]="image.caption || ('books.coverEditor.imagem' | t)"
               (click)="set('imageId', image.id)">
               <img [src]="image.url" alt="" loading="lazy" />
             </button>
           }
         </div>
         @if (design().imageId) {
-          <label class="slider-label" for="cover-shade">Escurecer a imagem: {{ design().shade }}%</label>
+          <label class="slider-label" for="cover-shade">{{ 'books.coverEditor.escurecerAImagem' | t: { p0: design().shade } }}</label>
           <p-slider inputId="cover-shade" [ngModel]="design().shade" (ngModelChange)="set('shade', $event)"
             [min]="0" [max]="70" [step]="5" styleClass="slider" />
         }
       } @else {
-        <p class="muted small">Sem imagens ainda. Envie fotos ou desenhos na
-          <a [routerLink]="['/universes', book.universeId, 'imagens']">biblioteca do universo</a> e volte aqui.</p>
+        <p class="muted small">{{ 'books.coverEditor.semImagensAindaEnvie' | t }}
+          <a [routerLink]="['/universes', book.universeId, 'imagens']">{{ 'books.coverEditor.bibliotecaDoUniverso' | t }}</a> {{ 'books.coverEditor.eVolteAqui' | t }}</p>
       }
     </div>
 
     @if (frontText()) {
     <div class="group" data-group="font">
-      <span class="group-label" id="g-font">Letra</span>
+      <span class="group-label" id="g-font">{{ 'books.coverEditor.letra' | t }}</span>
       <div class="chips" role="radiogroup" aria-labelledby="g-font">
         <button type="button" class="chip serif" role="radio" [class.on]="design().font === 'serif'"
-          [attr.aria-checked]="design().font === 'serif'" (click)="set('font', 'serif')">Serifada</button>
+          [attr.aria-checked]="design().font === 'serif'" (click)="set('font', 'serif')">{{ 'books.coverEditor.serifada' | t }}</button>
         <button type="button" class="chip sans" role="radio" [class.on]="design().font === 'sans'"
-          [attr.aria-checked]="design().font === 'sans'" (click)="set('font', 'sans')">Sem serifa</button>
+          [attr.aria-checked]="design().font === 'sans'" (click)="set('font', 'sans')">{{ 'books.coverEditor.semSerifa' | t }}</button>
       </div>
-      <div class="chips" role="radiogroup" aria-label="Tamanho do título">
+      <div class="chips" role="radiogroup" [attr.aria-label]="'books.coverEditor.tamanhoDoTitulo' | t">
         @for (size of ['s', 'm', 'l']; track size) {
           <button type="button" class="chip" role="radio" [class.on]="design().titleSize === size"
             [attr.aria-checked]="design().titleSize === size" (click)="set('titleSize', $any(size))">
-            {{ size === 's' ? 'Título pequeno' : size === 'm' ? 'Médio' : 'Grande' }}
+            {{ size === 's' ? ('books.coverEditor.tituloPequeno' | t) : size === 'm' ? ('books.coverEditor.medio' | t) : ('books.coverEditor.grande' | t) }}
           </button>
         }
       </div>
     </div>
 
     <div class="group" data-group="text-color">
-      <span class="group-label" id="g-text">Cor do texto</span>
+      <span class="group-label" id="g-text">{{ 'books.coverEditor.corDoTexto' | t }}</span>
       <div class="swatches" role="radiogroup" aria-labelledby="g-text">
         @for (color of textColors; track color) {
           <button type="button" class="swatch" role="radio" [style.background]="color"
             [class.on]="design().textColor === color" [attr.aria-checked]="design().textColor === color"
-            [attr.aria-label]="'Texto ' + color" (click)="set('textColor', color)"></button>
+            [attr.aria-label]="('books.coverEditor.texto' | t) + color" (click)="set('textColor', color)"></button>
         }
       </div>
     </div>
 
     @if (design().template !== 'classic') {
       <div class="group" data-group="accent">
-        <span class="group-label" id="g-accent">{{ design().template === 'band' ? 'Cor da faixa' : 'Cor da moldura' }}</span>
+        <span class="group-label" id="g-accent">{{ design().template === 'band' ? ('books.coverEditor.corDaFaixa' | t) : ('books.coverEditor.corDaMoldura' | t) }}</span>
         <div class="swatches" role="radiogroup" aria-labelledby="g-accent">
           @for (color of ['#c8743a', '#8c2f39', '#2f5d50', '#1f2a44', '#e9dfc9', '#111111']; track color) {
             <button type="button" class="swatch" role="radio" [style.background]="color"
               [class.on]="design().accentColor === color" [attr.aria-checked]="design().accentColor === color"
-              [attr.aria-label]="'Destaque ' + color" (click)="set('accentColor', color)"></button>
+              [attr.aria-label]="('books.coverEditor.destaque' | t) + color" (click)="set('accentColor', color)"></button>
           }
         </div>
       </div>
@@ -231,22 +228,22 @@
     }
 
     <section class="glass-card print-card" aria-labelledby="print-title">
-      <h2 id="print-title">Para o livro impresso</h2>
+      <h2 id="print-title">{{ 'books.coverEditor.paraOLivroImpresso' | t }}</h2>
       <div class="field">
-        <label for="cover-back">Texto da contracapa</label>
+        <label for="cover-back">{{ 'books.coverEditor.textoDaContracapa' | t }}</label>
         <textarea id="cover-back" pTextarea rows="4" [autoResize]="true" maxlength="1500"
-          placeholder="Um resumo que faça querer ler. Começa com a sinopse do livro."
+          [placeholder]="'books.coverEditor.umResumoQueFaca' | t"
           [ngModel]="design().backText ?? ''" (ngModelChange)="setText('backText', $event)"></textarea>
-        <small class="field-hint">Vai na capa aberta, com a lombada. Salve a capa antes de gerar.</small>
+        <small class="field-hint">{{ 'books.coverEditor.vaiNaCapaAberta' | t }}</small>
       </div>
       <a class="print-link" [routerLink]="['/books', bookId(), 'capa', 'grafica']">
-        <i class="pi pi-print" aria-hidden="true"></i> Capa para gráfica (frente, lombada e contracapa)
+        <i class="pi pi-print" aria-hidden="true"></i> {{ 'books.coverEditor.capaParaGraficaFrente' | t }}
       </a>
     </section>
 
-    <div class="save-bar" role="region" aria-label="Usar a capa">
-      <span class="muted small">{{ applied() ? 'Esta é a capa do livro' : dirty() ? 'Alterações não salvas' : 'Ainda não é a capa do livro' }}</span>
-      <p-button label="Usar como capa" icon="pi pi-check" [loading]="saving()" [disabled]="!canSave() || applied()"
+    <div class="save-bar" role="region" [attr.aria-label]="'books.coverEditor.usarACapa' | t">
+      <span class="muted small">{{ applied() ? ('books.coverEditor.estaEACapa' | t) : dirty() ? ('books.coverEditor.alteracoesNaoSalvas' | t) : ('books.coverEditor.aindaNaoEA' | t) }}</span>
+      <p-button [label]="'books.coverEditor.usarComoCapa' | t" icon="pi pi-check" [loading]="saving()" [disabled]="!canSave() || applied()"
         (onClick)="save()" />
     </div>
     }
