@@ -1,18 +1,19 @@
 import { EventKind, WorldCalendar, WorldDate } from '../../core/models/api.models';
+import { translate } from '../../core/i18n/i18n';
 
 /** Tipos de acontecimento, com rótulo e ícone. "Nascimento" é o que alimenta o cálculo de idade. */
 export const EVENT_KINDS: { value: EventKind; label: string; icon: string }[] = [
-  { value: 'birth', label: 'Nascimento', icon: 'pi-star' },
-  { value: 'death', label: 'Morte', icon: 'pi-moon' },
-  { value: 'war', label: 'Guerra', icon: 'pi-bolt' },
-  { value: 'battle', label: 'Batalha', icon: 'pi-flag' },
-  { value: 'founding', label: 'Fundação', icon: 'pi-building' },
-  { value: 'coronation', label: 'Coroação', icon: 'pi-crown' },
-  { value: 'treaty', label: 'Tratado', icon: 'pi-file-check' },
-  { value: 'catastrophe', label: 'Catástrofe', icon: 'pi-exclamation-triangle' },
-  { value: 'discovery', label: 'Descoberta', icon: 'pi-search' },
-  { value: 'journey', label: 'Viagem', icon: 'pi-compass' },
-  { value: 'wedding', label: 'Casamento', icon: 'pi-heart' },
+  { value: 'birth', label: translate('universe.eventKinds.nascimento'), icon: 'pi-star' },
+  { value: 'death', label: translate('universe.eventKinds.morte'), icon: 'pi-moon' },
+  { value: 'war', label: translate('universe.eventKinds.guerra'), icon: 'pi-bolt' },
+  { value: 'battle', label: translate('universe.eventKinds.batalha'), icon: 'pi-flag' },
+  { value: 'founding', label: translate('universe.eventKinds.fundacao'), icon: 'pi-building' },
+  { value: 'coronation', label: translate('universe.eventKinds.coroacao'), icon: 'pi-crown' },
+  { value: 'treaty', label: translate('universe.eventKinds.tratado'), icon: 'pi-file-check' },
+  { value: 'catastrophe', label: translate('universe.eventKinds.catastrofe'), icon: 'pi-exclamation-triangle' },
+  { value: 'discovery', label: translate('universe.eventKinds.descoberta'), icon: 'pi-search' },
+  { value: 'journey', label: translate('universe.eventKinds.viagem'), icon: 'pi-compass' },
+  { value: 'wedding', label: translate('universe.eventKinds.casamento'), icon: 'pi-heart' },
 ];
 
 export function kindOf(kind: EventKind | null): { value: EventKind; label: string; icon: string } | null {

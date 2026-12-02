@@ -2,6 +2,7 @@ import { AppearanceValues, LoreDraft } from '../../../core/models/api.models';
 import { CULTURES, Culture, NameMaker } from './names';
 import { Random, fork, pick } from './random';
 import { World } from './world';
+import { translate } from '../../../core/i18n/i18n';
 
 /**
  * O contexto do mundo gerado com o mapa, sem IA: um idioma por cultura (os países da mesma cultura falam a
@@ -32,7 +33,7 @@ export function generateLore(world: World): LoreDraft[] {
         status: 'living',
         speakers: Math.min(5, 2 + ids.length),
         greeting: names.name(culture).toLowerCase(),
-        names: `Nomes como ${names.name(culture)} e ${names.name(culture)}`,
+        names: translate('universe.worldLore.nomesComoE', { p0: names.name(culture), p1: names.name(culture) }),
       },
       placeNames: countryPlaces(ids),
     });
@@ -65,7 +66,7 @@ export function generateLore(world: World): LoreDraft[] {
       name: religionName(random, kind, deity),
       values: {
         kind,
-        deities: kind === 'polytheist' ? `${deity}, ${names.name(culture)} e ${names.name(culture)}` : deity,
+        deities: kind === 'polytheist' ? translate('universe.worldLore.e', { p0: deity, p1: names.name(culture), p2: names.name(culture) }) : deity,
         attitude: pick(random, ['tolerant', 'missionary', 'hostile', 'indifferent']),
         influence: 3 + Math.floor(random() * 3),
       },
@@ -95,8 +96,8 @@ export function generateLore(world: World): LoreDraft[] {
     const capital = capitalOf(big[0].id) ?? big[0].name;
     drafts.push({
       type: 'organization',
-      name: `Guilda dos Mercadores de ${capital}`,
-      values: { kind: 'company', goal: 'Controlar as rotas de comércio entre os reinos.', reach: 4, reputation: 'respected' },
+      name: translate('universe.worldLore.guildaDosMercadoresDe', { p0: capital }),
+      values: { kind: 'company', goal: translate('universe.worldLore.controlarAsRotasDe'), reach: 4, reputation: 'respected' },
       placeNames: countryPlaces(big.slice(0, Math.min(3, big.length)).map((c) => c.id)),
     });
   }
@@ -104,7 +105,7 @@ export function generateLore(world: World): LoreDraft[] {
     const home = big[1] ?? big[0];
     drafts.push({
       type: 'organization',
-      name: `Ordem de ${names.name(cultureOf(home.culture))}`,
+      name: translate('universe.worldLore.ordemDe', { p0: names.name(cultureOf(home.culture)) }),
       values: { kind: pick(random, ['order', 'secret', 'academy']), reach: 3, reputation: pick(random, ['feared', 'respected', 'unknown']) },
       placeNames: [home.name],
     });
@@ -127,14 +128,14 @@ const GOVERNMENTS: Record<string, readonly string[]> = {
 };
 
 const RULER_TITLE: Record<string, readonly string[]> = {
-  monarchy: ['Rei', 'Rainha'],
-  empire: ['Imperador', 'Imperatriz'],
-  republic: ['Cônsul', 'Chanceler'],
-  theocracy: ['Sumo-sacerdote', 'Grã-sacerdotisa'],
-  oligarchy: ['Mestre', 'Senhora'],
-  clans: ['Chefe', 'Matriarca'],
-  dictatorship: ['General', 'Protetor'],
-  magocracy: ['Arquimago', 'Arquimaga'],
+  monarchy: [translate('universe.worldLore.rei'), translate('universe.worldLore.rainha')],
+  empire: [translate('universe.worldLore.imperador'), translate('universe.worldLore.imperatriz')],
+  republic: [translate('universe.worldLore.consul'), translate('universe.worldLore.chanceler')],
+  theocracy: ['Sumo-sacerdote', translate('universe.worldLore.graSacerdotisa')],
+  oligarchy: [translate('universe.worldLore.mestre'), translate('universe.worldLore.senhora')],
+  clans: [translate('universe.worldLore.chefe'), translate('universe.worldLore.matriarca')],
+  dictatorship: [translate('universe.worldLore.general'), translate('universe.worldLore.protetor')],
+  magocracy: [translate('universe.worldLore.arquimago'), translate('universe.worldLore.arquimaga')],
 };
 
 const SUCCESSION: Record<string, string> = {
@@ -150,14 +151,14 @@ const SUCCESSION: Record<string, string> = {
 
 function governmentName(form: string, country: string): string {
   const prefix: Record<string, string> = {
-    monarchy: 'Coroa de',
-    empire: 'Império de',
-    republic: 'República de',
-    theocracy: 'Teocracia de',
-    oligarchy: 'Conselho dos Mercadores de',
-    clans: 'Conselho dos Clãs de',
-    dictatorship: 'Protetorado de',
-    magocracy: 'Círculo dos Magos de',
+    monarchy: translate('universe.worldLore.coroaDe'),
+    empire: translate('universe.worldLore.imperioDe'),
+    republic: translate('universe.worldLore.republicaDe'),
+    theocracy: translate('universe.worldLore.teocraciaDe'),
+    oligarchy: translate('universe.worldLore.conselhoDosMercadoresDe'),
+    clans: translate('universe.worldLore.conselhoDosClasDe'),
+    dictatorship: translate('universe.worldLore.protetoradoDe'),
+    magocracy: translate('universe.worldLore.circuloDosMagosDe'),
   };
   return `${prefix[form] ?? 'Governo de'} ${country}`;
 }
@@ -165,22 +166,22 @@ function governmentName(form: string, country: string): string {
 function religionName(random: Random, kind: string, deity: string): string {
   switch (kind) {
     case 'monotheist':
-      return pick(random, [`Igreja de ${deity}`, `Fé em ${deity}`]);
+      return pick(random, [translate('universe.worldLore.igrejaDe', { p0: deity }), translate('universe.worldLore.feEm', { p0: deity })]);
     case 'ancestors':
-      return `Culto dos Ancestrais de ${deity}`;
+      return translate('universe.worldLore.cultoDosAncestraisDe', { p0: deity });
     case 'nature':
-      return pick(random, [`Círculo de ${deity}`, `Guardiões de ${deity}`]);
+      return pick(random, [translate('universe.worldLore.circuloDe', { p0: deity }), translate('universe.worldLore.guardioesDe', { p0: deity })]);
     case 'philosophy':
-      return `Caminho de ${deity}`;
+      return translate('universe.worldLore.caminhoDe', { p0: deity });
     default:
-      return pick(random, [`Panteão de ${deity}`, `Culto de ${deity}`]);
+      return pick(random, [translate('universe.worldLore.panteaoDe', { p0: deity }), translate('universe.worldLore.cultoDe', { p0: deity })]);
   }
 }
 
 /** "Valdfjord" → "Valdfjordês"; "Maranela" → "Maranelês"; "Tar-Turan" → "Tar-Turanês". */
 export function languageName(country: string): string {
   const root = country.replace(/[aeiou]$/i, '');
-  return `${root}ês`;
+  return translate('universe.worldLore.es', { p0: root });
 }
 
 /** Países que fazem fronteira por terra. */

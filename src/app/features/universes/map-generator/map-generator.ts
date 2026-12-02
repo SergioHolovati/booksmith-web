@@ -15,6 +15,8 @@ import { UniverseDetail } from '../../../core/models/api.models';
 import { newSeed } from './random';
 import { renderWorld } from './render';
 import { GENERATOR_VERSION, MapSettings, World, defaultSettings, generateWorld } from './world';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 const MAX_COUNTRIES = 8;
 
@@ -24,7 +26,7 @@ const MAX_COUNTRIES = 8;
  */
 @Component({
   selector: 'app-map-generator',
-  imports: [
+  imports: [TPipe, 
     RouterLink,
     FormsModule,
     ButtonModule,
@@ -55,24 +57,24 @@ export class MapGeneratorComponent {
   readonly maxCountries = MAX_COUNTRIES;
 
   readonly sizes = [
-    { label: 'Pequeno', value: 'small' },
-    { label: 'Médio', value: 'medium' },
-    { label: 'Grande', value: 'large' },
+    { label: translate('universe.mapGenerator.pequeno'), value: 'small' },
+    { label: translate('universe.mapGenerator.medio'), value: 'medium' },
+    { label: translate('universe.mapGenerator.grande'), value: 'large' },
   ];
   readonly lands = [
-    { label: 'Pouca terra', value: 'little' },
-    { label: 'Meio a meio', value: 'medium' },
-    { label: 'Muita terra', value: 'much' },
+    { label: translate('universe.mapGenerator.poucaTerra'), value: 'little' },
+    { label: translate('universe.mapGenerator.meioAMeio'), value: 'medium' },
+    { label: translate('universe.mapGenerator.muitaTerra'), value: 'much' },
   ];
   readonly climates = [
-    { label: 'Variado', value: 'varied' },
-    { label: 'Frio', value: 'cold' },
-    { label: 'Temperado', value: 'temperate' },
-    { label: 'Quente', value: 'hot' },
+    { label: translate('universe.mapGenerator.variado'), value: 'varied' },
+    { label: translate('universe.mapGenerator.frio'), value: 'cold' },
+    { label: translate('universe.mapGenerator.temperado'), value: 'temperate' },
+    { label: translate('universe.mapGenerator.quente'), value: 'hot' },
   ];
   readonly styles = [
-    { label: 'Atlas', value: 'atlas' },
-    { label: 'Pergaminho', value: 'parchment' },
+    { label: translate('universe.mapGenerator.atlas'), value: 'atlas' },
+    { label: translate('universe.mapGenerator.pergaminho'), value: 'parchment' },
   ];
 
   /** Resumo do que o mapa tem, por país. */
@@ -104,7 +106,7 @@ export class MapGeneratorComponent {
         this.settings.set({ ...defaultSettings(saved.seed), ...saved });
       }
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o universo.'));
+      this.error.set(problemMessage(error, translate('universe.mapGenerator.naoFoiPossivelAbrir')));
       return;
     }
     await this.generate();
@@ -154,10 +156,10 @@ export class MapGeneratorComponent {
   use(): void {
     if (this.universe()?.mapUrl) {
       this.confirm.confirm({
-        header: 'Trocar o mapa atual?',
-        message: 'O mapa que está no universo será substituído por este.',
-        acceptLabel: 'Trocar',
-        rejectLabel: 'Cancelar',
+        header: translate('universe.mapGenerator.trocarOMapaAtual'),
+        message: translate('universe.mapGenerator.oMapaQueEsta'),
+        acceptLabel: translate('universe.mapGenerator.trocar'),
+        rejectLabel: translate('universe.mapGenerator.cancelar'),
         rejectButtonStyleClass: 'p-button-text p-button-secondary',
         accept: () => void this.save(),
       });
@@ -175,10 +177,10 @@ export class MapGeneratorComponent {
     try {
       const image = canvas.toDataURL('image/jpeg', 0.9);
       await firstValueFrom(this.api.setUniverseMap(this.universeId(), image, this.settings()));
-      this.toast.add({ severity: 'success', summary: 'Mapa salvo no universo', life: 3000 });
+      this.toast.add({ severity: 'success', summary: translate('universe.mapGenerator.mapaSalvoNoUniverso'), life: 3000 });
       await this.router.navigate(['/universes', this.universeId()], { queryParams: { passo: 'map' } });
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível salvar o mapa.') });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('universe.mapGenerator.naoFoiPossivelSalvar')) });
     } finally {
       this.saving.set(false);
     }

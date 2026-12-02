@@ -26,6 +26,8 @@ import {
   WorldCalendar,
 } from '../../core/models/api.models';
 import { DateDraft, EVENT_KINDS, daysIn, fromDraft, kindOf, toDraft } from './event-kinds';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 type Draft = Omit<TimelineEventUpdate, 'version' | 'date'> & { date: DateDraft };
 
@@ -37,7 +39,7 @@ type Draft = Omit<TimelineEventUpdate, 'version' | 'date'> & { date: DateDraft }
  */
 @Component({
   selector: 'app-timeline',
-  imports: [
+  imports: [TPipe, 
     RouterLink,
     FormsModule,
     ButtonModule,
@@ -70,12 +72,12 @@ export class TimelineComponent {
   readonly backRoute = computed(() =>
     this.bookId() ? ['/books', this.bookId() as string] : ['/universes', this.universeId() as string],
   );
-  readonly backLabel = computed(() => this.book()?.title ?? this.universeDetail()?.name ?? 'Voltar');
+  readonly backLabel = computed(() => this.book()?.title ?? this.universeDetail()?.name ?? translate('universe.timeline.voltar'));
   readonly datedCount = computed(() => this.events().filter((e) => e.date).length);
   readonly kindOf = kindOf;
   readonly kindOptions = EVENT_KINDS;
   readonly eraOptions = computed(() =>
-    (this.calendar()?.eras ?? []).map((e) => ({ value: e.key, label: e.name || e.abbreviation || 'Era' })),
+    (this.calendar()?.eras ?? []).map((e) => ({ value: e.key, label: e.name || e.abbreviation || translate('universe.timeline.era') })),
   );
   readonly monthOptions = computed(() =>
     (this.calendar()?.months ?? []).map((m, i) => ({ value: i + 1, label: m.name })),
@@ -138,7 +140,7 @@ export class TimelineComponent {
       this.calendar.set(calendar);
       this.lore.set(lore.filter((l) => l.type !== 'language'));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir a linha do tempo.'));
+      this.error.set(problemMessage(error, translate('universe.timeline.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
@@ -200,7 +202,7 @@ export class TimelineComponent {
     this.busy.set(true);
     try {
       this.events.set(await firstValueFrom(this.universe.sortTimelineByDate(universeId)));
-      this.toast.add({ severity: 'success', summary: 'Eventos com data em ordem cronológica', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('universe.timeline.eventosComDataEm'), life: 2500 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error) });
     } finally {
@@ -249,7 +251,7 @@ export class TimelineComponent {
       );
       await this.reloadEvents();
       this.drawerOpen = false;
-      this.toast.add({ severity: 'success', summary: 'Evento salvo', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('universe.timeline.eventoSalvo'), life: 2500 });
     } catch (error) {
       if (problemOf(error)?.code === 'event_version_conflict') {
         this.conflict.set(true);
@@ -278,10 +280,10 @@ export class TimelineComponent {
       return;
     }
     this.confirm.confirm({
-      header: 'Excluir evento?',
-      message: `"${event.title}" vai para a lixeira por 30 dias. O texto do livro não muda.`,
-      acceptLabel: 'Excluir',
-      rejectLabel: 'Cancelar',
+      header: translate('universe.timeline.excluirEvento'),
+      message: translate('universe.timeline.vaiParaALixeira', { p0: event.title }),
+      acceptLabel: translate('universe.timeline.excluir'),
+      rejectLabel: translate('universe.timeline.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.delete(event),
@@ -293,7 +295,7 @@ export class TimelineComponent {
       await firstValueFrom(this.universe.deleteEvent(event.id));
       this.drawerOpen = false;
       await this.reloadEvents();
-      this.toast.add({ severity: 'success', summary: 'Evento excluído', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('universe.timeline.eventoExcluido'), life: 2500 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error) });
     }

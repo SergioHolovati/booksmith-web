@@ -25,6 +25,8 @@ import { BuilderFieldComponent } from '../../../shared/builder/builder-field';
 import { stableJson, withValue } from '../../characters/appearance-values';
 import { MentionedInComponent } from '../../../shared/mentions/mentioned-in';
 import { CustomFieldsComponent, CustomValueChange } from '../../../shared/custom-fields/custom-fields';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 interface Draft {
   name: string;
@@ -39,7 +41,7 @@ interface Draft {
  */
 @Component({
   selector: 'app-lore-editor',
-  imports: [
+  imports: [TPipe, 
     RouterLink,
     FormsModule,
     ButtonModule,
@@ -117,7 +119,7 @@ export class LoreEditorComponent implements HasUnsavedChanges {
       this.places.set(places);
       this.reset(item);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir a ficha.'));
+      this.error.set(problemMessage(error, translate('universe.loreEditor.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
@@ -174,7 +176,7 @@ export class LoreEditorComponent implements HasUnsavedChanges {
         }),
       );
       this.reset(saved);
-      this.toast.add({ severity: 'success', summary: 'Ficha salva', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('universe.loreEditor.fichaSalva'), life: 2500 });
     } catch (error) {
       if (problemOf(error)?.code === 'lore_version_conflict') {
         this.conflict.set(true);
@@ -199,10 +201,10 @@ export class LoreEditorComponent implements HasUnsavedChanges {
       return;
     }
     this.confirm.confirm({
-      header: `Excluir "${item.name}"?`,
-      message: 'A ficha vai para a lixeira, onde fica 30 dias. Os lugares e o texto do livro não mudam.',
-      acceptLabel: 'Excluir',
-      rejectLabel: 'Cancelar',
+      header: translate('universe.loreEditor.excluir', { p0: item.name }),
+      message: translate('universe.loreEditor.aFichaVaiPara'),
+      acceptLabel: translate('universe.loreEditor.excluir2'),
+      rejectLabel: translate('universe.loreEditor.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.delete(item),
@@ -213,7 +215,7 @@ export class LoreEditorComponent implements HasUnsavedChanges {
     try {
       await firstValueFrom(this.api.deleteLore(item.id));
       this.saved.set(stableJson(this.draft()));
-      this.toast.add({ severity: 'success', summary: `"${item.name}" foi excluído`, life: 3000 });
+      this.toast.add({ severity: 'success', summary: translate('universe.loreEditor.foiExcluido', { p0: item.name }), life: 3000 });
       await this.router.navigate(['/universes', this.universeId(), 'mundo'], { queryParams: { tipo: item.type } });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error) });

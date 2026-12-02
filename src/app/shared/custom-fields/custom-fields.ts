@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { AppearanceField, AppearanceValue, AppearanceValues } from '../../core/models/api.models';
 import { BuilderFieldComponent } from '../builder/builder-field';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 export interface CustomValueChange {
   key: string;
@@ -15,7 +16,7 @@ export interface CustomValueChange {
  */
 @Component({
   selector: 'app-custom-fields',
-  imports: [RouterLink, BuilderFieldComponent],
+  imports: [TPipe, RouterLink, BuilderFieldComponent],
   templateUrl: './custom-fields.html',
   styleUrl: './custom-fields.scss',
 })

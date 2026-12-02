@@ -1,6 +1,7 @@
 import { CULTURES, Culture, NameMaker } from './names';
 import { fbm, perlin } from './noise';
 import { Random, fork, pick } from './random';
+import { translate } from '../../../core/i18n/i18n';
 
 /**
  * Gerador de continente, sem IA (geração procedural, como nos jogos de estratégia). Tudo sai da semente: a
@@ -566,13 +567,13 @@ function regionCenter(region: Int16Array, id: number, W: number, H: number): [nu
 // ===== Nomes de florestas, serras, desertos, mares =====
 
 const FEATURE_PREFIX: Record<FeatureKind, readonly string[]> = {
-  forest: ['Floresta de ', 'Bosque de ', 'Mata de '],
-  jungle: ['Selva de '],
-  mountains: ['Montes ', 'Serra de ', 'Picos de '],
-  desert: ['Deserto de '],
-  swamp: ['Pântano de ', 'Charco de '],
-  sea: ['Mar de ', 'Mar '],
-  lake: ['Lago ', 'Lago de '],
+  forest: [translate('universe.world.florestaDe'), translate('universe.world.bosqueDe'), translate('universe.world.mataDe')],
+  jungle: [translate('universe.world.selvaDe')],
+  mountains: [translate('universe.world.montes'), translate('universe.world.serraDe'), translate('universe.world.picosDe')],
+  desert: [translate('universe.world.desertoDe')],
+  swamp: [translate('universe.world.pantanoDe'), translate('universe.world.charcoDe')],
+  sea: [translate('universe.world.marDe'), translate('universe.world.mar')],
+  lake: [translate('universe.world.lago'), translate('universe.world.lagoDe')],
 };
 
 function nameFeatures(

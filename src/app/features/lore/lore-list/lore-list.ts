@@ -10,6 +10,8 @@ import { firstValueFrom } from 'rxjs';
 import { problemMessage } from '../../../core/api/problem';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { LoreDefinition, LoreSummary, LoreType, UniverseDetail } from '../../../core/models/api.models';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 export const LORE_TYPES: LoreType[] = ['religion', 'government', 'language', 'organization', 'creature', 'object', 'term'];
 
@@ -19,7 +21,7 @@ export const LORE_TYPES: LoreType[] = ['religion', 'government', 'language', 'or
  */
 @Component({
   selector: 'app-lore-list',
-  imports: [RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule],
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule],
   templateUrl: './lore-list.html',
   styleUrl: './lore-list.scss',
 })
@@ -70,7 +72,7 @@ export class LoreListComponent {
       this.definition.set(definition);
       this.items.set(items);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível carregar o mundo.'));
+      this.error.set(problemMessage(error, translate('universe.loreList.naoFoiPossivelCarregar')));
     } finally {
       this.loading.set(false);
     }

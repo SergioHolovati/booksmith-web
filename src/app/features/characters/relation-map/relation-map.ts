@@ -9,6 +9,8 @@ import { problemMessage } from '../../../core/api/problem';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { BookDetail, CharacterSummary, Relation } from '../../../core/models/api.models';
 import { GROUP_COLOR, RELATION_KINDS, kindInfo, relationLayout } from '../relation-kinds';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * Mapa de relações (`/books/:bookId/relacoes`): os personagens num círculo e as relações entre eles, com a cor
@@ -16,7 +18,7 @@ import { GROUP_COLOR, RELATION_KINDS, kindInfo, relationLayout } from '../relati
  */
 @Component({
   selector: 'app-relation-map',
-  imports: [RouterLink, ButtonModule, ProgressSpinnerModule],
+  imports: [TPipe, RouterLink, ButtonModule, ProgressSpinnerModule],
   templateUrl: './relation-map.html',
   styleUrl: './relation-map.scss',
 })
@@ -62,7 +64,7 @@ export class RelationMapComponent {
           color: GROUP_COLOR[info.group],
           directed: r.directed,
           ended: r.until !== null,
-          title: `${r.from.name} — ${info.forward} — ${r.to.name}` + (r.until ? ` (até "${r.until.name}")` : ''),
+          title: `${r.from.name} — ${info.forward} — ${r.to.name}` + (r.until ? translate('universe.relationMap.ate', { p0: r.until.name }) : ''),
         },
       ];
     });
@@ -74,12 +76,12 @@ export class RelationMapComponent {
   readonly legend = computed(() => {
     const used = new Set(this.relations().map((r) => kindInfo(r.kind).group));
     const labels: Record<string, string> = {
-      family: 'Família',
-      love: 'Amor',
-      bond: 'Amizade e aliança',
-      duty: 'Mentor e dever',
-      conflict: 'Rivalidade e inimizade',
-      other: 'Outras',
+      family: translate('universe.relationMap.familia'),
+      love: translate('universe.relationMap.amor'),
+      bond: translate('universe.relationMap.amizadeEAlianca'),
+      duty: translate('universe.relationMap.mentorEDever'),
+      conflict: translate('universe.relationMap.rivalidadeEInimizade'),
+      other: translate('universe.relationMap.outras'),
     };
     return [...new Set(RELATION_KINDS.map((k) => k.group))]
       .filter((g) => used.has(g))
@@ -103,7 +105,7 @@ export class RelationMapComponent {
       this.characters.set(characters);
       this.relations.set(relations);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o mapa de relações.'));
+      this.error.set(problemMessage(error, translate('universe.relationMap.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }

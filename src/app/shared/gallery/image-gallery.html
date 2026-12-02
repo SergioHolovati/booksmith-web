@@ -1,30 +1,30 @@
-<section class="gallery" [class.glass-card]="card()" [class.as-card]="card()" aria-label="Imagens">
+<section class="gallery" [class.glass-card]="card()" [class.as-card]="card()" [attr.aria-label]="'universe.imageGallery.imagens' | t">
   @if (card()) {
-    <h2 class="title">Imagens</h2>
+    <h2 class="title">{{ 'universe.imageGallery.imagens' | t }}</h2>
   }
 
   <div class="grid">
     <label class="add" [class.busy]="uploading() > 0">
       <input type="file" accept="image/*" multiple class="file-input" (change)="upload($event)"
-        aria-label="Adicionar imagens" [disabled]="uploading() > 0" />
+        [attr.aria-label]="'universe.imageGallery.adicionarImagens' | t" [disabled]="uploading() > 0" />
       @if (uploading() > 0) {
         <p-progress-spinner strokeWidth="5" styleClass="spinner" />
-        <small>Enviando {{ uploading() }}…</small>
+        <small>{{ 'universe.imageGallery.enviando' | t: { p0: uploading() } }}</small>
       } @else {
         <i class="pi pi-plus" aria-hidden="true"></i>
-        <small>Adicionar</small>
+        <small>{{ 'universe.imageGallery.adicionar' | t }}</small>
       }
     </label>
 
     @for (image of images(); track image.id) {
       <button type="button" class="thumb" [class.portrait]="portraitId() === image.id" (click)="open(image)"
-        [attr.aria-label]="image.caption || 'Imagem' + (image.entities.length ? ' de ' + linkNames(image) : '')">
+        [attr.aria-label]="image.caption || ('universe.imageGallery.imagem' | t) + (image.entities.length ? ' de ' + linkNames(image) : '')">
         <img [src]="image.url" alt="" loading="lazy" />
         @if (portraitId() === image.id) {
-          <span class="badge"><i class="pi pi-star-fill" aria-hidden="true"></i> Retrato</span>
+          <span class="badge"><i class="pi pi-star-fill" aria-hidden="true"></i> {{ 'universe.imageGallery.retrato' | t }}</span>
         }
         @if (image.aiGenerated) {
-          <span class="ai" title="Gerada com IA">IA</span>
+          <span class="ai" [title]="'universe.imageGallery.geradaComIa' | t">{{ 'universe.imageGallery.ia' | t }}</span>
         }
         @if (image.caption) {
           <span class="caption">{{ image.caption }}</span>
@@ -38,42 +38,41 @@
   } @else if (empty()) {
     <p class="muted small">
       @if (entityId()) {
-        Retratos, referências de roupa, de rosto, do lugar: o que ajudar a descrever. Uma delas pode virar o retrato.
+        {{ 'universe.imageGallery.retratosReferenciasDeRoupa' | t }}
       } @else {
-        Fotos de referência, retratos, desenhos e mapas feitos à mão. Cada imagem pode ser ligada a personagens,
-        lugares e fichas do mundo.
+        {{ 'universe.imageGallery.fotosDeReferenciaRetratos' | t }}
       }
     </p>
   }
 </section>
 
-<p-drawer [(visible)]="drawerOpen" position="bottom" header="Imagem" styleClass="image-drawer"
+<p-drawer [(visible)]="drawerOpen" position="bottom" [header]="'universe.imageGallery.imagem' | t" styleClass="image-drawer"
   [style]="{ height: 'auto', maxHeight: '92dvh' }">
   @if (selected(); as image) {
     <div class="detail">
       <a [href]="image.url" target="_blank" rel="noopener" class="full">
-        <img [src]="image.url" [alt]="image.caption || 'Imagem'" />
+        <img [src]="image.url" [alt]="image.caption || ('universe.imageGallery.imagem' | t)" />
       </a>
 
-      <label for="image-caption" class="field-label">Legenda</label>
+      <label for="image-caption" class="field-label">{{ 'universe.imageGallery.legenda' | t }}</label>
       <textarea pTextarea id="image-caption" [(ngModel)]="caption" rows="2" [autoResize]="true" maxlength="500"
-        placeholder="Ex.: Lia na noite da fuga"></textarea>
+        [placeholder]="'universe.imageGallery.exLiaNaNoite' | t"></textarea>
 
       @if (linkGroups().length > 0) {
-        <label for="image-links" class="field-label">Quem ou o que aparece</label>
+        <label for="image-links" class="field-label">{{ 'universe.imageGallery.quemOuOQue' | t }}</label>
         <p-multiselect inputId="image-links" [options]="linkGroups()" [group]="true" optionGroupLabel="label"
           optionGroupChildren="items" optionLabel="label" optionValue="value" [(ngModel)]="links" display="chip"
-          placeholder="Personagens, lugares, fichas" [filter]="true" styleClass="full-width" appendTo="body" />
+          [placeholder]="'universe.imageGallery.personagensLugaresFichas' | t" [filter]="true" styleClass="full-width" appendTo="body" />
       }
 
       <div class="actions">
-        <p-button label="Salvar" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
+        <p-button [label]="'universe.imageGallery.salvar' | t" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
         @if (entityId()) {
-          <p-button [label]="portraitId() === image.id ? 'Tirar do retrato' : 'Usar como retrato'"
+          <p-button [label]="portraitId() === image.id ? ('universe.imageGallery.tirarDoRetrato' | t) : ('universe.imageGallery.usarComoRetrato' | t)"
             [icon]="portraitId() === image.id ? 'pi pi-star' : 'pi pi-star-fill'" severity="secondary"
             [outlined]="true" [disabled]="saving()" (onClick)="makePortrait(image)" />
         }
-        <p-button label="Excluir" icon="pi pi-trash" severity="danger" [text]="true" [disabled]="saving()"
+        <p-button [label]="'universe.imageGallery.excluir' | t" icon="pi pi-trash" severity="danger" [text]="true" [disabled]="saving()"
           (onClick)="remove(image)" />
       </div>
     </div>

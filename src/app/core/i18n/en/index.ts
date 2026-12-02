@@ -5,6 +5,7 @@ import { home } from './home';
 import { primeng } from './primeng';
 import { books } from './books';
 import { editor } from './editor';
+import { universe } from './universe';
 
 /** The app in English. Same shape as the Portuguese source (`../pt`): a missing key breaks the build. */
-export const en: Dictionary = { common, auth, home, books, editor, primeng };
+export const en: Dictionary = { common, auth, home, books, editor, universe, primeng };

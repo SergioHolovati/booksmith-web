@@ -1,6 +1,6 @@
 <div class="page narrow">
   <a [routerLink]="['/universes', universeId(), 'mundo']" [queryParams]="{ tipo: item()?.type }" class="back-link">
-    <i class="pi pi-arrow-left"></i> {{ type()?.plural ?? 'Mundo' }}
+    <i class="pi pi-arrow-left"></i> {{ type()?.plural ?? ('universe.loreEditor.mundo' | t) }}
   </a>
 
   @if (loading()) {
@@ -9,33 +9,32 @@
     <div class="glass-card empty-state">
       <i class="pi pi-exclamation-circle"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+      <p-button [label]="'universe.loreEditor.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else if (type(); as type) {
     <div class="name-row">
       <span class="kind"><i class="pi" [class]="type.icon"></i> {{ type.label }}</span>
-      <label for="lore-name" class="visually-hidden">Nome</label>
+      <label for="lore-name" class="visually-hidden">{{ 'universe.loreEditor.nome' | t }}</label>
       <input id="lore-name" class="name-input" [ngModel]="draft().name" (ngModelChange)="setName($event)"
-        maxlength="120" placeholder="Nome" autocomplete="off" />
+        maxlength="120" [placeholder]="'universe.loreEditor.nome' | t" autocomplete="off" />
       <p class="muted small">{{ type.help }}</p>
     </div>
 
     @if (conflict()) {
       <p-message severity="warn" styleClass="block-message">
-        <span>Esta ficha foi alterada em outro aparelho. Recarregue para ver a versão mais nova (as alterações feitas
-          aqui serão descartadas).</span>
-        <p-button label="Recarregar" size="small" severity="secondary" (onClick)="load()" />
+        <span>{{ 'universe.loreEditor.estaFichaFoiAlterada' | t }}</span>
+        <p-button [label]="'universe.loreEditor.recarregar' | t" size="small" severity="secondary" (onClick)="load()" />
       </p-message>
     }
 
     <section class="glass-card where" aria-labelledby="where-label">
-      <span class="field-label" id="where-label">Onde está presente</span>
+      <span class="field-label" id="where-label">{{ 'universe.loreEditor.ondeEstaPresente' | t }}</span>
       <p-multiselect inputId="lore-places" [options]="placeOptions()" optionLabel="label" optionValue="value"
         [ngModel]="draft().placeIds" (ngModelChange)="setPlaces($event)" [filter]="true" filterPlaceHolder="Buscar lugar"
-        display="chip" placeholder="Escolha países, cidades…" emptyMessage="Nenhum lugar no universo ainda"
+        display="chip" [placeholder]="'universe.loreEditor.escolhaPaisesCidades' | t" [emptyMessage]="'universe.loreEditor.nenhumLugarNoUniverso' | t"
         styleClass="full-width" ariaLabelledBy="where-label" />
       @if (places().length === 0) {
-        <small class="muted">Crie lugares (ou gere o mapa) para ligar esta ficha a eles.</small>
+        <small class="muted">{{ 'universe.loreEditor.crieLugaresOuGere' | t }}</small>
       }
     </section>
 
@@ -54,15 +53,15 @@
       <app-mentioned-in [entityId]="lore.id" [name]="lore.name" />
     }
 
-    <p-button label="Excluir" icon="pi pi-trash" severity="danger" [text]="true" styleClass="delete"
+    <p-button [label]="'universe.loreEditor.excluir2' | t" icon="pi pi-trash" severity="danger" [text]="true" styleClass="delete"
       (onClick)="confirmDelete()" />
 
     @if (dirty()) {
-      <div class="save-bar" role="region" aria-label="Alterações não salvas">
-        <span class="muted small">Alterações não salvas</span>
+      <div class="save-bar" role="region" [attr.aria-label]="'universe.loreEditor.alteracoesNaoSalvas' | t">
+        <span class="muted small">{{ 'universe.loreEditor.alteracoesNaoSalvas' | t }}</span>
         <div class="save-actions">
-          <p-button label="Descartar" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="discard()" />
-          <p-button label="Salvar" icon="pi pi-check" [loading]="saving()" [disabled]="!draft().name.trim()"
+          <p-button [label]="'universe.loreEditor.descartar' | t" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="discard()" />
+          <p-button [label]="'universe.loreEditor.salvar' | t" icon="pi pi-check" [loading]="saving()" [disabled]="!draft().name.trim()"
             (onClick)="save()" />
         </div>
       </div>

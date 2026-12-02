@@ -11,6 +11,8 @@ import { problemMessage } from '../../../core/api/problem';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { CharacterSummary, Relation, RelationKind, TimelineEvent } from '../../../core/models/api.models';
 import { GROUP_COLOR, RELATION_KINDS, describeFor, kindInfo } from '../relation-kinds';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * Relações do personagem, na ficha: "mãe de Lia", "rival de Kael". Criar escolhe o tipo, o outro personagem,
@@ -19,7 +21,7 @@ import { GROUP_COLOR, RELATION_KINDS, describeFor, kindInfo } from '../relation-
  */
 @Component({
   selector: 'app-relations-card',
-  imports: [RouterLink, FormsModule, ButtonModule, InputTextModule, SelectModule],
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, SelectModule],
   templateUrl: './relations-card.html',
   styleUrl: './relations-card.scss',
 })
@@ -91,8 +93,8 @@ export class RelationsCardComponent {
     }
     const info = kindInfo(this.kind);
     return [
-      { value: true, label: `Este é ${info.forward}…` },
-      { value: false, label: `Este é ${info.backward}…` },
+      { value: true, label: translate('universe.relationsCard.esteE', { p0: info.forward }) },
+      { value: false, label: translate('universe.relationsCard.esteE', { p0: info.backward }) },
     ];
   }
 
@@ -138,7 +140,7 @@ export class RelationsCardComponent {
       this.close();
       await this.load();
     } catch (error) {
-      const fallback = editing ? 'Não foi possível salvar a relação.' : 'Não foi possível criar a relação.';
+      const fallback = editing ? translate('universe.relationsCard.naoFoiPossivelSalvar') : translate('universe.relationsCard.naoFoiPossivelCriar');
       this.toast.add({ severity: 'error', summary: problemMessage(error, fallback) });
     } finally {
       this.saving.set(false);
@@ -152,7 +154,7 @@ export class RelationsCardComponent {
       if (this.editing()?.id === relation.id) {
         this.close();
       }
-      this.toast.add({ severity: 'success', summary: 'Relação na lixeira por 30 dias', life: 3000 });
+      this.toast.add({ severity: 'success', summary: translate('universe.relationsCard.relacaoNaLixeiraPor'), life: 3000 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error) });
     }

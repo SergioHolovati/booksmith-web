@@ -4,21 +4,21 @@ import { firstValueFrom } from 'rxjs';
 
 import { UniverseApi } from '../../core/api/universe.api';
 import { ImageGalleryComponent } from '../../shared/gallery/image-gallery';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Biblioteca de imagens do universo (`/universes/:id/imagens`): tudo o que foi enviado, de todos os livros. */
 @Component({
   selector: 'app-gallery-page',
-  imports: [RouterLink, ImageGalleryComponent],
+  imports: [TPipe, RouterLink, ImageGalleryComponent],
   template: `
     <div class="page narrow">
       <a [routerLink]="['/universes', universeId()]" class="back-link">
-        <i class="pi pi-arrow-left"></i> {{ universeName() ?? 'Universo' }}
+        <i class="pi pi-arrow-left"></i> {{ universeName() ?? ('universe.galleryPage.universo' | t) }}
       </a>
       <div class="page-header">
         <div>
-          <h1 class="page-title">Imagens</h1>
-          <p class="page-subtitle">Retratos, referências e desenhos do seu mundo. Toque numa imagem para dar legenda e
-            dizer quem ou o que aparece nela.</p>
+          <h1 class="page-title">{{ 'universe.galleryPage.imagens' | t }}</h1>
+          <p class="page-subtitle">{{ 'universe.galleryPage.retratosReferenciasEDesenhos' | t }}</p>
         </div>
       </div>
       <app-image-gallery [universeId]="universeId()" />

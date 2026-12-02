@@ -1,5 +1,5 @@
 <div class="page narrow">
-  <a routerLink="/universes" class="back-link"><i class="pi pi-arrow-left"></i> Universos</a>
+  <a routerLink="/universes" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'universe.universeBuilder.universos' | t }}</a>
 
   @if (loading()) {
     <div class="center"><p-progress-spinner strokeWidth="4" /></div>
@@ -7,13 +7,13 @@
     <div class="glass-card empty-state">
       <i class="pi pi-exclamation-circle"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+      <p-button [label]="'universe.universeBuilder.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else if (universe(); as universe) {
     <div class="name-row">
-      <label for="universe-name" class="visually-hidden">Nome do universo</label>
+      <label for="universe-name" class="visually-hidden">{{ 'universe.universeBuilder.nomeDoUniverso' | t }}</label>
       <input id="universe-name" class="name-input" [ngModel]="draft().name" (ngModelChange)="setName($event)"
-        maxlength="120" placeholder="Nome do universo" autocomplete="off" />
+        maxlength="120" [placeholder]="'universe.universeBuilder.nomeDoUniverso' | t" autocomplete="off" />
       <p class="muted small">
         {{ universe.characterCount }} {{ universe.characterCount === 1 ? 'personagem' : 'personagens' }} ·
         {{ universe.placeCount }} {{ universe.placeCount === 1 ? 'lugar' : 'lugares' }} ·
@@ -23,16 +23,15 @@
 
     @if (conflict()) {
       <p-message severity="warn" styleClass="block-message">
-        <span>Este universo foi alterado em outro aparelho. Recarregue para ver a versão mais nova (as alterações
-          feitas aqui serão descartadas).</span>
-        <p-button label="Recarregar" size="small" severity="secondary" (onClick)="load()" />
+        <span>{{ 'universe.universeBuilder.esteUniversoFoiAlterado' | t }}</span>
+        <p-button [label]="'universe.universeBuilder.recarregar' | t" size="small" severity="secondary" (onClick)="load()" />
       </p-message>
     }
 
-    <section class="glass-card portrait" aria-label="Seu universo">
+    <section class="glass-card portrait" [attr.aria-label]="'universe.universeBuilder.seuUniverso' | t">
       <div class="portrait-head">
-        <span class="portrait-title">Seu universo</span>
-        <span class="muted small">{{ progress().filled }} de {{ progress().total }} detalhes</span>
+        <span class="portrait-title">{{ 'universe.universeBuilder.seuUniverso' | t }}</span>
+        <span class="muted small">{{ 'universe.universeBuilder.deDetalhes' | t: { p0: progress().filled, p1: progress().total } }}</span>
       </div>
       <div class="meter" role="progressbar" [attr.aria-valuenow]="progress().filled" aria-valuemin="0"
         [attr.aria-valuemax]="progress().total">
@@ -42,12 +41,12 @@
         <p class="portrait-line"><strong>{{ line.tab }}</strong> {{ line.text }}</p>
       } @empty {
         <p class="muted small portrait-empty">
-          Nada é obrigatório. Siga os passos na ordem que quiser; o universo vai se montando aqui.
+          {{ 'universe.universeBuilder.nadaEObrigatorioSiga' | t }}
         </p>
       }
     </section>
 
-    <nav class="tabs" aria-label="Passos do universo">
+    <nav class="tabs" [attr.aria-label]="'universe.universeBuilder.passosDoUniverso' | t">
       @for (s of steps(); track s.key; let i = $index) {
         <button type="button" class="tab" [class.on]="step()?.key === s.key"
           [attr.aria-current]="step()?.key === s.key ? 'step' : null" (click)="goTo(s)">
@@ -66,7 +65,7 @@
             <p class="muted small tab-help">{{ step.help }}</p>
           }
           @if (canRoll()) {
-            <p-button label="Sortear o que falta" icon="pi pi-sparkles" severity="secondary" [text]="true" size="small"
+            <p-button [label]="'universe.universeBuilder.sortearOQueFalta' | t" icon="pi pi-sparkles" severity="secondary" [text]="true" size="small"
               styleClass="roll" (onClick)="roll(step)" />
           }
         </div>
@@ -75,32 +74,32 @@
           <a class="glass-card world-link" [routerLink]="['/universes', universe.id, 'mundo']">
             <i class="pi pi-sun" aria-hidden="true"></i>
             <span>
-              <strong>Fichas do mundo</strong>
-              <small class="muted">Religiões, governos, idiomas, organizações, criaturas, objetos e o glossário</small>
+              <strong>{{ 'universe.universeBuilder.fichasDoMundo' | t }}</strong>
+              <small class="muted">{{ 'universe.universeBuilder.religioesGovernosIdiomasOrganizacoes' | t }}</small>
             </span>
             <i class="pi pi-chevron-right muted" aria-hidden="true"></i>
           </a>
           <a class="glass-card world-link" [routerLink]="['/universes', universe.id, 'timeline']">
             <i class="pi pi-clock" aria-hidden="true"></i>
             <span>
-              <strong>Linha do tempo e calendário</strong>
-              <small class="muted">Eras, guerras, fundações e nascimentos, com as datas do seu mundo</small>
+              <strong>{{ 'universe.universeBuilder.linhaDoTempoE' | t }}</strong>
+              <small class="muted">{{ 'universe.universeBuilder.erasGuerrasFundacoesE' | t }}</small>
             </span>
             <i class="pi pi-chevron-right muted" aria-hidden="true"></i>
           </a>
           <a class="glass-card world-link" [routerLink]="['/universes', universe.id, 'campos']">
             <i class="pi pi-sliders-h" aria-hidden="true"></i>
             <span>
-              <strong>Seus campos</strong>
-              <small class="muted">O que você quer anotar a mais nas fichas: signo, arma preferida, moeda</small>
+              <strong>{{ 'universe.universeBuilder.seusCampos' | t }}</strong>
+              <small class="muted">{{ 'universe.universeBuilder.oQueVoceQuer' | t }}</small>
             </span>
             <i class="pi pi-chevron-right muted" aria-hidden="true"></i>
           </a>
           <a class="glass-card world-link" [routerLink]="['/universes', universe.id, 'imagens']">
             <i class="pi pi-images" aria-hidden="true"></i>
             <span>
-              <strong>Imagens</strong>
-              <small class="muted">Retratos, referências e desenhos, ligados a personagens e lugares</small>
+              <strong>{{ 'universe.universeBuilder.imagens' | t }}</strong>
+              <small class="muted">{{ 'universe.universeBuilder.retratosReferenciasEDesenhos' | t }}</small>
             </span>
             <i class="pi pi-chevron-right muted" aria-hidden="true"></i>
           </a>
@@ -110,7 +109,7 @@
           <div class="map">
             @if (universe.mapUrl) {
               <div class="map-image">
-                <img [src]="universe.mapUrl" alt="Mapa de {{ universe.name }}" />
+                <img [src]="universe.mapUrl" [alt]="'universe.universeBuilder.mapaDe' | t: { p0: universe.name }" />
                 @for (pin of pins(); track pin.id) {
                   <a class="pin" [style.left.%]="(pin.mapX ?? 0) * 100" [style.top.%]="(pin.mapY ?? 0) * 100"
                     [routerLink]="['/universes', universe.id, 'places', pin.id]" [attr.aria-label]="pin.name"
@@ -118,32 +117,32 @@
                 }
               </div>
               <a [href]="universe.mapUrl" target="_blank" rel="noopener" class="small full-size">
-                <i class="pi pi-external-link"></i> Abrir em tamanho cheio
+                <i class="pi pi-external-link"></i> {{ 'universe.universeBuilder.abrirEmTamanhoCheio' | t }}
               </a>
               <div class="map-actions">
                 <div class="map-buttons">
-                  <p-button label="Gerar outro" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
+                  <p-button [label]="'universe.universeBuilder.gerarOutro' | t" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
                     [routerLink]="['/universes', universe.id, 'mapa']" />
                   <label for="map-file" class="p-button p-button-secondary p-button-text map-upload">
-                    <i class="pi pi-upload"></i> Enviar imagem
+                    <i class="pi pi-upload"></i> {{ 'universe.universeBuilder.enviarImagem' | t }}
                   </label>
                 </div>
-                <p-button label="Tirar" icon="pi pi-trash" severity="danger" [text]="true" (onClick)="confirmRemoveMap()" />
+                <p-button [label]="'universe.universeBuilder.tirar' | t" icon="pi pi-trash" severity="danger" [text]="true" (onClick)="confirmRemoveMap()" />
               </div>
             } @else {
               <a class="map-generate" [routerLink]="['/universes', universe.id, 'mapa']">
                 <i class="pi pi-sparkles"></i>
-                <span class="map-title">Gerar um continente</span>
-                <span class="muted small">Relevo, rios, países e cidades com nomes, criados na hora</span>
+                <span class="map-title">{{ 'universe.universeBuilder.gerarUmContinente' | t }}</span>
+                <span class="muted small">{{ 'universe.universeBuilder.relevoRiosPaisesE' | t }}</span>
               </a>
               <label for="map-file" class="map-empty" [class.busy]="uploadingMap()">
                 @if (uploadingMap()) {
                   <p-progress-spinner strokeWidth="4" styleClass="map-spinner" />
-                  <span>Enviando o mapa…</span>
+                  <span>{{ 'universe.universeBuilder.enviandoOMapa' | t }}</span>
                 } @else {
                   <i class="pi pi-upload"></i>
-                  <span class="map-title">Enviar um mapa meu</span>
-                  <span class="muted small">Foto do caderno, desenho ou imagem de outro programa</span>
+                  <span class="map-title">{{ 'universe.universeBuilder.enviarUmMapaMeu' | t }}</span>
+                  <span class="muted small">{{ 'universe.universeBuilder.fotoDoCadernoDesenho' | t }}</span>
                 }
               </label>
             }
@@ -181,9 +180,9 @@
                         (valueChange)="setItemValue(item, field, $event)" />
                     }
                     <div class="item-actions">
-                      <p-button label="Sortear o que falta" icon="pi pi-sparkles" severity="secondary" [text]="true"
+                      <p-button [label]="'universe.universeBuilder.sortearOQueFalta' | t" icon="pi pi-sparkles" severity="secondary" [text]="true"
                         size="small" (onClick)="rollItem(item)" />
-                      <p-button label="Excluir" icon="pi pi-trash" severity="danger" [text]="true" size="small"
+                      <p-button [label]="'universe.universeBuilder.excluir2' | t" icon="pi pi-trash" severity="danger" [text]="true" size="small"
                         (onClick)="confirmRemoveItem(item, i)" />
                     </div>
                   </div>
@@ -199,18 +198,18 @@
 
         @if (nextStep(); as next) {
           <button type="button" class="next-tab" (click)="goTo(next)">
-            Próximo: {{ next.label }} <i class="pi pi-arrow-right"></i>
+            {{ 'universe.universeBuilder.proximo' | t: { p0: next.label } }} <i class="pi pi-arrow-right"></i>
           </button>
         }
       </section>
     }
 
     @if (dirty()) {
-      <div class="save-bar" role="region" aria-label="Alterações não salvas">
-        <span class="muted small">Alterações não salvas</span>
+      <div class="save-bar" role="region" [attr.aria-label]="'universe.universeBuilder.alteracoesNaoSalvas' | t">
+        <span class="muted small">{{ 'universe.universeBuilder.alteracoesNaoSalvas' | t }}</span>
         <div class="save-actions">
-          <p-button label="Descartar" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="discard()" />
-          <p-button label="Salvar" icon="pi pi-check" [loading]="saving()" [disabled]="!draft().name.trim()"
+          <p-button [label]="'universe.universeBuilder.descartar' | t" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="discard()" />
+          <p-button [label]="'universe.universeBuilder.salvar' | t" icon="pi pi-check" [loading]="saving()" [disabled]="!draft().name.trim()"
             (onClick)="save()" />
         </div>
       </div>

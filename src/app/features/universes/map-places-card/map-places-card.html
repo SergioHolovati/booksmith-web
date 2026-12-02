@@ -1,26 +1,25 @@
 <section class="glass-card map-places" aria-labelledby="map-places-title">
-  <h3 id="map-places-title" class="map-places-title"><i class="pi pi-map-marker"></i> Lugares</h3>
+  <h3 id="map-places-title" class="map-places-title"><i class="pi pi-map-marker"></i> {{ 'universe.mapPlacesCard.lugares' | t }}</h3>
   @if (generated()) {
     <p class="muted small">
       @if (pinCount() > 0) {
-        {{ pinCount() }} {{ pinCount() === 1 ? 'lugar marcado' : 'lugares marcados' }} no mapa: toque num ponto para
-        abrir a ficha.
+        {{ 'universe.mapPlacesCard.noMapaToqueNum' | t: { p0: pinCount(), p1: (pinCount() === 1 ? ('universe.mapPlacesCard.lugarMarcado' | t) : ('universe.mapPlacesCard.lugaresMarcados' | t)) } }}
       } @else {
-        Os países, cidades, florestas e serras deste mapa podem virar lugares do universo, cada um com ficha.
+        {{ 'universe.mapPlacesCard.osPaisesCidadesFlorestas' | t }}
       }
     </p>
   }
   <div class="actions">
     @if (generated() && !drafts()) {
-      <p-button [label]="pinCount() ? 'Criar o que falta do mapa' : 'Criar os lugares deste mapa'" icon="pi pi-sparkles"
+      <p-button [label]="pinCount() ? ('universe.mapPlacesCard.criarOQueFalta' | t) : ('universe.mapPlacesCard.criarOsLugaresDeste' | t)" icon="pi pi-sparkles"
         (onClick)="open()" />
     }
-    <p-button [label]="places().length ? 'Ver os ' + places().length + ' lugares' : 'Ver lugares'" icon="pi pi-list"
+    <p-button [label]="places().length ? ('universe.mapPlacesCard.verOs' | t) + places().length + ' lugares' : ('universe.mapPlacesCard.verLugares' | t)" icon="pi pi-list"
       severity="secondary" [text]="true" [routerLink]="['/universes', universe().id, 'places']" />
   </div>
 
   @if (drafts()) {
-    <div class="drafts" role="group" aria-label="Lugares do mapa">
+    <div class="drafts" role="group" [attr.aria-label]="'universe.mapPlacesCard.lugaresDoMapa' | t">
       @for (group of groups(); track group.name) {
         <div class="draft-group">
           <button type="button" class="group-name" (click)="toggleGroup(group.items)">{{ group.name }}</button>
@@ -29,7 +28,7 @@
               <input type="checkbox" [checked]="exists(draft) || chosen().has(draft.key)" [disabled]="exists(draft)"
                 (change)="toggle(draft)" />
               <span class="draft-name">{{ draft.name }}</span>
-              <span class="muted small">{{ exists(draft) ? 'já existe' : draft.label }}</span>
+              <span class="muted small">{{ exists(draft) ? ('universe.mapPlacesCard.jaExiste' | t) : draft.label }}</span>
             </label>
           }
         </div>
@@ -37,12 +36,12 @@
     </div>
     <label class="draft lore-option">
       <input type="checkbox" [checked]="withLore()" (change)="withLore.set(!withLore())" />
-      <span class="draft-name">Também religiões, governos, idiomas e organizações</span>
+      <span class="draft-name">{{ 'universe.mapPlacesCard.tambemReligioesGovernosIdiomas' | t }}</span>
     </label>
     <div class="actions">
       <p-button [label]="createLabel()" icon="pi pi-check" [loading]="importing()"
         [disabled]="newChosen() === 0 && !withLore()" (onClick)="create()" />
-      <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="close()" />
+      <p-button [label]="'universe.mapPlacesCard.cancelar' | t" severity="secondary" [text]="true" (onClick)="close()" />
     </div>
   }
 </section>

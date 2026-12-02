@@ -20,15 +20,17 @@ import {
 import { HasUnsavedChanges } from '../../core/util/unsaved-changes.guard';
 import { stableJson } from '../characters/appearance-values';
 import { LORE_TYPES } from '../lore/lore-list/lore-list';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 type FieldType = CustomFieldDraft['type'];
 
 export const FIELD_TYPES: { value: FieldType; label: string }[] = [
-  { value: 'text', label: 'Texto curto' },
-  { value: 'longtext', label: 'Texto longo' },
-  { value: 'choice', label: 'Escolher uma' },
-  { value: 'multi', label: 'Escolher várias' },
-  { value: 'scale', label: 'Escala de 1 a 5' },
+  { value: 'text', label: translate('universe.customFieldsPage.textoCurto') },
+  { value: 'longtext', label: translate('universe.customFieldsPage.textoLongo') },
+  { value: 'choice', label: translate('universe.customFieldsPage.escolherUma') },
+  { value: 'multi', label: translate('universe.customFieldsPage.escolherVarias') },
+  { value: 'scale', label: translate('universe.customFieldsPage.escalaDe1A') },
 ];
 
 export const MAX_FIELDS = 30;
@@ -66,7 +68,7 @@ export function withType(field: CustomFieldDraft, type: FieldType): CustomFieldD
  */
 @Component({
   selector: 'app-custom-fields-page',
-  imports: [RouterLink, FormsModule, ButtonModule, ConfirmDialogModule, InputTextModule, ProgressSpinnerModule],
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, ConfirmDialogModule, InputTextModule, ProgressSpinnerModule],
   providers: [ConfirmationService],
   templateUrl: './custom-fields-page.html',
   styleUrl: './custom-fields-page.scss',
@@ -97,8 +99,8 @@ export class CustomFieldsPageComponent implements HasUnsavedChanges {
   readonly scopes = computed(() => {
     const lore = this.loreDefinition();
     return [
-      { value: 'character', label: 'Personagens', icon: 'pi-user' },
-      { value: 'place', label: 'Lugares', icon: 'pi-map-marker' },
+      { value: 'character', label: translate('universe.customFieldsPage.personagens'), icon: 'pi-user' },
+      { value: 'place', label: translate('universe.customFieldsPage.lugares'), icon: 'pi-map-marker' },
       ...(lore ? LORE_TYPES.map((t) => ({ value: t, label: lore.types[t].plural, icon: lore.types[t].icon })) : []),
     ];
   });
@@ -152,7 +154,7 @@ export class CustomFieldsPageComponent implements HasUnsavedChanges {
       const wanted = this.tipo();
       this.open(wanted && wanted in definition ? wanted : 'character');
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir os campos.'));
+      this.error.set(problemMessage(error, translate('universe.customFieldsPage.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
@@ -168,10 +170,10 @@ export class CustomFieldsPageComponent implements HasUnsavedChanges {
       return;
     }
     this.confirm.confirm({
-      header: 'Descartar as alterações?',
-      message: `Os campos de ${this.scopeLabel().toLowerCase()} mudaram e ainda não foram salvos.`,
-      acceptLabel: 'Descartar',
-      rejectLabel: 'Continuar editando',
+      header: translate('universe.customFieldsPage.descartarAsAlteracoes'),
+      message: translate('universe.customFieldsPage.osCamposDeMudaram', { p0: this.scopeLabel().toLowerCase() }),
+      acceptLabel: translate('universe.customFieldsPage.descartar'),
+      rejectLabel: translate('universe.customFieldsPage.continuarEditando'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => this.open(scope),
@@ -265,7 +267,7 @@ export class CustomFieldsPageComponent implements HasUnsavedChanges {
       const saved = await firstValueFrom(this.api.defineCustomFields(this.universeId(), scope, fields));
       this.definition.update((d) => ({ ...d, [scope]: saved }));
       this.open(scope);
-      this.toast.add({ severity: 'success', summary: 'Campos salvos', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('universe.customFieldsPage.camposSalvos'), life: 2500 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error), life: 6000 });
     } finally {

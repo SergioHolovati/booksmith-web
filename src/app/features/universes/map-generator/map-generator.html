@@ -1,13 +1,13 @@
 <div class="page">
   <a [routerLink]="['/universes', universeId()]" [queryParams]="{ passo: 'map' }" class="back-link">
-    <i class="pi pi-arrow-left"></i> {{ universe()?.name ?? 'Universo' }}
+    <i class="pi pi-arrow-left"></i> {{ universe()?.name ?? ('universe.mapGenerator.universo' | t) }}
   </a>
 
   <div class="page-header">
     <div>
-      <h1 class="page-title">Gerar mapa</h1>
+      <h1 class="page-title">{{ 'universe.mapGenerator.gerarMapa' | t }}</h1>
       <p class="page-subtitle">
-        Um continente inventado na hora, sem IA: relevo, clima, rios, países e cidades com nomes. Gere quantos quiser.
+        {{ 'universe.mapGenerator.umContinenteInventadoNa' | t }}
       </p>
     </div>
   </div>
@@ -21,63 +21,63 @@
     <div class="layout">
       <section class="preview">
         <div class="canvas-frame" [class.busy]="generating()">
-          <canvas #map aria-label="Mapa gerado" role="img"></canvas>
+          <canvas #map [attr.aria-label]="'universe.mapGenerator.mapaGerado' | t" role="img"></canvas>
           @if (generating()) {
-            <div class="overlay"><p-progress-spinner strokeWidth="4" styleClass="spinner" /><span>Criando o mundo…</span></div>
+            <div class="overlay"><p-progress-spinner strokeWidth="4" styleClass="spinner" /><span>{{ 'universe.mapGenerator.criandoOMundo' | t }}</span></div>
           }
         </div>
         <div class="main-actions">
-          <p-button label="Gerar outro" icon="pi pi-refresh" severity="secondary" [outlined]="true"
+          <p-button [label]="'universe.mapGenerator.gerarOutro' | t" icon="pi pi-refresh" severity="secondary" [outlined]="true"
             [disabled]="generating()" (onClick)="another()" />
-          <p-button label="Usar este mapa" icon="pi pi-check" [loading]="saving()" [disabled]="generating() || !world()"
+          <p-button [label]="'universe.mapGenerator.usarEsteMapa' | t" icon="pi pi-check" [loading]="saving()" [disabled]="generating() || !world()"
             (onClick)="use()" />
         </div>
       </section>
 
-      <section class="glass-card controls" aria-label="Ajustes do mapa">
+      <section class="glass-card controls" [attr.aria-label]="'universe.mapGenerator.ajustesDoMapa' | t">
         <div class="control">
-          <span class="control-label" id="size-label">Tamanho</span>
+          <span class="control-label" id="size-label">{{ 'universe.mapGenerator.tamanho' | t }}</span>
           <p-selectbutton [options]="sizes" optionLabel="label" optionValue="value" [allowEmpty]="false"
             [ngModel]="settings().size" (ngModelChange)="change('size', $event)" ariaLabelledBy="size-label" />
         </div>
         <div class="control">
-          <span class="control-label" id="land-label">Terra e mar</span>
+          <span class="control-label" id="land-label">{{ 'universe.mapGenerator.terraEMar' | t }}</span>
           <p-selectbutton [options]="lands" optionLabel="label" optionValue="value" [allowEmpty]="false"
             [ngModel]="settings().land" (ngModelChange)="change('land', $event)" ariaLabelledBy="land-label" />
         </div>
         <div class="control">
-          <label class="control-label" for="countries">Países: <strong>{{ settings().countries }}</strong></label>
+          <label class="control-label" for="countries">{{ 'universe.mapGenerator.paises' | t }} <strong>{{ settings().countries }}</strong></label>
           <input id="countries" type="range" min="1" [max]="maxCountries" step="1" [value]="settings().countries"
             (change)="changeCountries(+$any($event.target).value)" />
         </div>
         <div class="control">
-          <span class="control-label" id="climate-label">Clima</span>
+          <span class="control-label" id="climate-label">{{ 'universe.mapGenerator.clima' | t }}</span>
           <p-selectbutton [options]="climates" optionLabel="label" optionValue="value" [allowEmpty]="false"
             [ngModel]="settings().climate" (ngModelChange)="change('climate', $event)" ariaLabelledBy="climate-label" />
         </div>
         <div class="control">
-          <span class="control-label" id="style-label">Estilo</span>
+          <span class="control-label" id="style-label">{{ 'universe.mapGenerator.estilo' | t }}</span>
           <p-selectbutton [options]="styles" optionLabel="label" optionValue="value" [allowEmpty]="false"
             [ngModel]="settings().style" (ngModelChange)="change('style', $event)" ariaLabelledBy="style-label" />
         </div>
         <div class="control">
-          <label class="control-label" for="seed">Semente</label>
+          <label class="control-label" for="seed">{{ 'universe.mapGenerator.semente' | t }}</label>
           <input id="seed" pInputText [ngModel]="settings().seed" (change)="changeSeed($any($event.target).value)"
             maxlength="40" autocomplete="off" />
-          <small class="muted">A mesma semente, com os mesmos ajustes, gera sempre o mesmo mapa.</small>
+          <small class="muted">{{ 'universe.mapGenerator.aMesmaSementeCom' | t }}</small>
         </div>
       </section>
     </div>
 
     @if (summary().length > 0) {
-      <section class="glass-card contents" aria-label="O que tem no mapa">
-        <h2 class="contents-title">Neste mapa</h2>
+      <section class="glass-card contents" [attr.aria-label]="'universe.mapGenerator.oQueTemNo' | t">
+        <h2 class="contents-title">{{ 'universe.mapGenerator.nesteMapa' | t }}</h2>
         <ul class="countries">
           @for (c of summary(); track c.name) {
             <li>
               <span class="swatch" [style.background]="c.color"></span>
               <strong>{{ c.name }}</strong>
-              <span class="muted small">capital {{ c.capital }} · {{ c.places }} {{ c.places === 1 ? 'cidade' : 'cidades e vilas' }}</span>
+              <span class="muted small">{{ 'universe.mapGenerator.capital' | t: { p0: c.capital, p1: c.places, p2: (c.places === 1 ? 'cidade' : ('universe.mapGenerator.cidadesEVilas' | t)) } }}</span>
             </li>
           }
         </ul>
@@ -85,7 +85,7 @@
           <p class="muted small">{{ features().join(' · ') }}</p>
         }
         <p class="muted small">
-          Logo os países, cidades e florestas daqui vão poder virar lugares do universo, com ficha própria.
+          {{ 'universe.mapGenerator.logoOsPaisesCidades' | t }}
         </p>
       </section>
     }

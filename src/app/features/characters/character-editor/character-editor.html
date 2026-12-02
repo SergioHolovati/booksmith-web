@@ -1,5 +1,5 @@
 <div class="page narrow">
-  <a [routerLink]="['/books', bookId(), 'characters']" class="back-link"><i class="pi pi-arrow-left"></i> Personagens</a>
+  <a [routerLink]="['/books', bookId(), 'characters']" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'universe.characterEditor.personagens' | t }}</a>
 
   @if (loading()) {
     <div class="center"><p-progress-spinner strokeWidth="4" /></div>
@@ -7,17 +7,17 @@
     <div class="glass-card empty-state">
       <i class="pi pi-exclamation-circle"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+      <p-button [label]="'universe.characterEditor.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else if (character(); as character) {
     <div class="name-row" [class.with-portrait]="character.portraitUrl">
       @if (character.portraitUrl) {
-        <img class="portrait-img" [src]="character.portraitUrl" [alt]="'Retrato de ' + character.name" />
+        <img class="portrait-img" [src]="character.portraitUrl" [alt]="('universe.characterEditor.retratoDe' | t) + character.name" />
       }
       <div class="name-text">
-        <label for="character-name" class="visually-hidden">Nome</label>
+        <label for="character-name" class="visually-hidden">{{ 'universe.characterEditor.nome' | t }}</label>
         <input id="character-name" class="name-input" [ngModel]="draft().name" (ngModelChange)="setName($event)"
-          maxlength="120" placeholder="Nome do personagem" autocomplete="off" />
+          maxlength="120" [placeholder]="'universe.characterEditor.nomeDoPersonagem' | t" autocomplete="off" />
         @if (character.appearanceSummary) {
           <p class="muted small summary">{{ character.appearanceSummary }}</p>
         }
@@ -26,9 +26,8 @@
 
     @if (conflict()) {
       <p-message severity="warn" styleClass="block-message">
-        <span>Este personagem foi alterado em outro aparelho. Recarregue para ver a versão mais nova (as alterações
-          feitas aqui serão descartadas).</span>
-        <p-button label="Recarregar" size="small" severity="secondary" (onClick)="load()" />
+        <span>{{ 'universe.characterEditor.estePersonagemFoiAlterado' | t }}</span>
+        <p-button [label]="'universe.characterEditor.recarregar' | t" size="small" severity="secondary" (onClick)="load()" />
       </p-message>
     }
 
@@ -38,9 +37,9 @@
     </div>
 
     @if (section() === 'sheet') {
-      <section class="fields" aria-label="Ficha">
+      <section class="fields" [attr.aria-label]="'universe.characterEditor.ficha' | t">
         <div class="field">
-          <span class="field-label" id="role-label">Papel na história</span>
+          <span class="field-label" id="role-label">{{ 'universe.characterEditor.papelNaHistoria' | t }}</span>
           <div class="chips" role="group" aria-labelledby="role-label">
             @for (role of roleOptions; track role.value) {
               <button type="button" class="chip" [class.on]="draft().sheet.role === role.value"
@@ -52,10 +51,10 @@
         </div>
 
         <div class="field">
-          <label for="aliases" class="field-label">Apelidos e outros nomes</label>
+          <label for="aliases" class="field-label">{{ 'universe.characterEditor.apelidosEOutrosNomes' | t }}</label>
           <p-autocomplete inputId="aliases" [ngModel]="draft().aliases" (ngModelChange)="setAliases($event)"
-            [multiple]="true" [typeahead]="false" placeholder="Digite e tecle Enter" styleClass="full-width" />
-          <small class="muted">O agente de continuidade reconhece o personagem por qualquer um deles.</small>
+            [multiple]="true" [typeahead]="false" [placeholder]="'universe.characterEditor.digiteETecleEnter' | t" styleClass="full-width" />
+          <small class="muted">{{ 'universe.characterEditor.oAgenteDeContinuidade' | t }}</small>
         </div>
 
         @for (field of sheetFields; track field.key) {
@@ -81,10 +80,10 @@
         [fields]="customDefinition()['character'] ?? []" [values]="draft().custom" (valueChange)="setCustom($event)" />
       <app-relations-card [universeId]="character.universeId" [characterId]="character.id" [bookId]="bookId()" />
       <div class="studio-entry">
-        <p-button label="Gerar retrato com IA" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
+        <p-button [label]="'universe.characterEditor.gerarRetratoComIa' | t" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
           [disabled]="dirty()" (onClick)="studioOpen.set(true)" data-studio-open />
         @if (dirty()) {
-          <small class="muted">Salve a ficha antes: o retrato usa a aparência salva.</small>
+          <small class="muted">{{ 'universe.characterEditor.salveAFichaAntes' | t }}</small>
         }
       </div>
       <app-image-gallery [universeId]="character.universeId" [entityId]="character.id"
@@ -93,21 +92,20 @@
         [characterName]="character.name" [(visible)]="studioOpen" (generated)="onIllustration($event)" />
       <app-mentioned-in [entityId]="character.id" [name]="character.name" />
     } @else if (form()) {
-      <section class="glass-card ai-fill" aria-label="Preencher com outra IA">
-        <p class="small muted">Já tem o personagem descrito? Copie a ficha, cole numa IA de sua preferência junto com a
-          descrição e cole a resposta aqui.</p>
+      <section class="glass-card ai-fill" [attr.aria-label]="'universe.characterEditor.preencherComOutraIa' | t">
+        <p class="small muted">{{ 'universe.characterEditor.jaTemOPersonagem' | t }}</p>
         <div class="ai-fill-actions">
-          <p-button label="Copiar ficha para outra IA" icon="pi pi-copy" size="small" severity="secondary"
+          <p-button [label]="'universe.characterEditor.copiarFichaParaOutra' | t" icon="pi pi-copy" size="small" severity="secondary"
             [outlined]="true" (onClick)="copyForAi()" data-ai-copy />
-          <p-button label="Colar resposta" icon="pi pi-file-import" size="small" severity="secondary" [outlined]="true"
+          <p-button [label]="'universe.characterEditor.colarResposta' | t" icon="pi pi-file-import" size="small" severity="secondary" [outlined]="true"
             (onClick)="pasteOpen.set(true)" data-ai-paste />
         </div>
       </section>
 
-      <section class="glass-card portrait" [attr.aria-label]="section() === 'appearance' ? 'Retrato' : 'Jeito de ser'">
+      <section class="glass-card portrait" [attr.aria-label]="section() === 'appearance' ? ('universe.characterEditor.retrato' | t) : ('universe.characterEditor.jeitoDeSer' | t)">
         <div class="portrait-head">
-          <span class="portrait-title">{{ section() === 'appearance' ? 'Retrato' : 'Jeito de ser' }}</span>
-          <span class="muted small">{{ progress().filled }} de {{ progress().total }} detalhes</span>
+          <span class="portrait-title">{{ section() === 'appearance' ? ('universe.characterEditor.retrato' | t) : ('universe.characterEditor.jeitoDeSer' | t) }}</span>
+          <span class="muted small">{{ 'universe.characterEditor.deDetalhes' | t: { p0: progress().filled, p1: progress().total } }}</span>
         </div>
         <div class="meter" role="progressbar" [attr.aria-valuenow]="progress().filled" aria-valuemin="0"
           [attr.aria-valuemax]="progress().total">
@@ -116,22 +114,21 @@
         @if (section() === 'appearance') {
           <p class="small enough" [class.ok]="enoughForImage()" data-image-ready>
             @if (enoughForImage()) {
-              <i class="pi pi-check-circle"></i> Já dá para gerar a ilustração.
-              @if (missing().length) { Faltam {{ missing().length }}: quanto mais detalhes, mais precisa ela sai. }
+              <i class="pi pi-check-circle"></i> {{ 'universe.characterEditor.jaDaParaGerar' | t }}
+              @if (missing().length) { {{ 'universe.characterEditor.faltamQuantoMaisDetalhes' | t: { p0: missing().length } }} }
             } @else {
-              Com {{ imageThreshold() }} detalhes já dá para gerar a ilustração (faltam {{ imageThreshold() - progress().filled }}).
-              Quanto mais detalhes, mais precisa ela sai.
+              {{ 'universe.characterEditor.comDetalhesJaDa' | t: { p0: imageThreshold(), p1: imageThreshold() - progress().filled } }}
             }
           </p>
         }
         @if (missing().length) {
           <button type="button" class="link missing-toggle" [attr.aria-expanded]="missingOpen()"
             (click)="missingOpen.set(!missingOpen())" data-missing-toggle>
-            {{ missingOpen() ? 'Esconder' : 'Ver' }} o que falta ({{ missing().length }})
+            {{ 'universe.characterEditor.oQueFalta' | t: { p0: (missingOpen() ? ('universe.characterEditor.esconder' | t) : ('universe.characterEditor.ver' | t)), p1: missing().length } }}
             <i class="pi" [class.pi-chevron-down]="!missingOpen()" [class.pi-chevron-up]="missingOpen()"></i>
           </button>
           @if (missingOpen()) {
-            <ul class="missing" aria-label="Detalhes que faltam">
+            <ul class="missing" [attr.aria-label]="'universe.characterEditor.detalhesQueFaltam' | t">
               @for (m of missing(); track m.field.key) {
                 <li><button type="button" class="chip" (click)="goTo(m.tab.key, m.field.key)"
                   [attr.data-missing]="m.field.key">{{ m.tab.label }} › {{ m.field.label }}</button></li>
@@ -143,12 +140,12 @@
           <p class="portrait-line"><strong>{{ line.tab }}</strong> {{ line.text }}</p>
         } @empty {
           <p class="muted small portrait-empty">
-            Nada é obrigatório. Escolha o que já sabe, e o retrato vai se montando aqui.
+            {{ 'universe.characterEditor.nadaEObrigatorioEscolha' | t }}
           </p>
         }
       </section>
 
-      <nav class="tabs" [attr.aria-label]="section() === 'appearance' ? 'Partes da aparência' : 'Partes da personalidade'">
+      <nav class="tabs" [attr.aria-label]="section() === 'appearance' ? ('universe.characterEditor.partesDaAparencia' | t) : ('universe.characterEditor.partesDaPersonalidade' | t)">
         @for (t of groupTabs(); track t.key) {
           <button type="button" class="tab" [class.on]="tab()?.key === t.key"
             [attr.aria-current]="tab()?.key === t.key ? 'true' : null" (click)="tabKey.set(t.key)">
@@ -166,7 +163,7 @@
             @if (tab.help) {
               <p class="muted small tab-help">{{ tab.help }}</p>
             }
-            <p-button label="Sortear o que falta" icon="pi pi-sparkles" severity="secondary" [text]="true" size="small"
+            <p-button [label]="'universe.characterEditor.sortearOQueFalta' | t" icon="pi pi-sparkles" severity="secondary" [text]="true" size="small"
               styleClass="roll" (onClick)="roll(tab)" />
           </div>
           @for (field of tab.fields; track field.key) {
@@ -175,22 +172,22 @@
 
           @if (nextTab(); as next) {
             <button type="button" class="next-tab" (click)="tabKey.set(next.key)">
-              Próximo: {{ next.label }} <i class="pi pi-arrow-right"></i>
+              {{ 'universe.characterEditor.proximo' | t: { p0: next.label } }} <i class="pi pi-arrow-right"></i>
             </button>
           }
         </section>
       }
     }
 
-    <p-button label="Excluir personagem" icon="pi pi-trash" severity="danger" [text]="true" styleClass="delete"
+    <p-button [label]="'universe.characterEditor.excluirPersonagem2' | t" icon="pi pi-trash" severity="danger" [text]="true" styleClass="delete"
       (onClick)="confirmDelete()" />
 
     @if (dirty()) {
-      <div class="save-bar" role="region" aria-label="Alterações não salvas">
-        <span class="muted small">Alterações não salvas</span>
+      <div class="save-bar" role="region" [attr.aria-label]="'universe.characterEditor.alteracoesNaoSalvas' | t">
+        <span class="muted small">{{ 'universe.characterEditor.alteracoesNaoSalvas' | t }}</span>
         <div class="save-actions">
-          <p-button label="Descartar" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="discard()" />
-          <p-button label="Salvar" icon="pi pi-check" [loading]="saving()" [disabled]="!draft().name.trim()"
+          <p-button [label]="'universe.characterEditor.descartar' | t" severity="secondary" [text]="true" [disabled]="saving()" (onClick)="discard()" />
+          <p-button [label]="'universe.characterEditor.salvar' | t" icon="pi pi-check" [loading]="saving()" [disabled]="!draft().name.trim()"
             (onClick)="save()" />
         </div>
       </div>
@@ -198,24 +195,23 @@
   }
 </div>
 
-<p-dialog header="Colar a resposta da IA" [(visible)]="pasteOpen" [modal]="true" [draggable]="false"
+<p-dialog [header]="'universe.characterEditor.colarARespostaDa' | t" [(visible)]="pasteOpen" [modal]="true" [draggable]="false"
   [style]="{ width: 'min(560px, calc(100vw - 32px))' }">
-  <p class="small muted">Cole tudo o que a IA respondeu ("Campo: valor"). O que não bater com a ficha é mostrado para
-    você conferir; nada é salvo até você tocar em Salvar.</p>
-  <label for="ai-answer" class="visually-hidden">Resposta da IA</label>
+  <p class="small muted">{{ 'universe.characterEditor.coleTudoOQue' | t }}</p>
+  <label for="ai-answer" class="visually-hidden">{{ 'universe.characterEditor.respostaDaIa' | t }}</label>
   <textarea id="ai-answer" pTextarea rows="10" class="ai-answer" [ngModel]="pasteText()"
-    (ngModelChange)="pasteText.set($event)" placeholder="Espécie: Humano&#10;Altura: 1,78&#10;Cor dos olhos: Verdes"
+    (ngModelChange)="pasteText.set($event)" [placeholder]="'universe.characterEditor.especieHumano10Altura' | t"
     data-ai-answer></textarea>
   @if (pasteResult(); as r) {
     @if (r.ignored.length) {
       <p-message severity="warn" styleClass="block-message" data-ai-ignored>
-        <span>Não entraram ({{ r.ignored.length }}): {{ r.ignored.join(' · ') }}</span>
+        <span>{{ 'universe.characterEditor.naoEntraram' | t: { p0: r.ignored.length, p1: r.ignored.join(' · ') } }}</span>
       </p-message>
     }
   }
   <ng-template #footer>
-    <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="pasteOpen.set(false)" />
-    <p-button label="Preencher a ficha" icon="pi pi-check" [disabled]="!pasteText().trim()" (onClick)="applyPaste()"
+    <p-button [label]="'universe.characterEditor.cancelar' | t" severity="secondary" [text]="true" (onClick)="pasteOpen.set(false)" />
+    <p-button [label]="'universe.characterEditor.preencherAFicha' | t" icon="pi pi-check" [disabled]="!pasteText().trim()" (onClick)="applyPaste()"
       data-ai-apply />
   </ng-template>
 </p-dialog>
