@@ -255,10 +255,20 @@
                 <span class="number">{{ i + 1 }}</span>
                 <span class="chapter-text">
                   <span class="chapter-title">{{ chapter.title }}</span>
-                  <span class="muted small">{{ 'books.bookDetail.palavras' | t: { p0: formatCount(chapter.wordCount) } }}</span>
+                  <span class="muted small">{{ 'books.bookDetail.palavras' | t: { p0: formatCount(chapter.wordCount) } }}
+                    @if (chapter.completedAt) {
+                      · <span class="chapter-done" data-chapter-done><i class="pi pi-check-circle" aria-hidden="true"></i>
+                        {{ 'books.bookDetail.capituloConcluido' | t }}</span>
+                    }
+                  </span>
                 </span>
               </a>
               <div class="chapter-actions">
+                <button type="button" class="mini" [class.done]="!!chapter.completedAt" [disabled]="completing() === chapter.id"
+                  [attr.aria-pressed]="!!chapter.completedAt" (click)="toggleCompleted(chapter)" data-complete-chapter
+                  [attr.aria-label]="(chapter.completedAt ? 'books.bookDetail.desmarcarConcluido' : 'books.bookDetail.marcarConcluido') | t"
+                  [attr.title]="(chapter.completedAt ? 'books.bookDetail.desmarcarConcluido' : 'books.bookDetail.marcarConcluido') | t">
+                  <i class="pi" [class.pi-check-circle]="!!chapter.completedAt" [class.pi-circle]="!chapter.completedAt"></i></button>
                 <button type="button" class="mini" (click)="editTitle(chapter)" data-rename-chapter
                   [attr.aria-label]="('books.bookDetail.renomear' | t) + chapter.title"><i class="pi pi-pencil"></i></button>
                 <button type="button" class="mini" [disabled]="first || reordering()" (click)="move(i, -1)"

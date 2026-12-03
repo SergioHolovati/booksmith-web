@@ -150,7 +150,12 @@ export interface ChapterSummary {
   partTitle: string | null;
   /** No livro ilustrado, o desenho da página. */
   page: PageDesign;
+  /** Marcado como concluído pelo autor; null = em escrita. */
+  completedAt: string | null;
 }
+
+/** Palavras de um capítulo para a capa com IA abrir (ou o capítulo marcado como concluído); igual à API. */
+export const COVER_MIN_WORDS = 500;
 
 export interface BookDetail {
   id: string;

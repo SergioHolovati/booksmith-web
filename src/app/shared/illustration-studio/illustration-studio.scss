@@ -113,3 +113,21 @@
   textarea { width: 100%; font: inherit; }
   p { margin: 0; }
 }
+
+// Temas de capa sugeridos pela IA: um por linha, texto inteiro
+.themes {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  margin-top: .5rem;
+}
+
+.chip.theme {
+  text-align: left;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+[data-cover-chapter] select {
+  margin-bottom: .5rem;
+}

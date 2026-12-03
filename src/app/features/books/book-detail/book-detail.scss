@@ -203,10 +203,16 @@
   opacity: .3;
 }
 
-// Celular: cinco botões na linha; um pouco mais estreitos para o nome do capítulo continuar legível
+// Capítulo concluído: o botão e o selo em verde
+.mini.done,
+.chapter-done {
+  color: var(--bs-success, #3a9d6a);
+}
+
+// Celular: seis botões na linha; mais estreitos para o nome do capítulo continuar legível
 @media (max-width: 420px) {
   .mini {
-    width: 34px;
+    width: 31px;
   }
 }
 

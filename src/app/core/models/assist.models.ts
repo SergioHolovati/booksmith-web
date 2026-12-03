@@ -221,3 +221,9 @@ export interface IllustrationResult {
   portrait: boolean;
   remaining: number;
 }
+
+/** Temas de capa sugeridos a partir de um capítulo. */
+export interface CoverIdeas {
+  themes: { title: string; text: string }[];
+  remaining: number;
+}

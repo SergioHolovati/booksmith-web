@@ -6,10 +6,12 @@ import { MessageModule } from 'primeng/message';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
+import { AssistApi } from '../../core/api/assist.api';
 import { IllustrationApi } from '../../core/api/illustration.api';
 import { problemMessage } from '../../core/api/problem';
 import { UniverseApi } from '../../core/api/universe.api';
 import {
+  ChapterSummary,
   CharacterSummary,
   IllustrationKind,
   IllustrationResult,
@@ -39,6 +41,9 @@ import {
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 
+/** Palavras mínimas do capítulo para a IA tirar dele o tema da capa (igual à API). */
+const MIN_THEME_WORDS = 50;
+
 /**
  * Estúdio Visual (§4.8): gera com IA o retrato de um personagem (a partir da aparência da ficha), a cena de um
  * capítulo (com o lugar do universo e os retratos dos personagens como referência) ou a arte da capa de um livro
@@ -54,6 +59,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
 export class IllustrationStudioComponent {
   private readonly api = inject(IllustrationApi);
   private readonly universes = inject(UniverseApi);
+  private readonly assist = inject(AssistApi);
 
   readonly visible = model(false);
   readonly kind = input.required<IllustrationKind>();
@@ -65,6 +71,15 @@ export class IllustrationStudioComponent {
   readonly bookId = input<string | null>(null);
   readonly bookTitle = input<string | null>(null);
   readonly bookSynopsis = input<string | null>(null);
+  /** Capa: os capítulos do livro, para tirar o tema de um deles com IA. */
+  readonly chapters = input<ChapterSummary[]>([]);
+  /** Capítulos com texto bastante para a IA tirar um tema (os concluídos primeiro). */
+  readonly themeChapters = computed(() => [...this.chapters()]
+    .filter((c) => c.wordCount >= MIN_THEME_WORDS)
+    .sort((a, b) => Number(!!b.completedAt) - Number(!!a.completedAt) || a.position - b.position));
+  readonly themeChapterId = signal<string | null>(null);
+  readonly themes = signal<{ title: string; text: string }[]>([]);
+  readonly loadingThemes = signal(false);
   readonly generated = output<IllustrationResult>();
 
   readonly arts = ART_STYLES;
@@ -125,6 +140,7 @@ export class IllustrationStudioComponent {
     this.result.set(null);
     this.adjusting.set(false);
     this.error.set(null);
+    this.themes.set([]);
     try {
       this.status.set(await firstValueFrom(this.api.status()));
       if (this.kind() !== 'portrait') {
@@ -175,6 +191,33 @@ export class IllustrationStudioComponent {
   coverHasSomething(): boolean {
     return this.subject.trim().length > 0 || !!this.bookSynopsis()?.trim() || this.chosen().length > 0
       || !!this.placeId();
+  }
+
+  /** A IA lê o capítulo escolhido e devolve até 3 temas de capa (um uso de IA). */
+  async suggestThemes(): Promise<void> {
+    const bookId = this.bookId();
+    const chapterId = this.themeChapterId() ?? this.themeChapters()[0]?.id ?? null;
+    if (!bookId || !chapterId || this.loadingThemes()) {
+      return;
+    }
+    this.themeChapterId.set(chapterId);
+    this.loadingThemes.set(true);
+    this.error.set(null);
+    try {
+      const result = await firstValueFrom(this.assist.coverIdeas(bookId, chapterId));
+      this.themes.set(result.themes);
+      if (!result.themes.length) {
+        this.error.set(translate('ai.illustrationStudio.nenhumTema'));
+      }
+    } catch (error) {
+      this.error.set(problemMessage(error, translate('ai.illustrationStudio.naoFoiPossivelTemas')));
+    } finally {
+      this.loadingThemes.set(false);
+    }
+  }
+
+  pickTheme(text: string): void {
+    this.subject = text.slice(0, this.maxSubject);
   }
 
   askAgain(): void {

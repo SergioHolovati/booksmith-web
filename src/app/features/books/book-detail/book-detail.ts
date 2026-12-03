@@ -324,6 +324,24 @@ export class BookDetailComponent {
     });
   }
 
+  /** O capítulo sendo marcado ou desmarcado como concluído. */
+  readonly completing = signal<string | null>(null);
+
+  async toggleCompleted(chapter: ChapterSummary): Promise<void> {
+    this.completing.set(chapter.id);
+    try {
+      const saved = await firstValueFrom(this.api.setChapterCompleted(chapter.id, !chapter.completedAt));
+      this.book.update((b) => (b ? {
+        ...b,
+        chapters: b.chapters.map((c) => (c.id === saved.id ? { ...c, completedAt: saved.completedAt } : c)),
+      } : b));
+    } catch (error) {
+      this.toast.add({ severity: 'error', summary: problemMessage(error), life: 5000 });
+    } finally {
+      this.completing.set(null);
+    }
+  }
+
   editTitle(chapter: ChapterSummary): void {
     this.titleDraft.set(chapter.title);
     this.titleChapter.set(chapter);

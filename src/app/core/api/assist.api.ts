@@ -7,6 +7,7 @@ import {
   AskRequest,
   AskResult,
   CharacterSuggestions,
+  CoverIdeas,
   AssistStatus,
   BookTextFix,
   BookTextsApplied,
@@ -49,6 +50,13 @@ export class AssistApi {
   /** Revisa uma parte do capítulo; o app pede as seguintes com `nextBlock` até acabar. */
   ask(request: AskRequest): Observable<AskResult> {
     return this.http.post<AskResult>(`${this.base}/assist/ask`, request).pipe(
+      tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))),
+    );
+  }
+
+  /** Temas de capa tirados de um capítulo (um uso de IA): o autor escolhe um no Estúdio. */
+  coverIdeas(bookId: string, chapterId: string): Observable<CoverIdeas> {
+    return this.http.post<CoverIdeas>(`${this.base}/assist/cover-ideas`, { bookId, chapterId }).pipe(
       tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))),
     );
   }

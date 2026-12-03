@@ -1,4 +1,5 @@
 import { Component, ElementRef, HostListener, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { COVER_MIN_WORDS } from '../../../core/models/book.models';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -87,6 +88,10 @@ export class CoverEditorComponent implements HasUnsavedChanges {
   readonly images = signal<UniverseImage[]>([]);
   /** Estúdio Visual: a arte da capa com IA, a partir do universo do livro. */
   readonly studioOpen = signal(false);
+  /** A capa com IA abre quando o livro tem um capítulo escrito (500 palavras ou mais) ou marcado como concluído. */
+  readonly coverWritten = computed(() => (this.book()?.chapters ?? [])
+    .some((c) => !!c.completedAt || c.wordCount >= COVER_MIN_WORDS));
+  readonly coverMinWords = COVER_MIN_WORDS;
   readonly design = signal<CoverDesign>(initialDesign('', null));
   private readonly saved = signal<string>('');
   readonly saving = signal(false);

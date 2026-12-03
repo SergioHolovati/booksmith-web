@@ -64,6 +64,31 @@
         @case ('cover') {
           <p class="small">{{ 'ai.illustrationStudio.arteDaCapaDe' | t }} <strong>{{ bookTitle() }}</strong>{{ 'ai.illustrationStudio.semLetrasOTitulo' | t }}</p>
           <p class="muted small">{{ 'ai.illustrationStudio.capaPeloUniverso' | t }}</p>
+          @if (themeChapters().length) {
+            <fieldset class="group" data-cover-chapter>
+              <legend class="field-label">{{ 'ai.illustrationStudio.temaPeloCapitulo' | t }}
+                <span class="muted">{{ 'ai.illustrationStudio.temaOpcional' | t }}</span></legend>
+              <select class="bs-input" [ngModel]="themeChapterId() ?? themeChapters()[0].id"
+                (ngModelChange)="themeChapterId.set($event); themes.set([])"
+                [attr.aria-label]="'ai.illustrationStudio.capituloDaCapa' | t" data-cover-chapter-select>
+                @for (c of themeChapters(); track c.id) {
+                  <option [value]="c.id">{{ c.title }}{{ c.completedAt ? ' ✓' : '' }}</option>
+                }
+              </select>
+              <p-button [label]="'ai.illustrationStudio.sugerirTemas' | t" icon="pi pi-sparkles" severity="secondary"
+                [outlined]="true" size="small" [loading]="loadingThemes()" (onClick)="suggestThemes()"
+                data-cover-themes-go />
+              @if (themes().length) {
+                <div class="themes" data-cover-themes>
+                  @for (theme of themes(); track theme.text) {
+                    <button type="button" class="chip theme" [class.on]="subject === theme.text"
+                      [attr.aria-pressed]="subject === theme.text" (click)="pickTheme(theme.text)">
+                      <strong>{{ theme.title }}</strong> {{ theme.text }}</button>
+                  }
+                </div>
+              }
+            </fieldset>
+          }
           <div class="field">
             <label for="studio-subject" class="field-label">{{ 'ai.illustrationStudio.oQueACapa' | t }}
               <span class="muted">{{ 'ai.illustrationStudio.temaOpcional' | t }}</span></label>

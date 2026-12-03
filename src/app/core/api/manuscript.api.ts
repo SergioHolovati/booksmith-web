@@ -202,6 +202,11 @@ export class ManuscriptApi {
     return this.http.put<ChapterSummary>(`${this.base}/chapters/${chapterId}/page`, page);
   }
 
+  /** Marca ou desmarca o capítulo como concluído (não muda a versão do capítulo). */
+  setChapterCompleted(chapterId: string, completed: boolean): Observable<ChapterSummary> {
+    return this.http.put<ChapterSummary>(`${this.base}/chapters/${chapterId}/completed`, { completed });
+  }
+
   renameChapter(chapterId: string, title: string): Observable<ChapterSummary> {
     return this.http.patch<ChapterSummary>(`${this.base}/chapters/${chapterId}`, { title });
   }
