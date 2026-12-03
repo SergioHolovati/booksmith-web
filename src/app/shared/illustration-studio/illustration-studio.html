@@ -1,6 +1,6 @@
 <p-dialog [visible]="visible()" (visibleChange)="visible.set($event)" [modal]="true" [dismissableMask]="!busy()"
   [closable]="!busy()" [header]="title()" [style]="{ width: 'min(560px, calc(100vw - 16px))' }"
-  [contentStyle]="{ maxHeight: '78dvh', overflow: 'auto' }" (onShow)="open()" styleClass="studio-dialog">
+  [contentStyle]="{ maxHeight: '78dvh', overflow: 'auto' }" (onShow)="open()" (onHide)="example.set(null)" styleClass="studio-dialog">
   <div class="studio" data-studio>
     @if (status(); as s) {
       @if (!s.enabled) {
@@ -255,6 +255,35 @@
               <button type="button" class="chip" [class.on]="expression === o.value"
                 [attr.aria-pressed]="expression === o.value" (click)="expression = o.value">{{ o.label }}</button>
             }
+          </div>
+        </fieldset>
+        <fieldset class="group example" data-studio-example>
+          <legend class="field-label">{{ 'ai.illustrationStudio.imagemDeExemplo' | t }}</legend>
+          <div class="example-row">
+            @if (example(); as ex) {
+              <img class="example-img" [src]="ex.url" [alt]="'ai.illustrationStudio.imagemDeExemplo' | t" data-studio-example-img />
+            }
+            <div class="example-text">
+              <p class="muted small note">
+                @if (example()) { {{ 'ai.illustrationStudio.oRetratoSegueEsteExemplo' | t }} }
+                @else { {{ 'ai.illustrationStudio.temUmaImagemDoPersonagem' | t }} }
+              </p>
+              <div class="example-actions">
+                <label class="file-btn" [class.disabled]="uploadingExample() || busy()">
+                  <input type="file" accept="image/png,image/jpeg,image/webp" class="visually-hidden"
+                    [disabled]="uploadingExample() || busy()" (change)="pickExample($event)" data-studio-example-input />
+                  <i class="pi pi-image" aria-hidden="true"></i>
+                  {{ example() ? ('ai.illustrationStudio.trocarImagemDeExemplo' | t) : ('ai.illustrationStudio.enviarImagemDeExemplo' | t) }}
+                </label>
+                @if (example()) {
+                  <p-button [label]="'ai.illustrationStudio.tirarExemplo' | t" size="small" severity="secondary" [text]="true"
+                    [disabled]="busy()" (onClick)="example.set(null)" data-studio-example-remove />
+                }
+              </div>
+              @if (uploadingExample()) {
+                <p class="small muted note" aria-live="polite">{{ 'ai.illustrationStudio.enviandoExemplo' | t }}</p>
+              }
+            </div>
           </div>
         </fieldset>
         <label class="check">
