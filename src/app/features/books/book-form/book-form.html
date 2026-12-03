@@ -1,8 +1,8 @@
 <div class="page narrow">
   <div class="page-header">
     <div>
-      <h1 class="page-title">{{ isEdit() ? 'Editar livro' : 'Novo livro' }}</h1>
-      <p class="page-subtitle">{{ isEdit() ? 'Ajuste as informações do livro' : 'Comece sua próxima obra-prima' }}</p>
+      <h1 class="page-title">{{ isEdit() ? ('books.bookForm.editarLivro' | t) : ('books.bookForm.novoLivro' | t) }}</h1>
+      <p class="page-subtitle">{{ isEdit() ? ('books.bookForm.ajusteAsInformacoesDo' | t) : ('books.bookForm.comeceSuaProximaObra' | t) }}</p>
     </div>
   </div>
 
@@ -14,55 +14,52 @@
     <div class="cover-row">
       <label class="cover-picker" for="cover">
         <app-book-cover [url]="coverPreview()" [title]="titleValue()" />
-        <span class="cover-action"><i class="pi pi-camera"></i> {{ coverPreview() ? 'Trocar capa' : 'Adicionar capa' }}</span>
+        <span class="cover-action"><i class="pi pi-camera"></i> {{ coverPreview() ? ('books.bookForm.trocarCapa' | t) : ('books.bookForm.adicionarCapa' | t) }}</span>
       </label>
       <input id="cover" type="file" accept="image/*" class="visually-hidden" (change)="onCoverSelected($event)" />
-      <p class="field-hint">Opcional. Pode ser uma foto ou um desenho seu; a imagem é reduzida no aparelho antes do envio.</p>
+      <p class="field-hint">{{ 'books.bookForm.opcionalPodeSerUma' | t }}</p>
       @if (isEdit()) {
-        <a class="cover-maker-link" [routerLink]="['/books', bookId(), 'capa']"><i class="pi pi-palette"></i> Ou monte a
-          capa aqui, com título, cores e imagens do universo</a>
+        <a class="cover-maker-link" [routerLink]="['/books', bookId(), 'capa']"><i class="pi pi-palette"></i> {{ 'books.bookForm.ouMonteACapa' | t }}</a>
       }
     </div>
 
     <div class="field">
-      <label for="title">Título</label>
-      <input id="title" pInputText formControlName="title" placeholder="A Última Maga" />
+      <label for="title">{{ 'books.bookForm.titulo' | t }}</label>
+      <input id="title" pInputText formControlName="title" [placeholder]="'books.bookForm.aUltimaMaga' | t" />
       @if (form.controls.title.invalid && form.controls.title.touched) {
-        <small class="error-text">Dê um título ao livro.</small>
+        <small class="error-text">{{ 'books.bookForm.deUmTituloAo' | t }}</small>
       }
     </div>
 
     <div class="field">
-      <span class="field-label" id="kind-label">Tipo de história</span>
+      <span class="field-label" id="kind-label">{{ 'books.bookForm.tipoDeHistoria' | t }}</span>
       <p-selectbutton ariaLabelledBy="kind-label" [options]="kindOptions" formControlName="kind" optionLabel="label" optionValue="value"
         [allowEmpty]="false" styleClass="full-width" />
       @if (kind() === 'FANFIC') {
-        <small class="field-hint">Fanfics podem ser escritas, organizadas e compartilhadas de graça, mas não vendidas.</small>
+        <small class="field-hint">{{ 'books.bookForm.fanficsPodemSerEscritas' | t }}</small>
       }
     </div>
 
     @if (kind() === 'FANFIC') {
       <div class="field">
-        <label for="fandom">Fandom (obra original)</label>
-        <input id="fandom" pInputText formControlName="fandom" placeholder="Harry Potter, Naruto, Percy Jackson…" />
+        <label for="fandom">{{ 'books.bookForm.fandomObraOriginal' | t }}</label>
+        <input id="fandom" pInputText formControlName="fandom" [placeholder]="'books.bookForm.harryPotterNarutoPercy' | t" />
       </div>
     }
 
     <div class="field">
-      <label for="genre">Gênero do livro</label>
+      <label for="genre">{{ 'books.bookForm.generoDoLivro' | t }}</label>
       <p-select inputId="genre" [options]="genreOptions" formControlName="genre" optionLabel="label"
         optionValue="value" styleClass="full-width" />
       @if (genre() === 'CHILDREN') {
-        <small class="field-hint" data-genre-hint>Livro ilustrado: cada página tem uma ilustração de fundo e o texto
-          por cima, em letra grande. Para impressão, escolha um formato quadrado ou deitado na Diagramação.</small>
+        <small class="field-hint" data-genre-hint>{{ 'books.bookForm.livroIlustradoCadaPagina' | t }}</small>
       } @else if (genre() !== 'FICTION' && genre() !== 'OTHER') {
-        <small class="field-hint" data-genre-hint>As ferramentas de enredo (linha do tempo, continuidade) ficam
-          escondidas.</small>
+        <small class="field-hint" data-genre-hint>{{ 'books.bookForm.asFerramentasDeEnredo' | t }}</small>
       }
     </div>
 
     <div class="field">
-      <span class="field-label" id="rating-label">Classificação indicativa</span>
+      <span class="field-label" id="rating-label">{{ 'books.bookForm.classificacaoIndicativa' | t }}</span>
       <div class="rating-chips" role="radiogroup" aria-labelledby="rating-label">
         @for (r of ageRatings; track r) {
           <button type="button" class="rating-chip" role="radio" [class.on]="ageRating() === r"
@@ -73,70 +70,69 @@
       @if (ageRating(); as r) {
         <small class="field-hint">{{ ageRatingHint[r] }}</small>
       } @else if (form.controls.ageRating.touched) {
-        <small class="error-text">Escolha a classificação do livro.</small>
+        <small class="error-text">{{ 'books.bookForm.escolhaAClassificacaoDo' | t }}</small>
       } @else {
-        <small class="field-hint">Para quem é a história. Vale de prévia para a Estante; dá para mudar depois.</small>
+        <small class="field-hint">{{ 'books.bookForm.paraQuemEA' | t }}</small>
       }
     </div>
 
     <div class="field">
-      <label for="language">Idioma do livro</label>
+      <label for="language">{{ 'books.bookForm.idiomaDoLivro' | t }}</label>
       <p-select inputId="language" [options]="languageOptions" formControlName="language" optionLabel="label"
         optionValue="value" styleClass="full-width" />
-      <small class="field-hint">O corretor ortográfico do editor segue este idioma.</small>
+      <small class="field-hint">{{ 'books.bookForm.oCorretorOrtograficoDo' | t }}</small>
     </div>
 
     @if (!isEdit() && universes().length > 0) {
       <div class="field">
-        <label for="universe">Universo</label>
+        <label for="universe">{{ 'books.bookForm.universo' | t }}</label>
         <p-select inputId="universe" [options]="universeOptions()" optionLabel="name" optionValue="id"
           [ngModel]="universeId()" (ngModelChange)="universeId.set($event)" [ngModelOptions]="{ standalone: true }"
           styleClass="full-width" />
-        <small class="field-hint">Continuação ou série? Escolha o universo do outro livro para usar os mesmos
-          personagens, lugares e linha do tempo.</small>
+        <small class="field-hint">{{ 'books.bookForm.continuacaoOuSerieEscolha' | t }}</small>
       </div>
     }
 
     <div class="field">
-      <label for="synopsis">Sinopse <span class="muted small">(opcional)</span></label>
+      <label for="synopsis">{{ 'books.bookForm.sinopse' | t }} <span class="muted small">{{ 'books.bookForm.opcional' | t }}</span></label>
       <textarea id="synopsis" pTextarea formControlName="synopsis" rows="5"
-        placeholder="Conte do que se trata a história…"></textarea>
+        [placeholder]="'books.bookForm.conteDoQueSe' | t"></textarea>
     </div>
 
     @if (isEdit()) {
       <div class="field">
-        <span class="field-label" id="status-label">Situação</span>
+        <span class="field-label" id="status-label">{{ 'books.bookForm.situacao' | t }}</span>
         <p-selectbutton ariaLabelledBy="status-label" [options]="statusOptions" formControlName="status" optionLabel="label" optionValue="value"
           [allowEmpty]="false" styleClass="full-width" />
       </div>
     }
 
     <div class="actions">
-      <p-button label="Cancelar" severity="secondary" [text]="true" [routerLink]="isEdit() ? ['/books', bookId()] : ['/books']" />
-      <p-button type="submit" [label]="isEdit() ? 'Salvar' : 'Criar livro'" icon="pi pi-check" [loading]="saving()"
+      <p-button [label]="'books.bookForm.cancelar' | t" severity="secondary" [text]="true" [routerLink]="isEdit() ? ['/books', bookId()] : ['/books']" />
+      <p-button type="submit" [label]="isEdit() ? ('books.bookForm.salvar' | t) : ('books.bookForm.criarLivro' | t)" icon="pi pi-check" [loading]="saving()"
         [disabled]="loading()" />
     </div>
   </form>
 
   @if (isEdit() && currentUniverse(); as current) {
     <section class="glass-card form universe-card" aria-labelledby="universe-title">
-      <h2 id="universe-title" class="section-title"><i class="pi pi-globe"></i> Universo</h2>
-      <p>Este livro está em <strong>{{ current.name }}</strong>
-        <span class="muted small">· {{ current.characterCount }} personagens, {{ current.placeCount }} lugares</span>
+      <h2 id="universe-title" class="section-title"><i class="pi pi-globe"></i> {{ 'books.bookForm.universo' | t }}</h2>
+      <p>{{ 'books.bookForm.esteLivroEstaEm' | t }} <strong>{{ current.name }}</strong>
+        <span class="muted small">{{ 'books.bookForm.personagensLugares' | t: { p0: current.characterCount, p1: current.placeCount } }}</span>
       </p>
       @if (otherUniverses().length > 0) {
         <div class="field">
-          <label for="move-universe">É continuação de outro livro? Leve-o para o universo dele</label>
+          <label for="move-universe">{{ 'books.bookForm.eContinuacaoDeOutro' | t }}</label>
           <p-select inputId="move-universe" [options]="otherUniverses()" optionLabel="name" optionValue="id"
-            placeholder="Escolha o universo" [ngModel]="moveTarget()" (ngModelChange)="moveTarget.set($event)"
+            [placeholder]="'books.bookForm.escolhaOUniverso' | t" [ngModel]="moveTarget()" (ngModelChange)="moveTarget.set($event)"
             styleClass="full-width" />
         </div>
-        <p-button label="Levar para este universo" icon="pi pi-arrow-right-arrow-left" severity="secondary"
+        <p-button [label]="'books.bookForm.levarParaEsteUniverso' | t" icon="pi pi-arrow-right-arrow-left" severity="secondary"
           [outlined]="true" [disabled]="!moveTarget()" [loading]="moving()" (onClick)="askMove()" />
       } @else {
-        <p class="muted small">Quando você tiver outro livro, pode juntar os dois num universo só (uma série).</p>
+        <p class="muted small">{{ 'books.bookForm.quandoVoceTiverOutro' | t }}</p>
       }
-      <a routerLink="/universes" class="small">Ver todos os universos</a>
+      <a routerLink="/universes" class="small">{{ 'books.bookForm.verTodosOsUniversos' | t }}</a>
     </section>
   }
 </div>

@@ -14,11 +14,13 @@ import { BookDetail, CharacterSummary } from '../../../core/models/api.models';
 import { ROLE_LABEL } from '../character-labels';
 import { AssistApi } from '../../../core/api/assist.api';
 import { CharacterSuggestionsComponent } from '../character-suggestions/character-suggestions';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Personagens do livro (do universo dele): lista e criação rápida pelo nome. */
 @Component({
   selector: 'app-character-list',
-  imports: [RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule, CharacterSuggestionsComponent],
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule, CharacterSuggestionsComponent],
   templateUrl: './character-list.html',
   styleUrl: './character-list.scss',
 })
@@ -63,7 +65,7 @@ export class CharacterListComponent {
       this.book.set(book);
       this.characters.set(await firstValueFrom(this.universe.listCharacters(book.universeId)));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível carregar os personagens.'));
+      this.error.set(problemMessage(error, translate('universe.characterList.naoFoiPossivelCarregar')));
     } finally {
       this.loading.set(false);
     }

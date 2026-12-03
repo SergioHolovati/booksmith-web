@@ -7,25 +7,27 @@ import { problemMessage } from '../../core/api/problem';
 import { ShelfApi, WorkCard } from '../../core/api/shelf.api';
 import { ShelfHeaderComponent } from './shelf-header';
 import { WorkCardsComponent } from './work-cards';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Biblioteca (`/estante/biblioteca`, com login): as obras guardadas e as lidas, da mais recente para a mais antiga. */
 @Component({
   selector: 'app-library-page',
-  imports: [RouterLink, ProgressSpinnerModule, ShelfHeaderComponent, WorkCardsComponent],
+  imports: [TPipe, RouterLink, ProgressSpinnerModule, ShelfHeaderComponent, WorkCardsComponent],
   template: `
     <app-shelf-header />
     <main class="shelf">
-      <h1 class="title">Biblioteca</h1>
-      <p class="muted lead">O que você guardou ou começou a ler.</p>
+      <h1 class="title">{{ 'shelf.libraryPage.biblioteca' | t }}</h1>
+      <p class="muted lead">{{ 'shelf.libraryPage.oQueVoceGuardou' | t }}</p>
       @if (chapterEmails() !== null) {
         <label class="emails glass-card">
           <input type="checkbox" [checked]="chapterEmails()" (change)="toggleEmails()" data-chapter-emails />
-          <span class="small">Receber e-mail quando quem eu sigo publicar capítulo novo</span>
+          <span class="small">{{ 'shelf.libraryPage.receberEMailQuando' | t }}</span>
         </label>
       }
       @if (works(); as list) {
         @if (list.length === 0) {
-          <p class="muted empty" data-library-empty>Nada por aqui ainda. <a routerLink="/estante">Explore a Estante</a>.</p>
+          <p class="muted empty" data-library-empty>{{ 'shelf.libraryPage.nadaPorAquiAinda' | t }} <a routerLink="/estante">{{ 'shelf.libraryPage.exploreAEstante' | t }}</a>.</p>
         } @else {
           <app-work-cards [works]="list" data-library />
         }
@@ -55,7 +57,7 @@ export class LibraryPageComponent {
         this.works.set(await firstValueFrom(this.api.myLibrary()));
         this.chapterEmails.set((await firstValueFrom(this.api.preferences())).chapterEmails);
       } catch (error) {
-        this.error.set(problemMessage(error, 'Não foi possível abrir a biblioteca.'));
+        this.error.set(problemMessage(error, translate('shelf.libraryPage.naoFoiPossivelAbrir')));
       }
     });
   }

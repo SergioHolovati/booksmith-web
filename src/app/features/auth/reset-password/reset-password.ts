@@ -9,50 +9,53 @@ import { MessageModule } from 'primeng/message';
 import { problemMessage } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
 import { PASSWORD_PATTERN, passwordChecks } from '../password-rules';
+import { I18n } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
+  imports: [TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card">
         <div class="brand">
           <div class="brand-icon">⚒</div>
-          <h1 class="brand-title">Nova senha</h1>
+          <h1 class="brand-title">{{ 'auth.reset.title' | t }}</h1>
         </div>
 
         @if (!token()) {
-          <p-message severity="error" text="Link inválido. Peça um novo na tela de login." />
+          <p-message severity="error" [text]="'auth.reset.invalidLink' | t" />
         } @else {
           @if (message(); as text) {
             <p-message severity="error" [text]="text" />
           }
           <form class="form" (ngSubmit)="submit()">
             <div class="field">
-              <label for="password">Nova senha</label>
+              <label for="password">{{ 'auth.reset.newPassword' | t }}</label>
               <input id="password" name="password" type="password" pInputText autocomplete="new-password"
                 [(ngModel)]="password" />
               <div class="password-rules">
                 @for (rule of checks(); track rule.label) {
                   <span [class.ok]="rule.ok">
-                    <i class="pi" [class.pi-check]="rule.ok" [class.pi-circle]="!rule.ok"></i> {{ rule.label }}
+                    <i class="pi" [class.pi-check]="rule.ok" [class.pi-circle]="!rule.ok"></i> {{ rule.label | t }}
                   </span>
                 }
               </div>
             </div>
-            <p-button label="Salvar nova senha" type="submit" styleClass="full-width" [loading]="loading()"
+            <p-button [label]="'auth.reset.submit' | t" type="submit" styleClass="full-width" [loading]="loading()"
               [disabled]="!valid()" />
           </form>
         }
 
-        <div class="footer-link"><a routerLink="/forgot-password">Pedir outro link</a></div>
+        <div class="footer-link"><a routerLink="/forgot-password">{{ 'auth.reset.another' | t }}</a></div>
       </div>
     </div>
   `,
   styleUrl: '../auth-page.scss',
 })
 export class ResetPasswordComponent {
+  private readonly i18n = inject(I18n);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toast = inject(MessageService);
@@ -81,7 +84,7 @@ export class ResetPasswordComponent {
     this.message.set(null);
     try {
       await this.auth.resetPassword(token, this.password);
-      this.toast.add({ severity: 'success', summary: 'Senha alterada', detail: 'Entre com a nova senha.' });
+      this.toast.add({ severity: 'success', summary: this.i18n.t('auth.reset.changed'), detail: this.i18n.t('auth.reset.changedDetail') });
       await this.router.navigate(['/login']);
     } catch (error) {
       this.message.set(problemMessage(error));

@@ -1,6 +1,7 @@
 import { AppearanceField, AppearanceFormDefinition, AppearanceValue, AppearanceValues } from '../../core/models/api.models';
 import { parseMeters } from '../../shared/builder/field-values';
 import { withValue } from './appearance-values';
+import { translate } from '../../core/i18n/i18n';
 
 /**
  * Preencher a ficha com outra IA (ChatGPT, Gemini…): o app monta um texto com todos os campos e as opções, a pessoa
@@ -31,26 +32,26 @@ export function fieldNames(form: AppearanceFormDefinition): Map<string, Appearan
 
 function hint(field: AppearanceField): string {
   const options = (field.options ?? []).map((o) => o.label).join(' | ');
-  const free = field.allowCustom ? ' (ou escreva com suas palavras)' : '';
+  const free = field.allowCustom ? translate('universe.appearanceAi.ouEscrevaComSuas') : '';
   switch (field.type) {
     case 'choice':
     case 'color':
-      return `uma destas: ${options}${free}`;
+      return translate('universe.appearanceAi.umaDestas', { p0: options, p1: free });
     case 'multi':
-      return `uma ou mais, separadas por vírgula: ${options}${free}`;
+      return translate('universe.appearanceAi.umaOuMaisSeparadas', { p0: options, p1: free });
     case 'scale': {
       const min = field.min ?? 1;
       const max = field.max ?? 5;
       const poles = field.poles ? ` (${min} = ${field.poles[0]}, ${max} = ${field.poles[1]})` : '';
       const labels = field.labels?.length ? ` (${field.labels.map((l, i) => `${min + i} = ${l}`).join(', ')})` : '';
-      return `um número de ${min} a ${max}${poles || labels}`;
+      return translate('universe.appearanceAi.umNumeroDeA', { p0: min, p1: max, p2: poles || labels });
     }
     case 'meters':
-      return 'em metros, ex.: 1,78';
+      return translate('universe.appearanceAi.emMetrosEx1');
     case 'longtext':
-      return 'texto livre, até alguns parágrafos';
+      return translate('universe.appearanceAi.textoLivreAteAlguns');
     default:
-      return 'texto livre, curto';
+      return translate('universe.appearanceAi.textoLivreCurto');
   }
 }
 
@@ -59,10 +60,10 @@ export function aiPrompt(form: AppearanceFormDefinition, characterName: string):
   const names = fieldNames(form);
   const byField = new Map([...names].map(([name, field]) => [field, name]));
   const lines = [
-    `Preencha a ficha do personagem "${characterName || 'sem nome'}" de um livro, a partir da descrição que vou colar no fim.`,
-    'Responda SOMENTE com as linhas da ficha, no formato "Campo: valor", uma por linha, sem títulos nem comentários.',
-    'Quando houver opções, use exatamente o texto de uma delas. Apague a linha do que a descrição não disser.',
-    'Não descreva nudez nem sensualize o personagem.',
+    translate('universe.appearanceAi.preenchaAFichaDo', { p0: characterName || translate('universe.appearanceAi.semNome') }),
+    translate('universe.appearanceAi.respondaSomenteComAs'),
+    translate('universe.appearanceAi.quandoHouverOpcoesUse'),
+    translate('universe.appearanceAi.naoDescrevaNudezNem'),
     '',
   ];
   for (const tab of form.tabs) {
@@ -72,7 +73,7 @@ export function aiPrompt(form: AppearanceFormDefinition, characterName: string):
     }
     lines.push('');
   }
-  lines.push('Descrição do personagem (cole aqui o que você já sabe dele ou trechos do livro):', '');
+  lines.push(translate('universe.appearanceAi.descricaoDoPersonagemCole'), '');
   return lines.join('\n');
 }
 

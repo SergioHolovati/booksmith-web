@@ -9,6 +9,8 @@ import { ContinuityApi } from '../../core/api/continuity.api';
 import { problemMessage } from '../../core/api/problem';
 import { AlertStatus, ContinuityAlert, ContinuityOverview } from '../../core/models/api.models';
 import { since } from '../../core/util/relative-time';
+import { appLocale, translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Trecho de citação: texto normal ou a parte destacada. */
 export interface QuotePart {
@@ -18,7 +20,7 @@ export interface QuotePart {
 
 /** Divide a citação em volta da primeira ocorrência do destaque (sem diferenciar maiúsculas). */
 export function quoteParts(quote: string, highlight: string): QuotePart[] {
-  const index = highlight ? quote.toLocaleLowerCase('pt-BR').indexOf(highlight.toLocaleLowerCase('pt-BR')) : -1;
+  const index = highlight ? quote.toLocaleLowerCase(appLocale()).indexOf(highlight.toLocaleLowerCase(appLocale())) : -1;
   if (index < 0) {
     return [{ text: quote, mark: false }];
   }
@@ -36,7 +38,7 @@ export function quoteParts(quote: string, highlight: string): QuotePart[] {
  */
 @Component({
   selector: 'app-continuity',
-  imports: [RouterLink, ButtonModule, ProgressSpinnerModule],
+  imports: [TPipe, RouterLink, ButtonModule, ProgressSpinnerModule],
   templateUrl: './continuity.html',
   styleUrl: './continuity.scss',
 })
@@ -63,7 +65,7 @@ export class ContinuityComponent {
     try {
       this.overview.set(await firstValueFrom(this.api.overview(this.bookId())));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir a continuidade.'));
+      this.error.set(problemMessage(error, translate('universe.continuity.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
@@ -74,7 +76,7 @@ export class ContinuityComponent {
     try {
       const result = await firstValueFrom(this.api.analyze(this.bookId()));
       this.overview.set(result);
-      this.toast.add({ severity: 'success', summary: 'Livro analisado', detail: this.summary(result), life: 4000 });
+      this.toast.add({ severity: 'success', summary: translate('universe.continuity.livroAnalisado'), detail: this.summary(result), life: 4000 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error) });
     } finally {
@@ -89,8 +91,8 @@ export class ContinuityComponent {
       this.overview.update((o) => (o ? { ...o, alerts: o.alerts.filter((a) => a.id !== alert.id) } : o));
       this.toast.add({
         severity: 'success',
-        summary: status === 'intentional' ? 'Marcado como intencional' : 'Alerta ignorado',
-        detail: 'Ele não volta nas próximas análises.',
+        summary: status === 'intentional' ? translate('universe.continuity.marcadoComoIntencional') : translate('universe.continuity.alertaIgnorado'),
+        detail: translate('universe.continuity.eleNaoVoltaNas'),
         life: 3000,
       });
     } catch (error) {
@@ -107,9 +109,9 @@ export class ContinuityComponent {
 
   private summary(result: ContinuityOverview): string {
     const open = result.alerts.length;
-    const parts = [open === 0 ? 'Nenhum alerta aberto' : open === 1 ? '1 alerta aberto' : `${open} alertas abertos`];
+    const parts = [open === 0 ? translate('universe.continuity.nenhumAlertaAberto') : open === 1 ? translate('universe.continuity.n1AlertaAberto') : translate('universe.continuity.alertasAbertos', { p0: open })];
     if (result.fixed) {
-      parts.push(result.fixed === 1 ? '1 corrigido' : `${result.fixed} corrigidos`);
+      parts.push(result.fixed === 1 ? translate('universe.continuity.n1Corrigido') : `${result.fixed} corrigidos`);
     }
     return parts.join(' · ') + '.';
   }

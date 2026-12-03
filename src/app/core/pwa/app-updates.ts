@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { MessageService } from 'primeng/api';
 import { filter } from 'rxjs';
+import { translate } from '../i18n/i18n';
 
 /** Até quanto tempo depois de abrir o app a versão nova entra na hora (a pessoa ainda não começou nada). */
 export const APPLY_AT_START_MS = 15_000;
@@ -40,8 +41,8 @@ export class AppUpdates {
           this.pending = true;
           this.toast.add({
             severity: 'info',
-            summary: 'Nova versão do Booksmith',
-            detail: 'Ela entra quando você sair do app e voltar. Seu texto fica salvo.',
+            summary: translate('account.appUpdates.novaVersaoDoBooksmith'),
+            detail: translate('account.appUpdates.elaEntraQuandoVoce'),
             life: 6000,
           });
         }

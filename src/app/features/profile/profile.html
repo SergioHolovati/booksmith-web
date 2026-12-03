@@ -1,8 +1,8 @@
 <div class="page narrow">
   <div class="page-header">
     <div>
-      <h1 class="page-title">Perfil</h1>
-      <p class="page-subtitle">Sua conta e como os leitores vão te conhecer</p>
+      <h1 class="page-title">{{ 'account.profile.perfil' | t }}</h1>
+      <p class="page-subtitle">{{ 'account.profile.suaContaEComo' | t }}</p>
     </div>
   </div>
 
@@ -26,7 +26,7 @@
           <h2>{{ profile.user.displayName }}</h2>
           <p class="muted small">{{ profile.user.email }}</p>
           @if (profile.author) {
-            <p class="pen-name">Autor como <strong>{{ profile.author.penName }}</strong></p>
+            <p class="pen-name">{{ 'account.profile.autorComo' | t }} <strong>{{ profile.author.penName }}</strong></p>
           }
         </div>
       </section>
@@ -36,12 +36,12 @@
           @if (profile.author) {
             <p>{{ profile.author.bio }}</p>
             <p class="muted small">{{ profile.author.bookGenres.join(' · ') }}</p>
-            <p-button label="Editar perfil de autor" icon="pi pi-pencil" severity="secondary" [outlined]="true"
+            <p-button [label]="'account.profile.editarPerfilDeAutor' | t" icon="pi pi-pencil" severity="secondary" [outlined]="true"
               (onClick)="editingAuthor.set(true)" />
           } @else {
-            <h3>Perfil de autor</h3>
-            <p class="muted">Opcional para escrever. Será usado quando você publicar suas histórias para leitores.</p>
-            <p-button label="Criar perfil de autor" icon="pi pi-user-plus" (onClick)="editingAuthor.set(true)" />
+            <h3>{{ 'account.profile.perfilDeAutor' | t }}</h3>
+            <p class="muted">{{ 'account.profile.opcionalParaEscreverSera' | t }}</p>
+            <p-button [label]="'account.profile.criarPerfilDeAutor' | t" icon="pi pi-user-plus" (onClick)="editingAuthor.set(true)" />
           }
         </section>
       } @else {
@@ -49,72 +49,72 @@
           <div class="avatar-picker">
             <label for="avatar" class="avatar large">
               @if (avatarPreview()) {
-                <img [src]="avatarPreview()" alt="Avatar" />
+                <img [src]="avatarPreview()" [alt]="'account.profile.avatar' | t" />
               } @else {
                 <i class="pi pi-camera"></i>
               }
             </label>
             <input id="avatar" type="file" accept="image/*" class="visually-hidden" (change)="onAvatarSelected($event)" />
-            <label for="avatar" class="avatar-link">Escolher foto</label>
+            <label for="avatar" class="avatar-link">{{ 'account.profile.escolherFoto' | t }}</label>
           </div>
 
           <div class="field">
-            <label for="penName">Nome de autor</label>
-            <input id="penName" pInputText formControlName="penName" placeholder="Como você assina suas histórias" />
+            <label for="penName">{{ 'account.profile.nomeDeAutor' | t }}</label>
+            <input id="penName" pInputText formControlName="penName" [placeholder]="'account.profile.comoVoceAssinaSuas' | t" />
             @if (invalid('penName')) {
-              <small class="error-text">Informe o nome com que você assina.</small>
+              <small class="error-text">{{ 'account.profile.informeONomeCom' | t }}</small>
             }
           </div>
 
           <div class="field">
-            <label for="bio">Bio</label>
+            <label for="bio">{{ 'account.profile.bio' | t }}</label>
             <textarea id="bio" pTextarea formControlName="bio" rows="4"
-              placeholder="Conte um pouco sobre você e o que escreve"></textarea>
+              [placeholder]="'account.profile.conteUmPoucoSobre' | t"></textarea>
             @if (invalid('bio')) {
-              <small class="error-text">Escreva uma bio curta.</small>
+              <small class="error-text">{{ 'account.profile.escrevaUmaBioCurta' | t }}</small>
             }
           </div>
 
           <div class="field">
-            <label for="genres">Gêneros</label>
+            <label for="genres">{{ 'account.profile.generos' | t }}</label>
             <p-autocomplete inputId="genres" formControlName="bookGenres" [multiple]="true" [typeahead]="false" [addOnBlur]="true" separator=","
-              placeholder="Fantasia, romance…" styleClass="full-width" />
+              [placeholder]="'account.profile.fantasiaRomance' | t" styleClass="full-width" />
             @if (invalid('bookGenres')) {
-              <small class="error-text">Escolha ao menos um gênero.</small>
+              <small class="error-text">{{ 'account.profile.escolhaAoMenosUm' | t }}</small>
             } @else {
-              <small class="field-hint">Separe com vírgula ou Enter.</small>
+              <small class="field-hint">{{ 'account.profile.separeComVirgulaOu' | t }}</small>
             }
           </div>
 
           <div class="field">
-            <label for="styles">Estilos de escrita <span class="muted small">(opcional)</span></label>
+            <label for="styles">{{ 'account.profile.estilosDeEscrita' | t }} <span class="muted small">{{ 'account.profile.opcional' | t }}</span></label>
             <p-autocomplete inputId="styles" formControlName="writingStyles" [multiple]="true" [typeahead]="false" [addOnBlur]="true" separator=","
               styleClass="full-width" />
           </div>
 
           <div class="field">
-            <label for="refs">Autores que te inspiram <span class="muted small">(opcional)</span></label>
+            <label for="refs">{{ 'account.profile.autoresQueTeInspiram' | t }} <span class="muted small">{{ 'account.profile.opcional' | t }}</span></label>
             <p-autocomplete inputId="refs" formControlName="authorReferences" [multiple]="true" [typeahead]="false" [addOnBlur]="true" separator=","
               styleClass="full-width" />
           </div>
 
           <div class="two-cols">
             <div class="field">
-              <label for="audience">Público</label>
-              <p-select inputId="audience" [options]="audiences" formControlName="audience" placeholder="Escolha"
+              <label for="audience">{{ 'account.profile.publico' | t }}</label>
+              <p-select inputId="audience" [options]="audiences" formControlName="audience" [placeholder]="'account.profile.escolha' | t"
                 styleClass="full-width" />
               @if (invalid('audience')) {
-                <small class="error-text">Escolha o público.</small>
+                <small class="error-text">{{ 'account.profile.escolhaOPublico' | t }}</small>
               }
             </div>
             <div class="field">
-              <label for="language">Idioma</label>
+              <label for="language">{{ 'account.profile.idioma' | t }}</label>
               <p-select inputId="language" [options]="languages" formControlName="language" styleClass="full-width" />
             </div>
           </div>
 
           <div class="field">
-            <label for="links">Redes sociais <span class="muted small">(opcional)</span></label>
+            <label for="links">{{ 'account.profile.redesSociais' | t }} <span class="muted small">{{ 'account.profile.opcional' | t }}</span></label>
             <p-autocomplete inputId="links" formControlName="socialLinks" [multiple]="true" [typeahead]="false" [addOnBlur]="true" separator=","
               placeholder="https://…" styleClass="full-width" />
           </div>
@@ -124,8 +124,8 @@
           }
 
           <div class="actions">
-            <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="editingAuthor.set(false)" />
-            <p-button type="submit" label="Salvar" icon="pi pi-check" [loading]="saving()" />
+            <p-button [label]="'account.profile.cancelar' | t" severity="secondary" [text]="true" (onClick)="editingAuthor.set(false)" />
+            <p-button type="submit" [label]="'account.profile.salvar' | t" icon="pi pi-check" [loading]="saving()" />
           </div>
         </form>
       }
@@ -133,14 +133,15 @@
       <app-mfa-settings [email]="profile.user.email" [hasPassword]="profile.user.hasPassword" />
       <app-google-account [user]="profile.user" [outcome]="google()" (changed)="load()" />
       <app-drive-backup [outcome]="drive()" />
+      <app-language-picker class="glass-card language-card" />
 
-      <a routerLink="/plano" class="trash-link" data-my-plan-link><i class="pi pi-star"></i> Meu plano</a>
-      <a routerLink="/sessions" class="trash-link"><i class="pi pi-mobile"></i> Aparelhos conectados</a>
-      <a routerLink="/trash" class="trash-link"><i class="pi pi-trash"></i> Lixeira (itens excluídos nos últimos 30 dias)</a>
-      <a routerLink="/meus-dados" class="trash-link"><i class="pi pi-download"></i> Baixar tudo (cópia dos seus livros e dados)</a>
-      <a routerLink="/ajuda" class="trash-link"><i class="pi pi-question-circle"></i> Ajuda e suporte</a>
+      <a routerLink="/plano" class="trash-link" data-my-plan-link><i class="pi pi-star"></i> {{ 'account.profile.meuPlano' | t }}</a>
+      <a routerLink="/sessions" class="trash-link"><i class="pi pi-mobile"></i> {{ 'account.profile.aparelhosConectados' | t }}</a>
+      <a routerLink="/trash" class="trash-link"><i class="pi pi-trash"></i> {{ 'account.profile.lixeiraItensExcluidosNos' | t }}</a>
+      <a routerLink="/meus-dados" class="trash-link"><i class="pi pi-download"></i> {{ 'account.profile.baixarTudoCopiaDos' | t }}</a>
+      <a routerLink="/ajuda" class="trash-link"><i class="pi pi-question-circle"></i> {{ 'account.profile.ajudaESuporte' | t }}</a>
 
-      <p-button label="Sair da conta" icon="pi pi-sign-out" severity="secondary" [text]="true" (onClick)="logout()"
+      <p-button [label]="'account.profile.sairDaConta' | t" icon="pi pi-sign-out" severity="secondary" [text]="true" (onClick)="logout()"
         styleClass="logout" />
     }
   }

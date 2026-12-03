@@ -5,6 +5,7 @@ import { Observable, finalize, firstValueFrom, map, shareReplay, tap } from 'rxj
 
 import { environment } from '../../../environments/environment';
 import { RegisterRequest, SessionResponse } from '../models/api.models';
+import { I18n, translate } from '../i18n/i18n';
 import { DraftStore } from '../util/draft-store';
 import { sessionHint } from './session-hint';
 
@@ -25,15 +26,12 @@ export interface SessionUser {
   mfaPending: boolean;
 }
 
-const UNSYNCED_WARNING =
-  'Há texto escrito neste aparelho que ainda não foi salvo no servidor. Ao sair, ele é apagado deste aparelho. ' +
-  'Sair mesmo assim?';
-
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly drafts = inject(DraftStore);
+  private readonly i18n = inject(I18n);
   private readonly base = `${environment.apiBaseUrl}/auth`;
   private readonly noRefresh = () => new HttpContext().set(SKIP_AUTH_REFRESH, true);
 
@@ -71,7 +69,7 @@ export class AuthService {
     const session = await firstValueFrom(
       this.http.post<SessionResponse>(`${this.base}/login`, body, { context: this.noRefresh() }),
     );
-    this.setToken(session.accessToken);
+    this.open(session);
   }
 
   register(request: RegisterRequest): Promise<void> {
@@ -108,7 +106,7 @@ export class AuthService {
     const session = await firstValueFrom(
       this.http.post<SessionResponse>(`${this.base}/mfa/verify`, { challenge, code }, { context: this.noRefresh() }),
     );
-    this.setToken(session.accessToken);
+    this.open(session);
   }
 
   /** Segunda etapa por e-mail: manda o código. */
@@ -123,7 +121,7 @@ export class AuthService {
     const session = await firstValueFrom(
       this.http.post<SessionResponse>(`${this.base}/google/exchange`, { code }, { context: this.noRefresh() }),
     );
-    this.setToken(session.accessToken);
+    this.open(session);
   }
 
   /**
@@ -134,7 +132,7 @@ export class AuthService {
     const session = await firstValueFrom(
       this.http.post<SessionResponse>(`${environment.apiBaseUrl}/profile/complete`, { birthDate, username, acceptTerms }),
     );
-    this.setToken(session.accessToken);
+    this.open(session);
   }
 
   /** O CPF de quem ainda não tem: o servidor confere com a data de nascimento e devolve o token novo. */
@@ -142,7 +140,7 @@ export class AuthService {
     const session = await firstValueFrom(
       this.http.post<SessionResponse>(`${environment.apiBaseUrl}/profile/document`, { cpf }),
     );
-    this.setToken(session.accessToken);
+    this.open(session);
   }
 
   /** Versão nova dos termos: o aceite devolve o token novo, já liberado. */
@@ -150,7 +148,7 @@ export class AuthService {
     const session = await firstValueFrom(
       this.http.post<SessionResponse>(`${environment.apiBaseUrl}/profile/accept-terms`, {}),
     );
-    this.setToken(session.accessToken);
+    this.open(session);
   }
 
   /** Com {@code invite}, cria a conta pelo Google (beta fechado); sem, entra numa conta que já existe. */
@@ -183,8 +181,8 @@ export class AuthService {
       this.refreshInFlight = this.http
         .post<SessionResponse>(`${this.base}/refresh`, {}, { context: this.noRefresh() })
         .pipe(
+          tap((session) => this.open(session)),
           map((session) => session.accessToken),
-          tap((token) => this.setToken(token)),
           finalize(() => (this.refreshInFlight = null)),
           shareReplay(1),
         );
@@ -198,7 +196,7 @@ export class AuthService {
    * (`keepDrafts`), o rascunho fica: a pessoa entra de novo e o editor envia o que faltava.
    */
   async logout(options: { keepDrafts?: boolean } = {}): Promise<void> {
-    if (!options.keepDrafts && (await this.drafts.pendingCount()) > 0 && !confirm(UNSYNCED_WARNING)) {
+    if (!options.keepDrafts && (await this.drafts.pendingCount()) > 0 && !confirm(this.i18n.t('common.unsyncedSignOut'))) {
       return;
     }
     try {
@@ -219,6 +217,12 @@ export class AuthService {
     this.setToken(null);
   }
 
+  /** Sessão aberta ou renovada: o token e o idioma da conta. */
+  private open(session: SessionResponse): void {
+    this.setToken(session.accessToken);
+    this.i18n.adoptAccount(session.user?.locale);
+  }
+
   private setToken(token: string | null): void {
     sessionHint.write(token !== null);
     this.token.set(token);
@@ -236,7 +240,7 @@ function decodeUser(token: string | null): SessionUser | null {
     return {
       id: claims.sub,
       username: claims.username ?? '',
-      displayName: claims.name || claims.username || 'Escritor',
+      displayName: claims.name || claims.username || translate('account.authService.escritor'),
       profilePending: claims.pending === 'profile',
       documentPending: claims.pending === 'document',
       termsPending: claims.pending === 'terms',

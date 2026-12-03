@@ -1,3 +1,5 @@
+import { appLocale, translate } from '../../core/i18n/i18n';
+
 /**
  * Livro ilustrado: várias ilustrações de uma vez, uma página para cada. As regras puras (ordem, dupla, nome) ficam
  * aqui; o envio fica na página do livro.
@@ -5,14 +7,14 @@
 
 /** Ordem dos nomes como as pessoas contam: "2.png" antes de "10.png". */
 export function naturalOrder<T extends { name: string }>(files: readonly T[]): T[] {
-  const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+  const collator = new Intl.Collator(appLocale(), { numeric: true, sensitivity: 'base' });
   return [...files].sort((a, b) => collator.compare(a.name, b.name));
 }
 
 /** O nome da página: o nome do arquivo, sem a extensão (o nome não sai no livro, só ajuda a achar a página). */
 export function pageTitle(fileName: string): string {
   const name = fileName.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_]+/g, ' ').trim();
-  return (name || 'Página').slice(0, 200);
+  return (name || translate('books.illustrationPages.pagina')).slice(0, 200);
 }
 
 /**
@@ -43,7 +45,7 @@ export function dataUrlBytes(dataUrl: string): number {
  */
 export async function compressForPrint(file: File): Promise<{ dataUrl: string; width: number; height: number }> {
   if (!file.type.startsWith('image/')) {
-    throw new Error(`"${file.name}" não é uma imagem.`);
+    throw new Error(translate('books.illustrationPages.naoEUmaImagem', { p0: file.name }));
   }
   const bitmap = await createImageBitmap(file);
   try {
@@ -57,7 +59,7 @@ export async function compressForPrint(file: File): Promise<{ dataUrl: string; w
       canvas.height = Math.round(bitmap.height * scale);
       const context = canvas.getContext('2d');
       if (!context) {
-        throw new Error('Não foi possível processar a imagem.');
+        throw new Error(translate('books.illustrationPages.naoFoiPossivelProcessar'));
       }
       context.fillStyle = '#ffffff';
       context.fillRect(0, 0, canvas.width, canvas.height);

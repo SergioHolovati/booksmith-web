@@ -12,6 +12,8 @@ import { problemMessage } from '../../core/api/problem';
 import { UniverseApi } from '../../core/api/universe.api';
 import { Portrait, UniverseImage } from '../../core/models/api.models';
 import { compressImage } from '../../core/util/image';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Opção de ligação: personagem, lugar ou ficha do mundo, agrupados pelo tipo. */
 interface LinkGroup {
@@ -29,7 +31,7 @@ export const GALLERY_MAX_DIMENSION = 2000;
  */
 @Component({
   selector: 'app-image-gallery',
-  imports: [FormsModule, ButtonModule, DrawerModule, MultiSelectModule, ProgressSpinnerModule, TextareaModule],
+  imports: [TPipe, FormsModule, ButtonModule, DrawerModule, MultiSelectModule, ProgressSpinnerModule, TextareaModule],
   templateUrl: './image-gallery.html',
   styleUrl: './image-gallery.scss',
 })
@@ -68,7 +70,7 @@ export class ImageGalleryComponent {
     try {
       this.images.set(await firstValueFrom(this.api.listImages(this.universeId(), this.entityId() ?? undefined)));
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível carregar as imagens.') });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('universe.imageGallery.naoFoiPossivelCarregar')) });
     } finally {
       this.loading.set(false);
     }
@@ -93,7 +95,7 @@ export class ImageGalleryComponent {
       } catch (error) {
         failed++;
         if (failed === 1) {
-          this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível enviar a imagem.') });
+          this.toast.add({ severity: 'error', summary: problemMessage(error, translate('universe.imageGallery.naoFoiPossivelEnviar')) });
         }
       } finally {
         this.uploading.update((n) => n - 1);
@@ -101,7 +103,7 @@ export class ImageGalleryComponent {
     }
     const sent = files.length - failed;
     if (sent > 0) {
-      this.toast.add({ severity: 'success', summary: sent === 1 ? 'Imagem enviada' : `${sent} imagens enviadas`, life: 3000 });
+      this.toast.add({ severity: 'success', summary: sent === 1 ? translate('universe.imageGallery.imagemEnviada') : translate('universe.imageGallery.imagensEnviadas', { p0: sent }), life: 3000 });
     }
   }
 
@@ -128,9 +130,9 @@ export class ImageGalleryComponent {
       const stillHere = !this.entityId() || saved.entities.some((e) => e.id === this.entityId());
       this.images.update((list) => (stillHere ? list.map((i) => (i.id === saved.id ? saved : i)) : list.filter((i) => i.id !== saved.id)));
       this.drawerOpen = false;
-      this.toast.add({ severity: 'success', summary: 'Imagem salva', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('universe.imageGallery.imagemSalva'), life: 2500 });
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível salvar a imagem.') });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('universe.imageGallery.naoFoiPossivelSalvar')) });
     } finally {
       this.saving.set(false);
     }
@@ -156,7 +158,7 @@ export class ImageGalleryComponent {
       const portrait = await firstValueFrom(this.api.setPortrait(entityId, remove ? null : image.id));
       this.portraitChange.emit(portrait);
       this.drawerOpen = false;
-      this.toast.add({ severity: 'success', summary: remove ? 'Retrato removido' : 'Retrato escolhido', life: 2500 });
+      this.toast.add({ severity: 'success', summary: remove ? translate('universe.imageGallery.retratoRemovido') : translate('universe.imageGallery.retratoEscolhido'), life: 2500 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error) });
     } finally {
@@ -173,7 +175,7 @@ export class ImageGalleryComponent {
         this.portraitChange.emit({ entityId: this.entityId()!, imageId: null, url: null });
       }
       this.drawerOpen = false;
-      this.toast.add({ severity: 'success', summary: 'Imagem na lixeira por 30 dias', life: 3000 });
+      this.toast.add({ severity: 'success', summary: translate('universe.imageGallery.imagemNaLixeiraPor'), life: 3000 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error) });
     } finally {
@@ -197,7 +199,7 @@ export class ImageGalleryComponent {
         items: items.map((i) => ({ label: i.name, value: i.id })),
       });
       this.linkGroups.set(
-        [group('Personagens', characters), group('Lugares', places), group('Mundo', lore)].filter((g) => g.items.length > 0),
+        [group(translate('universe.imageGallery.personagens'), characters), group(translate('universe.imageGallery.lugares'), places), group(translate('universe.imageGallery.mundo'), lore)].filter((g) => g.items.length > 0),
       );
     } catch {
       this.linkGroups.set([]); // a legenda continua editável sem as opções

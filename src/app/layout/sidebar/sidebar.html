@@ -1,14 +1,14 @@
 <div class="sidebar-container">
   <div class="brand-area">
-    <h2>Booksmith AI</h2>
-    <small>Author Workspace</small>
+    <h2>{{ 'common.brand' | t }}</h2>
+    <small>{{ 'common.nav.workspace' | t }}</small>
   </div>
 
-  <nav class="menu" aria-label="Navegação principal">
+  <nav class="menu" [attr.aria-label]="'common.nav.label' | t">
     @for (item of items(); track item.link) {
       <a [routerLink]="item.link" routerLinkActive="active" class="menu-item">
         <i [class]="item.icon" aria-hidden="true"></i>
-        <span>{{ item.label }}</span>
+        <span>{{ item.label | t }}</span>
       </a>
     }
   </nav>

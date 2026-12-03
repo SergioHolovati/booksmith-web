@@ -9,11 +9,13 @@ import { AuthorPage, ShelfApi } from '../../core/api/shelf.api';
 import { AuthService } from '../../core/auth/auth.service';
 import { ShelfHeaderComponent } from './shelf-header';
 import { WorkCardsComponent } from './work-cards';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Página do autor na Estante (`/estante/autor/:authorId`): o nome público, seguidores, seguir e as obras. */
 @Component({
   selector: 'app-author-page',
-  imports: [RouterLink, ButtonModule, ProgressSpinnerModule, ShelfHeaderComponent, WorkCardsComponent],
+  imports: [TPipe, RouterLink, ButtonModule, ProgressSpinnerModule, ShelfHeaderComponent, WorkCardsComponent],
   template: `
     <app-shelf-header />
     <main class="shelf">
@@ -25,17 +27,17 @@ import { WorkCardsComponent } from './work-cards';
             <p class="small muted" data-author-followers>{{ p.followers }} {{ p.followers === 1 ? 'seguidor' : 'seguidores' }}</p>
           </div>
           @if (auth.isAuthenticated() && auth.user()?.id !== p.id) {
-            <p-button [label]="p.following ? 'Seguindo' : 'Seguir'" [icon]="p.following ? 'pi pi-check' : 'pi pi-user-plus'"
+            <p-button [label]="p.following ? ('shelf.authorPage.seguindo' | t) : ('shelf.authorPage.seguir' | t)" [icon]="p.following ? 'pi pi-check' : 'pi pi-user-plus'"
               size="small" [outlined]="p.following" (onClick)="toggleFollow()" data-author-follow />
           }
         </div>
         @if (p.works.length === 0) {
-          <p class="muted empty">Nenhuma obra pública ainda.</p>
+          <p class="muted empty">{{ 'shelf.authorPage.nenhumaObraPublicaAinda' | t }}</p>
         } @else {
           <app-work-cards [works]="p.works" />
         }
       } @else if (error(); as text) {
-        <p class="muted empty">{{ text }} <a routerLink="/estante">Voltar à Estante</a></p>
+        <p class="muted empty">{{ text }} <a routerLink="/estante">{{ 'shelf.authorPage.voltarAEstante' | t }}</a></p>
       } @else {
         <div class="center"><p-progress-spinner strokeWidth="4" /></div>
       }
@@ -66,7 +68,7 @@ export class AuthorPageComponent {
     try {
       this.page.set(await firstValueFrom(this.api.author(this.authorId())));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir a página do autor.'));
+      this.error.set(problemMessage(error, translate('shelf.authorPage.naoFoiPossivelAbrir')));
     }
   }
 

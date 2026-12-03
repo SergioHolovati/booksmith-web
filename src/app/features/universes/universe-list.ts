@@ -13,6 +13,8 @@ import { problemMessage, problemOf } from '../../core/api/problem';
 import { UniverseApi } from '../../core/api/universe.api';
 import { BookSummary, Universe } from '../../core/models/api.models';
 import { BookCoverComponent } from '../books/book-cover';
+import { appLocale, translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Tamanho máximo de página da API de livros. */
 const PAGE_SIZE = 50;
@@ -26,7 +28,7 @@ export interface UniverseCard {
 export function groupBooks(universes: Universe[], books: BookSummary[]): UniverseCard[] {
   return universes
     .map((universe) => ({ universe, books: books.filter((b) => b.universeId === universe.id) }))
-    .sort((a, b) => b.books.length - a.books.length || a.universe.name.localeCompare(b.universe.name, 'pt-BR'));
+    .sort((a, b) => b.books.length - a.books.length || a.universe.name.localeCompare(b.universe.name, appLocale()));
 }
 
 /**
@@ -36,16 +38,16 @@ export function groupBooks(universes: Universe[], books: BookSummary[]): Univers
 /** O texto do alerta: sem livros, só a lixeira; com livros, quais vão junto. */
 export function deleteUniverseMessage(books: { title: string }[]): string {
   if (!books.length) {
-    return 'O universo vai para a lixeira, com os personagens, lugares, linha do tempo e imagens dele.';
+    return translate('universe.universeList.oUniversoVaiPara');
   }
-  const names = books.slice(0, 5).map((b) => `"${b.title}"`).join(', ') + (books.length > 5 ? ` e mais ${books.length - 5}` : '');
-  const which = books.length === 1 ? `o livro ${names} está vinculado a ele e vai` : `os livros ${names} estão vinculados a ele e vão`;
-  return `Atenção: ${which} junto para a lixeira (30 dias). Restaurar um livro traz o universo de volta.`;
+  const names = books.slice(0, 5).map((b) => `"${b.title}"`).join(', ') + (books.length > 5 ? translate('universe.universeList.eMais', { p0: books.length - 5 }) : '');
+  const which = books.length === 1 ? translate('universe.universeList.oLivroEstaVinculado', { p0: names }) : translate('universe.universeList.osLivrosEstaoVinculados', { p0: names });
+  return translate('universe.universeList.atencaoJuntoParaA', { p0: which });
 }
 
 @Component({
   selector: 'app-universe-list',
-  imports: [RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule, BookCoverComponent,
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule, BookCoverComponent,
     ConfirmDialogModule],
   providers: [ConfirmationService],
   templateUrl: './universe-list.html',
@@ -80,10 +82,10 @@ export class UniverseListComponent {
    */
   confirmDelete(universe: Universe, books: { id: string; title: string }[]): void {
     this.confirm.confirm({
-      header: `Excluir "${universe.name}"?`,
+      header: translate('universe.universeList.excluir', { p0: universe.name }),
       message: deleteUniverseMessage(books),
-      acceptLabel: books.length ? 'Excluir com os livros' : 'Excluir',
-      rejectLabel: 'Cancelar',
+      acceptLabel: books.length ? translate('universe.universeList.excluirComOsLivros') : translate('universe.universeList.excluir2'),
+      rejectLabel: translate('universe.universeList.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text',
       accept: () => void this.deleteUniverse(universe, books.length > 0),
@@ -96,8 +98,8 @@ export class UniverseListComponent {
       const count = result.trashedBooks.length;
       this.toast.add({
         severity: 'success',
-        summary: 'Universo na lixeira',
-        detail: count ? (count === 1 ? '1 livro foi junto para a lixeira.' : `${count} livros foram juntos para a lixeira.`) : undefined,
+        summary: translate('universe.universeList.universoNaLixeira'),
+        detail: count ? (count === 1 ? translate('universe.universeList.n1LivroFoiJunto') : translate('universe.universeList.livrosForamJuntosPara', { p0: count })) : undefined,
         life: 5000,
       });
       await this.load();
@@ -121,7 +123,7 @@ export class UniverseListComponent {
       this.universes.set(universes);
       this.books.set(books);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível carregar seus universos.'));
+      this.error.set(problemMessage(error, translate('universe.universeList.naoFoiPossivelCarregar')));
     } finally {
       this.loading.set(false);
     }
@@ -142,10 +144,10 @@ export class UniverseListComponent {
   async create(): Promise<void> {
     this.creating.set(true);
     try {
-      const universe = await firstValueFrom(this.universeApi.createUniverse('Novo universo'));
+      const universe = await firstValueFrom(this.universeApi.createUniverse(translate('universe.universeList.novoUniverso')));
       await this.router.navigate(['/universes', universe.id]);
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível criar o universo.') });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('universe.universeList.naoFoiPossivelCriar')) });
     } finally {
       this.creating.set(false);
     }
@@ -168,7 +170,7 @@ export class UniverseListComponent {
       this.universes.update((list) => list.map((u) => (u.id === saved.id ? saved : u)));
       this.renaming.set(null);
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível renomear.') });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('universe.universeList.naoFoiPossivelRenomear')) });
     } finally {
       this.saving.set(false);
     }

@@ -18,19 +18,21 @@ import { applyFix } from './apply-fix';
 import { proofreadItems } from './proofread-items';
 import { findQuote } from './find-quote';
 import { AiWindowPipe } from '../../../shared/assist/ai-window.pipe';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * As revisões, na ordem em que rodam: a formatação primeiro (regras, sem IA, instantânea), depois ortografia e
  * frases, que se corrigem na hora, e por fim a história.
  */
 export const REVIEW_CHECKS: { value: ReviewCheck; label: string; ai: boolean }[] = [
-  { value: 'format', label: 'Formatação', ai: false },
-  { value: 'proofread', label: 'Ortografia', ai: false },
-  { value: 'spelling', label: 'Ortografia e gramática (revisão da IA)', ai: true },
-  { value: 'style', label: 'Frases e estilo', ai: true },
-  { value: 'holes', label: 'Furos de roteiro', ai: true },
-  { value: 'continuity', label: 'Continuidade', ai: true },
-  { value: 'improvements', label: 'Melhorias no enredo', ai: true },
+  { value: 'format', label: translate('editor.chapterReview.formatacao'), ai: false },
+  { value: 'proofread', label: translate('editor.chapterReview.ortografia'), ai: false },
+  { value: 'spelling', label: translate('editor.chapterReview.ortografiaEGramaticaRevisao'), ai: true },
+  { value: 'style', label: translate('editor.chapterReview.frasesEEstilo'), ai: true },
+  { value: 'holes', label: translate('editor.chapterReview.furosDeRoteiro'), ai: true },
+  { value: 'continuity', label: translate('editor.chapterReview.continuidade'), ai: true },
+  { value: 'improvements', label: translate('editor.chapterReview.melhoriasNoEnredo'), ai: true },
 ];
 
 /** As revisões com IA: rodam juntas e gastam um uso da cota. */
@@ -89,7 +91,7 @@ function stopsEverything(error: unknown): boolean {
  */
 @Component({
   selector: 'app-chapter-review',
-  imports: [AiWindowPipe, NgTemplateOutlet, ButtonModule, DrawerModule, ProgressBarModule],
+  imports: [TPipe, AiWindowPipe, NgTemplateOutlet, ButtonModule, DrawerModule, ProgressBarModule],
   templateUrl: './chapter-review.html',
   styleUrl: './chapter-review.scss',
 })
@@ -194,14 +196,14 @@ export class ChapterReviewComponent {
           this.setState(check, this.cancelled ? 'stopped' : 'done');
         } catch (error) {
           this.setState(check, 'error');
-          this.errors.update((all) => ({ ...all, [check]: problemMessage(error, 'Não foi possível revisar agora.') }));
+          this.errors.update((all) => ({ ...all, [check]: problemMessage(error, translate('editor.chapterReview.naoFoiPossivelRevisar')) }));
           if (stopsEverything(error)) {
             this.cancelled = true;
           }
         }
       }
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível começar a revisão agora.'));
+      this.error.set(problemMessage(error, translate('editor.chapterReview.naoFoiPossivelComecar')));
     } finally {
       this.running.set(false);
       this.progress.set(null);
@@ -217,7 +219,7 @@ export class ChapterReviewComponent {
     const editor = this.editor();
     const range = editor && item.quote ? findQuote(editor.state.doc, item.quote, item.blockId) : null;
     if (!editor || !range) {
-      this.toast.add({ severity: 'warn', summary: 'Esse trecho mudou ou já não está no texto.', life: 3000 });
+      this.toast.add({ severity: 'warn', summary: translate('editor.chapterReview.esseTrechoMudouOu'), life: 3000 });
       return;
     }
     this.visible.set(false);
@@ -227,7 +229,7 @@ export class ChapterReviewComponent {
   /** Troca só o trecho apontado pela sugestão (ortografia, frases, formatação; dá para desfazer no editor). */
   fix(item: ReviewView): void {
     if (!this.applyOne(item)) {
-      this.toast.add({ severity: 'warn', summary: 'Esse trecho mudou ou já não está no texto.', life: 3000 });
+      this.toast.add({ severity: 'warn', summary: translate('editor.chapterReview.esseTrechoMudouOu'), life: 3000 });
     }
     this.dismiss(item);
   }
@@ -241,10 +243,10 @@ export class ChapterReviewComponent {
     }
     this.items.update((list) => list.map((i) => (marked.includes(i) ? { ...i, done: true } : i)));
     const missed = marked.length - applied;
-    const summary = applied === 1 ? '1 correção aplicada.' : `${applied} correções aplicadas.`;
+    const summary = applied === 1 ? translate('editor.chapterReview.n1CorrecaoAplicada') : translate('editor.chapterReview.correcoesAplicadas', { p0: applied });
     this.toast.add({
       severity: missed ? 'warn' : 'success',
-      summary: missed ? `${summary} ${missed} trecho(s) já tinham mudado.` : summary,
+      summary: missed ? translate('editor.chapterReview.trechoSJaTinham', { p0: summary, p1: missed }) : summary,
       life: 4000,
     });
   }
@@ -285,7 +287,7 @@ export class ChapterReviewComponent {
   private async proofread(): Promise<void> {
     const editor = this.editor();
     if (!editor) {
-      throw new Error('O editor ainda não abriu.');
+      throw new Error(translate('editor.chapterReview.oEditorAindaNao'));
     }
     const blocks = blockTexts(editor.state.doc).filter((b) => b.text.trim());
     for (const batch of chunks(blocks)) {

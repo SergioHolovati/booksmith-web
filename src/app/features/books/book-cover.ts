@@ -1,11 +1,13 @@
 import { Component, input } from '@angular/core';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Capa do livro ou, sem imagem, um placeholder com a inicial do título. */
 @Component({
+  imports: [TPipe],
   selector: 'app-book-cover',
   template: `
     @if (url()) {
-      <img [src]="url()" [alt]="'Capa de ' + title()" loading="lazy" />
+      <img [src]="url()" [alt]="('books.bookCover.capaDe' | t) + title()" loading="lazy" />
     } @else {
       <div class="placeholder" aria-hidden="true">{{ title().charAt(0).toUpperCase() || '?' }}</div>
     }

@@ -1,0 +1,33 @@
+import type { Dictionary } from '../types';
+
+export const home: Dictionary['home'] = {
+  greeting: 'Hi, {name}',
+  subtitle: 'Ready to write today?',
+  loadFailed: "Couldn't load your books.",
+  continueWriting: 'Keep writing',
+  otherBooks: 'Other books',
+  emptyTitle: 'Your first story starts here',
+  emptyText: 'Fanfic or an original universe: create a book and write wherever you are, even on your phone.',
+  emptyAction: 'Create my first book',
+  goal: {
+    title: "Today's writing",
+    streakOne: '{count} day in a row',
+    streakOther: '{count} days in a row',
+    ofWords: 'of {goal} words',
+    progress: 'Daily goal',
+    reached: 'Daily goal reached',
+    chart: 'Words per day over the last two weeks',
+    dayWords: '{day}: {words} words',
+    words: '{words} words',
+    lastTwoWeeks: 'Last 2 weeks',
+    lineIsGoal: 'the line is the goal',
+    perDay: 'Words per day',
+    inputLabel: 'Daily word goal',
+    save: 'Save goal',
+    none: 'No goal',
+    change: 'Change the goal',
+    set: 'Set a daily goal',
+    saved: 'Goal: {words} words per day',
+    removed: 'Goal removed',
+  },
+};

@@ -3,10 +3,10 @@
     <div class="glass-card empty-state">
       <i class="pi pi-exclamation-circle"></i>
       <p>{{ message }}</p>
-      <p-button label="Voltar aos livros" routerLink="/books" />
+      <p-button [label]="'books.bookDetail.voltarAosLivros' | t" routerLink="/books" />
     </div>
   } @else if (book(); as book) {
-    <a routerLink="/books" class="back-link"><i class="pi pi-arrow-left"></i> Meus livros</a>
+    <a routerLink="/books" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'books.bookDetail.meusLivros' | t }}</a>
     @if (!book.ageRating) {
       <app-book-rating-gate [bookId]="book.id" (saved)="onRated($event)" />
     }
@@ -27,11 +27,11 @@
         }
         <p class="muted small">
           @if (pictureBook()) {
-            {{ book.chapters.length }} {{ book.chapters.length === 1 ? 'página' : 'páginas' }} ·
+            {{ book.chapters.length }} {{ book.chapters.length === 1 ? ('books.bookDetail.pagina' | t) : ('books.bookDetail.paginas' | t) }} ·
           } @else {
-            {{ book.chapters.length }} {{ book.chapters.length === 1 ? 'capítulo' : 'capítulos' }} ·
+            {{ book.chapters.length }} {{ book.chapters.length === 1 ? ('books.bookDetail.capitulo' | t) : ('books.bookDetail.capitulos' | t) }} ·
           }
-          {{ formatCount(totalWords()) }} palavras
+          {{ 'books.bookDetail.palavras' | t: { p0: formatCount(totalWords()) } }}
         </p>
       </div>
     </section>
@@ -42,58 +42,58 @@
 
     <div class="primary-actions">
       @if (lastChapter(); as chapter) {
-        <p-button label="Continuar escrevendo" icon="pi pi-pencil" [routerLink]="['/write', chapter.id]"
+        <p-button [label]="'books.bookDetail.continuarEscrevendo' | t" icon="pi pi-pencil" [routerLink]="['/write', chapter.id]"
           styleClass="full-width" />
       } @else {
-        <p-button label="Escrever o primeiro capítulo" icon="pi pi-pencil" (onClick)="newChapter()"
+        <p-button [label]="'books.bookDetail.escreverOPrimeiroCapitulo' | t" icon="pi pi-pencil" (onClick)="newChapter()"
           [loading]="creatingChapter()" styleClass="full-width" />
       }
       <div class="secondary">
         <div class="secondary-group">
-          <p-button label="Editar" icon="pi pi-cog" severity="secondary" [outlined]="true"
+          <p-button [label]="'books.bookDetail.editar' | t" icon="pi pi-cog" severity="secondary" [outlined]="true"
             [routerLink]="['/books', book.id, 'edit']" />
-          <p-button label="Importar" icon="pi pi-file-import" severity="secondary" [outlined]="true"
+          <p-button [label]="'books.bookDetail.importar' | t" icon="pi pi-file-import" severity="secondary" [outlined]="true"
             [routerLink]="['/books', book.id, 'import']" />
-          <p-button label="Pelo sumário" icon="pi pi-list" severity="secondary" [outlined]="true"
+          <p-button [label]="'books.bookDetail.peloSumario' | t" icon="pi pi-list" severity="secondary" [outlined]="true"
             [routerLink]="['/books', book.id, 'sumario']" data-outline-builder />
-          <p-button label="Capa" icon="pi pi-image" severity="secondary" [outlined]="true"
+          <p-button [label]="'books.bookDetail.capa' | t" icon="pi pi-image" severity="secondary" [outlined]="true"
             [routerLink]="['/books', book.id, 'capa']" />
-          <p-button label="Páginas" icon="pi pi-bookmark" severity="secondary" [outlined]="true"
+          <p-button [label]="'books.bookDetail.paginas2' | t" icon="pi pi-bookmark" severity="secondary" [outlined]="true"
             [routerLink]="['/books', book.id, 'paginas']" />
           @if (book.chapters.length > 0) {
-            <p-button label="Baixar" icon="pi pi-download" severity="secondary" [outlined]="true"
+            <p-button [label]="'books.bookDetail.baixar' | t" icon="pi pi-download" severity="secondary" [outlined]="true"
               [routerLink]="['/books', book.id, 'export']" />
             @if (!pictureBook() && shelfOpen()) {
-              <p-button label="Na Estante" icon="pi pi-users" severity="secondary" [outlined]="true"
+              <p-button [label]="'books.bookDetail.naEstante' | t" icon="pi pi-users" severity="secondary" [outlined]="true"
                 [badge]="newComments() ? '' + newComments() : undefined" badgeSeverity="danger"
-                [ariaLabel]="newComments() ? 'Na Estante, ' + newComments() + ' comentários novos' : 'Na Estante'"
+                [ariaLabel]="newComments() ? ('books.bookDetail.naEstante2' | t) + newComments() + ('books.bookDetail.comentariosNovos' | t) : ('books.bookDetail.naEstante' | t)"
                 [routerLink]="['/books', book.id, 'estante']" data-shelf-publish />
             }
             @if (novelaOpen() && book.kind !== 'FANFIC' && !pictureBook()) {
-              <p-button label="Novela" icon="pi pi-video" severity="secondary" [outlined]="true"
+              <p-button [label]="'books.bookDetail.novela' | t" icon="pi pi-video" severity="secondary" [outlined]="true"
                 [routerLink]="['/books', book.id, 'novela']" data-novela-open />
             }
             @if (book.kind !== 'FANFIC') {
-              <p-button label="Publicar" icon="pi pi-send" severity="secondary" [outlined]="true"
+              <p-button [label]="'books.bookDetail.publicar' | t" icon="pi pi-send" severity="secondary" [outlined]="true"
                 [routerLink]="['/books', book.id, 'publicar']" />
             }
           }
         </div>
-        <p-button icon="pi pi-trash" severity="danger" [text]="true" ariaLabel="Excluir livro"
+        <p-button icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="'books.bookDetail.excluirLivro2' | t"
           (onClick)="confirmDeleteBook()" />
       </div>
     </div>
 
     @if (universeName(); as name) {
-      <a [routerLink]="['/universes', book.universeId]" class="universe-link"><i class="pi pi-globe"></i> Universo <strong>{{ name }}</strong></a>
+      <a [routerLink]="['/universes', book.universeId]" class="universe-link"><i class="pi pi-globe"></i> {{ 'books.bookDetail.universo' | t }} <strong>{{ name }}</strong></a>
     }
     @if (hasCast(book.genre) || hasPlotTools(book.genre)) {
-    <nav class="universe" aria-label="Bíblia do Universo">
+    <nav class="universe" [attr.aria-label]="'books.bookDetail.bibliaDoUniverso' | t">
       @if (hasCast(book.genre)) {
       <a class="universe-card" [routerLink]="['/books', book.id, 'characters']">
         <i class="pi pi-users"></i>
         <span class="universe-text">
-          <span class="universe-title">Personagens
+          <span class="universe-title">{{ 'books.bookDetail.personagens' | t }}
             @if (characters(); as list) {
               <span class="muted">· {{ list.length }}</span>
             }
@@ -102,7 +102,7 @@
             @if (characterPreview()) {
               {{ characterPreview() }}{{ (characters()?.length ?? 0) > 3 ? '…' : '' }}
             } @else {
-              Ficha e aparência de quem vive na história
+              {{ 'books.bookDetail.fichaEAparenciaDe' | t }}
             }
           </small>
         </span>
@@ -111,7 +111,7 @@
       <a class="universe-card" [routerLink]="['/books', book.id, 'places']">
         <i class="pi pi-map"></i>
         <span class="universe-text">
-          <span class="universe-title">Lugares
+          <span class="universe-title">{{ 'books.bookDetail.lugares' | t }}
             @if (places(); as list) {
               <span class="muted">· {{ list.length }}</span>
             }
@@ -120,7 +120,7 @@
             @if (placePreview()) {
               {{ placePreview() }}{{ (places()?.length ?? 0) > 3 ? '…' : '' }}
             } @else {
-              Onde a história acontece, e as regras de cada lugar
+              {{ 'books.bookDetail.ondeAHistoriaAcontece' | t }}
             }
           </small>
         </span>
@@ -131,16 +131,16 @@
       <a class="universe-card" [routerLink]="['/books', book.id, 'timeline']">
         <i class="pi pi-clock"></i>
         <span class="universe-text">
-          <span class="universe-title">Linha do tempo
+          <span class="universe-title">{{ 'books.bookDetail.linhaDoTempo' | t }}
             @if (timeline(); as list) {
               <span class="muted">· {{ list.length }}</span>
             }
           </span>
           <small class="muted">
             @if (timeline()?.length) {
-              Último: {{ timeline()!.at(-1)!.title }}
+              {{ 'books.bookDetail.ultimo' | t: { p0: timeline()!.at(-1)!.title } }}
             } @else {
-              O que acontece, em ordem
+              {{ 'books.bookDetail.oQueAconteceEm' | t }}
             }
           </small>
         </span>
@@ -149,18 +149,18 @@
       <a class="universe-card" [routerLink]="['/books', book.id, 'continuity']">
         <i class="pi pi-search"></i>
         <span class="universe-text">
-          <span class="universe-title">Continuidade
+          <span class="universe-title">{{ 'books.bookDetail.continuidade' | t }}
             @if (continuityOverview()?.alerts?.length; as open) {
               <span class="alert-count">{{ open }}</span>
             }
           </span>
           <small class="muted">
             @if (!continuityOverview()?.lastAnalysis) {
-              Procure furos comparando o texto com as fichas
+              {{ 'books.bookDetail.procureFurosComparandoO' | t }}
             } @else if (continuityOverview()?.alerts?.length) {
-              {{ continuityOverview()!.alerts.length === 1 ? '1 possível furo para conferir' : continuityOverview()!.alerts.length + ' possíveis furos para conferir' }}
+              {{ continuityOverview()!.alerts.length === 1 ? ('books.bookDetail.n1PossivelFuroPara' | t) : continuityOverview()!.alerts.length + ('books.bookDetail.possiveisFurosParaConferir' | t) }}
             } @else {
-              Nenhum furo nas verificações atuais
+              {{ 'books.bookDetail.nenhumFuroNasVerificacoes' | t }}
             }
           </small>
         </span>
@@ -180,17 +180,17 @@
 
     <section class="chapters">
       <div class="section-header">
-        <h2>{{ pictureBook() ? 'Páginas' : 'Capítulos' }}</h2>
+        <h2>{{ pictureBook() ? ('books.bookDetail.paginas2' | t) : ('books.bookDetail.capitulos2' | t) }}</h2>
         <div class="chapter-buttons">
           @if (pictureBook()) {
             <label class="import-art p-button p-button-sm p-button-secondary p-button-outlined" [class.p-disabled]="importing()"
               data-import-illustrations>
               <input type="file" accept="image/*" multiple class="visually-hidden" [disabled]="!!importing()"
-                (change)="importIllustrations($event)" aria-label="Importar ilustrações" />
-              <i class="pi pi-images" aria-hidden="true"></i> Importar ilustrações
+                (change)="importIllustrations($event)" [attr.aria-label]="'books.bookDetail.importarIlustracoes' | t" />
+              <i class="pi pi-images" aria-hidden="true"></i> {{ 'books.bookDetail.importarIlustracoes' | t }}
             </label>
           }
-          <p-button [label]="pictureBook() ? 'Nova página' : 'Novo'" icon="pi pi-plus" size="small" severity="secondary"
+          <p-button [label]="pictureBook() ? ('books.bookDetail.novaPagina' | t) : ('books.bookDetail.novo' | t)" icon="pi pi-plus" size="small" severity="secondary"
             [outlined]="true" [loading]="creatingChapter()" (onClick)="newChapter()" />
         </div>
       </div>
@@ -198,9 +198,9 @@
         <a class="pages-summary glass-card" data-book-pages-summary
           [routerLink]="['/books', book.id, pictureBook() ? 'organizar' : 'paginas']">
           <i class="pi pi-bookmark" aria-hidden="true"></i>
-          <span>Páginas do livro: <strong>{{ summary.total }}</strong>
+          <span>{{ 'books.bookDetail.paginasDoLivro' | t }} <strong>{{ summary.total }}</strong>
             @if (summary.pending) {
-              · <span class="pending" data-book-pages-pending>{{ summary.pending }} para completar</span>
+              · <span class="pending" data-book-pages-pending>{{ 'books.bookDetail.paraCompletar' | t: { p0: summary.pending } }}</span>
             }
           </span>
           <i class="pi pi-angle-right muted" aria-hidden="true"></i>
@@ -209,36 +209,33 @@
       @if (importing(); as progress) {
         <div class="import-progress glass-card" role="status" data-import-progress>
           <p-progress-spinner strokeWidth="5" styleClass="import-spin" />
-          <span>Criando as páginas: {{ progress.done }} de {{ progress.total }}…</span>
-          <p-button label="Parar" severity="secondary" [text]="true" size="small" (onClick)="stopImport()" />
+          <span>{{ 'books.bookDetail.criandoAsPaginasDe' | t: { p0: progress.done, p1: progress.total } }}</span>
+          <p-button [label]="'books.bookDetail.parar' | t" severity="secondary" [text]="true" size="small" (onClick)="stopImport()" />
         </div>
       }
 
       @if (pictureBook()) {
-        <p class="muted small picture-hint" data-picture-hint>Livro ilustrado: cada página tem a ilustração de fundo e
-          o texto por cima. Abra a página para escolher a ilustração e onde fica o texto. Com as ilustrações prontas,
-          <strong>Importar ilustrações</strong> cria uma página para cada, na ordem dos nomes dos arquivos (1, 2, 3…).
+        <p class="muted small picture-hint" data-picture-hint>{{ 'books.bookDetail.livroIlustradoCadaPagina' | t }}
+          <strong>{{ 'books.bookDetail.importarIlustracoes' | t }}</strong> {{ 'books.bookDetail.criaUmaPaginaPara' | t }}
           @if (printedPages(); as printed) {
-            <span data-printed-pages>Impresso: {{ printed.total }} páginas com a folha de rosto{{ printed.blanks ? ' ('
-              + printed.blanks + ' em branco antes de página dupla, que sempre começa à esquerda)' : '' }}{{ printed.missing
-              ? '; gráficas imprimem em múltiplos de 4: faltam ' + printed.missing + ' para fechar' : '' }}.</span>
+            <span data-printed-pages>{{ 'books.bookDetail.impressoPaginasComA' | t: { p0: printed.total, p1: (printed.blanks ? ' (' + printed.blanks + ('books.bookDetail.emBrancoAntesDe' | t) : ''), p2: (printed.missing ? ('books.bookDetail.graficasImprimemEmMultiplos' | t) + printed.missing + ('books.bookDetail.paraFechar' | t) : '') } }}</span>
           }
         </p>
         @if (book.chapters.length > 1) {
           <a class="organize-link" [routerLink]="['/books', book.id, 'organizar']" data-organize-pages>
-            <i class="pi pi-th-large" aria-hidden="true"></i> Organizar páginas vendo as miniaturas</a>
+            <i class="pi pi-th-large" aria-hidden="true"></i> {{ 'books.bookDetail.organizarPaginasVendoAs' | t }}</a>
         }
       }
       @if (!pictureBook() && book.chapters.length > 0) {
         <a class="organize-link" [routerLink]="['/books', book.id, 'organizar']" data-organize-pages>
-          <i class="pi pi-th-large" aria-hidden="true"></i> Organizar páginas e ilustrações</a>
+          <i class="pi pi-th-large" aria-hidden="true"></i> {{ 'books.bookDetail.organizarPaginasEIlustracoes' | t }}</a>
       }
       @if (book.chapters.length === 0 && pictureBook()) {
-        <p class="muted">Nenhuma página ainda. Toque em <strong>Nova página</strong> para começar.</p>
+        <p class="muted">{{ 'books.bookDetail.nenhumaPaginaAindaToque' | t }} <strong>{{ 'books.bookDetail.novaPagina' | t }}</strong> {{ 'books.bookDetail.paraComecar' | t }}</p>
       } @else if (book.chapters.length === 0) {
         <p class="muted">
-          Nenhum capítulo ainda. Já escreveu algo no Word, no Google Docs ou no LibreOffice?
-          <a [routerLink]="['/books', book.id, 'import']">Importe o arquivo</a>.
+          {{ 'books.bookDetail.nenhumCapituloAindaJa' | t }}
+          <a [routerLink]="['/books', book.id, 'import']">{{ 'books.bookDetail.importeOArquivo' | t }}</a>.
         </p>
       } @else {
         <ol class="chapter-list">
@@ -246,7 +243,7 @@
             @if (chapter.partTitle) {
               <li class="part-row">
                 <button type="button" class="part-button" (click)="editPart(chapter)"
-                  [attr.aria-label]="'Parte: ' + chapter.partTitle + '. Tocar para renomear ou tirar'">
+                  [attr.aria-label]="('books.bookDetail.parte' | t) + chapter.partTitle + ('books.bookDetail.tocarParaRenomearOu' | t)">
                   <i class="pi pi-bookmark-fill" aria-hidden="true"></i>
                   <span class="part-name">{{ chapter.partTitle }}</span>
                   <i class="pi pi-pencil muted" aria-hidden="true"></i>
@@ -258,22 +255,22 @@
                 <span class="number">{{ i + 1 }}</span>
                 <span class="chapter-text">
                   <span class="chapter-title">{{ chapter.title }}</span>
-                  <span class="muted small">{{ formatCount(chapter.wordCount) }} palavras</span>
+                  <span class="muted small">{{ 'books.bookDetail.palavras' | t: { p0: formatCount(chapter.wordCount) } }}</span>
                 </span>
               </a>
               <div class="chapter-actions">
                 <button type="button" class="mini" (click)="editTitle(chapter)" data-rename-chapter
-                  [attr.aria-label]="'Renomear ' + chapter.title"><i class="pi pi-pencil"></i></button>
+                  [attr.aria-label]="('books.bookDetail.renomear' | t) + chapter.title"><i class="pi pi-pencil"></i></button>
                 <button type="button" class="mini" [disabled]="first || reordering()" (click)="move(i, -1)"
-                  aria-label="Mover para cima"><i class="pi pi-chevron-up"></i></button>
+                  [attr.aria-label]="'books.bookDetail.moverParaCima' | t"><i class="pi pi-chevron-up"></i></button>
                 <button type="button" class="mini" [disabled]="last || reordering()" (click)="move(i, 1)"
-                  aria-label="Mover para baixo"><i class="pi pi-chevron-down"></i></button>
+                  [attr.aria-label]="'books.bookDetail.moverParaBaixo' | t"><i class="pi pi-chevron-down"></i></button>
                 @if (!chapter.partTitle) {
                   <button type="button" class="mini" (click)="editPart(chapter)"
-                    aria-label="Começar parte aqui"><i class="pi pi-bookmark"></i></button>
+                    [attr.aria-label]="'books.bookDetail.comecarParteAqui' | t"><i class="pi pi-bookmark"></i></button>
                 }
                 <button type="button" class="mini" (click)="confirmDeleteChapter(chapter)"
-                  aria-label="Excluir capítulo"><i class="pi pi-trash"></i></button>
+                  [attr.aria-label]="'books.bookDetail.excluirCapitulo2' | t"><i class="pi pi-trash"></i></button>
               </div>
             </li>
           }
@@ -288,29 +285,28 @@
 <p-confirmdialog [style]="{ width: 'min(420px, calc(100vw - 32px))' }" />
 
 <p-dialog [visible]="!!titleChapter()" (visibleChange)="!$event && titleChapter.set(null)" [modal]="true"
-  header="Nome do capítulo" [style]="{ width: 'min(420px, calc(100vw - 32px))' }">
+  [header]="'books.bookDetail.nomeDoCapitulo' | t" [style]="{ width: 'min(420px, calc(100vw - 32px))' }">
   <input id="chapter-title" class="part-input" [value]="titleDraft()" (input)="titleDraft.set($any($event.target).value)"
-    maxlength="200" aria-label="Nome do capítulo" (keydown.enter)="saveTitle()" />
+    maxlength="200" [attr.aria-label]="'books.bookDetail.nomeDoCapitulo' | t" (keydown.enter)="saveTitle()" />
   <ng-template #footer>
-    <p-button label="Cancelar" severity="secondary" [text]="true" [disabled]="savingTitle()"
+    <p-button [label]="'books.bookDetail.cancelar' | t" severity="secondary" [text]="true" [disabled]="savingTitle()"
       (onClick)="titleChapter.set(null)" />
-    <p-button label="Salvar" icon="pi pi-check" [loading]="savingTitle()" [disabled]="!titleDraft().trim()"
+    <p-button [label]="'books.bookDetail.salvar' | t" icon="pi pi-check" [loading]="savingTitle()" [disabled]="!titleDraft().trim()"
       (onClick)="saveTitle()" />
   </ng-template>
 </p-dialog>
 
 <p-dialog [visible]="!!partChapter()" (visibleChange)="!$event && partChapter.set(null)" [modal]="true"
-  [header]="partChapter()?.partTitle ? 'Parte' : 'Começar uma parte aqui'"
+  [header]="partChapter()?.partTitle ? ('books.bookDetail.parte2' | t) : ('books.bookDetail.comecarUmaParteAqui' | t)"
   [style]="{ width: 'min(420px, calc(100vw - 32px))' }">
-  <p class="muted small part-help">A parte começa em "{{ partChapter()?.title }}" e vai até a próxima parte. No livro
-    baixado, ela ganha uma página de abertura.</p>
+  <p class="muted small part-help">{{ 'books.bookDetail.aParteComecaEm' | t: { p0: (partChapter()?.title) } }}</p>
   <input id="part-title" class="part-input" [value]="partDraft()" (input)="partDraft.set($any($event.target).value)"
-    maxlength="120" placeholder="Ex.: Parte I — A partida" aria-label="Nome da parte" (keydown.enter)="savePart()" />
+    maxlength="120" [placeholder]="'books.bookDetail.exParteIA' | t" [attr.aria-label]="'books.bookDetail.nomeDaParte' | t" (keydown.enter)="savePart()" />
   <ng-template #footer>
     @if (partChapter()?.partTitle) {
-      <p-button label="Tirar a parte" severity="danger" [text]="true" [disabled]="savingPart()" (onClick)="removePart()" />
+      <p-button [label]="'books.bookDetail.tirarAParte' | t" severity="danger" [text]="true" [disabled]="savingPart()" (onClick)="removePart()" />
     }
-    <p-button label="Salvar" icon="pi pi-check" [loading]="savingPart()" [disabled]="!partDraft().trim()"
+    <p-button [label]="'books.bookDetail.salvar' | t" icon="pi pi-check" [loading]="savingPart()" [disabled]="!partDraft().trim()"
       (onClick)="savePart()" />
   </ng-template>
 </p-dialog>

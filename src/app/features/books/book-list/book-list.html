@@ -1,25 +1,25 @@
 <div class="page">
   <div class="page-header">
     <div>
-      <h1 class="page-title">Meus livros</h1>
-      <p class="page-subtitle">Fanfics e histórias originais · <a routerLink="/universes"><i class="pi pi-globe"></i>
-          Universos</a> · <a routerLink="/trash"><i class="pi pi-trash"></i> Lixeira</a></p>
+      <h1 class="page-title">{{ 'books.bookList.meusLivros' | t }}</h1>
+      <p class="page-subtitle">{{ 'books.bookList.fanficsEHistoriasOriginais' | t }} <a routerLink="/universes"><i class="pi pi-globe"></i>
+          {{ 'books.bookList.universos' | t }}</a> · <a routerLink="/trash"><i class="pi pi-trash"></i> {{ 'books.bookList.lixeira' | t }}</a></p>
     </div>
-    <p-button class="desktop-only" label="Novo livro" icon="pi pi-plus" routerLink="/books/new" />
+    <p-button class="desktop-only" [label]="'books.bookList.novoLivro' | t" icon="pi pi-plus" routerLink="/books/new" />
   </div>
 
   @if (error(); as message) {
     <div class="glass-card empty-state">
       <i class="pi pi-wifi"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load(0)" />
+      <p-button [label]="'books.bookList.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load(0)" />
     </div>
   } @else if (!loading() && books().length === 0) {
     <div class="glass-card empty-state">
       <i class="pi pi-book"></i>
-      <h3>Nenhum livro ainda</h3>
-      <p class="muted">Crie o primeiro e comece a escrever, até pelo celular.</p>
-      <p-button label="Criar livro" icon="pi pi-plus" routerLink="/books/new" />
+      <h3>{{ 'books.bookList.nenhumLivroAinda' | t }}</h3>
+      <p class="muted">{{ 'books.bookList.crieOPrimeiroE' | t }}</p>
+      <p-button [label]="'books.bookList.criarLivro' | t" icon="pi pi-plus" routerLink="/books/new" />
     </div>
   } @else {
     <div class="book-grid">
@@ -32,8 +32,7 @@
               <span class="fandom">{{ book.fandom }}</span>
             }
             <p class="stats muted small">
-              {{ book.chapterCount }} {{ book.chapterCount === 1 ? 'capítulo' : 'capítulos' }} ·
-              {{ formatCount(book.wordCount) }} palavras
+              {{ 'books.bookList.palavras' | t: { p0: book.chapterCount, p1: (book.chapterCount === 1 ? ('books.bookList.capitulo' | t) : ('books.bookList.capitulos' | t)), p2: formatCount(book.wordCount) } }}
             </p>
             <div class="footer">
               <span class="status-chip" [class.success]="book.status === 'COMPLETE'">
@@ -50,12 +49,12 @@
       <div class="loading"><p-progress-spinner strokeWidth="4" /></div>
     } @else if (hasMore()) {
       <div class="loading">
-        <p-button label="Carregar mais" severity="secondary" [outlined]="true" (onClick)="load(page() + 1)" />
+        <p-button [label]="'books.bookList.carregarMais' | t" severity="secondary" [outlined]="true" (onClick)="load(page() + 1)" />
       </div>
     }
   }
 </div>
 
 <div class="fab forge-icon-btn">
-  <p-button icon="pi pi-plus" routerLink="/books/new" ariaLabel="Novo livro" />
+  <p-button icon="pi pi-plus" routerLink="/books/new" [ariaLabel]="'books.bookList.novoLivro' | t" />
 </div>

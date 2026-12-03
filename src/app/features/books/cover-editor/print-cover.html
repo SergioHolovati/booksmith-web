@@ -1,11 +1,10 @@
 <div class="page narrow">
-  <a [routerLink]="['/books', bookId(), 'capa']" class="back-link"><i class="pi pi-arrow-left"></i> Capa</a>
+  <a [routerLink]="['/books', bookId(), 'capa']" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'books.printCover.capa' | t }}</a>
 
   <div class="page-header">
     <div>
-      <h1 class="page-title">Capa para gráfica</h1>
-      <p class="page-subtitle">A capa aberta: contracapa, lombada e frente, nas medidas de onde o livro vai ser
-        impresso. A lombada sai do número de páginas do PDF.</p>
+      <h1 class="page-title">{{ 'books.printCover.capaParaGrafica' | t }}</h1>
+      <p class="page-subtitle">{{ 'books.printCover.aCapaAbertaContracapa' | t }}</p>
     </div>
   </div>
 
@@ -13,75 +12,72 @@
     <div class="glass-card empty-state">
       <i class="pi pi-exclamation-circle"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+      <p-button [label]="'books.printCover.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else if (book(); as book) {
     <section class="glass-card import" aria-labelledby="import-title">
-      <h2 id="import-title">Já tem a capa pronta em PDF?</h2>
+      <h2 id="import-title">{{ 'books.printCover.jaTemACapa' | t }}</h2>
       @if (coverPdf(); as pdf) {
         <p class="small imported" data-imported>
           <i class="pi pi-file-pdf" aria-hidden="true"></i>
-          <span><strong>{{ pdf.fileName }}</strong> ·
-            {{ pdf.kind === 'wrap' ? 'capa aberta' : 'só a frente' }} · {{ mm(pdf.widthMm) }} × {{ mm(pdf.heightMm) }} mm</span>
+          <span><strong>{{ pdf.fileName }}</strong> {{ 'books.printCover.mm' | t: { p0: (pdf.kind === 'wrap' ? ('books.printCover.capaAberta' | t) : ('books.printCover.soAFrente' | t)), p1: mm(pdf.widthMm), p2: mm(pdf.heightMm) } }}</span>
         </p>
         @if (pdf.trim) {
           <p class="small read-spec" data-read-spec>
-            Capa para livro {{ trimLabel(pdf.trim) }}
-            @if (pdf.spineMm; as spine) { · lombada {{ mm(spine) }} mm }
-            @if (pdf.bleedMm; as bleed) { · sangria {{ mm(bleed) }} mm }
-            @if (pdf.marksMm) { · marcas de corte de {{ mm(pdf.marksMm) }} mm (saem no PDF entregue) }
+            {{ 'books.printCover.capaParaLivro' | t: { p0: trimLabel(pdf.trim) } }}
+            @if (pdf.spineMm; as spine) { {{ 'books.printCover.lombadaMm2' | t: { p0: mm(spine) } }} }
+            @if (pdf.bleedMm; as bleed) { {{ 'books.printCover.sangriaMm2' | t: { p0: mm(bleed) } }} }
+            @if (pdf.marksMm) { {{ 'books.printCover.marcasDeCorteDe' | t: { p0: mm(pdf.marksMm) } }} }
           </p>
         } @else {
           <p-message severity="warn" styleClass="block-message"
-            text="Não deu para saber para qual tamanho de livro é esta capa: a frente pode ter saído com bordas ou cortada. Informe as especificações abaixo e importe de novo." />
+            [text]="'books.printCover.naoDeuParaSaber' | t" />
         }
         @if (trimMismatch(); as trim) {
           <div class="trim-mismatch" data-trim-mismatch>
             <p-message severity="warn" styleClass="block-message"
-              [text]="'A capa é para um livro ' + trimLabel(trim) + ', e o livro está diagramado em ' + trimLabel(book.layout.trim) + '.'" />
-            <p-button [label]="'Diagramar em ' + trimLabel(trim)" icon="pi pi-arrows-alt" size="small"
+              [text]="('books.printCover.aCapaEPara' | t) + trimLabel(trim) + ('books.printCover.eOLivroEsta' | t) + trimLabel(book.layout.trim) + '.'" />
+            <p-button [label]="('books.printCover.diagramarEm' | t) + trimLabel(trim)" icon="pi pi-arrows-alt" size="small"
               [loading]="changingTrim()" (onClick)="useCoverTrim()" />
           </div>
         }
         <p class="muted small">
           {{ pdf.kind === 'wrap'
-            ? 'Conferimos as medidas com o que a gráfica pede para este livro.'
-            : 'A frente entra como está (vetor, sem perder qualidade); a lombada e a contracapa saem daqui.' }}
+            ? ('books.printCover.conferimosAsMedidasCom' | t)
+            : ('books.printCover.aFrenteEntraComo' | t) }}
         </p>
       } @else {
-        <p class="muted small">Envie a frente (página em pé) ou a capa aberta (deitada: contracapa, lombada e
-          frente). A frente também vira a capa do livro no app, no ePub e no PDF.</p>
+        <p class="muted small">{{ 'books.printCover.envieAFrentePagina' | t }}</p>
         @if (spec()) {
-          <p-button label="Baixar o modelo da capa, nas medidas deste livro" icon="pi pi-download" severity="secondary"
+          <p-button [label]="'books.printCover.baixarOModeloDa' | t" icon="pi pi-download" severity="secondary"
             [text]="true" size="small" [loading]="downloadingTemplate()" (onClick)="downloadTemplate()"
             data-cover-template-top />
         }
       }
       <details class="cover-spec" [open]="!coverPdf()">
-        <summary>Especificações da capa</summary>
-        <p class="muted small">Diga para qual tamanho de livro a capa foi feita: com isso o Booksmith acha o corte, tira as
-          marcas de corte e recorta a frente certinha. A lombada e a sangria, se você souber, são conferidas.</p>
-        <div class="trims" role="group" aria-label="Tamanho do livro">
+        <summary>{{ 'books.printCover.especificacoesDaCapa' | t }}</summary>
+        <p class="muted small">{{ 'books.printCover.digaParaQualTamanho' | t }}</p>
+        <div class="trims" role="group" [attr.aria-label]="'books.printCover.tamanhoDoLivro' | t">
           @for (t of trims; track t.value) {
             <button type="button" class="chip" [class.on]="specTrim() === t.value" [attr.aria-pressed]="specTrim() === t.value"
               (click)="specTrim.set(t.value)">{{ t.label }}</button>
           }
         </div>
         <div class="spec-fields">
-          <label>Lombada (mm)
+          <label>{{ 'books.printCover.lombadaMm3' | t }}
             <input pInputText inputmode="decimal" [ngModel]="specSpine()" (ngModelChange)="specSpine.set($event)"
-              placeholder="ex.: 48" />
+              [placeholder]="'books.printCover.ex48' | t" />
           </label>
-          <label>Sangria (mm)
+          <label>{{ 'books.printCover.sangriaMm3' | t }}
             <input pInputText inputmode="decimal" [ngModel]="specBleed()" (ngModelChange)="specBleed.set($event)"
-              placeholder="ex.: 5" />
+              [placeholder]="'books.printCover.ex5' | t" />
           </label>
         </div>
-        <label class="paste">Ou cole a especificação (do designer, da gráfica…)
+        <label class="paste">{{ 'books.printCover.ouColeAEspecificacao' | t }}
           <textarea pTextarea rows="3" [ngModel]="specText()" (ngModelChange)="specText.set($event)"
-            placeholder="16 × 23 cm, sangria 5 mm, lombada 48 mm…"></textarea>
+            [placeholder]="'books.printCover.n1623CmSangria' | t"></textarea>
         </label>
-        <p-button label="Ler a especificação" icon="pi pi-search" severity="secondary" [outlined]="true" size="small"
+        <p-button [label]="'books.printCover.lerAEspecificacao' | t" icon="pi pi-search" severity="secondary" [outlined]="true" size="small"
           [disabled]="!specText().trim()" (onClick)="readSpec()" />
         @if (specRead(); as message) {
           <p class="small muted" role="status" data-spec-read>{{ message }}</p>
@@ -90,12 +86,12 @@
       <div class="import-actions">
         <label class="p-button p-button-outlined p-button-secondary import-button" [class.p-disabled]="importing()">
           <i class="pi pi-upload" aria-hidden="true"></i>
-          {{ importing() ? 'Importando…' : coverPdf() ? 'Trocar o PDF' : 'Importar capa em PDF' }}
+          {{ importing() ? 'Importando…' : coverPdf() ? ('books.printCover.trocarOPdf' | t) : ('books.printCover.importarCapaEmPdf' | t) }}
           <input type="file" accept="application/pdf,.pdf" class="visually-hidden" [disabled]="importing()"
-            (change)="importPdf($event)" aria-label="Importar capa em PDF" />
+            (change)="importPdf($event)" [attr.aria-label]="'books.printCover.importarCapaEmPdf' | t" />
         </label>
         @if (coverPdf()) {
-          <p-button label="Tirar o PDF" severity="secondary" [text]="true" (onClick)="removePdf()" />
+          <p-button [label]="'books.printCover.tirarOPdf' | t" severity="secondary" [text]="true" (onClick)="removePdf()" />
         }
       </div>
       @if (importError(); as message) {
@@ -106,10 +102,10 @@
     @if (book.chapters.length === 0) {
       <div class="glass-card empty-state">
         <i class="pi pi-file"></i>
-        <p>Escreva o primeiro capítulo: a lombada depende do número de páginas.</p>
+        <p>{{ 'books.printCover.escrevaOPrimeiroCapitulo' | t }}</p>
       </div>
     } @else {
-      <div class="profiles" role="radiogroup" aria-label="Onde o livro vai ser impresso">
+      <div class="profiles" role="radiogroup" [attr.aria-label]="'books.printCover.ondeOLivroVai' | t">
         @for (p of profiles; track p.value) {
           <button type="button" class="profile" role="radio" [class.on]="profile() === p.value"
             [attr.aria-checked]="profile() === p.value" (click)="chooseProfile(p.value)">
@@ -121,22 +117,21 @@
 
       @if (profile() === 'custom') {
         <div class="glass-card custom">
-          <p class="small">Cada gráfica tem a sua conta para a lombada (depende do papel). Use a medida que ela
-            informar para o seu número de páginas.</p>
+          <p class="small">{{ 'books.printCover.cadaGraficaTemA' | t }}</p>
           <div class="custom-fields">
             <div class="field">
-              <label for="spine">Lombada (mm)</label>
-              <input id="spine" pInputText inputmode="decimal" autocomplete="off" placeholder="ex.: 12,5"
+              <label for="spine">{{ 'books.printCover.lombadaMm3' | t }}</label>
+              <input id="spine" pInputText inputmode="decimal" autocomplete="off" [placeholder]="'books.printCover.ex125' | t"
                 (input)="setCustom('spine', $any($event.target).value)" />
             </div>
             <div class="field">
-              <label for="bleed">Sangria (mm)</label>
+              <label for="bleed">{{ 'books.printCover.sangriaMm3' | t }}</label>
               <input id="bleed" pInputText inputmode="decimal" autocomplete="off"
                 value="3" (input)="setCustom('bleed', $any($event.target).value)" />
             </div>
             <div class="field">
-              <label for="flap">Orelhas (mm, se tiver)</label>
-              <input id="flap" pInputText inputmode="decimal" autocomplete="off" placeholder="ex.: 80"
+              <label for="flap">{{ 'books.printCover.orelhasMmSeTiver' | t }}</label>
+              <input id="flap" pInputText inputmode="decimal" autocomplete="off" [placeholder]="'books.printCover.ex80' | t"
                 (input)="setCustom('flap', $any($event.target).value)" data-flap />
             </div>
           </div>
@@ -149,23 +144,21 @@
 
       @if (spec(); as spec) {
         <div class="numbers" aria-live="polite">
-          <span><strong>{{ spec.pages }}</strong> páginas</span>
-          <span>lombada <strong>{{ mm(spec.spineMm) }} mm</strong></span>
-          <span>capa aberta <strong>{{ mm(spec.widthMm) }} × {{ mm(spec.heightMm) }} mm</strong></span>
+          <span><strong>{{ spec.pages }}</strong> {{ 'books.printCover.paginas' | t }}</span>
+          <span>{{ 'books.printCover.lombada' | t }} <strong>{{ 'books.printCover.mm2' | t: { p0: mm(spec.spineMm) } }}</strong></span>
+          <span>{{ 'books.printCover.capaAberta' | t }} <strong>{{ 'books.printCover.mm3' | t: { p0: mm(spec.widthMm), p1: mm(spec.heightMm) } }}</strong></span>
         </div>
         <div class="template">
-          <p-button label="Baixar modelo da capa (PDF)" icon="pi pi-download" severity="secondary" [outlined]="true"
+          <p-button [label]="'books.printCover.baixarModeloDaCapa' | t" icon="pi pi-download" severity="secondary" [outlined]="true"
             size="small" [loading]="downloadingTemplate()" (onClick)="downloadTemplate()" data-cover-template />
-          <span class="muted small">Gabarito no tamanho exato: contracapa, lombada e frente, com corte, sangria, dobras,
-            área segura e o lugar do código de barras. Desenhe por cima (ou mande a quem for fazer) e importe o PDF
-            acima.</span>
-          <p-button [label]="copied() ? 'Copiado!' : 'Copiar modelo de especificação'" icon="pi pi-copy"
+          <span class="muted small">{{ 'books.printCover.gabaritoNoTamanhoExato' | t }}</span>
+          <p-button [label]="copied() ? ('books.printCover.copiado' | t) : ('books.printCover.copiarModeloDeEspecificacao' | t)" icon="pi pi-copy"
             severity="secondary" [text]="true" size="small" (onClick)="copyTemplate()" />
-          <span class="muted small">As medidas deste livro em texto, para mandar a quem for fazer a capa.</span>
+          <span class="muted small">{{ 'books.printCover.asMedidasDesteLivro' | t }}</span>
         </div>
         @if (spec.imported === 'wrap' && spec.importedFits) {
           <p-message severity="success" styleClass="block-message fits"
-            text="As medidas da sua capa batem com as deste livro nesse destino." />
+            [text]="'books.printCover.asMedidasDaSua' | t" />
         }
         @for (warning of spec.warnings; track warning) {
           <p-message severity="warn" [text]="warning" styleClass="block-message" />
@@ -174,65 +167,62 @@
         @if (!canUse()) {
           <div class="glass-card empty-state">
             <i class="pi pi-image"></i>
-            <p>Ou monte e salve a frente da capa aqui no app; a capa aberta usa o mesmo desenho.</p>
-            <p-button label="Montar a capa" [routerLink]="['/books', book.id, 'capa']" />
+            <p>{{ 'books.printCover.ouMonteESalve' | t }}</p>
+            <p-button [label]="'books.printCover.montarACapa' | t" [routerLink]="['/books', book.id, 'capa']" />
           </div>
         } @else {
         @if (spec.imported !== 'wrap') {
           @if (!spec.spineText) {
-            <p class="muted small">Lombada fina demais para texto: ela sai só com a cor.</p>
+            <p class="muted small">{{ 'books.printCover.lombadaFinaDemaisPara' | t }}</p>
           }
-          <section class="back-cover" data-back-cover aria-label="Contracapa">
-            <h2 class="back-title">Contracapa</h2>
+          <section class="back-cover" data-back-cover [attr.aria-label]="'books.printCover.contracapa' | t">
+            <h2 class="back-title">{{ 'books.printCover.contracapa' | t }}</h2>
             <div class="field">
-              <label for="print-back">Texto (sinopse, depoimentos)</label>
+              <label for="print-back">{{ 'books.printCover.textoSinopseDepoimentos' | t }}</label>
               <textarea id="print-back" pTextarea rows="3" [autoResize]="true" maxlength="1500"
                 [ngModel]="backText()" (ngModelChange)="backText.set($event)"></textarea>
             </div>
             <div class="back-row">
-              <span class="back-label">Fundo</span>
-              <p-button [label]="backImageId() ? 'Trocar imagem' : 'Imagem de fundo'" icon="pi pi-image" size="small"
+              <span class="back-label">{{ 'books.printCover.fundo' | t }}</span>
+              <p-button [label]="backImageId() ? ('books.printCover.trocarImagem' | t) : ('books.printCover.imagemDeFundo' | t)" icon="pi pi-image" size="small"
                 severity="secondary" [outlined]="true" (onClick)="backPickerOpen.set(true)" data-back-image />
               @if (backImageId()) {
-                <p-button label="Tirar" size="small" severity="danger" [text]="true" (onClick)="removeBackImage()" />
-                <label class="shade">Escurecer
+                <p-button [label]="'books.printCover.tirar' | t" size="small" severity="danger" [text]="true" (onClick)="removeBackImage()" />
+                <label class="shade">{{ 'books.printCover.escurecer' | t }}
                   <input type="range" min="0" max="70" step="5" [value]="backShade()"
-                    (input)="backShade.set(+$any($event.target).value)" aria-label="Escurecer a imagem da contracapa" />
+                    (input)="backShade.set(+$any($event.target).value)" [attr.aria-label]="'books.printCover.escurecerAImagemDa' | t" />
                 </label>
               }
             </div>
             <label class="back-check">
               <input type="checkbox" [checked]="backPhoto()" [disabled]="!hasAuthorPhoto()"
                 (change)="backPhoto.set($any($event.target).checked)" data-back-photo />
-              <span>Sua foto
+              <span>{{ 'books.printCover.suaFoto' | t }}
                 @if (!hasAuthorPhoto()) {
-                  <span class="muted small">(escolha a foto nas <a [routerLink]="['/books', bookId(), 'paginas']">Páginas do
-                    livro</a>)</span>
+                  <span class="muted small">{{ 'books.printCover.escolhaAFotoNas' | t }} <a [routerLink]="['/books', bookId(), 'paginas']">{{ 'books.printCover.paginasDoLivro' | t }}</a>)</span>
                 }
               </span>
             </label>
             <div class="field">
-              <label for="print-bio">Mini biografia</label>
+              <label for="print-bio">{{ 'books.printCover.miniBiografia' | t }}</label>
               <textarea id="print-bio" pTextarea rows="2" [autoResize]="true" maxlength="500"
-                placeholder="Ana escreve para crianças desde 2015. Mora em São Paulo." [ngModel]="backBio()"
+                [placeholder]="'books.printCover.anaEscreveParaCriancas' | t" [ngModel]="backBio()"
                 (ngModelChange)="backBio.set($event)" data-back-bio></textarea>
             </div>
             @if (spec.flapMm) {
               <div class="field">
-                <label for="print-flap">Orelha da frente (sinopse)</label>
+                <label for="print-flap">{{ 'books.printCover.orelhaDaFrenteSinopse' | t }}</label>
                 <textarea id="print-flap" pTextarea rows="3" [autoResize]="true" maxlength="1500"
                   [ngModel]="flapText()" (ngModelChange)="flapText.set($event)" data-flap-text></textarea>
-                <small class="muted small">Com orelhas, sua foto, o nome e a mini biografia vão para a orelha de
-                  trás.</small>
+                <small class="muted small">{{ 'books.printCover.comOrelhasSuaFoto' | t }}</small>
               </div>
             }
             <label class="back-check">
               <input type="checkbox" [checked]="barcode()" [disabled]="!isbnValid()"
                 (change)="barcode.set($any($event.target).checked)" data-back-barcode />
-              <span>Código de barras do ISBN
+              <span>{{ 'books.printCover.codigoDeBarrasDo' | t }}
                 @if (!isbnValid()) {
-                  <span class="muted small">(informe o ISBN do impresso no <a [routerLink]="['/books', bookId(), 'publicar']">guia
-                    de publicação</a>)</span>
+                  <span class="muted small">{{ 'books.printCover.informeOIsbnDo' | t }} <a [routerLink]="['/books', bookId(), 'publicar']">{{ 'books.printCover.guiaDePublicacao' | t }}</a>)</span>
                 }
               </span>
             </label>
@@ -240,36 +230,35 @@
           <app-illustration-picker [universeId]="book.universeId" [(visible)]="backPickerOpen"
             (picked)="pickBackImage($event)" />
           <div class="stage">
-            <canvas #canvas role="img" aria-label="Capa aberta: contracapa, lombada e frente"></canvas>
+            <canvas #canvas role="img" [attr.aria-label]="'books.printCover.capaAbertaContracapaLombada' | t"></canvas>
           </div>
           <p class="muted small legend">
-            <span class="dash red"></span> corte (o que passa fica na sangria)
-            <span class="dash blue"></span> dobras da lombada
+            <span class="dash red"></span> {{ 'books.printCover.corteOQuePassa' | t }}
+            <span class="dash blue"></span> {{ 'books.printCover.dobrasDaLombada' | t }}
           </p>
         }
 
         @if (!spec.imported) {
           <label class="back-check cmyk-check">
             <input type="checkbox" [checked]="cmyk()" (change)="cmyk.set($any($event.target).checked)" data-cover-cmyk />
-            <span>Cores de impressão (CMYK, PDF/X-1a)
-              <span class="muted small">O padrão das gráficas. Desligado, sai em cores de tela (RGB).</span>
+            <span>{{ 'books.printCover.coresDeImpressaoCmyk' | t }}
+              <span class="muted small">{{ 'books.printCover.oPadraoDasGraficas' | t }}</span>
             </span>
           </label>
         }
         @if (generateError(); as message) {
           <p-message severity="error" [text]="message" styleClass="block-message" />
         }
-        <p-button [label]="spec.imported === 'wrap' ? 'Baixar a sua capa conferida' : 'Baixar o PDF da capa'"
+        <p-button [label]="spec.imported === 'wrap' ? ('books.printCover.baixarASuaCapa' | t) : ('books.printCover.baixarOPdfDa' | t)"
           icon="pi pi-download" styleClass="full-width" [loading]="generating()"
           [disabled]="!fontsReady() || (spec.imported === 'wrap' && !spec.importedFits)" (onClick)="generate()" />
         <p class="muted small hint">
           @if (spec.imported === 'wrap') {
-            A capa sai como você fez. Se a lombada não bate, refaça no seu programa com a medida acima.
+            {{ 'books.printCover.aCapaSaiComo' | t }}
           } @else {
-            {{ spec.imported ? 'Com as cores do seu PDF na frente' : cmyk() ? 'Em cores de impressão (CMYK, PDF/X-1a)' : 'Em cores de tela (RGB)' }}, 300 DPI. Confira as medidas
-            no gabarito da gráfica antes de mandar imprimir.
+            {{ 'books.printCover.n300DpiConfiraAs' | t: { p0: (spec.imported ? ('books.printCover.comAsCoresDo' | t) : cmyk() ? ('books.printCover.emCoresDeImpressao' | t) : ('books.printCover.emCoresDeTela' | t)) } }}
             @if (spec.imported !== 'front') {
-              O texto da contracapa e as cores mudam na <a [routerLink]="['/books', book.id, 'capa']">capa</a>.
+              {{ 'books.printCover.oTextoDaContracapa' | t }} <a [routerLink]="['/books', book.id, 'capa']">{{ 'books.printCover.capa2' | t }}</a>.
             }
           }
         </p>

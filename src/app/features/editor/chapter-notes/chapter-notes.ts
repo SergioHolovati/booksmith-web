@@ -12,6 +12,8 @@ import { problemMessage } from '../../../core/api/problem';
 import { ChapterNote } from '../../../core/models/api.models';
 import { uuidV4 } from '../../../core/util/uuid';
 import { addNoteAnchor, noteAnchors, removeNoteAnchor, setResolvedNotes } from '../schema/comment-anchor';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Nota com o trecho atual: na ordem do texto; as sem trecho (apagado) por último. */
 export interface NoteView {
@@ -36,7 +38,7 @@ export function orderNotes(notes: ChapterNote[], anchors: Map<string, { text: st
  */
 @Component({
   selector: 'app-chapter-notes',
-  imports: [FormsModule, ButtonModule, DrawerModule, TextareaModule],
+  imports: [TPipe, FormsModule, ButtonModule, DrawerModule, TextareaModule],
   templateUrl: './chapter-notes.html',
   styleUrl: './chapter-notes.scss',
 })
@@ -116,7 +118,7 @@ export class ChapterNotesComponent {
       this.focused.set(id);
       this.revision.update((n) => n + 1);
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível salvar a nota.'), life: 5000 });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('editor.chapterNotes.naoFoiPossivelSalvar')), life: 5000 });
     } finally {
       this.busy.set(false);
     }

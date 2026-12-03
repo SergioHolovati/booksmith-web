@@ -12,6 +12,8 @@ import { problemMessage } from '../../../core/api/problem';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { BookDetail, PlaceSummary, UniverseDetail } from '../../../core/models/api.models';
 import { PLACE_ICON, PLACE_TYPE_LABEL, placeTree } from '../place-labels';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * Lugares do universo, em árvore: cada lugar com o que está dentro dele. Abre pelo livro
@@ -19,7 +21,7 @@ import { PLACE_ICON, PLACE_TYPE_LABEL, placeTree } from '../place-labels';
  */
 @Component({
   selector: 'app-place-list',
-  imports: [RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule],
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule],
   templateUrl: './place-list.html',
   styleUrl: './place-list.scss',
 })
@@ -40,7 +42,7 @@ export class PlaceListComponent {
   readonly base = computed(() =>
     this.bookId() ? ['/books', this.bookId() as string] : ['/universes', this.universeId() as string],
   );
-  readonly backLabel = computed(() => this.book()?.title ?? this.universeDetail()?.name ?? 'Voltar');
+  readonly backLabel = computed(() => this.book()?.title ?? this.universeDetail()?.name ?? translate('universe.placeList.voltar'));
   readonly places = signal<PlaceSummary[]>([]);
   readonly tree = computed(() => placeTree(this.places()));
   readonly loading = signal(true);
@@ -65,7 +67,7 @@ export class PlaceListComponent {
       }
       this.places.set(await firstValueFrom(this.universe.listPlaces(this.currentUniverseId() as string)));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível carregar os lugares.'));
+      this.error.set(problemMessage(error, translate('universe.placeList.naoFoiPossivelCarregar')));
     } finally {
       this.loading.set(false);
     }

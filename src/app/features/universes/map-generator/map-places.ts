@@ -1,5 +1,6 @@
 import { MapPlace, PlaceType } from '../../../core/models/api.models';
 import { Biome, Feature, FeatureKind, Settlement, World } from './world';
+import { translate } from '../../../core/i18n/i18n';
 
 /** Um lugar do mapa, já com o grupo em que aparece na lista ("Valdfjord", "Mares e lagos"). */
 export interface MapPlaceDraft extends MapPlace {
@@ -19,25 +20,25 @@ const FEATURE_TYPE: Record<FeatureKind, PlaceType> = {
 };
 
 const FEATURE_LABEL: Record<FeatureKind, string> = {
-  forest: 'Floresta',
-  jungle: 'Selva',
-  mountains: 'Serra',
-  desert: 'Deserto',
-  swamp: 'Pântano',
-  sea: 'Mar',
-  lake: 'Lago',
+  forest: translate('universe.mapPlaces.floresta'),
+  jungle: translate('universe.mapPlaces.selva'),
+  mountains: translate('universe.mapPlaces.serra'),
+  desert: translate('universe.mapPlaces.deserto'),
+  swamp: translate('universe.mapPlaces.pantano'),
+  sea: translate('universe.mapPlaces.mar'),
+  lake: translate('universe.mapPlaces.lago'),
 };
 
 const BIOME_LABEL: Partial<Record<Biome, string>> = {
-  [Biome.Snow]: 'neves eternas',
-  [Biome.Tundra]: 'tundra fria',
-  [Biome.Taiga]: 'florestas de pinheiros',
-  [Biome.Grassland]: 'campos abertos',
+  [Biome.Snow]: translate('universe.mapPlaces.nevesEternas'),
+  [Biome.Tundra]: translate('universe.mapPlaces.tundraFria'),
+  [Biome.Taiga]: translate('universe.mapPlaces.florestasDePinheiros'),
+  [Biome.Grassland]: translate('universe.mapPlaces.camposAbertos'),
   [Biome.Forest]: 'florestas',
-  [Biome.Rainforest]: 'selva úmida',
+  [Biome.Rainforest]: translate('universe.mapPlaces.selvaUmida'),
   [Biome.Desert]: 'deserto',
   [Biome.Savanna]: 'savana',
-  [Biome.Swamp]: 'pântanos',
+  [Biome.Swamp]: translate('universe.mapPlaces.pantanos'),
   [Biome.Mountain]: 'montanhas',
 };
 
@@ -75,12 +76,12 @@ export function mapPlaces(world: World): MapPlaceDraft[] {
       x: fx(country.label[0]),
       y: fy(country.label[1]),
       description: sentence([
-        capital ? `Capital: ${capital.name}` : null,
-        `${towns.length - (capital ? 1 : 0)} outras cidades e vilarejos`,
+        capital ? translate('universe.mapPlaces.capital', { p0: capital.name }) : null,
+        translate('universe.mapPlaces.outrasCidadesEVilarejos', { p0: towns.length - (capital ? 1 : 0) }),
       ]),
-      atmosphere: landscape ? `Terra de ${landscape}.` : null,
+      atmosphere: landscape ? translate('universe.mapPlaces.terraDe', { p0: landscape }) : null,
       group: country.name,
-      label: 'País',
+      label: translate('universe.mapPlaces.pais'),
     });
     // Capital primeiro: as outras ficam dentro do país (não da capital)
     const ordered = [...towns].sort((a, b) => rank(a) - rank(b));
@@ -93,15 +94,15 @@ export function mapPlaces(world: World): MapPlaceDraft[] {
         x: fx(town.x),
         y: fy(town.y),
         description: sentence([
-          town.kind === 'capital' ? `Capital de ${country.name}` : town.kind === 'city' ? `Cidade de ${country.name}` : `Vilarejo de ${country.name}`,
-          nearCoast(town.x, town.y) ? 'no litoral' : null,
-          nearRiver(town.x, town.y) ? 'à beira de um rio' : null,
+          town.kind === 'capital' ? translate('universe.mapPlaces.capitalDe', { p0: country.name }) : town.kind === 'city' ? translate('universe.mapPlaces.cidadeDe', { p0: country.name }) : translate('universe.mapPlaces.vilarejoDe', { p0: country.name }),
+          nearCoast(town.x, town.y) ? translate('universe.mapPlaces.noLitoral') : null,
+          nearRiver(town.x, town.y) ? translate('universe.mapPlaces.aBeiraDeUm') : null,
         ], ', '),
         atmosphere: BIOME_LABEL[world.biome[at(town.x, town.y)] as Biome]
-          ? `Arredores: ${BIOME_LABEL[world.biome[at(town.x, town.y)] as Biome]}.`
+          ? translate('universe.mapPlaces.arredores', { p0: BIOME_LABEL[world.biome[at(town.x, town.y)] as Biome] })
           : null,
         group: country.name,
-        label: town.kind === 'capital' ? 'Capital' : town.kind === 'city' ? 'Cidade' : 'Vilarejo',
+        label: town.kind === 'capital' ? translate('universe.mapPlaces.capital2') : town.kind === 'city' ? translate('universe.mapPlaces.cidade') : translate('universe.mapPlaces.vilarejo'),
       });
     });
     world.features
@@ -110,7 +111,7 @@ export function mapPlaces(world: World): MapPlaceDraft[] {
   }
   world.features
     .filter((f) => f.kind === 'sea' || world.country[at(f.x, f.y)] < 0)
-    .forEach((feature, n) => result.push(featurePlace(feature, `water-${n}`, null, 'Mares e lagos', fx, fy)));
+    .forEach((feature, n) => result.push(featurePlace(feature, `water-${n}`, null, translate('universe.mapPlaces.maresELagos'), fx, fy)));
   return result;
 }
 
@@ -129,7 +130,7 @@ function featurePlace(
     parentKey,
     x: fx(feature.x),
     y: fy(feature.y),
-    description: feature.kind === 'sea' ? 'O mar que cerca o continente.' : null,
+    description: feature.kind === 'sea' ? translate('universe.mapPlaces.oMarQueCerca') : null,
     atmosphere: null,
     group,
     label: FEATURE_LABEL[feature.kind],

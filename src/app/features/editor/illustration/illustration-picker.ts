@@ -10,6 +10,8 @@ import { IllustrationResult, UniverseImage } from '../../../core/models/api.mode
 import { IllustrationStudioComponent } from '../../../shared/illustration-studio/illustration-studio';
 import { compressImage } from '../../../core/util/image';
 import { GALLERY_MAX_DIMENSION } from '../../../shared/gallery/image-gallery';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * Escolher a imagem de uma ilustração: a biblioteca do universo do livro, ou uma foto nova (que entra na
@@ -17,30 +19,30 @@ import { GALLERY_MAX_DIMENSION } from '../../../shared/gallery/image-gallery';
  */
 @Component({
   selector: 'app-illustration-picker',
-  imports: [DrawerModule, ProgressSpinnerModule, IllustrationStudioComponent],
+  imports: [TPipe, DrawerModule, ProgressSpinnerModule, IllustrationStudioComponent],
   template: `
-    <p-drawer [visible]="visible()" (visibleChange)="visible.set($event)" position="bottom" header="Ilustração"
+    <p-drawer [visible]="visible()" (visibleChange)="visible.set($event)" position="bottom" [header]="'editor.illustrationPicker.ilustracao' | t"
       styleClass="illustration-picker" [style]="{ height: 'auto', maxHeight: '80dvh' }" (onShow)="load()">
-      <p class="muted small hint">Escolha uma imagem da biblioteca do universo, envie uma nova ou gere com IA.</p>
+      <p class="muted small hint">{{ 'editor.illustrationPicker.escolhaUmaImagemDa' | t }}</p>
       <div class="grid">
         <button type="button" class="add" (click)="studioOpen.set(true)" data-studio-open>
-          <i class="pi pi-sparkles" aria-hidden="true"></i><small>Gerar com IA</small>
+          <i class="pi pi-sparkles" aria-hidden="true"></i><small>{{ 'editor.illustrationPicker.gerarComIa' | t }}</small>
         </button>
         <label class="add" [class.busy]="uploading()">
-          <input type="file" accept="image/*" multiple class="file-input" (change)="upload($event)" aria-label="Enviar imagem"
+          <input type="file" accept="image/*" multiple class="file-input" (change)="upload($event)" [attr.aria-label]="'editor.illustrationPicker.enviarImagem' | t"
             [disabled]="uploading()" />
           @if (uploading()) {
             <p-progress-spinner strokeWidth="5" styleClass="spin" />
           } @else {
-            <i class="pi pi-upload" aria-hidden="true"></i><small>Enviar</small>
+            <i class="pi pi-upload" aria-hidden="true"></i><small>{{ 'editor.illustrationPicker.enviar' | t }}</small>
           }
         </label>
         @for (image of images(); track image.id) {
           <button type="button" class="thumb" (click)="choose(image)"
-            [attr.aria-label]="'Usar ' + (image.caption || 'esta imagem')">
+            [attr.aria-label]="('editor.illustrationPicker.usar' | t) + (image.caption || ('editor.illustrationPicker.estaImagem' | t))">
             <img [src]="image.url" alt="" loading="lazy" />
             @if (image.aiGenerated) {
-              <span class="ai">IA</span>
+              <span class="ai">{{ 'editor.illustrationPicker.ia' | t }}</span>
             }
             @if (image.caption) {
               <span class="caption">{{ image.caption }}</span>
@@ -138,10 +140,10 @@ export class IllustrationPickerComponent {
         this.choose(sent[0]);
       } else {
         this.images.update((list) => [...sent, ...list]);
-        this.toast.add({ severity: 'success', summary: `${sent.length} imagens na biblioteca`, life: 4000 });
+        this.toast.add({ severity: 'success', summary: translate('editor.illustrationPicker.imagensNaBiblioteca', { p0: sent.length }), life: 4000 });
       }
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível enviar a imagem.'), life: 5000 });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('editor.illustrationPicker.naoFoiPossivelEnviar')), life: 5000 });
     } finally {
       this.uploading.set(false);
     }

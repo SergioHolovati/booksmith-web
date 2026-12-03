@@ -2,24 +2,25 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Topo das páginas da Estante (abrem sem login): a marca, a biblioteca e o caminho de volta para escrever. */
 @Component({
   selector: 'app-shelf-header',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   template: `
     <header class="shelf-header">
       <a routerLink="/estante" class="brand" data-shelf-home>
-        <span class="brand-icon" aria-hidden="true">⚒</span> Estante
+        <span class="brand-icon" aria-hidden="true">⚒</span> {{ 'shelf.shelfHeader.estante' | t }}
       </a>
-      <nav class="links" aria-label="Estante">
+      <nav class="links" [attr.aria-label]="'shelf.shelfHeader.estante' | t">
         @if (auth.isAuthenticated()) {
           <a routerLink="/estante/biblioteca" data-shelf-library-link><i class="pi pi-bookmark" aria-hidden="true"></i>
-            Biblioteca</a>
-          <a routerLink="/home" class="write"><i class="pi pi-pencil" aria-hidden="true"></i> Escrever</a>
+            {{ 'shelf.shelfHeader.biblioteca' | t }}</a>
+          <a routerLink="/home" class="write"><i class="pi pi-pencil" aria-hidden="true"></i> {{ 'shelf.shelfHeader.escrever' | t }}</a>
         } @else {
-          <a routerLink="/login" data-shelf-login>Entrar</a>
-          <a routerLink="/register" class="write">Criar conta</a>
+          <a routerLink="/login" data-shelf-login>{{ 'shelf.shelfHeader.entrar' | t }}</a>
+          <a routerLink="/register" class="write">{{ 'shelf.shelfHeader.criarConta' | t }}</a>
         }
       </nav>
     </header>

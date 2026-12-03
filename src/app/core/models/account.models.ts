@@ -22,6 +22,8 @@ export interface UserSummary {
   termsPending: boolean;
   /** A verificação em duas etapas é obrigatória e a conta ainda não ativou. */
   mfaPending: boolean;
+  /** Idioma da conta (`pt-BR` ou `en`); null = ainda não escolhido. */
+  locale: string | null;
 }
 
 export interface SessionResponse {
@@ -90,6 +92,7 @@ export interface Profile {
     googleEmail: string | null;
     /** Sem senha, a conta só entra pelo Google e não dá para desligar. */
     hasPassword: boolean;
+    locale: string | null;
   };
   author: AuthorProfile | null;
 }

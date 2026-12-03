@@ -13,36 +13,44 @@ import { UniverseApi } from '../../../core/api/universe.api';
 import { CalendarEra, UniverseDetail, WorldCalendar } from '../../../core/models/api.models';
 import { HasUnsavedChanges } from '../../../core/util/unsaved-changes.guard';
 import { stableJson } from '../../characters/appearance-values';
+import { appLocale, translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
-const OUR_MONTHS = [
-  ['janeiro', 31], ['fevereiro', 28], ['março', 31], ['abril', 30], ['maio', 31], ['junho', 30],
-  ['julho', 31], ['agosto', 31], ['setembro', 30], ['outubro', 31], ['novembro', 30], ['dezembro', 31],
-] as const;
+const ENGLISH = appLocale() === 'en-US';
+
+/** O calendário de verdade, no idioma do app (nomes que o autor pode mudar depois). */
+const OUR_MONTHS = (ENGLISH
+  ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  : ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+).map((name, i) => [name, [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][i]] as const);
+const OUR_WEEKDAYS = ENGLISH
+  ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+  : ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
 /** Pontos de partida: o autor escolhe um e ajusta nomes e tamanhos. */
 export const CALENDAR_PRESETS: { label: string; calendar: () => WorldCalendar }[] = [
   {
-    label: 'Nosso calendário',
+    label: translate('universe.calendarEditor.nossoCalendario'),
     calendar: () => ({
       eras: [{ key: 'e1', name: '', abbreviation: '', years: null }],
       months: OUR_MONTHS.map(([name, days]) => ({ name, days })),
-      weekdays: ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'],
+      weekdays: [...OUR_WEEKDAYS],
     }),
   },
   {
-    label: '12 meses de 30 dias',
+    label: translate('universe.calendarEditor.n12MesesDe30'),
     calendar: () => ({
-      eras: [{ key: 'e1', name: 'Era Atual', abbreviation: 'E.A.', years: null }],
-      months: Array.from({ length: 12 }, (_, i) => ({ name: `Mês ${i + 1}`, days: 30 })),
+      eras: [{ key: 'e1', name: translate('universe.calendarEditor.eraAtual'), abbreviation: 'E.A.', years: null }],
+      months: Array.from({ length: 12 }, (_, i) => ({ name: translate('universe.calendarEditor.mes', { p0: i + 1 }), days: 30 })),
       weekdays: [],
     }),
   },
   {
-    label: '13 luas de 28 dias',
+    label: translate('universe.calendarEditor.n13LuasDe28'),
     calendar: () => ({
-      eras: [{ key: 'e1', name: 'Era Atual', abbreviation: 'E.A.', years: null }],
-      months: Array.from({ length: 13 }, (_, i) => ({ name: `Lua ${i + 1}`, days: 28 })),
-      weekdays: ['Primeiro', 'Segundo', 'Terceiro', 'Quarto', 'Quinto', 'Sexto', 'Sétimo'],
+      eras: [{ key: 'e1', name: translate('universe.calendarEditor.eraAtual'), abbreviation: 'E.A.', years: null }],
+      months: Array.from({ length: 13 }, (_, i) => ({ name: translate('universe.calendarEditor.lua', { p0: i + 1 }), days: 28 })),
+      weekdays: [translate('universe.calendarEditor.primeiro'), translate('universe.calendarEditor.segundo'), translate('universe.calendarEditor.terceiro'), translate('universe.calendarEditor.quarto'), translate('universe.calendarEditor.quinto'), translate('universe.calendarEditor.sexto'), translate('universe.calendarEditor.setimo')],
     }),
   },
 ];
@@ -55,7 +63,7 @@ export function sampleDate(calendar: WorldCalendar): string {
     return '';
   }
   const suffix = era?.abbreviation ? ` ${era.abbreviation}` : '';
-  return `${Math.min(12, month.days)} de ${month.name} de 312${suffix}`;
+  return translate('universe.calendarEditor.deDe312', { p0: Math.min(12, month.days), p1: month.name, p2: suffix });
 }
 
 /**
@@ -64,7 +72,7 @@ export function sampleDate(calendar: WorldCalendar): string {
  */
 @Component({
   selector: 'app-calendar-editor',
-  imports: [RouterLink, FormsModule, AutoCompleteModule, ButtonModule, InputTextModule, ProgressSpinnerModule],
+  imports: [TPipe, RouterLink, FormsModule, AutoCompleteModule, ButtonModule, InputTextModule, ProgressSpinnerModule],
   templateUrl: './calendar-editor.html',
   styleUrl: './calendar-editor.scss',
 })
@@ -112,7 +120,7 @@ export class CalendarEditorComponent implements HasUnsavedChanges {
       this.universe.set(universe);
       this.reset(calendar);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o calendário.'));
+      this.error.set(problemMessage(error, translate('universe.calendarEditor.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
@@ -164,7 +172,7 @@ export class CalendarEditorComponent implements HasUnsavedChanges {
   }
 
   addMonth(): void {
-    this.draft.update((c) => ({ ...c, months: [...c.months, { name: `Mês ${c.months.length + 1}`, days: 30 }] }));
+    this.draft.update((c) => ({ ...c, months: [...c.months, { name: translate('universe.calendarEditor.mes', { p0: c.months.length + 1 }), days: 30 }] }));
   }
 
   removeMonth(index: number): void {
@@ -180,7 +188,7 @@ export class CalendarEditorComponent implements HasUnsavedChanges {
     try {
       const saved = await firstValueFrom(this.api.saveCalendar(this.universeId(), this.draft()));
       this.reset(saved);
-      this.toast.add({ severity: 'success', summary: 'Calendário salvo', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('universe.calendarEditor.calendarioSalvo'), life: 2500 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error), life: 6000 });
     } finally {

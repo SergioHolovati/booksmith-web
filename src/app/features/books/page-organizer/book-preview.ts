@@ -6,6 +6,8 @@ import { ExportApi } from '../../../core/api/export.api';
 import { problemMessage } from '../../../core/api/problem';
 import { BookLayout, PrintPageCheck } from '../../../core/models/api.models';
 import { PrintChecklistComponent } from '../print-checklist';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * As páginas que um passo da prévia mostra, a partir de 1. No livro aberto (tela larga), a primeira página fica
@@ -30,24 +32,24 @@ export function previewSteps(pageCount: number, open: boolean): number {
  */
 @Component({
   selector: 'app-book-preview',
-  imports: [ProgressSpinnerModule, PrintChecklistComponent],
+  imports: [TPipe, ProgressSpinnerModule, PrintChecklistComponent],
   template: `
     @if (visible()) {
-      <div class="overlay" role="dialog" aria-modal="true" aria-label="Prévia do livro" data-book-preview>
+      <div class="overlay" role="dialog" aria-modal="true" [attr.aria-label]="'books.bookPreview.previaDoLivro' | t" data-book-preview>
         <div class="bar">
-          <div class="kinds" role="radiogroup" aria-label="Tipo de prévia">
+          <div class="kinds" role="radiogroup" [attr.aria-label]="'books.bookPreview.tipoDePrevia' | t">
             <button type="button" class="kind" role="radio" [class.on]="target() === 'print'"
               [attr.aria-checked]="target() === 'print'" (click)="switchTo('print')" data-preview-print>
-              <i class="pi pi-print" aria-hidden="true"></i> Gráfica</button>
+              <i class="pi pi-print" aria-hidden="true"></i> {{ 'books.bookPreview.grafica' | t }}</button>
             <button type="button" class="kind" role="radio" [class.on]="target() === 'ebook'"
               [attr.aria-checked]="target() === 'ebook'" (click)="switchTo('ebook')" data-preview-ebook>
-              <i class="pi pi-tablet" aria-hidden="true"></i> E-book</button>
+              <i class="pi pi-tablet" aria-hidden="true"></i> {{ 'books.bookPreview.eBook' | t }}</button>
           </div>
           <span class="count" data-preview-count>{{ kindLabel() }} · {{ label() }}</span>
           <button type="button" class="close" (click)="showChecks.set(!showChecks())"
-            [attr.aria-pressed]="showChecks()" aria-label="Conferência para a gráfica" data-preview-checks>
+            [attr.aria-pressed]="showChecks()" [attr.aria-label]="'books.bookPreview.conferenciaParaAGrafica' | t" data-preview-checks>
             <i class="pi pi-list-check" aria-hidden="true"></i></button>
-          <button type="button" class="close" (click)="visible.set(false)" aria-label="Fechar a prévia" data-preview-close>
+          <button type="button" class="close" (click)="visible.set(false)" [attr.aria-label]="'books.bookPreview.fecharAPrevia' | t" data-preview-close>
             <i class="pi pi-times" aria-hidden="true"></i></button>
         </div>
         @if (showChecks() && target() === 'print') {
@@ -61,16 +63,16 @@ export function previewSteps(pageCount: number, open: boolean): number {
           } @else {
             <div class="spread" [class.single]="shown().length === 1">
               @for (page of shown(); track page.number) {
-                <img [src]="page.image" [alt]="'Página ' + page.number" data-preview-page />
+                <img [src]="page.image" [alt]="('books.bookPreview.pagina' | t) + page.number" data-preview-page />
               }
             </div>
           }
         </div>
         <div class="nav">
           <button type="button" class="nav-btn" [disabled]="step() === 0 || loading()" (click)="go(-1)"
-            aria-label="Voltar" data-preview-prev><i class="pi pi-chevron-left" aria-hidden="true"></i></button>
+            [attr.aria-label]="'books.bookPreview.voltar' | t" data-preview-prev><i class="pi pi-chevron-left" aria-hidden="true"></i></button>
           <button type="button" class="nav-btn" [disabled]="step() >= steps() - 1 || loading()" (click)="go(1)"
-            aria-label="Avançar" data-preview-next><i class="pi pi-chevron-right" aria-hidden="true"></i></button>
+            [attr.aria-label]="'books.bookPreview.avancar' | t" data-preview-next><i class="pi pi-chevron-right" aria-hidden="true"></i></button>
         </div>
       </div>
     }
@@ -112,8 +114,8 @@ export class BookPreviewComponent {
   readonly target = signal<'print' | 'ebook'>('print');
   readonly showChecks = signal(true);
   readonly kindLabel = computed(() => (this.target() === 'print'
-    ? (this.layout().spreadSheets ? 'PDF para a gráfica (lado a lado)' : 'PDF para a gráfica')
-    : 'E-book (layout fixo)'));
+    ? (this.layout().spreadSheets ? translate('books.bookPreview.pdfParaAGrafica') : translate('books.bookPreview.pdfParaAGrafica2'))
+    : translate('books.bookPreview.eBookLayoutFixo')));
   readonly visible = model(false);
 
   /** Livro aberto (duas páginas) na tela larga; uma por vez no celular. */
@@ -133,9 +135,9 @@ export class BookPreviewComponent {
   readonly label = computed(() => {
     const numbers = previewPages(this.step(), this.pageCount(), this.open());
     if (!this.pageCount() || !numbers.length) {
-      return 'Prévia';
+      return translate('books.bookPreview.previa');
     }
-    return `Página ${numbers.join('–')} de ${this.pageCount()}`;
+    return translate('books.bookPreview.paginaDe', { p0: numbers.join('–'), p1: this.pageCount() });
   });
 
   /** Troca o tipo de prévia e volta ao começo. */
@@ -189,7 +191,7 @@ export class BookPreviewComponent {
       this.pageCount.set(preview.pageCount);
       this.images.update((all) => ({ ...all, ...Object.fromEntries(preview.pages.map((p) => [p.number, p.image])) }));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível montar a prévia.'));
+      this.error.set(problemMessage(error, translate('books.bookPreview.naoFoiPossivelMontar')));
     } finally {
       this.loading.set(false);
     }

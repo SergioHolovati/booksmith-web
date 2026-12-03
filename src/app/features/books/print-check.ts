@@ -1,4 +1,5 @@
 import { PrintCheckIllustration } from '../../core/models/api.models';
+import { appLocale, translate } from '../../core/i18n/i18n';
 
 /** Quantas ilustrações aparecem pelo nome no aviso; o resto vira "e mais N". */
 export const LISTED = 3;
@@ -10,16 +11,19 @@ export function blurry(illustrations: PrintCheckIllustration[]): PrintCheckIllus
 
 /** "O mapa de Vel" (capítulo O mapa); sem legenda, só o capítulo. */
 export function illustrationName(item: PrintCheckIllustration): string {
-  return item.caption ? `"${item.caption}" (${item.chapter})` : `a ilustração de ${item.chapter}`;
+  return item.caption ? `"${item.caption}" (${item.chapter})` : translate('books.printCheck.aIlustracaoDe', { p0: item.chapter });
 }
 
 /** O que fazer com uma ilustração que não sai bem. */
 export function illustrationProblem(item: PrintCheckIllustration): string {
   if (!item.printable) {
-    return `${illustrationName(item)} está em WebP e não entra no PDF: troque por JPEG ou PNG.`;
+    return translate('books.printCheck.estaEmWebpE', { p0: illustrationName(item) });
   }
-  return `${illustrationName(item)} sai com ${item.dpi} DPI; para 300, use uma imagem com pelo menos `
-    + `${item.minWidthPx.toLocaleString('pt-BR')} px de largura.`;
+  return translate('books.printCheck.saiComDpiPara', {
+    p0: illustrationName(item),
+    p1: item.dpi,
+    p2: item.minWidthPx.toLocaleString(appLocale()),
+  });
 }
 
 /** O resumo do aviso: quantas saem borradas, as primeiras pelo nome. null = todas boas (ou nenhuma). */
@@ -29,9 +33,9 @@ export function printCheckSummary(illustrations: PrintCheckIllustration[]): stri
     return null;
   }
   const head = bad.length === 1
-    ? '1 ilustração pode sair borrada na impressão (gráficas pedem 300 DPI).'
-    : `${bad.length} de ${illustrations.length} ilustrações podem sair borradas na impressão (gráficas pedem 300 DPI).`;
+    ? translate('books.printCheck.n1IlustracaoPodeSair')
+    : translate('books.printCheck.deIlustracoesPodemSair', { p0: bad.length, p1: illustrations.length });
   const listed = bad.slice(0, LISTED).map(illustrationProblem);
-  const more = bad.length > LISTED ? [`E mais ${bad.length - LISTED}.`] : [];
+  const more = bad.length > LISTED ? [translate('books.printCheck.eMais', { p0: bad.length - LISTED })] : [];
   return [head, ...listed, ...more].join(' ');
 }

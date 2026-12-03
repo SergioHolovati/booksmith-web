@@ -42,6 +42,8 @@ import { MentionedInComponent } from '../../../shared/mentions/mentioned-in';
 import { CustomFieldsComponent, CustomValueChange } from '../../../shared/custom-fields/custom-fields';
 import { AiSuggestComponent } from '../../../shared/assist/ai-suggest';
 import { appendIdea } from '../../../shared/assist/ideas';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 type Section = 'sheet' | 'appearance' | 'personality';
 
@@ -63,7 +65,7 @@ interface Draft {
  */
 @Component({
   selector: 'app-character-editor',
-  imports: [
+  imports: [TPipe, 
     RouterLink,
     FormsModule,
     AutoCompleteModule,
@@ -163,9 +165,9 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
   });
 
   readonly sections = [
-    { label: 'Ficha', value: 'sheet' },
-    { label: 'Aparência', value: 'appearance' },
-    { label: 'Personalidade', value: 'personality' },
+    { label: translate('universe.characterEditor.ficha'), value: 'sheet' },
+    { label: translate('universe.characterEditor.aparencia'), value: 'appearance' },
+    { label: translate('universe.characterEditor.personalidade'), value: 'personality' },
   ];
   readonly roleOptions = ROLE_OPTIONS;
   readonly sheetFields = SHEET_FIELDS;
@@ -219,7 +221,7 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
       );
       this.reset(character);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o personagem.'));
+      this.error.set(problemMessage(error, translate('universe.characterEditor.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
@@ -268,7 +270,7 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
   appendSheet(key: keyof CharacterSheet, text: string): void {
     const next = appendIdea(this.draft().sheet[key] ?? '', text, 4000);
     if (next === null) {
-      this.toast.add({ severity: 'warn', summary: 'O campo ficaria longo demais. Copie a ideia e resuma.', life: 4000 });
+      this.toast.add({ severity: 'warn', summary: translate('universe.characterEditor.oCampoFicariaLongo'), life: 4000 });
       return;
     }
     this.setSheet(key, next);
@@ -277,12 +279,12 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
   /** A ficha como está na tela (mesmo sem salvar), para dar contexto às sugestões da IA. */
   readonly sheetContext = (): ContextLine[] => {
     const draft = this.draft();
-    const lines: ContextLine[] = [{ label: 'Nome', text: draft.name }];
+    const lines: ContextLine[] = [{ label: translate('universe.characterEditor.nome'), text: draft.name }];
     if (draft.sheet.role) {
-      lines.push({ label: 'Papel na história', text: ROLE_LABEL[draft.sheet.role] });
+      lines.push({ label: translate('universe.characterEditor.papelNaHistoria'), text: ROLE_LABEL[draft.sheet.role] });
     }
     if (draft.aliases.length) {
-      lines.push({ label: 'Apelidos', text: draft.aliases.join(', ') });
+      lines.push({ label: translate('universe.characterEditor.apelidos'), text: draft.aliases.join(', ') });
     }
     for (const field of SHEET_FIELDS) {
       const text = draft.sheet[field.key];
@@ -343,8 +345,8 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
     }
     const ok = await copyText(aiPrompt(form, this.draft().name));
     this.toast.add(ok
-      ? { severity: 'success', summary: 'Ficha copiada', detail: 'Cole numa IA com a descrição do personagem.', life: 4000 }
-      : { severity: 'error', summary: 'Não foi possível copiar neste aparelho.', life: 4000 });
+      ? { severity: 'success', summary: translate('universe.characterEditor.fichaCopiada'), detail: translate('universe.characterEditor.coleNumaIaCom'), life: 4000 }
+      : { severity: 'error', summary: translate('universe.characterEditor.naoFoiPossivelCopiar'), life: 4000 });
   }
 
   /** Coloca na ficha o que bateu; a janela só fecha se tudo entrou (senão mostra o que ficou de fora). */
@@ -357,8 +359,8 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
     this.setAppearance(() => result.values);
     this.pasteResult.set(result);
     if (result.filled.length) {
-      this.toast.add({ severity: 'success', summary: `${result.filled.length} campos preenchidos`,
-        detail: 'Confira e toque em Salvar.', life: 4000 });
+      this.toast.add({ severity: 'success', summary: translate('universe.characterEditor.camposPreenchidos', { p0: result.filled.length }),
+        detail: translate('universe.characterEditor.confiraEToqueEm'), life: 4000 });
     }
     if (!result.ignored.length) {
       this.pasteOpen.set(false);
@@ -381,7 +383,7 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
         this.api.updateCharacter(character.id, { version: character.version, ...draft }),
       );
       this.reset(saved);
-      this.toast.add({ severity: 'success', summary: 'Personagem salvo', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('universe.characterEditor.personagemSalvo'), life: 2500 });
     } catch (error) {
       if (problemOf(error)?.code === 'character_version_conflict') {
         this.conflict.set(true);
@@ -406,10 +408,10 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
       return;
     }
     this.confirm.confirm({
-      header: 'Excluir personagem?',
-      message: `A ficha de ${character.name} vai para a lixeira, onde fica 30 dias. O texto do livro não muda.`,
-      acceptLabel: 'Excluir',
-      rejectLabel: 'Cancelar',
+      header: translate('universe.characterEditor.excluirPersonagem'),
+      message: translate('universe.characterEditor.aFichaDeVai', { p0: character.name }),
+      acceptLabel: translate('universe.characterEditor.excluir'),
+      rejectLabel: translate('universe.characterEditor.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.delete(character),
@@ -420,7 +422,7 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
     try {
       await firstValueFrom(this.api.deleteCharacter(character.id));
       this.saved.set(stableJson(this.draft())); // nada a perguntar ao sair
-      this.toast.add({ severity: 'success', summary: `${character.name} foi excluído`, life: 3000 });
+      this.toast.add({ severity: 'success', summary: translate('universe.characterEditor.foiExcluido', { p0: character.name }), life: 3000 });
       await this.router.navigate(['/books', this.bookId(), 'characters']);
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error) });

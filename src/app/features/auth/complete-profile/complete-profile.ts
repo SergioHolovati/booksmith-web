@@ -7,6 +7,8 @@ import { MessageModule } from 'primeng/message';
 
 import { problemMessage, problemOf } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
+import { I18n } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Mesma regra do servidor (e do cadastro): letras, números, ponto, hífen ou _. */
 export const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{2,40}$/;
@@ -17,15 +19,15 @@ export const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{2,40}$/;
  */
 @Component({
   selector: 'app-complete-profile',
-  imports: [FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
+  imports: [TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card">
         <div class="brand">
           <div class="brand-icon">⚒</div>
-          <h1 class="brand-title">Falta pouco, {{ firstName }}</h1>
-          <p class="brand-subtitle">Complete seu cadastro para começar a escrever.</p>
+          <h1 class="brand-title">{{ 'auth.completeProfile.title' | t: { name: firstName } }}</h1>
+          <p class="brand-subtitle">{{ 'auth.completeProfile.subtitle' | t }}</p>
         </div>
 
         @if (message(); as text) {
@@ -34,29 +36,29 @@ export const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{2,40}$/;
 
         <form class="form" (ngSubmit)="submit()" #form="ngForm">
           <div class="field">
-            <label for="birthDate">Data de nascimento</label>
+            <label for="birthDate">{{ 'common.birthDate' | t }}</label>
             <input id="birthDate" name="birthDate" type="date" class="bs-input" required [max]="today"
               autocomplete="bday" [(ngModel)]="birthDate" />
-            <small class="field-hint">Usamos para proteger contas de menores de idade.</small>
+            <small class="field-hint">{{ 'common.birthDateHint' | t }}</small>
           </div>
           <div class="field">
-            <label for="username">Nome de usuário</label>
+            <label for="username">{{ 'auth.completeProfile.username' | t }}</label>
             <input id="username" name="username" pInputText required autocapitalize="none" autocomplete="username"
               [(ngModel)]="username" />
             @if (username && !validUsername()) {
-              <small class="error-text">De 2 a 40 caracteres: letras, números, ponto, hífen ou _.</small>
+              <small class="error-text">{{ 'auth.completeProfile.usernameError' | t }}</small>
             }
           </div>
           <label class="consent">
             <input id="acceptTerms" name="acceptTerms" type="checkbox" [(ngModel)]="acceptTerms" />
-            <span>Li e aceito os <a routerLink="/termos" target="_blank">Termos de uso e o Termo de responsabilidade</a>
-              e a <a routerLink="/privacidade" target="_blank">Política de privacidade</a>.</span>
+            <span>{{ 'auth.consent.before' | t }} <a routerLink="/termos" target="_blank">{{ 'auth.consent.terms' | t }}</a>
+              {{ 'auth.consent.middle' | t }} <a routerLink="/privacidade" target="_blank">{{ 'auth.consent.privacy' | t }}</a>{{ 'auth.consent.after' | t }}</span>
           </label>
-          <p-button label="Continuar" type="submit" styleClass="full-width" [loading]="loading()"
+          <p-button [label]="'common.continue' | t" type="submit" styleClass="full-width" [loading]="loading()"
             [disabled]="!birthDate || !validUsername() || !acceptTerms" />
         </form>
 
-        <div class="footer-link"><button type="button" class="link-button" (click)="leave()">Sair</button></div>
+        <div class="footer-link"><button type="button" class="link-button" (click)="leave()">{{ 'common.signOut' | t }}</button></div>
       </div>
     </div>
   `,
@@ -67,6 +69,7 @@ export const USERNAME_PATTERN = /^[a-zA-Z0-9._-]{2,40}$/;
   `,
 })
 export class CompleteProfileComponent {
+  private readonly i18n = inject(I18n);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -93,7 +96,7 @@ export class CompleteProfileComponent {
         // Abaixo da idade mínima: o servidor encerrou as sessões
         this.auth.clearSession();
       }
-      this.message.set(problemMessage(error, 'Não foi possível completar o cadastro.'));
+      this.message.set(problemMessage(error, this.i18n.t('auth.completeProfile.failed')));
     } finally {
       this.loading.set(false);
     }

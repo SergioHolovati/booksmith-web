@@ -1,12 +1,12 @@
 <div class="page narrow">
   <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i>
-    {{ book()?.title ?? 'Livro' }}</a>
+    {{ book()?.title ?? ('books.fileImport.livro' | t) }}</a>
 
   <div class="page-header">
     <div>
-      <h1 class="page-title">Importar arquivo</h1>
+      <h1 class="page-title">{{ 'books.fileImport.importarArquivo' | t }}</h1>
       <p class="page-subtitle">
-        Traga um texto que você já escreveu. Os capítulos entram no fim do livro, e nada do que já existe muda.
+        {{ 'books.fileImport.tragaUmTextoQue' | t }}
       </p>
     </div>
   </div>
@@ -21,16 +21,12 @@
         <i class="pi pi-file-pdf"></i>
         <span class="file-name">{{ file.name }}</span>
       </div>
-      <p><strong>Livro pronto em PDF.</strong> Cada página do PDF vira uma página do livro, com a página inteira como
-        imagem de fundo, em qualidade de gráfica (300 DPI). Páginas duplas (as duas do livro aberto numa folha) viram
-        páginas duplas, e o livro fica no tamanho das páginas do PDF.</p>
-      <p class="muted small">O texto do PDF vem como parte da imagem: dá para cobrir ou acrescentar texto por cima de
-        cada página, mas não editar o texto original. Para editar o texto, importe o .docx. Num livro grande, leva
-        alguns minutos.</p>
+      <p><strong>{{ 'books.fileImport.livroProntoEmPdf' | t }}</strong> {{ 'books.fileImport.cadaPaginaDoPdf' | t }}</p>
+      <p class="muted small">{{ 'books.fileImport.oTextoDoPdf' | t }}</p>
       <div class="actions">
-        <p-button label="Importar o livro pronto" icon="pi pi-file-import" styleClass="full-width"
+        <p-button [label]="'books.fileImport.importarOLivroPronto' | t" icon="pi pi-file-import" styleClass="full-width"
           [loading]="importingPdf()" (onClick)="importPdf()" data-pdf-confirm />
-        <p-button label="Escolher outro arquivo" severity="secondary" [text]="true" [disabled]="importingPdf()"
+        <p-button [label]="'books.fileImport.escolherOutroArquivo' | t" severity="secondary" [text]="true" [disabled]="importingPdf()"
           (onClick)="reset()" />
       </div>
     </section>
@@ -40,25 +36,22 @@
     <label for="import-file" class="drop" [class.dragging]="dragging()" (dragover)="onDragOver($event)"
       (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
       <i class="pi pi-file-import"></i>
-      <span class="drop-title">Escolher arquivo</span>
-      <span class="muted small">.docx, .odt, .txt ou .md · até 15 MB</span>
+      <span class="drop-title">{{ 'books.fileImport.escolherArquivo' | t }}</span>
+      <span class="muted small">{{ 'books.fileImport.docxOdtTxtOu' | t }}</span>
     </label>
     <input id="import-file" type="file" class="visually-hidden" [accept]="accept"
       (change)="onFileSelected($event)" />
 
     <div class="tips muted small">
-      <p><strong>De onde vem o arquivo:</strong></p>
+      <p><strong>{{ 'books.fileImport.deOndeVemO' | t }}</strong></p>
       <ul>
-        <li>Word: o próprio .docx (se for .doc antigo, use "Salvar como" → .docx).</li>
-        <li>Google Docs: Arquivo → Fazer download → Microsoft Word (.docx) ou OpenDocument (.odt).</li>
-        <li>LibreOffice: o próprio .odt. Pages ou WPS: exportar como Word (.docx).</li>
-        <li>Bloco de Notas, Obsidian e outros editores de texto: .txt ou .md.</li>
+        <li>{{ 'books.fileImport.wordOProprioDocx' | t }}</li>
+        <li>{{ 'books.fileImport.googleDocsArquivoFazer' | t }}</li>
+        <li>{{ 'books.fileImport.libreofficeOProprioOdt' | t }}</li>
+        <li>{{ 'books.fileImport.blocoDeNotasObsidian' | t }}</li>
       </ul>
       <p>
-        O Booksmith procura sozinho as divisões do livro: "Capítulo 1", "Parte 2", Introdução, Apresentação,
-        subcapítulos como "1.1", títulos do Word, linhas em negrito ou com letra maior, e o sumário, se o arquivo
-        tiver um. Antes de criar qualquer capítulo, você revisa e aprova. Linhas só com <strong>* * *</strong> viram
-        quebras de cena.
+        {{ 'books.fileImport.oBooksmithProcuraSozinho' | t }} <strong>* * *</strong> {{ 'books.fileImport.viramQuebrasDeCena' | t }}
       </p>
     </div>
   }
@@ -66,7 +59,7 @@
   @if (loading()) {
     <div class="center">
       <p-progress-spinner strokeWidth="4" />
-      <p class="muted">Lendo o arquivo…</p>
+      <p class="muted">{{ 'books.fileImport.lendoOArquivo' | t }}</p>
     </div>
   }
 
@@ -78,14 +71,13 @@
           <span class="file-name">{{ file()?.name }}</span>
         </div>
         <p class="totals">
-          <strong>{{ approvedCount() }} {{ approvedCount() === 1 ? 'capítulo' : 'capítulos' }}</strong>
-          · {{ formatCount(s.totalWords) }} palavras
+          <strong>{{ approvedCount() }} {{ approvedCount() === 1 ? ('books.fileImport.capitulo' | t) : ('books.fileImport.capitulos' | t) }}</strong>
+          {{ 'books.fileImport.palavras' | t: { p0: formatCount(s.totalWords) } }}
           @if (emptyCount() > 0) {
-            · {{ emptyCount() }} {{ emptyCount() === 1 ? 'ainda sem texto' : 'ainda sem texto' }}
+            · {{ emptyCount() }} {{ emptyCount() === 1 ? ('books.fileImport.aindaSemTexto' | t) : ('books.fileImport.aindaSemTexto' | t) }}
           }
         </p>
-        <p class="muted small rule">Confira as divisões que encontramos. Troque o tipo ou corrija o título onde
-          precisar; nada é criado até você aprovar.</p>
+        <p class="muted small rule">{{ 'books.fileImport.confiraAsDivisoesQue' | t }}</p>
       </section>
 
       @for (warning of s.warnings; track warning) {
@@ -96,40 +88,39 @@
         <section class="glass-card outline-card" data-outline>
           <p class="outline-head">
             <i class="pi pi-list" aria-hidden="true"></i>
-            <span>Encontramos {{ outline.titled ? 'o sumário' : 'um sumário (o plano do livro)' }} com
-              <strong>{{ outlineItems().length }} itens</strong>; {{ outline.withText }} já têm texto no arquivo.</span>
+            <span>{{ 'books.fileImport.encontramosCom' | t: { p0: (outline.titled ? ('books.fileImport.oSumario' | t) : ('books.fileImport.umSumarioOPlano' | t)) } }}
+              <strong>{{ 'books.fileImport.itens' | t: { p0: outlineItems().length } }}</strong>{{ 'books.fileImport.jaTemTextoNo' | t: { p0: outline.withText } }}</span>
           </p>
-          <div class="choice" role="radiogroup" aria-label="Como montar o livro">
+          <div class="choice" role="radiogroup" [attr.aria-label]="'books.fileImport.comoMontarOLivro' | t">
             <label class="option" [class.on]="useOutline()">
               <input type="radio" name="use-outline" [checked]="useOutline()" (change)="useOutline.set(true)" />
-              <span><strong>Usar o sumário como estrutura</strong><br />
-                <span class="muted small">Cria todos os capítulos do sumário, na ordem dele, com os subcapítulos. Os que
-                  ainda não têm texto nascem vazios, prontos para escrever.</span></span>
+              <span><strong>{{ 'books.fileImport.usarOSumarioComo' | t }}</strong><br />
+                <span class="muted small">{{ 'books.fileImport.criaTodosOsCapitulos' | t }}</span></span>
             </label>
             <label class="option" [class.on]="!useOutline()">
               <input type="radio" name="use-outline" [checked]="!useOutline()" (change)="useOutline.set(false)" />
-              <span><strong>Só o que já tem texto</strong><br />
-                <span class="muted small">Cria apenas os capítulos escritos. O sumário não entra no livro.</span></span>
+              <span><strong>{{ 'books.fileImport.soOQueJa' | t }}</strong><br />
+                <span class="muted small">{{ 'books.fileImport.criaApenasOsCapitulos' | t }}</span></span>
             </label>
           </div>
           @if (useOutline()) {
             <button type="button" class="link-button" (click)="showOutline.set(!showOutline())" data-outline-toggle>
-              {{ showOutline() ? 'Esconder o sumário' : 'Revisar o sumário' }}
+              {{ showOutline() ? ('books.fileImport.esconderOSumario' | t) : ('books.fileImport.revisarOSumario' | t) }}
             </button>
             @if (showOutline()) {
               <ol class="outline" data-outline-items>
                 @for (item of outlineItems(); track $index; let i = $index) {
                   <li class="outline-item" [class.section]="item.kind === 'section'" [class.part]="item.kind === 'part'">
-                    <select class="kind-select" [attr.aria-label]="'Tipo de ' + item.title" [ngModel]="item.kind"
+                    <select class="kind-select" [attr.aria-label]="('books.fileImport.tipoDe' | t) + item.title" [ngModel]="item.kind"
                       (ngModelChange)="setOutline(i, { kind: $event })">
                       @for (k of outlineKinds; track k.value) {
                         <option [value]="k.value">{{ k.label }}</option>
                       }
                     </select>
-                    <input class="title-input" [attr.aria-label]="'Título de ' + item.title" maxlength="200"
+                    <input class="title-input" [attr.aria-label]="('books.fileImport.tituloDe' | t) + item.title" maxlength="200"
                       [ngModel]="item.title" (ngModelChange)="setOutline(i, { title: $event })" />
                     @if (item.kind !== 'part') {
-                      <span class="tag" [class.has-text]="item.match >= 0">{{ item.match >= 0 ? 'com texto' : 'vazio' }}</span>
+                      <span class="tag" [class.has-text]="item.match >= 0">{{ item.match >= 0 ? ('books.fileImport.comTexto' | t) : 'vazio' }}</span>
                     }
                   </li>
                 }
@@ -139,16 +130,16 @@
         </section>
       }
 
-      <h2 class="section-title">Divisões no texto</h2>
+      <h2 class="section-title">{{ 'books.fileImport.divisoesNoTexto' | t }}</h2>
       @if (divisions().length === 0) {
-        <p class="muted small">Não encontramos divisões no texto: ele entra como um capítulo só.</p>
+        <p class="muted small">{{ 'books.fileImport.naoEncontramosDivisoesNo' | t }}</p>
       }
       <ol class="divisions" data-divisions>
         @for (d of divisions(); track d.index) {
           <li class="division glass-card" [class.dim]="d.kind === 'text' || d.kind === 'remove'"
             [class.section]="d.kind === 'section'" [attr.data-division]="d.index">
             <div class="division-head">
-              <select class="kind-select" [attr.aria-label]="'Tipo de ' + d.title" [ngModel]="d.kind"
+              <select class="kind-select" [attr.aria-label]="('books.fileImport.tipoDe' | t) + d.title" [ngModel]="d.kind"
                 (ngModelChange)="setDivision(d.index, { kind: $event })">
                 @for (k of divisionKinds; track k.value) {
                   <option [value]="k.value">{{ k.label }}</option>
@@ -156,14 +147,14 @@
               </select>
               <span class="confidence" [class]="'confidence ' + d.confidence">{{ confidenceLabel[d.confidence] }}</span>
             </div>
-            <input class="title-input" [attr.aria-label]="'Título de ' + d.title" maxlength="200" [ngModel]="d.title"
+            <input class="title-input" [attr.aria-label]="('books.fileImport.tituloDe' | t) + d.title" maxlength="200" [ngModel]="d.title"
               (ngModelChange)="setDivision(d.index, { title: $event })"
               [disabled]="d.kind === 'text' || d.kind === 'remove'" />
             @if (d.reasons.length) {
               <span class="muted small reasons">{{ d.reasons.join(' · ') }}</span>
             }
             @if (d.kind !== 'part' && d.kind !== 'remove') {
-              <span class="muted small">{{ formatCount(d.words) }} palavras{{ d.excerpt ? ': ' + d.excerpt : '' }}</span>
+              <span class="muted small">{{ 'books.fileImport.palavras2' | t: { p0: formatCount(d.words), p1: (d.excerpt ? ': ' + d.excerpt : '') } }}</span>
             }
           </li>
         }
@@ -172,9 +163,9 @@
       <div class="actions">
         <p-button [label]="approveLabel()" icon="pi pi-check" styleClass="full-width" [loading]="importing()"
           [disabled]="approvedCount() === 0 && divisions().length > 0" (onClick)="approve()" data-approve />
-        <p-button label="Importar tudo num capítulo só" severity="secondary" [outlined]="true" [disabled]="importing()"
+        <p-button [label]="'books.fileImport.importarTudoNumCapitulo' | t" severity="secondary" [outlined]="true" [disabled]="importing()"
           (onClick)="importSingle()" />
-        <p-button label="Escolher outro arquivo" severity="secondary" [text]="true" [disabled]="importing()"
+        <p-button [label]="'books.fileImport.escolherOutroArquivo' | t" severity="secondary" [text]="true" [disabled]="importing()"
           (onClick)="reset()" />
       </div>
     }
@@ -188,13 +179,13 @@
           <span class="file-name">{{ file()?.name }}</span>
         </div>
         <p class="totals">
-          <strong>{{ plan.chapters.length }} {{ plan.chapters.length === 1 ? 'capítulo' : 'capítulos' }}</strong>
-          · {{ formatCount(plan.totalWords) }} palavras
+          <strong>{{ plan.chapters.length }} {{ plan.chapters.length === 1 ? ('books.fileImport.capitulo' | t) : ('books.fileImport.capitulos' | t) }}</strong>
+          {{ 'books.fileImport.palavras' | t: { p0: formatCount(plan.totalWords) } }}
         </p>
         <p class="muted small rule">{{ ruleText() }}</p>
 
         @if (structure()) {
-          <button type="button" class="link-button" (click)="backToStructure()">Voltar para as divisões</button>
+          <button type="button" class="link-button" (click)="backToStructure()">{{ 'books.fileImport.voltarParaAsDivisoes' | t }}</button>
         }
       </section>
 
@@ -208,7 +199,7 @@
             <span class="number">{{ (book()?.chapters?.length ?? 0) + i + 1 }}</span>
             <div class="chapter-text">
               <span class="chapter-title">{{ chapter.title }}</span>
-              <span class="muted small">{{ formatCount(chapter.wordCount) }} palavras</span>
+              <span class="muted small">{{ 'books.fileImport.palavras3' | t: { p0: formatCount(chapter.wordCount) } }}</span>
               @if (chapter.excerpt) {
                 <span class="excerpt">{{ chapter.excerpt }}</span>
               }
@@ -220,7 +211,7 @@
       <div class="actions">
         <p-button [label]="importLabel()" icon="pi pi-check" styleClass="full-width" [loading]="importing()"
           (onClick)="confirm()" />
-        <p-button label="Escolher outro arquivo" severity="secondary" [text]="true" [disabled]="importing()"
+        <p-button [label]="'books.fileImport.escolherOutroArquivo' | t" severity="secondary" [text]="true" [disabled]="importing()"
           (onClick)="reset()" />
       </div>
     }

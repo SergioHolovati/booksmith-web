@@ -1,6 +1,7 @@
 import Mention from '@tiptap/extension-mention';
 import type { Editor } from '@tiptap/core';
 import type { SuggestionKeyDownProps, SuggestionProps } from '@tiptap/suggestion';
+import { translate } from '../../../core/i18n/i18n';
 
 /** Algo do universo que pode ser mencionado com "@". */
 export interface MentionTarget {
@@ -29,7 +30,7 @@ export function normalize(text: string): string {
 
 /** "Zé" de "José": a sugestão mostra o apelido e diz de quem é; escolhida, a menção leva o apelido e o id dele. */
 function aliasOf(target: MentionTarget, alias: string): MentionTarget {
-  const hint = target.kind === 'character' ? `Apelido de ${target.label}` : `Outro nome de ${target.label}`;
+  const hint = target.kind === 'character' ? translate('editor.mention.apelidoDe', { p0: target.label }) : translate('editor.mention.outroNomeDe', { p0: target.label });
   return { id: target.id, kind: target.kind, label: alias, hint };
 }
 
@@ -114,7 +115,7 @@ class SuggestionPopup {
     this.el = document.createElement('div');
     this.el.className = 'mention-popup';
     this.el.setAttribute('role', 'listbox');
-    this.el.setAttribute('aria-label', 'Mencionar');
+    this.el.setAttribute('aria-label', translate('editor.mention.mencionar'));
     document.body.appendChild(this.el);
     this.onUpdate(props);
   };
@@ -169,7 +170,7 @@ class SuggestionPopup {
     if (!this.items.length) {
       const empty = document.createElement('div');
       empty.className = 'mention-empty';
-      empty.textContent = 'Ninguém com esse nome no universo';
+      empty.textContent = translate('editor.mention.ninguemComEsseNome');
       el.appendChild(empty);
       return;
     }

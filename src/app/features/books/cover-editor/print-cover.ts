@@ -32,12 +32,14 @@ import { initialDesign } from './cover-editor';
 import { PRINT_PX_PER_MM, drawPrintCover, printSize } from './print-cover-canvas';
 import { isbn13 } from './isbn-barcode';
 import { IllustrationPickerComponent } from '../../editor/illustration/illustration-picker';
+import { appLocale, translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 export const PROFILES: { value: PrintProfile; label: string; hint: string }[] = [
-  { value: 'kdp-white', label: 'KDP, papel branco', hint: 'Amazon, miolo preto e branco' },
-  { value: 'kdp-cream', label: 'KDP, papel creme', hint: 'Amazon, o mais comum em romance' },
-  { value: 'kdp-color-premium', label: 'KDP, colorido premium', hint: 'Amazon, miolo colorido' },
-  { value: 'custom', label: 'Outra gráfica', hint: 'Clube de Autores, UICLAP, gráfica local' },
+  { value: 'kdp-white', label: translate('books.printCover.kdpPapelBranco'), hint: translate('books.printCover.amazonMioloPretoE') },
+  { value: 'kdp-cream', label: translate('books.printCover.kdpPapelCreme'), hint: translate('books.printCover.amazonOMaisComum') },
+  { value: 'kdp-color-premium', label: translate('books.printCover.kdpColoridoPremium'), hint: translate('books.printCover.amazonMioloColorido') },
+  { value: 'custom', label: translate('books.printCover.outraGrafica'), hint: translate('books.printCover.clubeDeAutoresUiclap') },
 ];
 
 /** "12,5" ou "12.5" → 12.5; vazio ou inválido → null. */
@@ -48,7 +50,7 @@ export function parseMm(text: string): number | null {
 
 /** "315,4 × 216,4 mm". */
 export function mm(value: number): string {
-  return value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  return value.toLocaleString(appLocale(), { maximumFractionDigits: 1 });
 }
 
 /**
@@ -58,7 +60,7 @@ export function mm(value: number): string {
  */
 @Component({
   selector: 'app-print-cover',
-  imports: [RouterLink, FormsModule, TextareaModule, ButtonModule, InputTextModule, MessageModule, ProgressSpinnerModule,
+  imports: [TPipe, RouterLink, FormsModule, TextareaModule, ButtonModule, InputTextModule, MessageModule, ProgressSpinnerModule,
     IllustrationPickerComponent],
   templateUrl: './print-cover.html',
   styleUrl: './print-cover.scss',
@@ -223,7 +225,7 @@ export class PrintCoverComponent {
         void this.fetchSpec();
       }
     } catch (error) {
-      this.loadError.set(problemMessage(error, 'Não foi possível abrir o livro.'));
+      this.loadError.set(problemMessage(error, translate('books.printCover.naoFoiPossivelAbrir')));
     }
   }
 
@@ -277,7 +279,7 @@ export class PrintCoverComponent {
         void this.fetchSpec();
       }
     } catch (error) {
-      this.importError.set(problemMessage(error, 'Não foi possível importar o PDF.'));
+      this.importError.set(problemMessage(error, translate('books.printCover.naoFoiPossivelImportar')));
     } finally {
       this.importing.set(false);
     }
@@ -297,10 +299,10 @@ export class PrintCoverComponent {
     }
     const parts = [
       found.trim ? `tamanho ${this.trimLabel(found.trim)}` : null,
-      typeof found.spineMm === 'number' ? `lombada ${mm(found.spineMm)} mm` : null,
-      typeof found.bleedMm === 'number' ? `sangria ${mm(found.bleedMm)} mm` : null,
+      typeof found.spineMm === 'number' ? translate('books.printCover.lombadaMm', { p0: mm(found.spineMm) }) : null,
+      typeof found.bleedMm === 'number' ? translate('books.printCover.sangriaMm', { p0: mm(found.bleedMm) }) : null,
     ].filter(Boolean);
-    this.specRead.set(parts.length ? `Lido: ${parts.join(', ')}.` : 'Não achei tamanho, lombada nem sangria no texto.');
+    this.specRead.set(parts.length ? translate('books.printCover.lido', { p0: parts.join(', ') }) : translate('books.printCover.naoAcheiTamanhoLombada'));
   }
 
   /** Muda a diagramação para o tamanho da capa importada e refaz as medidas. */
@@ -318,7 +320,7 @@ export class PrintCoverComponent {
       this.book.update((current) => (current ? { ...current, layout } : current));
       await this.fetchSpec();
     } catch (error) {
-      this.specError.set(problemMessage(error, 'Não foi possível mudar o tamanho na diagramação.'));
+      this.specError.set(problemMessage(error, translate('books.printCover.naoFoiPossivelMudar')));
     } finally {
       this.changingTrim.set(false);
     }
@@ -345,7 +347,7 @@ export class PrintCoverComponent {
       saveFile(await firstValueFrom(this.exportApi.printCoverTemplate(this.bookId(), this.profile(),
         custom ? this.spineMm() : null, custom ? this.bleedMm() : null, custom ? this.flapMm() : null)));
     } catch (error) {
-      this.specError.set(problemMessage(error, 'Não foi possível baixar o modelo. Tente de novo.'));
+      this.specError.set(problemMessage(error, translate('books.printCover.naoFoiPossivelBaixar')));
     } finally {
       this.downloadingTemplate.set(false);
     }
@@ -358,7 +360,7 @@ export class PrintCoverComponent {
       this.frontImage.set(null);
       void this.fetchSpec();
     } catch (error) {
-      this.importError.set(problemMessage(error, 'Não foi possível tirar o PDF.'));
+      this.importError.set(problemMessage(error, translate('books.printCover.naoFoiPossivelTirar')));
     }
   }
 
@@ -395,7 +397,7 @@ export class PrintCoverComponent {
       );
     } catch (error) {
       this.spec.set(null);
-      this.specError.set(problemMessage(error, 'Não foi possível calcular as medidas.'));
+      this.specError.set(problemMessage(error, translate('books.printCover.naoFoiPossivelCalcular')));
     } finally {
       this.loadingSpec.set(false);
     }
@@ -461,7 +463,7 @@ export class PrintCoverComponent {
       );
       saveFile(file);
     } catch (error) {
-      this.generateError.set(problemMessage(error, 'Não foi possível gerar a capa. Tente de novo.'));
+      this.generateError.set(problemMessage(error, translate('books.printCover.naoFoiPossivelGerar')));
     } finally {
       this.generating.set(false);
     }

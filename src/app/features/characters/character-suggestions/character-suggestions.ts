@@ -9,6 +9,8 @@ import { UniverseApi } from '../../../core/api/universe.api';
 import { CharacterSheet, CharacterSuggestion } from '../../../core/models/api.models';
 import { applyFieldValues } from '../appearance-ai';
 import { ROLE_LABEL } from '../character-labels';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Nomes que o autor dispensou, por livro, neste aparelho (não voltam a aparecer na lista). */
 function dismissedKey(bookId: string): string {
@@ -42,7 +44,7 @@ export function sheetOf(s: CharacterSuggestion): CharacterSheet {
     sheet.occupation = s.occupation;
   }
   if (s.summary) {
-    sheet.notes = `Do livro (sugestão da IA): ${s.summary}`;
+    sheet.notes = translate('universe.characterSuggestions.doLivroSugestaoDa', { p0: s.summary });
   }
   return sheet;
 }
@@ -53,21 +55,20 @@ export function sheetOf(s: CharacterSuggestion): CharacterSheet {
  */
 @Component({
   selector: 'app-character-suggestions',
-  imports: [ButtonModule, MessageModule],
+  imports: [TPipe, ButtonModule, MessageModule],
   template: `
     <section class="glass-card suggest" aria-labelledby="suggest-title">
       <div class="suggest-head">
         <div>
-          <h2 id="suggest-title">Personagens do livro</h2>
-          <p class="small muted">O app procura no texto quem ainda não tem ficha. Gasta 1 uso de IA (nenhum se não
-            houver nome novo).</p>
+          <h2 id="suggest-title">{{ 'universe.characterSuggestions.personagensDoLivro' | t }}</h2>
+          <p class="small muted">{{ 'universe.characterSuggestions.oAppProcuraNo' | t }}</p>
         </div>
-        <p-button label="Sugerir personagens" icon="pi pi-sparkles" size="small" severity="secondary"
+        <p-button [label]="'universe.characterSuggestions.sugerirPersonagens' | t" icon="pi pi-sparkles" size="small" severity="secondary"
           [outlined]="true" [loading]="loading()" (onClick)="suggest()" data-characters-suggest />
       </div>
       @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" /> }
       @if (done() && visible().length === 0 && !error()) {
-        <p class="small muted" data-characters-none>Nenhum personagem novo no texto. Quem aparece já tem ficha.</p>
+        <p class="small muted" data-characters-none>{{ 'universe.characterSuggestions.nenhumPersonagemNovoNo' | t }}</p>
       }
       <ul class="cards">
         @for (s of visible(); track s.name) {
@@ -75,17 +76,17 @@ export function sheetOf(s: CharacterSuggestion): CharacterSheet {
             <div class="card-head">
               <strong>{{ s.name }}</strong>
               <span class="status-chip">{{ roleLabel[s.role] }}</span>
-              <small class="muted">{{ s.mentions }} {{ s.mentions === 1 ? 'vez' : 'vezes' }} no livro</small>
+              <small class="muted">{{ 'universe.characterSuggestions.noLivro' | t: { p0: s.mentions, p1: (s.mentions === 1 ? 'vez' : 'vezes') } }}</small>
             </div>
-            @if (s.aliases.length) { <small class="muted">Também: {{ s.aliases.join(', ') }}</small> }
+            @if (s.aliases.length) { <small class="muted">{{ 'universe.characterSuggestions.tambem' | t: { p0: s.aliases.join(', ') } }}</small> }
             @if (s.summary) { <p class="small">{{ s.summary }}</p> }
             @if (s.appearance.length) {
-              <p class="small muted">Aparência no texto: {{ describe(s) }}</p>
+              <p class="small muted">{{ 'universe.characterSuggestions.aparenciaNoTexto' | t: { p0: describe(s) } }}</p>
             }
             <div class="actions">
-              <p-button label="Criar ficha" icon="pi pi-plus" size="small" [loading]="creating() === s.name"
+              <p-button [label]="'universe.characterSuggestions.criarFicha' | t" icon="pi pi-plus" size="small" [loading]="creating() === s.name"
                 [disabled]="creating() !== null" (onClick)="create(s)" data-suggestion-create />
-              <p-button label="Ignorar" size="small" severity="secondary" [text]="true"
+              <p-button [label]="'universe.characterSuggestions.ignorar' | t" size="small" severity="secondary" [text]="true"
                 [disabled]="creating() !== null" (onClick)="dismiss(s)" data-suggestion-dismiss />
             </div>
           </li>
@@ -136,7 +137,7 @@ export class CharacterSuggestionsComponent {
       this.suggestions.set(result.suggestions);
       this.done.set(true);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível procurar os personagens agora.'));
+      this.error.set(problemMessage(error, translate('universe.characterSuggestions.naoFoiPossivelProcurar')));
     } finally {
       this.loading.set(false);
     }
@@ -164,7 +165,7 @@ export class CharacterSuggestionsComponent {
       this.suggestions.update((list) => list.filter((x) => x.name !== s.name));
       this.created.emit();
     } catch (error) {
-      this.error.set(problemMessage(error, `Não foi possível criar a ficha de ${s.name}.`));
+      this.error.set(problemMessage(error, translate('universe.characterSuggestions.naoFoiPossivelCriar', { p0: s.name })));
     } finally {
       this.creating.set(null);
     }

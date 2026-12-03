@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
+import { translate } from '../i18n/i18n';
 import { ProblemDetail } from '../models/api.models';
 
 export function problemOf(error: unknown): ProblemDetail | null {
@@ -10,9 +11,9 @@ export function problemOf(error: unknown): ProblemDetail | null {
 }
 
 /** Mensagem legível para o usuário a partir de um erro da API. */
-export function problemMessage(error: unknown, fallback = 'Algo deu errado. Tente novamente.'): string {
+export function problemMessage(error: unknown, fallback = translate('common.errors.generic')): string {
   if (error instanceof HttpErrorResponse && error.status === 0) {
-    return 'Sem conexão com o servidor. Verifique sua internet.';
+    return translate('common.errors.offline');
   }
   const problem = problemOf(error);
   if (problem?.errors?.length) {

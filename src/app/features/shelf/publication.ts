@@ -13,6 +13,8 @@ import { AiUse, Publication, Rating, RatingSuggestion, ReaderComment, ShelfApi, 
 import { BookDetail, ChapterSummary } from '../../core/models/api.models';
 import { BookRatingGateComponent } from '../books/book-rating-gate/book-rating-gate';
 import { AI_USE_LABEL, RATINGS, RATING_LABEL, STATUS_LABEL, WARNINGS, WARNING_LABEL } from './shelf-labels';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** "slow burn, Dragões , #magia" → ["slow burn", "dragões", "magia"] (o servidor confere o limite). */
 export function parseTags(text: string): string[] {
@@ -39,18 +41,17 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
  */
 @Component({
   selector: 'app-publication',
-  imports: [BookRatingGateComponent, DatePipe, FormsModule, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
+  imports: [TPipe, BookRatingGateComponent, DatePipe, FormsModule, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
   template: `
     <div class="page narrow">
-      <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> Livro</a>
+      <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'shelf.publication.livro' | t }}</a>
       @if (book(); as b) {
         @if (!b.ageRating) { <app-book-rating-gate [bookId]="b.id" (saved)="onRated($event)" /> }
       }
       <div class="page-header">
         <div>
-          <h1 class="page-title">Na Estante</h1>
-          <p class="page-subtitle">Publique para leitores de graça. Você continua com todos os direitos e pode tirar
-            quando quiser.</p>
+          <h1 class="page-title">{{ 'shelf.publication.naEstante' | t }}</h1>
+          <p class="page-subtitle">{{ 'shelf.publication.publiqueParaLeitoresDe' | t }}</p>
         </div>
       </div>
 
@@ -58,20 +59,18 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
         @if (publication(); as p) {
           @if (p.removedAt) {
             <p-message severity="error" styleClass="block-message" data-publication-removed
-              [text]="'Tirada da Estante pela moderação: ' + (p.removedReason ?? '') + '. Fale com o suporte se discordar.'" />
+              [text]="('shelf.publication.tiradaDaEstantePela' | t) + (p.removedReason ?? '') + ('shelf.publication.faleComOSuporte' | t)" />
           } @else {
             <section class="glass-card status" data-publication-status>
-              <span><i class="pi pi-check-circle" aria-hidden="true"></i> Publicada
-                ({{ p.chapters.length }} {{ p.chapters.length === 1 ? 'capítulo' : 'capítulos' }}) ·
-                {{ p.visibility === 'public' ? 'pública' : 'só com o link' }}</span>
-              <a [routerLink]="['/estante/obra', p.slug]" data-publication-link>Ver na Estante</a>
+              <span><i class="pi pi-check-circle" aria-hidden="true"></i> {{ 'shelf.publication.publicada' | t: { p0: p.chapters.length, p1: (p.chapters.length === 1 ? ('shelf.publication.capitulo' | t) : ('shelf.publication.capitulos' | t)), p2: (p.visibility === 'public' ? ('shelf.publication.publica' | t) : ('shelf.publication.soComOLink' | t)) } }}</span>
+              <a [routerLink]="['/estante/obra', p.slug]" data-publication-link>{{ 'shelf.publication.verNaEstante' | t }}</a>
             </section>
           }
         }
 
         <form class="stack" (ngSubmit)="publish()">
           <fieldset class="glass-card">
-            <legend>Classificação indicativa</legend>
+            <legend>{{ 'shelf.publication.classificacaoIndicativa' | t }}</legend>
             <div class="chips">
               @for (r of ratings; track r) {
                 <label class="chip" [class.on]="rating === r">
@@ -80,11 +79,11 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
                 </label>
               }
             </div>
-            <p class="small muted">Obras 18+ ainda não são aceitas.</p>
+            <p class="small muted">{{ 'shelf.publication.obras18AindaNao' | t }}</p>
           </fieldset>
 
           <fieldset class="glass-card">
-            <legend>Avisos de conteúdo</legend>
+            <legend>{{ 'shelf.publication.avisosDeConteudo' | t }}</legend>
             <div class="chips">
               @for (w of warnings; track w) {
                 <label class="chip" [class.on]="chosenWarnings().has(w)">
@@ -94,20 +93,20 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
                 </label>
               }
             </div>
-            <p class="small muted">O leitor vê os avisos antes de começar.</p>
+            <p class="small muted">{{ 'shelf.publication.oLeitorVeOs' | t }}</p>
           </fieldset>
 
           <fieldset class="glass-card">
-            <legend>Uso de IA no texto</legend>
+            <legend>{{ 'shelf.publication.usoDeIaNo' | t }}</legend>
             @for (a of aiUses; track a) {
               <label class="option"><input type="radio" name="aiUse" [value]="a" [(ngModel)]="aiUse" [attr.data-ai-use]="a" />
                 {{ aiLabel[a] }}</label>
             }
-            <p class="small muted">Aparece na ficha da obra. As ferramentas do Booksmith não escrevem por você.</p>
+            <p class="small muted">{{ 'shelf.publication.apareceNaFichaDa' | t }}</p>
           </fieldset>
 
           <fieldset class="glass-card">
-            <legend>Situação e visibilidade</legend>
+            <legend>{{ 'shelf.publication.situacaoEVisibilidade' | t }}</legend>
             <div class="chips">
               @for (s of statuses; track s) {
                 <label class="chip" [class.on]="status === s">
@@ -117,65 +116,61 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
               }
             </div>
             <label class="option"><input type="radio" name="visibility" value="public" [(ngModel)]="visibility" />
-              Pública: aparece na vitrine</label>
+              {{ 'shelf.publication.publicaApareceNaVitrine' | t }}</label>
             <label class="option"><input type="radio" name="visibility" value="unlisted" [(ngModel)]="visibility"
-              data-visibility-unlisted /> Só com o link: não aparece na vitrine</label>
+              data-visibility-unlisted /> {{ 'shelf.publication.soComOLink2' | t }}</label>
           </fieldset>
 
           <fieldset class="glass-card">
-            <legend>Tags</legend>
-            <label for="tags" class="small muted">Até 10, separadas por vírgula (ex.: slow burn, dragões)</label>
+            <legend>{{ 'shelf.publication.tags' | t }}</legend>
+            <label for="tags" class="small muted">{{ 'shelf.publication.ate10SeparadasPor' | t }}</label>
             <input id="tags" name="tags" class="text" [(ngModel)]="tagsText" data-publication-tags />
           </fieldset>
 
           <fieldset class="glass-card">
-            <legend>Capítulos</legend>
+            <legend>{{ 'shelf.publication.capitulos2' | t }}</legend>
             <ul class="chapter-list">
               @for (c of b.chapters; track c.id) {
                 <li>
                   <label class="option">
                     <input type="checkbox" [checked]="chosen().has(c.id)" (change)="toggleChapter(c.id)"
                       [attr.data-chapter]="c.position" />
-                    <span>{{ c.title || 'Capítulo ' + (c.position + 1) }}
+                    <span>{{ c.title || ('shelf.publication.capitulo2' | t) + (c.position + 1) }}
                       @if (isPublished(c.id)) {
-                        <small class="muted">· publicado
-                          @if (changed(c)) { <strong class="changed">· editado depois</strong> }</small>
+                        <small class="muted">{{ 'shelf.publication.publicado' | t }}
+                          @if (changed(c)) { <strong class="changed">{{ 'shelf.publication.editadoDepois' | t }}</strong> }</small>
                       }
                     </span>
                   </label>
                   @if (isPublished(c.id)) {
-                    <button type="button" class="text-button" (click)="unpublishChapter(c)">Tirar</button>
+                    <button type="button" class="text-button" (click)="unpublishChapter(c)">{{ 'shelf.publication.tirar' | t }}</button>
                   }
                 </li>
               }
             </ul>
-            <p class="small muted">Os marcados são publicados (ou republicados com o texto de agora). Publique de um em um
-              para lançar a história em capítulos.</p>
+            <p class="small muted">{{ 'shelf.publication.osMarcadosSaoPublicados' | t }}</p>
           </fieldset>
 
           @if (!publication()) {
             <label class="option rights">
               <input type="checkbox" name="rights" [(ngModel)]="rights" data-publication-rights />
-              <span class="small">Confirmo que o texto é meu (ou que tenho autorização) e que a classificação e os avisos
-                estão certos.</span>
+              <span class="small">{{ 'shelf.publication.confirmoQueOTexto' | t }}</span>
             </label>
           }
 
           @if (suggestion(); as s) {
             <section class="glass-card suggestion" role="alert" data-rating-suggestion>
-              <p><strong>A revisão automática indicou {{ ratingLabel[s.suggestedRating] }}</strong> para esta obra, acima da
-                classificação escolhida.</p>
+              <p><strong>{{ 'shelf.publication.aRevisaoAutomaticaIndicou' | t: { p0: ratingLabel[s.suggestedRating] } }}</strong> {{ 'shelf.publication.paraEstaObraAcima' | t }}</p>
               @if (s.reasons.length) {
                 <ul class="small">
                   @for (reason of s.reasons; track reason) { <li>{{ reason }}</li> }
                 </ul>
               }
-              <p class="small muted">A obra não vai ao ar com classificação abaixo da indicada. Se você discorda,
-                publique com a indicada e peça a revisão da equipe: ela pode baixar depois.</p>
+              <p class="small muted">{{ 'shelf.publication.aObraNaoVai' | t }}</p>
               <div class="suggestion-actions">
-                <p-button type="button" [label]="'Publicar como ' + ratingLabel[s.suggestedRating]" size="small"
+                <p-button type="button" [label]="('shelf.publication.publicarComo' | t) + ratingLabel[s.suggestedRating]" size="small"
                   [loading]="saving()" (onClick)="acceptSuggestion(s)" data-rating-accept />
-                <p-button type="button" label="Discordo: publicar e pedir revisão" severity="secondary" [outlined]="true"
+                <p-button type="button" [label]="'shelf.publication.discordoPublicarEPedir' | t" severity="secondary" [outlined]="true"
                   size="small" [disabled]="saving()" (onClick)="contestSuggestion()" data-rating-contest />
               </div>
             </section>
@@ -183,10 +178,10 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
           @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" /> }
 
           <div class="actions">
-            <p-button type="submit" [label]="publication() ? 'Atualizar na Estante' : 'Publicar na Estante'"
+            <p-button type="submit" [label]="publication() ? ('shelf.publication.atualizarNaEstante' | t) : ('shelf.publication.publicarNaEstante' | t)"
               icon="pi pi-send" [loading]="saving()" [disabled]="!canPublish()" data-publication-submit />
             @if (publication() && !publication()?.removedAt) {
-              <p-button type="button" label="Tirar da Estante" severity="danger" [text]="true" (onClick)="unpublish()"
+              <p-button type="button" [label]="'shelf.publication.tirarDaEstante' | t" severity="danger" [text]="true" (onClick)="unpublish()"
                 data-publication-remove />
             }
           </div>
@@ -194,25 +189,24 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
 
         @if (publication(); as p) {
           <section class="feedback" aria-labelledby="feedback-title" data-reader-feedback>
-            <h2 id="feedback-title">O que os leitores disseram</h2>
+            <h2 id="feedback-title">{{ 'shelf.publication.oQueOsLeitores' | t }}</h2>
             @if (commentEmails() !== null) {
               <label class="check small">
                 <input type="checkbox" [checked]="commentEmails()" (change)="toggleCommentEmails()" data-comment-emails />
-                Avisar por e-mail quando chegarem comentários
+                {{ 'shelf.publication.avisarPorEMail' | t }}
               </label>
             }
             @if (comments().length === 0) {
-              <p class="small muted">Nenhum comentário ainda. Compartilhe o link da obra para chegar aos primeiros leitores.</p>
+              <p class="small muted">{{ 'shelf.publication.nenhumComentarioAindaCompartilhe' | t }}</p>
             }
             <ul class="feedback-list">
               @for (m of comments(); track m.id) {
                 <li class="glass-card feedback-item" [class.fresh]="m.fresh" [attr.data-feedback]="m.id">
-                  @if (m.fresh) { <span class="fresh-tag" data-fresh>Novo</span> }
-                  <a class="small" [routerLink]="['/estante/obra', p.slug, m.chapterNumber]">Cap. {{ m.chapterNumber }} ·
-                    {{ m.chapterTitle }}</a>
+                  @if (m.fresh) { <span class="fresh-tag" data-fresh>{{ 'shelf.publication.novo' | t }}</span> }
+                  <a class="small" [routerLink]="['/estante/obra', p.slug, m.chapterNumber]">{{ 'shelf.publication.cap' | t: { p0: m.chapterNumber, p1: m.chapterTitle } }}</a>
                   @if (m.quote) { <p class="feedback-quote small">“{{ m.quote }}”</p> }
                   <p class="feedback-body">{{ m.body }}</p>
-                  <small class="muted">{{ m.authorName ?? 'Leitor' }} · {{ m.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+                  <small class="muted">{{ m.authorName ?? ('shelf.publication.leitor' | t) }} · {{ m.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
                 </li>
               }
             </ul>
@@ -326,7 +320,7 @@ export class PublicationComponent {
         }
       }
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir a publicação.'));
+      this.error.set(problemMessage(error, translate('shelf.publication.naoFoiPossivelAbrir')));
     }
   }
 
@@ -403,11 +397,11 @@ export class PublicationComponent {
 
   async publish(contestRating = false): Promise<void> {
     if (!this.rating || !this.aiUse) {
-      this.error.set('Escolha a classificação indicativa e o uso de IA.');
+      this.error.set(translate('shelf.publication.escolhaAClassificacaoIndicativa'));
       return;
     }
     if (!this.publication() && !this.rights) {
-      this.error.set('Confirme que o texto é seu e que a classificação está certa.');
+      this.error.set(translate('shelf.publication.confirmeQueOTexto'));
       return;
     }
     this.saving.set(true);
@@ -434,7 +428,7 @@ export class PublicationComponent {
         return;
       }
       this.suggestion.set(null);
-      this.error.set(problemMessage(error, 'Não foi possível publicar.'));
+      this.error.set(problemMessage(error, translate('shelf.publication.naoFoiPossivelPublicar')));
     } finally {
       this.saving.set(false);
     }
@@ -446,7 +440,7 @@ export class PublicationComponent {
   }
 
   async unpublish(): Promise<void> {
-    if (!confirm('Tirar a obra da Estante? Comentários, curtidas e o lugar dela nas bibliotecas dos leitores somem.')) {
+    if (!confirm(translate('shelf.publication.tirarAObraDa'))) {
       return;
     }
     await firstValueFrom(this.shelf.unpublish(this.bookId()));

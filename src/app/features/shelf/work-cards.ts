@@ -3,11 +3,12 @@ import { RouterLink } from '@angular/router';
 
 import { WorkCard } from '../../core/api/shelf.api';
 import { RATING_LABEL, STATUS_LABEL, wordsLabel } from './shelf-labels';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** A lista de obras (vitrine, biblioteca, autor): capa, título, autor, sinopse e o essencial da ficha. */
 @Component({
   selector: 'app-work-cards',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   template: `
     <ul class="cards">
       @for (w of works(); track w.id) {
@@ -20,13 +21,13 @@ import { RATING_LABEL, STATUS_LABEL, wordsLabel } from './shelf-labels';
             }
             <span class="card-body">
               <span class="card-title">{{ w.title }}</span>
-              <span class="small muted">por {{ w.authorName }}</span>
+              <span class="small muted">{{ 'shelf.workCards.por' | t: { p0: w.authorName } }}</span>
               @if (w.synopsis) { <span class="synopsis">{{ w.synopsis }}</span> }
               <span class="meta">
                 <span class="badge rating">{{ ratingLabel[w.rating] }}</span>
-                @if (w.fanfic) { <span class="badge">Fanfic{{ w.fandom ? ' · ' + w.fandom : '' }}</span> }
+                @if (w.fanfic) { <span class="badge">{{ 'shelf.workCards.fanfic' | t: { p0: (w.fandom ? ' · ' + w.fandom : '') } }}</span> }
                 <span class="badge">{{ statusLabel[w.status] }}</span>
-                <span class="small muted">{{ w.chapters }} {{ w.chapters === 1 ? 'capítulo' : 'capítulos' }} ·
+                <span class="small muted">{{ w.chapters }} {{ w.chapters === 1 ? ('shelf.workCards.capitulo' | t) : ('shelf.workCards.capitulos' | t) }} ·
                   {{ words(w.words) }}</span>
               </span>
             </span>

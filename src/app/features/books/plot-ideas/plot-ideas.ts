@@ -3,14 +3,16 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { AssistApi } from '../../../core/api/assist.api';
 import { PlotField } from '../../../core/models/api.models';
 import { AiSuggestComponent } from '../../../shared/assist/ai-suggest';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Partes do enredo que o autor pode pedir, na ordem do cartão. */
 export const PLOT_FIELDS: { value: PlotField; label: string }[] = [
-  { value: 'next', label: 'O que pode vir depois' },
-  { value: 'conflict', label: 'Conflitos' },
-  { value: 'twist', label: 'Reviravoltas' },
-  { value: 'subplot', label: 'Tramas paralelas' },
-  { value: 'ending', label: 'Caminhos para o final' },
+  { value: 'next', label: translate('books.plotIdeas.oQuePodeVir') },
+  { value: 'conflict', label: translate('books.plotIdeas.conflitos') },
+  { value: 'twist', label: translate('books.plotIdeas.reviravoltas') },
+  { value: 'subplot', label: translate('books.plotIdeas.tramasParalelas') },
+  { value: 'ending', label: translate('books.plotIdeas.caminhosParaOFinal') },
 ];
 
 /**
@@ -20,21 +22,21 @@ export const PLOT_FIELDS: { value: PlotField; label: string }[] = [
  */
 @Component({
   selector: 'app-plot-ideas',
-  imports: [AiSuggestComponent],
+  imports: [TPipe, AiSuggestComponent],
   template: `
     @if (enabled()) {
       <section class="glass-card plot-ideas" aria-labelledby="plot-ideas-title">
         <button type="button" class="plot-head" [attr.aria-expanded]="open()" (click)="open.set(!open())">
           <i class="pi pi-lightbulb" aria-hidden="true"></i>
           <span class="plot-text">
-            <strong id="plot-ideas-title">Ideias para o enredo</strong>
-            <small class="muted">A IA sugere caminhos; a história continua sendo sua</small>
+            <strong id="plot-ideas-title">{{ 'books.plotIdeas.ideiasParaOEnredo' | t }}</strong>
+            <small class="muted">{{ 'books.plotIdeas.aIaSugereCaminhos' | t }}</small>
           </span>
           <i class="pi muted" [class.pi-chevron-down]="!open()" [class.pi-chevron-up]="open()" aria-hidden="true"></i>
         </button>
         @if (open()) {
           <div class="plot-body">
-            <div class="plot-fields" role="group" aria-label="Sobre o quê">
+            <div class="plot-fields" role="group" [attr.aria-label]="'books.plotIdeas.sobreOQue' | t">
               @for (f of fields; track f.value) {
                 <button type="button" class="chip" [class.on]="field() === f.value"
                   [attr.aria-pressed]="field() === f.value" (click)="field.set(f.value)">{{ f.label }}</button>

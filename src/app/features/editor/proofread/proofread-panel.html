@@ -1,9 +1,9 @@
-<section class="pf-panel" role="dialog" [attr.aria-label]="issue().type === 'spelling' ? 'Erro de ortografia' : 'Sugestão de revisão'">
+<section class="pf-panel" role="dialog" [attr.aria-label]="issue().type === 'spelling' ? ('editor.proofreadPanel.erroDeOrtografia' | t) : ('editor.proofreadPanel.sugestaoDeRevisao' | t)">
   <div class="pf-head">
     <span class="pf-kind" [attr.data-type]="issue().type">
-      {{ issue().type === 'spelling' ? 'Ortografia' : issue().type === 'grammar' ? 'Gramática' : 'Estilo' }}
+      {{ issue().type === 'spelling' ? ('editor.proofreadPanel.ortografia' | t) : issue().type === 'grammar' ? ('editor.proofreadPanel.gramatica' | t) : ('editor.proofreadPanel.estilo' | t) }}
     </span>
-    <button type="button" class="pf-close" (click)="dismiss.emit()" aria-label="Fechar"><i class="pi pi-times"></i></button>
+    <button type="button" class="pf-close" (click)="dismiss.emit()" [attr.aria-label]="'editor.proofreadPanel.fechar' | t"><i class="pi pi-times"></i></button>
   </div>
   <p class="pf-message">{{ issue().message }}</p>
   @if (issue().replacements.length) {
@@ -15,10 +15,10 @@
     </div>
   }
   <div class="pf-actions">
-    <button type="button" class="pf-link" (click)="ignore.emit()">Ignorar</button>
-  <button type="button" class="pf-link" (click)="skipParagraph.emit()">Não revisar este parágrafo</button>
+    <button type="button" class="pf-link" (click)="ignore.emit()">{{ 'editor.proofreadPanel.ignorar' | t }}</button>
+  <button type="button" class="pf-link" (click)="skipParagraph.emit()">{{ 'editor.proofreadPanel.naoRevisarEsteParagrafo' | t }}</button>
     @if (issue().type === 'spelling') {
-      <button type="button" class="pf-link" (click)="addToDictionary.emit()">Adicionar ao dicionário do livro</button>
+      <button type="button" class="pf-link" (click)="addToDictionary.emit()">{{ 'editor.proofreadPanel.adicionarAoDicionarioDo' | t }}</button>
     }
   </div>
 </section>

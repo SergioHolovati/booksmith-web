@@ -11,12 +11,14 @@ import { BookSummary } from '../../../core/models/api.models';
 import { formatCount } from '../../../core/util/word-count';
 import { BookCoverComponent } from '../book-cover';
 import { KIND_LABEL, STATUS_LABEL } from '../book-labels';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 const PAGE_SIZE = 12;
 
 @Component({
   selector: 'app-book-list',
-  imports: [RouterLink, DatePipe, ButtonModule, ProgressSpinnerModule, BookCoverComponent],
+  imports: [TPipe, RouterLink, DatePipe, ButtonModule, ProgressSpinnerModule, BookCoverComponent],
   templateUrl: './book-list.html',
   styleUrl: './book-list.scss',
 })
@@ -48,7 +50,7 @@ export class BookListComponent {
       this.page.set(result.page);
       this.totalPages.set(result.totalPages);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível carregar seus livros.'));
+      this.error.set(problemMessage(error, translate('books.bookList.naoFoiPossivelCarregar')));
     } finally {
       this.loading.set(false);
     }

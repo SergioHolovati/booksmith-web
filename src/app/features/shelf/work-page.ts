@@ -12,6 +12,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ReportFormComponent } from './report-form';
 import { ShelfHeaderComponent } from './shelf-header';
 import { AI_USE_LABEL, RATING_LABEL, STATUS_LABEL, WARNING_LABEL, readingMinutes, wordsLabel } from './shelf-labels';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /**
  * Ficha da obra (`/estante/obra/:slug`): capa, autor, classificação, avisos de conteúdo (antes de começar), uso de
@@ -19,7 +21,7 @@ import { AI_USE_LABEL, RATING_LABEL, STATUS_LABEL, WARNING_LABEL, readingMinutes
  */
 @Component({
   selector: 'app-work-page',
-  imports: [DatePipe, RouterLink, ButtonModule, ProgressSpinnerModule, ShelfHeaderComponent, ReportFormComponent],
+  imports: [TPipe, DatePipe, RouterLink, ButtonModule, ProgressSpinnerModule, ShelfHeaderComponent, ReportFormComponent],
   template: `
     <app-shelf-header />
     <main class="shelf">
@@ -27,28 +29,25 @@ import { AI_USE_LABEL, RATING_LABEL, STATUS_LABEL, WARNING_LABEL, readingMinutes
         <article class="work" data-work-page [attr.data-slug]="d.work.slug">
           <div class="head">
             @if (d.work.coverUrl) {
-              <img class="big-cover" [src]="d.work.coverUrl" alt="Capa de {{ d.work.title }}" />
+              <img class="big-cover" [src]="d.work.coverUrl" [alt]="'shelf.workPage.capaDe' | t: { p0: d.work.title }" />
             }
             <div class="head-text">
               <h1>{{ d.work.title }}</h1>
-              <a class="author" [routerLink]="['/estante/autor', d.work.authorId]" data-work-author>por
-                {{ d.work.authorName }}</a>
+              <a class="author" [routerLink]="['/estante/autor', d.work.authorId]" data-work-author>{{ 'shelf.workPage.por' | t: { p0: d.work.authorName } }}</a>
               <div class="meta">
                 <span class="badge rating" data-work-rating>{{ ratingLabel[d.work.rating] }}</span>
                 <span class="badge">{{ statusLabel[d.work.status] }}</span>
-                @if (d.work.fanfic) { <span class="badge">Fanfic{{ d.work.fandom ? ' · ' + d.work.fandom : '' }}</span> }
+                @if (d.work.fanfic) { <span class="badge">{{ 'shelf.workPage.fanfic' | t: { p0: (d.work.fandom ? ' · ' + d.work.fandom : '') } }}</span> }
                 <span class="badge" data-work-ai><i class="pi pi-info-circle" aria-hidden="true"></i>
                   {{ aiLabel[d.work.aiUse] }}</span>
               </div>
-              <p class="small muted">{{ d.work.chapters }} {{ d.work.chapters === 1 ? 'capítulo' : 'capítulos' }} ·
-                {{ words(d.work.words) }} · cerca de {{ minutes(d.work.words) }} min ·
-                {{ d.work.likes }} {{ d.work.likes === 1 ? 'curtida' : 'curtidas' }}</p>
+              <p class="small muted">{{ 'shelf.workPage.cercaDeMin' | t: { p0: d.work.chapters, p1: (d.work.chapters === 1 ? ('shelf.workPage.capitulo' | t) : ('shelf.workPage.capitulos' | t)), p2: words(d.work.words), p3: minutes(d.work.words), p4: d.work.likes, p5: (d.work.likes === 1 ? 'curtida' : 'curtidas') } }}</p>
             </div>
           </div>
 
           @if (d.work.warnings.length > 0) {
             <section class="warnings glass-card" data-work-warnings aria-labelledby="warnings-title">
-              <h2 id="warnings-title"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> Avisos de conteúdo</h2>
+              <h2 id="warnings-title"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ 'shelf.workPage.avisosDeConteudo' | t }}</h2>
               <p class="small">{{ warningList() }}</p>
             </section>
           }
@@ -58,16 +57,16 @@ import { AI_USE_LABEL, RATING_LABEL, STATUS_LABEL, WARNING_LABEL, readingMinutes
               data-work-read />
             @if (d.reader; as r) {
               @if (!r.mine) {
-                <p-button [label]="r.inLibrary ? 'Na biblioteca' : 'Guardar na biblioteca'"
+                <p-button [label]="r.inLibrary ? ('shelf.workPage.naBiblioteca' | t) : ('shelf.workPage.guardarNaBiblioteca' | t)"
                   [icon]="r.inLibrary ? 'pi pi-bookmark-fill' : 'pi pi-bookmark'" severity="secondary"
                   [outlined]="!r.inLibrary" (onClick)="toggleLibrary()" data-work-library />
-                <p-button [label]="r.followingAuthor ? 'Seguindo o autor' : 'Seguir o autor'"
+                <p-button [label]="r.followingAuthor ? ('shelf.workPage.seguindoOAutor' | t) : ('shelf.workPage.seguirOAutor' | t)"
                   [icon]="r.followingAuthor ? 'pi pi-check' : 'pi pi-user-plus'" severity="secondary"
                   [outlined]="!r.followingAuthor" (onClick)="toggleFollow()" data-work-follow />
               }
             } @else {
-              <p class="small muted">Entre para guardar na biblioteca, seguir o autor, curtir e comentar.
-                <a [routerLink]="['/login']">Entrar</a></p>
+              <p class="small muted">{{ 'shelf.workPage.entreParaGuardarNa' | t }}
+                <a [routerLink]="['/login']">{{ 'shelf.workPage.entrar' | t }}</a></p>
             }
           </div>
 
@@ -83,7 +82,7 @@ import { AI_USE_LABEL, RATING_LABEL, STATUS_LABEL, WARNING_LABEL, readingMinutes
           }
 
           <section aria-labelledby="chapters-title">
-            <h2 id="chapters-title" class="section-title">Capítulos</h2>
+            <h2 id="chapters-title" class="section-title">{{ 'shelf.workPage.capitulos2' | t }}</h2>
             <ol class="chapters" data-work-chapters>
               @for (c of d.chapters; track c.number) {
                 <li>
@@ -102,15 +101,15 @@ import { AI_USE_LABEL, RATING_LABEL, STATUS_LABEL, WARNING_LABEL, readingMinutes
               <app-report-form targetType="work" [targetId]="d.work.id" (closed)="reporting.set(false)" />
             } @else {
               <button type="button" class="link-button small" (click)="reporting.set(true)" data-work-report>
-                <i class="pi pi-flag" aria-hidden="true"></i> Denunciar esta obra
+                <i class="pi pi-flag" aria-hidden="true"></i> {{ 'shelf.workPage.denunciarEstaObra' | t }}
               </button>
             }
           }
         </article>
       } @else if (error(); as text) {
         <p class="muted empty" data-work-error>{{ text }}
-          @if (ageLogin()) { <a routerLink="/login" data-age-login>Entrar</a> · }
-          <a routerLink="/estante">Voltar à Estante</a></p>
+          @if (ageLogin()) { <a routerLink="/login" data-age-login>{{ 'shelf.workPage.entrar' | t }}</a> · }
+          <a routerLink="/estante">{{ 'shelf.workPage.voltarAEstante' | t }}</a></p>
       } @else {
         <div class="center"><p-progress-spinner strokeWidth="4" /></div>
       }
@@ -163,7 +162,7 @@ export class WorkPageComponent {
   readonly continueAt = computed(() => Math.max(1, this.detail()?.reader?.lastChapter ?? 1));
   readonly continueLabel = computed(() => {
     const last = this.detail()?.reader?.lastChapter ?? 0;
-    return last > 0 ? `Continuar no capítulo ${last}` : 'Começar a ler';
+    return last > 0 ? translate('shelf.workPage.continuarNoCapitulo', { p0: last }) : translate('shelf.workPage.comecarALer');
   });
 
   constructor() {
@@ -174,11 +173,11 @@ export class WorkPageComponent {
     try {
       const detail = await firstValueFrom(this.api.work(this.slug()));
       this.detail.set(detail);
-      this.title.setTitle(`${detail.work.title} · Estante Booksmith`);
+      this.title.setTitle(translate('shelf.workPage.estanteBooksmith', { p0: detail.work.title }));
     } catch (error) {
       const problem = problemOf(error) as { code?: string; signedIn?: boolean } | null;
       this.ageLogin.set(problem?.code === 'shelf_age_restricted' && !problem.signedIn);
-      this.error.set(problemMessage(error, 'Não foi possível abrir a obra.'));
+      this.error.set(problemMessage(error, translate('shelf.workPage.naoFoiPossivelAbrir')));
     }
   }
 

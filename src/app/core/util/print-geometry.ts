@@ -1,22 +1,23 @@
 import { BookLayout } from '../models/api.models';
+import { translate } from '../i18n/i18n';
 
 /** Onde a ilustração fica na página (atributo `size` do bloco); null = automático (tamanho natural, como antes). */
 export type IllustrationSize = 'small' | 'medium' | 'wide' | 'page' | 'bleed' | 'spread';
 export type IllustrationAlign = 'center' | 'left' | 'right';
 
 export const ILLUSTRATION_SIZES: { value: IllustrationSize; label: string }[] = [
-  { value: 'wide', label: 'Largura do texto' },
-  { value: 'medium', label: 'Média' },
-  { value: 'small', label: 'Pequena' },
-  { value: 'page', label: 'Página só dela' },
-  { value: 'bleed', label: 'Página inteira, até a borda' },
-  { value: 'spread', label: 'Página dupla' },
+  { value: 'wide', label: translate('account.printGeometry.larguraDoTexto') },
+  { value: 'medium', label: translate('account.printGeometry.media') },
+  { value: 'small', label: translate('account.printGeometry.pequena') },
+  { value: 'page', label: translate('account.printGeometry.paginaSoDela') },
+  { value: 'bleed', label: translate('account.printGeometry.paginaInteiraAteA') },
+  { value: 'spread', label: translate('account.printGeometry.paginaDupla') },
 ];
 
 export const ILLUSTRATION_ALIGNS: { value: IllustrationAlign; label: string }[] = [
-  { value: 'center', label: 'No meio' },
-  { value: 'left', label: 'À esquerda' },
-  { value: 'right', label: 'À direita' },
+  { value: 'center', label: translate('account.printGeometry.noMeio') },
+  { value: 'left', label: translate('account.printGeometry.aEsquerda') },
+  { value: 'right', label: translate('account.printGeometry.aDireita') },
 ];
 
 /** O que as gráficas pedem. */
@@ -127,6 +128,6 @@ export function printDpi(
 /** O aviso curto que aparece embaixo da ilustração no editor. */
 export function dpiHint(dpi: number): { text: string; ok: boolean } {
   return dpi >= MIN_DPI
-    ? { text: `Impressão: ${dpi} DPI, nítida`, ok: true }
-    : { text: `Impressão: ${dpi} DPI, pode sair borrada (o ideal é ${MIN_DPI})`, ok: false };
+    ? { text: translate('account.printGeometry.impressaoDpiNitida', { p0: dpi }), ok: true }
+    : { text: translate('account.printGeometry.impressaoDpiPodeSair', { p0: dpi, p1: MIN_DPI }), ok: false };
 }

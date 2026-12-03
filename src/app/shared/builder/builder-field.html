@@ -16,7 +16,7 @@
           <button type="button" class="swatch" [class.on]="customValue() !== ''" [attr.aria-pressed]="customValue() !== ''"
             (click)="openCustom()">
             <span class="dot other"><i class="pi pi-pencil"></i></span>
-            <span class="swatch-label">Outra</span>
+            <span class="swatch-label">{{ 'universe.builderField.outra' | t }}</span>
           </button>
         }
       </div>
@@ -31,7 +31,7 @@
         }
         @if (f.allowCustom) {
           <button type="button" class="chip" [class.on]="customValue() !== ''" [attr.aria-pressed]="customValue() !== ''"
-            (click)="openCustom()">Outro…</button>
+            (click)="openCustom()">{{ 'universe.builderField.outro' | t }}</button>
         }
       </div>
     }
@@ -44,16 +44,16 @@
           </button>
         }
         @for (item of customItems(); track item) {
-          <button type="button" class="chip on" [attr.aria-label]="'Remover ' + item" (click)="toggle(item)">
+          <button type="button" class="chip on" [attr.aria-label]="('universe.builderField.remover' | t) + item" (click)="toggle(item)">
             {{ item }} <i class="pi pi-times"></i>
           </button>
         }
       </div>
       @if (f.allowCustom) {
         <div class="custom-add">
-          <input #custom pInputText [attr.aria-label]="f.label + ': outro'" placeholder="Outro…" maxlength="80"
+          <input #custom pInputText [attr.aria-label]="f.label + ('universe.builderField.outro2' | t)" placeholder="Outro…" maxlength="80"
             (keydown.enter)="$event.preventDefault(); addCustomItem(custom)" />
-          <p-button icon="pi pi-plus" severity="secondary" [outlined]="true" [ariaLabel]="'Adicionar a ' + f.label"
+          <p-button icon="pi pi-plus" severity="secondary" [outlined]="true" [ariaLabel]="('universe.builderField.adicionarA' | t) + f.label"
             (onClick)="addCustomItem(custom)" />
         </div>
       }
@@ -75,19 +75,19 @@
             <span [class.muted]="value() === undefined">{{ scaleLabel() }}</span>
           }
           @if (value() !== undefined) {
-            <button type="button" class="link" (click)="setScale(null)">Limpar</button>
+            <button type="button" class="link" (click)="setScale(null)">{{ 'universe.builderField.limpar' | t }}</button>
           }
         </div>
       </div>
     }
     @case ('meters') {
       <div class="meters">
-        <input pInputText inputmode="decimal" [attr.aria-labelledby]="'label-' + f.key" [placeholder]="f.placeholder ?? 'Ex.: 1,78'"
+        <input pInputText inputmode="decimal" [attr.aria-labelledby]="'label-' + f.key" [placeholder]="f.placeholder ?? ('universe.builderField.ex178' | t)"
           [ngModel]="metersText()" (ngModelChange)="setMeters($event)" maxlength="12" autocomplete="off" />
         <span class="unit" aria-hidden="true">m</span>
       </div>
       @if (metersInvalid()) {
-        <small class="error-text" role="alert">Escreva em metros, como 1,78.</small>
+        <small class="error-text" role="alert">{{ 'universe.builderField.escrevaEmMetrosComo' | t }}</small>
       }
     }
     @case ('text') {
@@ -102,8 +102,8 @@
   }
 
   @if ((f.type === 'choice' || f.type === 'color') && isCustomOpen()) {
-    <input pInputText class="custom-input" [attr.aria-label]="f.label + ': outro'"
-      placeholder="Descreva com suas palavras" maxlength="80" [ngModel]="customValue()" (ngModelChange)="setText($event)" />
+    <input pInputText class="custom-input" [attr.aria-label]="f.label + ('universe.builderField.outro2' | t)"
+      [placeholder]="'universe.builderField.descrevaComSuasPalavras' | t" maxlength="80" [ngModel]="customValue()" (ngModelChange)="setText($event)" />
   }
   @if (f.help) {
     <small class="muted">{{ f.help }}</small>

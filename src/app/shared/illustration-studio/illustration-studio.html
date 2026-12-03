@@ -4,10 +4,10 @@
   <div class="studio" data-studio>
     @if (status(); as s) {
       @if (!s.enabled) {
-        <p-message severity="warn" text="As ilustrações com IA estão desligadas neste servidor." styleClass="block-message" />
+        <p-message severity="warn" [text]="'ai.illustrationStudio.asIlustracoesComIa' | t" styleClass="block-message" />
       } @else {
         <p class="muted small quota" data-studio-quota>
-          {{ s.remaining }} de {{ s.weeklyLimit }} ilustrações nesta semana.
+          {{ 'ai.illustrationStudio.deIlustracoesNestaSemana' | t: { p0: s.remaining, p1: s.weeklyLimit } }}
           @if (limitReached()) {
             {{ nextSlotText() }}
           }
@@ -22,78 +22,68 @@
     @if (result(); as r) {
       <figure class="result" data-studio-result>
         <img [src]="r.url" [alt]="r.caption" />
-        <figcaption class="muted small">{{ r.caption }}{{ r.portrait ? ' · agora é o retrato' : '' }}</figcaption>
+        <figcaption class="muted small">{{ r.caption }}{{ r.portrait ? ('ai.illustrationStudio.agoraEORetrato' | t) : '' }}</figcaption>
       </figure>
       <p class="muted small">
         @switch (kind()) {
-          @case ('cover') { A arte já está na biblioteca e selecionada como fundo da capa: ajuste o título e salve. }
-          @default { A imagem já está na biblioteca do universo, marcada como IA. }
+          @case ('cover') { {{ 'ai.illustrationStudio.aArteJaEsta' | t }} }
+          @default { {{ 'ai.illustrationStudio.aImagemJaEsta' | t }} }
         }
       </p>
       @if (adjusting()) {
         <div class="adjust" data-studio-adjust>
-          <label for="studio-change" class="small">O que você quer mudar?</label>
+          <label for="studio-change" class="small">{{ 'ai.illustrationStudio.oQueVoceQuer' | t }}</label>
           <textarea id="studio-change" class="bs-input" rows="3" maxlength="300" [(ngModel)]="change"
-            placeholder="Ex.: cabelo preso; olhando para a esquerda; mais escuro" data-studio-change></textarea>
-          <p class="muted small">Esta imagem vai como referência e só muda o que você escrever; o resto fica igual.
-            Uma mudança por vez sai melhor. Conta como 1 ilustração.</p>
+            [placeholder]="'ai.illustrationStudio.exCabeloPresoOlhando' | t" data-studio-change></textarea>
+          <p class="muted small">{{ 'ai.illustrationStudio.estaImagemVaiComo' | t }}</p>
           <div class="actions">
-            <p-button label="Ajustar esta" icon="pi pi-pencil" [disabled]="!change.trim() || limitReached()"
+            <p-button [label]="'ai.illustrationStudio.ajustarEsta' | t" icon="pi pi-pencil" [disabled]="!change.trim() || limitReached()"
               (onClick)="adjust(r.imageId)" data-studio-adjust-go />
-            <p-button label="Gerar do zero" severity="secondary" [outlined]="true" [disabled]="limitReached()"
+            <p-button [label]="'ai.illustrationStudio.gerarDoZero' | t" severity="secondary" [outlined]="true" [disabled]="limitReached()"
               (onClick)="startOver()" data-studio-fresh />
-            <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="adjusting.set(false)" />
+            <p-button [label]="'ai.illustrationStudio.cancelar' | t" severity="secondary" [text]="true" (onClick)="adjusting.set(false)" />
           </div>
         </div>
       } @else {
         <div class="actions">
-          <p-button label="Gerar outra" severity="secondary" [outlined]="true" [disabled]="limitReached()"
+          <p-button [label]="'ai.illustrationStudio.gerarOutra' | t" severity="secondary" [outlined]="true" [disabled]="limitReached()"
             (onClick)="askAgain()" data-studio-again />
-          <p-button label="Concluir" (onClick)="close()" />
+          <p-button [label]="'ai.illustrationStudio.concluir' | t" (onClick)="close()" />
         </div>
       }
     } @else if (busy()) {
       <div class="working" data-studio-working>
         <p-progress-spinner strokeWidth="4" styleClass="spin" />
-        <p>Desenhando… leva de 10 a 60 segundos.</p>
+        <p>{{ 'ai.illustrationStudio.desenhandoLevaDe10' | t }}</p>
       </div>
     } @else {
       @switch (kind()) {
         @case ('portrait') {
-          <p class="small">Retrato de <strong>{{ characterName() }}</strong>, a partir da aparência da ficha.
-            Se ele já tem retrato, o novo fica parecido com o atual.</p>
+          <p class="small">{{ 'ai.illustrationStudio.retratoDe' | t }} <strong>{{ characterName() }}</strong>{{ 'ai.illustrationStudio.aPartirDaAparencia' | t }}</p>
         }
         @case ('cover') {
-          <p class="small">Arte da capa de <strong>{{ bookTitle() }}</strong>, sem letras: o título e o autor entram
-            no editor de capa, por cima da arte.</p>
+          <p class="small">{{ 'ai.illustrationStudio.arteDaCapaDe' | t }} <strong>{{ bookTitle() }}</strong>{{ 'ai.illustrationStudio.semLetrasOTitulo' | t }}</p>
           <div class="field">
-            <label for="studio-subject" class="field-label">O que a capa mostra</label>
+            <label for="studio-subject" class="field-label">{{ 'ai.illustrationStudio.oQueACapa' | t }}</label>
             <textarea id="studio-subject" class="bs-input" rows="3" [maxlength]="maxSubject" [(ngModel)]="subject"
-              placeholder="Ex.: um farol solitário na ponta do cais, mar revolto, uma figura pequena na porta"></textarea>
+              [placeholder]="'ai.illustrationStudio.exUmFarolSolitario' | t"></textarea>
             <small class="muted">{{ subject.length }}/{{ maxSubject }}</small>
           </div>
         }
         @default {
           <div class="field">
-            <label for="studio-scene" class="field-label">O que a cena mostra</label>
+            <label for="studio-scene" class="field-label">{{ 'ai.illustrationStudio.oQueACena' | t }}</label>
             <textarea id="studio-scene" class="bs-input" rows="3" [maxlength]="maxScene" [(ngModel)]="scene"
-              placeholder="Ex.: Lia e Tomás no alto do farol, olhando a tempestade chegar pelo mar"></textarea>
+              [placeholder]="'ai.illustrationStudio.exLiaETomas' | t"></textarea>
             <small class="muted">{{ scene.length }}/{{ maxScene }}</small>
             <details class="tips" data-scene-tips>
-              <summary>Como descrever para a imagem sair certa</summary>
+              <summary>{{ 'ai.illustrationStudio.comoDescreverParaA' | t }}</summary>
               <ul>
-                <li><strong>Uma frase concreta:</strong> quem, fazendo o quê, onde, com que luz. "Lia sobe a escada do
-                  farol segurando um lampião, de noite, chuva forte" funciona melhor que "Lia triste".</li>
-                <li><strong>Um momento só:</strong> a imagem é uma foto da cena, não a história inteira. Escolha o
-                  instante mais forte.</li>
-                <li><strong>Marque quem aparece</strong> (até 4) em vez de descrever o rosto: a ficha e o retrato de cada
-                  um mantêm a mesma cara.</li>
-                <li><strong>Terror e ação:</strong> violência e sangue podem aparecer quando só há adultos na cena.
-                  Descreva o que se vê ("um corte no braço, sangue escorrendo", "a criatura atrás da porta"), não
-                  órgãos ou mutilação detalhada, que o gerador recusa. Com criança ou adolescente na cena, o filtro é o
-                  mais rígido: mostre o perigo e o medo, não o ferimento.</li>
-                <li><strong>Nunca entra:</strong> nudez, cena sexual (mesmo insinuada), personagens de outras obras e
-                  pessoas reais. O pedido recusado não desconta da cota.</li>
+                <li><strong>{{ 'ai.illustrationStudio.umaFraseConcreta' | t }}</strong> {{ 'ai.illustrationStudio.quemFazendoOQue' | t }}</li>
+                <li><strong>{{ 'ai.illustrationStudio.umMomentoSo' | t }}</strong> {{ 'ai.illustrationStudio.aImagemEUma' | t }}</li>
+                <li><strong>{{ 'ai.illustrationStudio.marqueQuemAparece' | t }}</strong> {{ 'ai.illustrationStudio.ate4EmVez' | t }}</li>
+                <li><strong>{{ 'ai.illustrationStudio.terrorEAcao' | t }}</strong> {{ 'ai.illustrationStudio.violenciaESanguePodem' | t }}</li>
+                <li><strong>{{ 'ai.illustrationStudio.nuncaEntra' | t }}</strong> {{ 'ai.illustrationStudio.nudezCenaSexualMesmo' | t }}</li>
               </ul>
             </details>
           </div>
@@ -102,7 +92,7 @@
 
       @if (kind() !== 'portrait' && characters().length) {
         <fieldset class="group">
-          <legend class="field-label">Quem aparece <span class="muted">(até {{ maxCharacters }}; o retrato de cada um mantém o rosto)</span></legend>
+          <legend class="field-label">{{ 'ai.illustrationStudio.quemAparece' | t }} <span class="muted">{{ 'ai.illustrationStudio.ateORetratoDe' | t: { p0: maxCharacters } }}</span></legend>
           <div class="chips" data-studio-characters>
             @for (c of characters(); track c.id) {
               <button type="button" class="chip" [class.on]="chosen().includes(c.id)"
@@ -115,7 +105,7 @@
       @if (kind() === 'scene') {
         @if (places().length) {
           <fieldset class="group">
-            <legend class="field-label">Onde <span class="muted">(a ficha do lugar entra na descrição)</span></legend>
+            <legend class="field-label">{{ 'ai.illustrationStudio.onde' | t }} <span class="muted">{{ 'ai.illustrationStudio.aFichaDoLugar' | t }}</span></legend>
             <div class="chips" data-studio-places>
               @for (p of places(); track p.id) {
                 <button type="button" class="chip" [class.on]="placeId() === p.id" [attr.aria-pressed]="placeId() === p.id"
@@ -125,7 +115,7 @@
           </fieldset>
         }
         <fieldset class="group">
-          <legend class="field-label">Luz e hora</legend>
+          <legend class="field-label">{{ 'ai.illustrationStudio.luzEHora' | t }}</legend>
           <div class="chips">
             @for (o of times; track o.value) {
               <button type="button" class="chip" [class.on]="timeOfDay === o.value" [attr.aria-pressed]="timeOfDay === o.value"
@@ -137,7 +127,7 @@
 
       @if (kind() !== 'portrait') {
         <fieldset class="group">
-          <legend class="field-label">Clima</legend>
+          <legend class="field-label">{{ 'ai.illustrationStudio.clima' | t }}</legend>
           <div class="chips">
             @for (o of moods; track o.value) {
               <button type="button" class="chip" [class.on]="mood === o.value" [attr.aria-pressed]="mood === o.value"
@@ -149,7 +139,7 @@
 
       @if (kind() === 'scene') {
         <fieldset class="group">
-          <legend class="field-label">Enquadramento e formato no livro</legend>
+          <legend class="field-label">{{ 'ai.illustrationStudio.enquadramentoEFormatoNo' | t }}</legend>
           <div class="chips">
             @for (o of shots; track o.value) {
               <button type="button" class="chip" [class.on]="shot === o.value" [attr.aria-pressed]="shot === o.value"
@@ -166,7 +156,7 @@
       }
 
       <fieldset class="group">
-        <legend class="field-label">Estilo de arte</legend>
+        <legend class="field-label">{{ 'ai.illustrationStudio.estiloDeArte' | t }}</legend>
         <div class="chips" data-studio-arts>
           @for (o of arts; track o.value) {
             <button type="button" class="chip" [class.on]="style().art === o.value"
@@ -176,21 +166,21 @@
       </fieldset>
 
       <fieldset class="group">
-        <legend class="field-label">Cor</legend>
+        <legend class="field-label">{{ 'ai.illustrationStudio.cor' | t }}</legend>
         <div class="chips">
           <button type="button" class="chip" [class.on]="style().color" [attr.aria-pressed]="style().color"
-            (click)="setStyle({ color: true })">Colorido</button>
+            (click)="setStyle({ color: true })">{{ 'ai.illustrationStudio.colorido' | t }}</button>
           <button type="button" class="chip" [class.on]="!style().color" [attr.aria-pressed]="!style().color"
-            (click)="setStyle({ color: false })">Preto e branco</button>
+            (click)="setStyle({ color: false })">{{ 'ai.illustrationStudio.pretoEBranco' | t }}</button>
         </div>
         @if (!style().color && kind() !== 'cover') {
-          <small class="muted">Boa escolha para o miolo impresso: imprimir em cores encarece muito o exemplar.</small>
+          <small class="muted">{{ 'ai.illustrationStudio.boaEscolhaParaO' | t }}</small>
         }
       </fieldset>
 
       @if (style().color) {
         <fieldset class="group">
-          <legend class="field-label">Paleta</legend>
+          <legend class="field-label">{{ 'ai.illustrationStudio.paleta' | t }}</legend>
           <div class="chips">
             @for (o of palettes; track o.value) {
               <button type="button" class="chip" [class.on]="style().palette === o.value"
@@ -201,7 +191,7 @@
       }
 
       <fieldset class="group">
-        <legend class="field-label">Detalhe e fundo</legend>
+        <legend class="field-label">{{ 'ai.illustrationStudio.detalheEFundo' | t }}</legend>
         <div class="chips">
           @for (o of details; track o.value) {
             <button type="button" class="chip" [class.on]="style().detail === o.value"
@@ -218,7 +208,7 @@
 
       @if (kind() === 'portrait') {
         <fieldset class="group">
-          <legend class="field-label">Enquadramento e expressão</legend>
+          <legend class="field-label">{{ 'ai.illustrationStudio.enquadramentoEExpressao' | t }}</legend>
           <div class="chips">
             @for (o of framings; track o.value) {
               <button type="button" class="chip" [class.on]="framing === o.value" [attr.aria-pressed]="framing === o.value"
@@ -233,22 +223,21 @@
           </div>
         </fieldset>
         <label class="check">
-          <input type="checkbox" [(ngModel)]="setAsPortrait" /> Usar como retrato do personagem
+          <input type="checkbox" [(ngModel)]="setAsPortrait" /> {{ 'ai.illustrationStudio.usarComoRetratoDo' | t }}
         </label>
       }
 
       <div class="field">
-        <label for="studio-extra" class="field-label">Mais algum detalhe <span class="muted small">(opcional)</span></label>
+        <label for="studio-extra" class="field-label">{{ 'ai.illustrationStudio.maisAlgumDetalhe' | t }} <span class="muted small">{{ 'ai.illustrationStudio.opcional' | t }}</span></label>
         <input id="studio-extra" class="bs-input" [maxlength]="maxExtra" [(ngModel)]="extra"
-          placeholder="Ex.: luz de fim de tarde, capa vermelha" />
+          [placeholder]="'ai.illustrationStudio.exLuzDeFim' | t" />
       </div>
 
-      <p class="muted small note">Gerada por IA e marcada assim na biblioteca. Personagens de outras obras e cenas de
-        violência explícita costumam ser recusados pelo gerador; recusas não contam no limite.</p>
+      <p class="muted small note">{{ 'ai.illustrationStudio.geradaPorIaE' | t }}</p>
 
       <div class="actions">
-        <p-button label="Cancelar" severity="secondary" [text]="true" (onClick)="close()" />
-        <p-button label="Gerar ilustração" icon="pi pi-sparkles" [disabled]="!canGenerate()" (onClick)="generate()" />
+        <p-button [label]="'ai.illustrationStudio.cancelar' | t" severity="secondary" [text]="true" (onClick)="close()" />
+        <p-button [label]="'ai.illustrationStudio.gerarIlustracao' | t" icon="pi pi-sparkles" [disabled]="!canGenerate()" (onClick)="generate()" />
       </div>
     }
   </div>

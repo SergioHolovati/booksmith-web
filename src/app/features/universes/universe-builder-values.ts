@@ -7,6 +7,7 @@ import {
   UniverseItem,
 } from '../../core/models/api.models';
 import { describe, withValue } from '../characters/appearance-values';
+import { translate } from '../../core/i18n/i18n';
 
 /** Itens de uma coleção (sistemas de magia, leis); lista vazia se não houver. */
 export function itemsOf(details: UniverseDetails, key: string): UniverseItem[] {
@@ -63,7 +64,7 @@ export function universePortrait(
   for (const step of form.tabs) {
     const parts = describe([step], plain).map((line) => line.text);
     if (step.map && mapUrl) {
-      parts.unshift('Mapa desenhado');
+      parts.unshift(translate('universe.universeBuilderValues.mapaDesenhado'));
     }
     const collection = step.collection ? form.collections[step.collection] : undefined;
     if (collection && step.collection) {

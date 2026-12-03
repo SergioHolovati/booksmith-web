@@ -6,6 +6,8 @@ import { MessageModule } from 'primeng/message';
 
 import { problemMessage } from '../../core/api/problem';
 import { AuthService } from '../../core/auth/auth.service';
+import { I18n } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /**
  * Versão nova dos termos (`/aceitar-termos`): quem já tem conta aceita antes de voltar a usar o app. Até aceitar, o
@@ -13,34 +15,34 @@ import { AuthService } from '../../core/auth/auth.service';
  */
 @Component({
   selector: 'app-accept-terms',
-  imports: [FormsModule, RouterLink, ButtonModule, MessageModule],
+  imports: [TPipe, FormsModule, RouterLink, ButtonModule, MessageModule],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card">
         <div class="brand">
           <div class="brand-icon">⚒</div>
-          <h1 class="brand-title">Os termos mudaram</h1>
-          <p class="brand-subtitle">Para continuar, leia e aceite a nova versão.</p>
+          <h1 class="brand-title">{{ 'auth.acceptTerms.title' | t }}</h1>
+          <p class="brand-subtitle">{{ 'auth.acceptTerms.subtitle' | t }}</p>
         </div>
 
         @if (message(); as text) {
           <p-message severity="error" [text]="text" />
         }
 
-        <p class="small">Versão {{ version() ?? '…' }}:
-          <a routerLink="/termos" target="_blank">Termos de uso e termo de responsabilidade</a> e
-          <a routerLink="/privacidade" target="_blank">Política de privacidade</a>.</p>
+        <p class="small">{{ 'auth.acceptTerms.version' | t: { version: version() ?? '…' } }}
+          <a routerLink="/termos" target="_blank">{{ 'auth.acceptTerms.terms' | t }}</a> {{ 'auth.acceptTerms.and' | t }}
+          <a routerLink="/privacidade" target="_blank">{{ 'auth.acceptTerms.privacy' | t }}</a>.</p>
 
         <label class="consent">
           <input id="acceptTerms" name="acceptTerms" type="checkbox" [(ngModel)]="accepted" />
-          <span>Li e aceito os Termos de uso, o Termo de responsabilidade e a Política de privacidade.</span>
+          <span>{{ 'auth.acceptTerms.consent' | t }}</span>
         </label>
 
-        <p-button label="Aceitar e continuar" styleClass="full-width" [loading]="loading()" [disabled]="!accepted"
+        <p-button [label]="'auth.acceptTerms.submit' | t" styleClass="full-width" [loading]="loading()" [disabled]="!accepted"
           (onClick)="accept()" />
 
-        <div class="footer-link"><button type="button" class="link-button" (click)="leave()">Sair</button></div>
+        <div class="footer-link"><button type="button" class="link-button" (click)="leave()">{{ 'common.signOut' | t }}</button></div>
       </div>
     </div>
   `,
@@ -52,6 +54,7 @@ import { AuthService } from '../../core/auth/auth.service';
   `,
 })
 export class AcceptTermsComponent {
+  private readonly i18n = inject(I18n);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -71,7 +74,7 @@ export class AcceptTermsComponent {
       await this.auth.acceptTerms();
       await this.router.navigate(['/home'], { replaceUrl: true });
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível registrar o aceite.'));
+      this.message.set(problemMessage(error, this.i18n.t('auth.acceptTerms.failed')));
     } finally {
       this.loading.set(false);
     }

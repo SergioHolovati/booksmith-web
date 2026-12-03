@@ -2,6 +2,7 @@ import { Component, effect, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
+import { translate } from '../../core/i18n/i18n';
 
 /**
  * "O que mudar?" antes de refazer uma imagem ou vídeo de IA. Com o que mudar, a imagem atual vai como referência e só
@@ -35,13 +36,13 @@ import { DialogModule } from 'primeng/dialog';
 })
 export class ChangeDialogComponent {
   readonly open = input.required<boolean>();
-  readonly header = input('Refazer');
-  readonly label = input('O que você quer mudar?');
-  readonly placeholder = input('Ex.: cabelo preso; olhando para a esquerda; roupa azul');
-  readonly hint = input('A imagem atual vai como referência e só muda o que você escrever; o resto fica igual. '
-    + 'Uma mudança por vez sai melhor. Gerar do zero faz outra pela descrição.');
-  readonly adjustLabel = input('Ajustar');
-  readonly freshLabel = input('Gerar do zero');
+  readonly header = input(translate('universe.changeDialog.refazer'));
+  readonly label = input(translate('universe.changeDialog.oQueVoceQuer'));
+  readonly placeholder = input(translate('universe.changeDialog.exCabeloPresoOlhando'));
+  readonly hint = input(translate('universe.changeDialog.aImagemAtualVai')
+    + translate('universe.changeDialog.umaMudancaPorVez'));
+  readonly adjustLabel = input(translate('universe.changeDialog.ajustar'));
+  readonly freshLabel = input(translate('universe.changeDialog.gerarDoZero'));
   readonly allowFresh = input(true);
 
   readonly adjust = output<string>();

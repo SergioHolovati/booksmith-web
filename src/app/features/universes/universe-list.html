@@ -1,13 +1,12 @@
 <div class="page narrow">
   <div class="page-header">
     <div>
-      <h1 class="page-title">Universos</h1>
+      <h1 class="page-title">{{ 'universe.universeList.universos' | t }}</h1>
       <p class="page-subtitle">
-        Construa o mundo (ideia, mapa, magia, leis) e escreva quantos livros quiser nele: uma série usa os mesmos
-        personagens, lugares e linha do tempo.
+        {{ 'universe.universeList.construaOMundoIdeia' | t }}
       </p>
     </div>
-    <p-button label="Criar universo" icon="pi pi-plus" [loading]="creating()" (onClick)="create()" />
+    <p-button [label]="'universe.universeList.criarUniverso' | t" icon="pi pi-plus" [loading]="creating()" (onClick)="create()" />
   </div>
 
   @if (loading()) {
@@ -16,7 +15,7 @@
     <div class="glass-card empty-state">
       <i class="pi pi-wifi"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+      <p-button [label]="'universe.universeList.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else {
     @for (card of cards(); track card.universe.id) {
@@ -24,11 +23,11 @@
         <div class="universe-head">
           @if (renaming() === card.universe.id) {
             <form class="rename" (ngSubmit)="rename(card.universe)">
-              <label class="visually-hidden" [for]="'name-' + card.universe.id">Nome do universo</label>
+              <label class="visually-hidden" [for]="'name-' + card.universe.id">{{ 'universe.universeList.nomeDoUniverso' | t }}</label>
               <input pInputText [id]="'name-' + card.universe.id" name="name" [ngModel]="newName()"
                 (ngModelChange)="newName.set($event)" maxlength="120" autocomplete="off" />
-              <p-button type="submit" icon="pi pi-check" ariaLabel="Salvar nome" [loading]="saving()" />
-              <p-button icon="pi pi-times" severity="secondary" [text]="true" ariaLabel="Cancelar"
+              <p-button type="submit" icon="pi pi-check" [ariaLabel]="'universe.universeList.salvarNome' | t" [loading]="saving()" />
+              <p-button icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'universe.universeList.cancelar' | t"
                 (onClick)="renaming.set(null)" />
             </form>
           } @else {
@@ -36,7 +35,7 @@
               <i class="pi pi-globe"></i> {{ card.universe.name }}
             </a>
             <p-button icon="pi pi-pencil" severity="secondary" [text]="true" size="small"
-              [ariaLabel]="'Renomear ' + card.universe.name" (onClick)="startRename(card.universe)" />
+              [ariaLabel]="('universe.universeList.renomear' | t) + card.universe.name" (onClick)="startRename(card.universe)" />
           }
         </div>
 
@@ -76,37 +75,36 @@
             }
           </ul>
         } @else {
-          <p class="muted small">Nenhum livro neste universo ainda.</p>
+          <p class="muted small">{{ 'universe.universeList.nenhumLivroNesteUniverso' | t }}</p>
         }
         <div class="links">
-          <a [routerLink]="['/universes', card.universe.id, 'places']"><i class="pi pi-map"></i> Lugares</a>
-          <a [routerLink]="['/universes', card.universe.id, 'timeline']"><i class="pi pi-clock"></i> Linha do tempo</a>
-          <a [routerLink]="['/universes', card.universe.id, 'imagens']"><i class="pi pi-images"></i> Imagens</a>
+          <a [routerLink]="['/universes', card.universe.id, 'places']"><i class="pi pi-map"></i> {{ 'universe.universeList.lugares' | t }}</a>
+          <a [routerLink]="['/universes', card.universe.id, 'timeline']"><i class="pi pi-clock"></i> {{ 'universe.universeList.linhaDoTempo' | t }}</a>
+          <a [routerLink]="['/universes', card.universe.id, 'imagens']"><i class="pi pi-images"></i> {{ 'universe.universeList.imagens' | t }}</a>
           @if (card.books.length > 0) {
-            <a [routerLink]="['/books', card.books[0].id, 'characters']"><i class="pi pi-users"></i> Personagens</a>
+            <a [routerLink]="['/books', card.books[0].id, 'characters']"><i class="pi pi-users"></i> {{ 'universe.universeList.personagens' | t }}</a>
           }
         </div>
 
         <div class="card-actions">
-          <p-button label="Construir universo" icon="pi pi-sparkles" size="small"
+          <p-button [label]="'universe.universeList.construirUniverso' | t" icon="pi pi-sparkles" size="small"
             [routerLink]="['/universes', card.universe.id]" />
-          <p-button label="Novo livro neste universo" icon="pi pi-plus" severity="secondary" [outlined]="true"
+          <p-button [label]="'universe.universeList.novoLivroNesteUniverso' | t" icon="pi pi-plus" severity="secondary" [outlined]="true"
             size="small" routerLink="/books/new" [queryParams]="{ universe: card.universe.id }" />
-          <p-button label="Excluir" icon="pi pi-trash" severity="danger" [text]="true" size="small"
+          <p-button [label]="'universe.universeList.excluir2' | t" icon="pi pi-trash" severity="danger" [text]="true" size="small"
             (onClick)="confirmDelete(card.universe, card.books)" data-universe-delete />
         </div>
       </section>
     } @empty {
       <div class="glass-card empty-state">
         <i class="pi pi-globe"></i>
-        <p>Comece pelo mundo ou pela história: crie um universo aqui, ou um livro (que já nasce com o seu).</p>
-        <p-button label="Criar o primeiro universo" icon="pi pi-plus" (onClick)="create()" />
+        <p>{{ 'universe.universeList.comecePeloMundoOu' | t }}</p>
+        <p-button [label]="'universe.universeList.criarOPrimeiroUniverso' | t" icon="pi pi-plus" (onClick)="create()" />
       </div>
     }
 
     <p class="muted small hint">
-      Para juntar um livro que já existe a uma série, abra o livro, toque em <strong>Editar</strong> e escolha o
-      universo.
+      {{ 'universe.universeList.paraJuntarUmLivro' | t }} <strong>{{ 'universe.universeList.editar' | t }}</strong> {{ 'universe.universeList.eEscolhaOUniverso' | t }}
     </p>
   }
 </div>

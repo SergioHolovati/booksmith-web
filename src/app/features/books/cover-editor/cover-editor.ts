@@ -18,11 +18,13 @@ import { IllustrationStudioComponent } from '../../../shared/illustration-studio
 import { HasUnsavedChanges } from '../../../core/util/unsaved-changes.guard';
 import { compressForPrint, pageTitle } from '../illustration-pages';
 import { COVER_WIDTH, coverHeight, drawCover } from './cover-canvas';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 export const TEMPLATES: { value: CoverDesign['template']; label: string }[] = [
-  { value: 'classic', label: 'Clássica' },
-  { value: 'band', label: 'Faixa' },
-  { value: 'minimal', label: 'Minimalista' },
+  { value: 'classic', label: translate('books.coverEditor.classica') },
+  { value: 'band', label: translate('books.coverEditor.faixa') },
+  { value: 'minimal', label: translate('books.coverEditor.minimalista') },
 ];
 
 /** Cores de fundo e de faixa: escuras e quentes, que funcionam com texto claro. */
@@ -61,7 +63,7 @@ export function isLight(hex: string): boolean {
  */
 @Component({
   selector: 'app-cover-editor',
-  imports: [RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule, SliderModule, TextareaModule,
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule, SliderModule, TextareaModule,
     IllustrationStudioComponent],
   templateUrl: './cover-editor.html',
   styleUrl: './cover-editor.scss',
@@ -171,7 +173,7 @@ export class CoverEditorComponent implements HasUnsavedChanges {
         this.images.set(await firstValueFrom(this.universeApi.listImages(book.universeId)));
       }
     } catch (error) {
-      this.loadError.set(problemMessage(error, 'Não foi possível abrir o livro.'));
+      this.loadError.set(problemMessage(error, translate('books.coverEditor.naoFoiPossivelAbrir')));
     }
   }
 
@@ -231,12 +233,12 @@ export class CoverEditorComponent implements HasUnsavedChanges {
     this.uploading.set(true);
     try {
       const art = await compressForPrint(file);
-      const image = await firstValueFrom(this.universeApi.uploadImage(universeId, art.dataUrl, `Capa: ${pageTitle(file.name)}`, []));
+      const image = await firstValueFrom(this.universeApi.uploadImage(universeId, art.dataUrl, translate('books.coverEditor.capa', { p0: pageTitle(file.name) }), []));
       this.images.update((list) => [image, ...list]);
       this.design.update((design) => ({ ...design, imageId: image.id, frontText: false, shade: 0 }));
       this.replacing.set(true);
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível enviar a imagem.'), life: 6000 });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.coverEditor.naoFoiPossivelEnviar')), life: 6000 });
     } finally {
       this.uploading.set(false);
     }
@@ -261,12 +263,12 @@ export class CoverEditorComponent implements HasUnsavedChanges {
       );
       this.book.update((current) => (current ? { ...current, coverUrl: result.coverUrl, coverPdf: result.coverPdf } : current));
       this.cancelReplace();
-      this.toast.add({ severity: 'success', summary: 'Capa importada', life: 4000,
+      this.toast.add({ severity: 'success', summary: translate('books.coverEditor.capaImportada'), life: 4000,
         detail: result.coverPdf.kind === 'wrap'
-          ? 'A frente virou a capa do livro; confira a lombada em Capa para gráfica.'
-          : 'Já vale no livro e nos arquivos baixados.' });
+          ? translate('books.coverEditor.aFrenteVirouA')
+          : translate('books.coverEditor.jaValeNoLivro') });
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível importar o PDF.'), life: 6000 });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.coverEditor.naoFoiPossivelImportar')), life: 6000 });
     } finally {
       this.importingPdf.set(false);
     }
@@ -279,7 +281,7 @@ export class CoverEditorComponent implements HasUnsavedChanges {
       await firstValueFrom(this.api.removeCoverPdf(this.bookId()));
       this.book.update((book) => (book ? { ...book, coverPdf: null } : book));
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível tirar o PDF.'), life: 6000 });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.coverEditor.naoFoiPossivelTirar')), life: 6000 });
     } finally {
       this.importingPdf.set(false);
     }
@@ -316,7 +318,7 @@ export class CoverEditorComponent implements HasUnsavedChanges {
       this.book.update((book) => (book ? { ...book, coverUrl: result.coverUrl, coverDesign: result.design, coverPdf: null } : book));
       this.replacing.set(false);
       this.saved.set(JSON.stringify(this.design()));
-      this.toast.add({ severity: 'success', summary: 'Capa salva', detail: 'Já vale no livro e nos arquivos baixados.', life: 3000 });
+      this.toast.add({ severity: 'success', summary: translate('books.coverEditor.capaSalva'), detail: translate('books.coverEditor.jaValeNoLivro'), life: 3000 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error), life: 6000 });
     } finally {

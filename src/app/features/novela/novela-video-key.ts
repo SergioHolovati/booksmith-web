@@ -6,6 +6,8 @@ import { firstValueFrom } from 'rxjs';
 
 import { NovelaApi, VideoKeyStatus } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** O saldo como o painel da fal.ai mostra (US$ 8,56). */
 export function money(balance: number | null): string {
@@ -18,53 +20,48 @@ export function money(balance: number | null): string {
  */
 @Component({
   selector: 'app-novela-video-key',
-  imports: [FormsModule, ButtonModule, MessageModule],
+  imports: [TPipe, FormsModule, ButtonModule, MessageModule],
   template: `
     <section class="glass-card key" aria-labelledby="key-title" data-video-key>
-      <h2 id="key-title">Crédito de vídeo</h2>
+      <h2 id="key-title">{{ 'ai.novelaVideoKey.creditoDeVideo' | t }}</h2>
       @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" data-video-key-error /> }
       @if (status(); as s) {
         @if (s.source === 'own') {
-          <p class="small" data-video-key-own>Os vídeos saem da <strong>sua conta na fal.ai</strong> (chave terminada em
+          <p class="small" data-video-key-own>{{ 'ai.novelaVideoKey.osVideosSaemDa' | t }} <strong>{{ 'ai.novelaVideoKey.suaContaNaFal' | t }}</strong> {{ 'ai.novelaVideoKey.chaveTerminadaEm' | t }}
             <code>{{ s.hint }}</code>).
-            @if (s.balance !== null) { Saldo: <strong data-video-key-balance>{{ money(s.balance) }}</strong>. }
-            @else { O saldo você acompanha no painel da fal.ai. }
-            Cada cena de 5 s custa cerca de US$ 2,40 em 720p.</p>
+            @if (s.balance !== null) { {{ 'ai.novelaVideoKey.saldo' | t }} <strong data-video-key-balance>{{ money(s.balance) }}</strong>. }
+            @else { {{ 'ai.novelaVideoKey.oSaldoVoceAcompanha' | t }} }
+            {{ 'ai.novelaVideoKey.cadaCenaDe5' | t }}</p>
           <div class="row">
-            <p-button label="Trocar a chave" size="small" severity="secondary" [outlined]="true" (onClick)="editing.set(true)" />
-            <p-button label="Remover a chave" size="small" severity="danger" [text]="true" [loading]="busy()"
+            <p-button [label]="'ai.novelaVideoKey.trocarAChave' | t" size="small" severity="secondary" [outlined]="true" (onClick)="editing.set(true)" />
+            <p-button [label]="'ai.novelaVideoKey.removerAChave' | t" size="small" severity="danger" [text]="true" [loading]="busy()"
               (onClick)="remove()" data-video-key-remove />
           </div>
         } @else if (s.source === 'house') {
-          <p class="small muted" data-video-key-house>Sua conta usa o crédito do Booksmith. Se quiser, cadastre a sua
-            chave da fal.ai e os vídeos passam a sair da sua conta.</p>
+          <p class="small muted" data-video-key-house>{{ 'ai.novelaVideoKey.suaContaUsaO' | t }}</p>
           @if (!editing()) {
-            <p-button label="Usar a minha chave" size="small" severity="secondary" [outlined]="true" (onClick)="editing.set(true)" />
+            <p-button [label]="'ai.novelaVideoKey.usarAMinhaChave' | t" size="small" severity="secondary" [outlined]="true" (onClick)="editing.set(true)" />
           }
         } @else {
-          <p class="small" data-video-key-missing>Os vídeos são gerados na <strong>fal.ai</strong>, na sua própria
-            conta: você coloca crédito lá e controla quanto gasta. Cada cena de 5 s custa cerca de US$ 2,40 em 720p.</p>
+          <p class="small" data-video-key-missing>{{ 'ai.novelaVideoKey.osVideosSaoGerados' | t }} <strong>{{ 'ai.novelaVideoKey.falAi' | t }}</strong>{{ 'ai.novelaVideoKey.naSuaPropriaConta' | t }}</p>
         }
         @if (editing() || s.source === 'missing') {
           <ol class="small how">
-            <li>Crie a conta em <a href="https://fal.ai" target="_blank" rel="noopener noreferrer">fal.ai</a> e coloque
-              crédito em <strong>Billing</strong> (cartão internacional, em dólar).</li>
-            <li>Em <a href="https://fal.ai/dashboard/keys" target="_blank" rel="noopener noreferrer">API Keys</a>, crie
-              uma chave. Escolha o tipo <strong>Full</strong> se quiser ver o saldo aqui no Booksmith.</li>
-            <li>Copie a chave inteira (tem dois-pontos no meio) e cole abaixo.</li>
+            <li>{{ 'ai.novelaVideoKey.crieAContaEm' | t }} <a href="https://fal.ai" target="_blank" rel="noopener noreferrer">{{ 'ai.novelaVideoKey.falAi' | t }}</a> {{ 'ai.novelaVideoKey.eColoqueCreditoEm' | t }} <strong>{{ 'ai.novelaVideoKey.billing' | t }}</strong> {{ 'ai.novelaVideoKey.cartaoInternacionalEmDolar' | t }}</li>
+            <li>{{ 'ai.novelaVideoKey.em' | t }} <a href="https://fal.ai/dashboard/keys" target="_blank" rel="noopener noreferrer">{{ 'ai.novelaVideoKey.apiKeys' | t }}</a>{{ 'ai.novelaVideoKey.crieUmaChaveEscolha' | t }} <strong>{{ 'ai.novelaVideoKey.full' | t }}</strong> {{ 'ai.novelaVideoKey.seQuiserVerO' | t }}</li>
+            <li>{{ 'ai.novelaVideoKey.copieAChaveInteira' | t }}</li>
           </ol>
           <div class="row">
-            <label class="visually-hidden" for="fal-key">Chave da fal.ai</label>
+            <label class="visually-hidden" for="fal-key">{{ 'ai.novelaVideoKey.chaveDaFalAi' | t }}</label>
             <input id="fal-key" class="bs-input" type="password" autocomplete="off" spellcheck="false"
-              placeholder="Cole aqui a chave da fal.ai" [(ngModel)]="key" data-video-key-input />
-            <p-button label="Salvar chave" size="small" [loading]="busy()" [disabled]="!key.trim()" (onClick)="save()"
+              [placeholder]="'ai.novelaVideoKey.coleAquiAChave' | t" [(ngModel)]="key" data-video-key-input />
+            <p-button [label]="'ai.novelaVideoKey.salvarChave' | t" size="small" [loading]="busy()" [disabled]="!key.trim()" (onClick)="save()"
               data-video-key-save />
             @if (editing()) {
-              <p-button label="Cancelar" size="small" severity="secondary" [text]="true" (onClick)="cancel()" />
+              <p-button [label]="'ai.novelaVideoKey.cancelar' | t" size="small" severity="secondary" [text]="true" (onClick)="cancel()" />
             }
           </div>
-          <p class="small muted">A chave fica guardada criptografada e só é usada para os vídeos da sua novela. Você
-            pode remover quando quiser, aqui ou apagando a chave no painel da fal.ai.</p>
+          <p class="small muted">{{ 'ai.novelaVideoKey.aChaveFicaGuardada' | t }}</p>
         }
       }
     </section>
@@ -100,7 +97,7 @@ export class NovelaVideoKeyComponent {
     try {
       this.status.set(await firstValueFrom(this.api.videoKey()));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível ver o crédito de vídeo.'));
+      this.error.set(problemMessage(error, translate('ai.novelaVideoKey.naoFoiPossivelVer')));
     }
   }
 
@@ -127,7 +124,7 @@ export class NovelaVideoKeyComponent {
       await action();
       this.changed.emit();
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível salvar a chave.'));
+      this.error.set(problemMessage(error, translate('ai.novelaVideoKey.naoFoiPossivelSalvar')));
     } finally {
       this.busy.set(false);
     }

@@ -6,6 +6,8 @@ import { firstValueFrom } from 'rxjs';
 import { ExportApi, ExportedFile } from '../../core/api/export.api';
 import { problemMessage } from '../../core/api/problem';
 import { formatSize, saveFile } from '../../core/util/save-file';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /**
  * "Baixar tudo" (`/meus-dados`): um .zip com tudo o que a pessoa tem no Booksmith. Serve de cópia de segurança e
@@ -13,43 +15,37 @@ import { formatSize, saveFile } from '../../core/util/save-file';
  */
 @Component({
   selector: 'app-account-export',
-  imports: [RouterLink, ButtonModule],
+  imports: [TPipe, RouterLink, ButtonModule],
   template: `
     <div class="page narrow">
-      <a routerLink="/profile" class="back-link"><i class="pi pi-arrow-left"></i> Perfil</a>
+      <a routerLink="/profile" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'account.accountExport.perfil' | t }}</a>
       <div class="page-header">
         <div>
-          <h1 class="page-title">Baixar tudo</h1>
-          <p class="page-subtitle">Uma cópia de tudo o que você tem no Booksmith, num arquivo .zip. Guarde num lugar
-            seguro: é o seu livro inteiro.</p>
+          <h1 class="page-title">{{ 'account.accountExport.baixarTudo' | t }}</h1>
+          <p class="page-subtitle">{{ 'account.accountExport.umaCopiaDeTudo' | t }}</p>
         </div>
       </div>
 
-      <section class="glass-card contents" aria-label="O que vai no arquivo">
+      <section class="glass-card contents" [attr.aria-label]="'account.accountExport.oQueVaiNo' | t">
         <ul>
-          <li><i class="pi pi-book" aria-hidden="true"></i><span><strong>Livros:</strong> cada um em Word, pronto para
-            abrir, e também só o texto e os dados completos, com a capa.</span></li>
-          <li><i class="pi pi-globe" aria-hidden="true"></i><span><strong>Universos:</strong> personagens, lugares,
-            religiões, governos, criaturas, objetos e termos, linha do tempo, relações, mapa e imagens.</span></li>
-          <li><i class="pi pi-user" aria-hidden="true"></i><span><strong>Conta:</strong> seu cadastro e o perfil de
-            autor.</span></li>
-          <li><i class="pi pi-comments" aria-hidden="true"></i><span><strong>Suporte:</strong> os pedidos que você
-            mandou.</span></li>
+          <li><i class="pi pi-book" aria-hidden="true"></i><span><strong>{{ 'account.accountExport.livros' | t }}</strong> {{ 'account.accountExport.cadaUmEmWord' | t }}</span></li>
+          <li><i class="pi pi-globe" aria-hidden="true"></i><span><strong>{{ 'account.accountExport.universos' | t }}</strong> {{ 'account.accountExport.personagensLugaresReligioesGovernos' | t }}</span></li>
+          <li><i class="pi pi-user" aria-hidden="true"></i><span><strong>{{ 'account.accountExport.conta' | t }}</strong> {{ 'account.accountExport.seuCadastroEO' | t }}</span></li>
+          <li><i class="pi pi-comments" aria-hidden="true"></i><span><strong>{{ 'account.accountExport.suporte' | t }}</strong> {{ 'account.accountExport.osPedidosQueVoce' | t }}</span></li>
         </ul>
-        <p class="muted small">Não entram o que está na lixeira, o histórico de versões e dados de segurança (senha e
-          sessões).</p>
+        <p class="muted small">{{ 'account.accountExport.naoEntramOQue' | t }}</p>
       </section>
 
       @if (file(); as ready) {
         <div class="glass-card ready" aria-live="polite">
           <i class="pi pi-check-circle" aria-hidden="true"></i>
           <span><strong>{{ ready.filename }}</strong><small class="muted">{{ size(ready) }}</small></span>
-          <p-button label="Salvar arquivo" icon="pi pi-download" (onClick)="save(ready)" />
+          <p-button [label]="'account.accountExport.salvarArquivo' | t" icon="pi pi-download" (onClick)="save(ready)" />
         </div>
       } @else {
-        <p-button label="Gerar meu arquivo" icon="pi pi-box" [loading]="generating()" (onClick)="generate()" />
+        <p-button [label]="'account.accountExport.gerarMeuArquivo' | t" icon="pi pi-box" [loading]="generating()" (onClick)="generate()" />
         @if (generating()) {
-          <p class="muted small">Juntando tudo. Com muitas imagens, pode levar alguns segundos.</p>
+          <p class="muted small">{{ 'account.accountExport.juntandoTudoComMuitas' | t }}</p>
         }
         @if (error(); as message) {
           <p class="error small" role="alert">{{ message }}</p>
@@ -82,7 +78,7 @@ export class AccountExportComponent {
     try {
       this.file.set(await firstValueFrom(this.api.downloadEverything()));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível gerar o arquivo. Tente de novo.'));
+      this.error.set(problemMessage(error, translate('account.accountExport.naoFoiPossivelGerar')));
     } finally {
       this.generating.set(false);
     }

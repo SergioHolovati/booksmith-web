@@ -21,6 +21,8 @@ import {
   ABOUT_TEMPLATE, ACKNOWLEDGMENTS_TEMPLATE, COLOPHON_TEMPLATE, CREDIT_ROLES, DEDICATION_TEMPLATE, EPIGRAPH_SOURCE_TEMPLATE,
   EPIGRAPH_TEMPLATE, creditValue, pageStatus, pendingLines, withCredit,
 } from './page-templates';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 export const EMPTY_PAGES: BookPages = {
   credits: null,
@@ -81,18 +83,18 @@ export function pageCount(pages: BookPages): number {
 /** Um modelo de ficha catalográfica, para a bibliotecária (ou o bibliotecário) completar. */
 export function catalogCardTemplate(title: string, author: string, year: number): string {
   return [
-    'Dados Internacionais de Catalogação na Publicação (CIP)',
+    translate('books.bookPages.dadosInternacionaisDeCatalogacao'),
     '',
     `${author}`,
-    `${title} / ${author}. – 1. ed. – [Cidade]: [Editora], ${year}.`,
-    '[número] p. : il. ; [largura] x [altura] cm',
+    translate('books.bookPages.n1EdCidadeEditora', { p0: title, p1: author, p2: year }),
+    translate('books.bookPages.numeroPIlLargura'),
     '',
-    'ISBN [número]',
+    translate('books.bookPages.isbnNumero'),
     '',
-    '1. [Assunto]. I. Título.',
+    translate('books.bookPages.n1AssuntoITitulo'),
     '',
-    'CDD [número]',
-    'Ficha elaborada por [nome] – CRB-[região]/[número]',
+    translate('books.bookPages.cddNumero'),
+    translate('books.bookPages.fichaElaboradaPorNome'),
   ].join('\n');
 }
 
@@ -102,7 +104,7 @@ export function catalogCardTemplate(title: string, author: string, year: number)
  */
 @Component({
   selector: 'app-book-pages',
-  imports: [
+  imports: [TPipe, 
     RouterLink,
     FormsModule,
     ButtonModule,
@@ -134,9 +136,9 @@ export class BookPagesComponent implements HasUnsavedChanges {
   /** O seletor da biblioteca, para a foto de quem escreveu. */
   readonly pickerOpen = signal(false);
   readonly photoUrl = signal<string | null>(null);
-  readonly authorName = computed(() => this.auth.user()?.displayName ?? 'Seu nome');
+  readonly authorName = computed(() => this.auth.user()?.displayName ?? translate('books.bookPages.seuNome'));
   readonly creditsHint = computed(
-    () => `© ${new Date().getFullYear()} ${this.authorName()}. Todos os direitos reservados.\nCapa: …\nRevisão: …`,
+    () => translate('books.bookPages.todosOsDireitosReservados', { p0: new Date().getFullYear(), p1: this.authorName() }),
   );
 
   constructor() {
@@ -162,7 +164,7 @@ export class BookPagesComponent implements HasUnsavedChanges {
       this.reset(book.pages);
       void this.loadPhoto(book);
     } catch (error) {
-      this.loadError.set(problemMessage(error, 'Não foi possível abrir o livro.'));
+      this.loadError.set(problemMessage(error, translate('books.bookPages.naoFoiPossivelAbrir')));
     }
   }
 
@@ -231,12 +233,12 @@ export class BookPagesComponent implements HasUnsavedChanges {
   statusLabel(key: TextKey, required: boolean): string {
     const lines = pendingLines(this.draft()[key]).length;
     if (lines) {
-      return lines === 1 ? 'Falta completar 1 linha' : `Falta completar ${lines} linhas`;
+      return lines === 1 ? translate('books.bookPages.faltaCompletar1Linha') : translate('books.bookPages.faltaCompletarLinhas', { p0: lines });
     }
     if (this.draft()[key].trim()) {
-      return 'Pronta';
+      return translate('books.bookPages.pronta');
     }
-    return required ? 'Falta' : 'Opcional';
+    return required ? translate('books.bookPages.falta') : translate('books.bookPages.opcional');
   }
 
   credit(role: string): string {
@@ -275,7 +277,7 @@ export class BookPagesComponent implements HasUnsavedChanges {
       const pages = await firstValueFrom(this.api.updatePages(this.bookId(), toPages(this.draft())));
       this.book.update((book) => (book ? { ...book, pages } : book));
       this.reset(pages);
-      this.toast.add({ severity: 'success', summary: 'Páginas salvas', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('books.bookPages.paginasSalvas'), life: 2500 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error), life: 6000 });
     } finally {

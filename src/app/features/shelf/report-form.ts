@@ -6,19 +6,20 @@ import { firstValueFrom } from 'rxjs';
 import { problemMessage } from '../../core/api/problem';
 import { ReportReason, ShelfApi } from '../../core/api/shelf.api';
 import { REPORT_REASONS, REPORT_REASON_LABEL } from './shelf-labels';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Denunciar uma obra ou um comentário: o motivo e, se quiser, os detalhes. Vai para a moderação da equipe. */
 @Component({
   selector: 'app-report-form',
-  imports: [FormsModule, ButtonModule],
+  imports: [TPipe, FormsModule, ButtonModule],
   template: `
     @if (sent()) {
-      <p class="small sent" data-report-sent><i class="pi pi-check" aria-hidden="true"></i> Denúncia enviada. A equipe
-        vai analisar.</p>
+      <p class="small sent" data-report-sent><i class="pi pi-check" aria-hidden="true"></i> {{ 'shelf.reportForm.denunciaEnviadaAEquipe' | t }}</p>
     } @else {
       <form class="report glass-card" (ngSubmit)="send()" data-report-form>
         <fieldset>
-          <legend class="small">Por que você está denunciando?</legend>
+          <legend class="small">{{ 'shelf.reportForm.porQueVoceEsta' | t }}</legend>
           @for (r of reasons; track r) {
             <label class="option">
               <input type="radio" name="reason" [value]="r" [(ngModel)]="reason" [attr.data-reason]="r" />
@@ -26,12 +27,12 @@ import { REPORT_REASONS, REPORT_REASON_LABEL } from './shelf-labels';
             </label>
           }
         </fieldset>
-        <label class="small" [for]="'details-' + targetId()">Detalhes (opcional)</label>
+        <label class="small" [for]="'details-' + targetId()">{{ 'shelf.reportForm.detalhesOpcional' | t }}</label>
         <textarea [id]="'details-' + targetId()" name="details" rows="3" maxlength="1000" [(ngModel)]="details"></textarea>
         @if (error(); as text) { <p class="small error">{{ text }}</p> }
         <div class="actions">
-          <p-button type="button" label="Cancelar" severity="secondary" [text]="true" size="small" (onClick)="closed.emit()" />
-          <p-button type="submit" label="Enviar denúncia" severity="danger" size="small" [disabled]="!reason"
+          <p-button type="button" [label]="'shelf.reportForm.cancelar' | t" severity="secondary" [text]="true" size="small" (onClick)="closed.emit()" />
+          <p-button type="submit" [label]="'shelf.reportForm.enviarDenuncia' | t" severity="danger" size="small" [disabled]="!reason"
             [loading]="sending()" />
         </div>
       </form>
@@ -74,7 +75,7 @@ export class ReportFormComponent {
       await firstValueFrom(this.api.report(this.targetType(), this.targetId(), this.reason, this.details.trim()));
       this.sent.set(true);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível enviar a denúncia.'));
+      this.error.set(problemMessage(error, translate('shelf.reportForm.naoFoiPossivelEnviar')));
     } finally {
       this.sending.set(false);
     }

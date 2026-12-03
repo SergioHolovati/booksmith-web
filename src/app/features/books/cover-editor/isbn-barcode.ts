@@ -1,3 +1,4 @@
+
 /**
  * Código de barras do ISBN (EAN-13), o que livrarias e gráficas leem na contracapa. O ISBN-13 é o próprio número
  * EAN; o ISBN-10 antigo vira 978 + os 9 primeiros dígitos + um dígito verificador novo.

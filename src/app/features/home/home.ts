@@ -12,18 +12,21 @@ import { BookSummary } from '../../core/models/api.models';
 import { formatCount } from '../../core/util/word-count';
 import { BookCoverComponent } from '../books/book-cover';
 import { WritingGoalCardComponent } from './writing-goal-card';
+import { I18n } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, DatePipe, ButtonModule, ProgressSpinnerModule, BookCoverComponent, WritingGoalCardComponent],
+  imports: [TPipe, RouterLink, DatePipe, ButtonModule, ProgressSpinnerModule, BookCoverComponent, WritingGoalCardComponent],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
 export class HomeComponent {
+  private readonly i18n = inject(I18n);
   private readonly api = inject(ManuscriptApi);
   private readonly auth = inject(AuthService);
 
-  readonly firstName = computed(() => this.auth.user()?.displayName.split(' ')[0] ?? 'Escritor');
+  readonly firstName = computed(() => this.auth.user()?.displayName.split(' ')[0] ?? this.i18n.t('common.writerFallback'));
   readonly books = signal<BookSummary[]>([]);
   readonly totalBooks = signal(0);
   readonly loading = signal(true);
@@ -48,7 +51,7 @@ export class HomeComponent {
       this.books.set(page.content);
       this.totalBooks.set(page.totalElements);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível carregar seus livros.'));
+      this.error.set(problemMessage(error, this.i18n.t('home.loadFailed')));
     } finally {
       this.loading.set(false);
     }

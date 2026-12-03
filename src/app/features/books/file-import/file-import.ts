@@ -21,6 +21,8 @@ import {
   emptyChapters,
   toRequest,
 } from './import-structure';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Mesmo limite da API para arquivos de texto. */
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -41,38 +43,38 @@ export function rejectReason(fileName: string): string | null {
     return null;
   }
   if (name.endsWith('.doc')) {
-    return 'Este é o formato antigo do Word (.doc). Abra no Word e use "Salvar como" → "Documento do Word (.docx)".';
+    return translate('books.fileImport.esteEOFormato');
   }
   if (name.endsWith('.pdf')) {
     return null; // o livro pronto: cada página vira uma página do livro (outro caminho, em choose)
   }
   if (name.endsWith('.pages')) {
-    return 'No Pages, use Arquivo → Exportar para → Word (.docx) e importe o novo arquivo.';
+    return translate('books.fileImport.noPagesUseArquivo');
   }
-  return 'Escolha um documento do Word (.docx), do LibreOffice (.odt), texto (.txt) ou Markdown (.md).';
+  return translate('books.fileImport.escolhaUmDocumentoDo');
 }
 
 /** Onde estavam os títulos de capítulo, no vocabulário do programa de onde o arquivo veio. */
 export function headingsText(fileName: string | undefined): string {
   const name = (fileName ?? '').toLowerCase();
   if (name.endsWith('.docx')) {
-    return 'Separamos pelos títulos do Word.';
+    return translate('books.fileImport.separamosPelosTitulosDo');
   }
   if (name.endsWith('.odt')) {
-    return 'Separamos pelos títulos do LibreOffice.';
+    return translate('books.fileImport.separamosPelosTitulosDo2');
   }
   if (name.endsWith('.md') || name.endsWith('.markdown')) {
-    return 'Separamos pelos títulos do Markdown (#).';
+    return translate('books.fileImport.separamosPelosTitulosDo3');
   }
-  return 'Separamos pelos títulos do arquivo.';
+  return translate('books.fileImport.separamosPelosTitulosDo4');
 }
 
 const RULE_TEXT: Record<ImportPlan['splitRule'], string> = {
-  HEADINGS: 'Separamos pelos títulos do arquivo.',
-  CHAPTER_TITLES: 'Separamos onde o texto diz "Capítulo…", "Prólogo" ou "Epílogo".',
-  SINGLE: 'Tudo vai entrar como um capítulo só.',
-  STRUCTURED: 'Com a estrutura que você aprovou.',
-  OUTLINE: 'Pelo sumário.',
+  HEADINGS: translate('books.fileImport.separamosPelosTitulosDo4'),
+  CHAPTER_TITLES: translate('books.fileImport.separamosOndeOTexto'),
+  SINGLE: translate('books.fileImport.tudoVaiEntrarComo'),
+  STRUCTURED: translate('books.fileImport.comAEstruturaQue'),
+  OUTLINE: translate('books.fileImport.peloSumario'),
 };
 
 /**
@@ -82,7 +84,7 @@ const RULE_TEXT: Record<ImportPlan['splitRule'], string> = {
  */
 @Component({
   selector: 'app-file-import',
-  imports: [RouterLink, FormsModule, ButtonModule, MessageModule, ProgressSpinnerModule, SelectButtonModule],
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, MessageModule, ProgressSpinnerModule, SelectButtonModule],
   templateUrl: './file-import.html',
   styleUrl: './file-import.scss',
 })
@@ -110,7 +112,7 @@ export class FileImportComponent {
   readonly emptyCount = computed(() => (this.useOutline() ? emptyChapters(this.outlineItems()) : 0));
   readonly approveLabel = computed(() => {
     const n = this.approvedCount();
-    return n === 1 ? 'Aprovar e criar 1 capítulo' : `Aprovar e criar ${n} capítulos`;
+    return n === 1 ? translate('books.fileImport.aprovarECriar1') : translate('books.fileImport.aprovarECriarCapitulos', { p0: n });
   });
   /** Divisão encontrada no modo automático, para saber se vale oferecer a escolha. */
   readonly autoChapters = signal(0);
@@ -125,8 +127,8 @@ export class FileImportComponent {
   readonly pdf = signal<File | null>(null);
   readonly importingPdf = signal(false);
   readonly modes = [
-    { label: 'Em capítulos', value: 'auto' },
-    { label: 'Um capítulo só', value: 'single' },
+    { label: translate('books.fileImport.emCapitulos'), value: 'auto' },
+    { label: translate('books.fileImport.umCapituloSo'), value: 'single' },
   ];
   readonly ruleText = computed(() => {
     const plan = this.plan();
@@ -134,13 +136,13 @@ export class FileImportComponent {
       return '';
     }
     if (plan.splitRule === 'SINGLE' && this.mode() === 'auto') {
-      return 'Não encontramos títulos de capítulo no arquivo, então tudo vai entrar como um capítulo só.';
+      return translate('books.fileImport.naoEncontramosTitulosDe');
     }
     return plan.splitRule === 'HEADINGS' ? headingsText(this.file()?.name) : RULE_TEXT[plan.splitRule];
   });
   readonly importLabel = computed(() => {
     const count = this.plan()?.chapters.length ?? 0;
-    return count === 1 ? 'Importar 1 capítulo' : `Importar ${count} capítulos`;
+    return count === 1 ? translate('books.fileImport.importar1Capitulo') : translate('books.fileImport.importarCapitulos', { p0: count });
   });
 
   constructor() {
@@ -151,7 +153,7 @@ export class FileImportComponent {
     try {
       this.book.set(await firstValueFrom(this.api.getBook(this.bookId())));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o livro.'));
+      this.error.set(problemMessage(error, translate('books.fileImport.naoFoiPossivelAbrir')));
     }
   }
 
@@ -188,14 +190,14 @@ export class FileImportComponent {
     }
     if (isPdf(file.name)) {
       if (file.size > MAX_PDF_BYTES) {
-        this.error.set('O PDF é grande demais. O limite é de 100 MB.');
+        this.error.set(translate('books.fileImport.oPdfEGrande'));
         return;
       }
       this.pdf.set(file);
       return;
     }
     if (file.size > MAX_BYTES) {
-      this.error.set('O arquivo é grande demais. O limite é de 15 MB.');
+      this.error.set(translate('books.fileImport.oArquivoEGrande'));
       return;
     }
     this.file.set(file);
@@ -215,13 +217,13 @@ export class FileImportComponent {
       const result = await firstValueFrom(this.api.importPdf(this.bookId(), file));
       this.toast.add({
         severity: 'success',
-        summary: result.pages === 1 ? '1 página importada' : `${result.pages} páginas importadas`,
-        detail: result.spreads ? `${result.spreads} delas são páginas duplas.` : undefined,
+        summary: result.pages === 1 ? translate('books.fileImport.n1PaginaImportada') : translate('books.fileImport.paginasImportadas', { p0: result.pages }),
+        detail: result.spreads ? translate('books.fileImport.delasSaoPaginasDuplas', { p0: result.spreads }) : undefined,
         life: 5000,
       });
       await this.router.navigate(['/books', this.bookId()]);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível importar o PDF. Seu livro não foi alterado.'));
+      this.error.set(problemMessage(error, translate('books.fileImport.naoFoiPossivelImportar')));
     } finally {
       this.importingPdf.set(false);
     }
@@ -244,7 +246,7 @@ export class FileImportComponent {
       this.showOutline.set(false);
     } catch (error) {
       this.structure.set(null);
-      this.error.set(problemMessage(error, 'Não foi possível ler o arquivo.'));
+      this.error.set(problemMessage(error, translate('books.fileImport.naoFoiPossivelLer')));
     } finally {
       this.loading.set(false);
     }
@@ -271,7 +273,7 @@ export class FileImportComponent {
       this.done(result);
       await this.router.navigate(['/books', this.bookId()]);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível importar. Seu livro não foi alterado.'));
+      this.error.set(problemMessage(error, translate('books.fileImport.naoFoiPossivelImportar2')));
     } finally {
       this.importing.set(false);
     }
@@ -287,8 +289,8 @@ export class FileImportComponent {
     const count = result.chapters.length;
     this.toast.add({
       severity: 'success',
-      summary: count === 1 ? '1 capítulo criado' : `${count} capítulos criados`,
-      detail: `${formatCount(result.totalWords)} palavras no fim do livro.`,
+      summary: count === 1 ? translate('books.fileImport.n1CapituloCriado') : translate('books.fileImport.capitulosCriados', { p0: count }),
+      detail: translate('books.fileImport.palavrasNoFimDo', { p0: formatCount(result.totalWords) }),
       life: 4000,
     });
   }
@@ -311,7 +313,7 @@ export class FileImportComponent {
       this.plan.set(await firstValueFrom(this.api.importFile(this.bookId(), file, this.mode(), true)));
     } catch (error) {
       this.plan.set(null);
-      this.error.set(problemMessage(error, 'Não foi possível ler o arquivo.'));
+      this.error.set(problemMessage(error, translate('books.fileImport.naoFoiPossivelLer')));
     } finally {
       this.loading.set(false);
     }
@@ -328,7 +330,7 @@ export class FileImportComponent {
       this.done(result);
       await this.router.navigate(['/books', this.bookId()]);
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível importar. Seu livro não foi alterado.'));
+      this.error.set(problemMessage(error, translate('books.fileImport.naoFoiPossivelImportar2')));
     } finally {
       this.importing.set(false);
     }

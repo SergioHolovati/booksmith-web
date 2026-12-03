@@ -10,6 +10,8 @@ import { PlaceSummary, UniverseDetail } from '../../../core/models/api.models';
 import { MapPlaceDraft, mapPlaces, selectedBatch } from '../map-generator/map-places';
 import { World, generateWorld } from '../map-generator/world';
 import { generateLore } from '../map-generator/world-lore';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * Cartão "Lugares" do passo Mapa: refaz o mundo pela semente salva, lista o que ele tem (países, cidades,
@@ -17,7 +19,7 @@ import { generateLore } from '../map-generator/world-lore';
  */
 @Component({
   selector: 'app-map-places-card',
-  imports: [RouterLink, ButtonModule],
+  imports: [TPipe, RouterLink, ButtonModule],
   templateUrl: './map-places-card.html',
   styleUrl: './map-places-card.scss',
 })
@@ -55,9 +57,9 @@ export class MapPlacesCardComponent {
   readonly createLabel = computed(() => {
     const count = this.newChosen();
     if (count === 0) {
-      return 'Criar religiões, governos e idiomas';
+      return translate('universe.mapPlacesCard.criarReligioesGovernosE');
     }
-    return count === 1 ? 'Criar 1 lugar' : `Criar ${count} lugares`;
+    return count === 1 ? translate('universe.mapPlacesCard.criar1Lugar') : translate('universe.mapPlacesCard.criarLugares', { p0: count });
   });
 
   exists(draft: MapPlaceDraft): boolean {
@@ -122,27 +124,27 @@ export class MapPlacesCardComponent {
       if (this.withLore() && this.world) {
         const lore = await firstValueFrom(this.api.importLore(this.universe().id, generateLore(this.world)));
         if (lore.created > 0) {
-          details.push(`Mais ${lore.created} religiões, governos, idiomas e organizações.`);
+          details.push(translate('universe.mapPlacesCard.maisReligioesGovernosIdiomas', { p0: lore.created }));
         }
       }
       if (result.skipped.length) {
-        details.push(`${result.skipped.length} já existiam e ficaram como estavam.`);
+        details.push(translate('universe.mapPlacesCard.jaExistiamEFicaram', { p0: result.skipped.length }));
       }
       this.toast.add({
         severity: 'success',
         summary:
           result.created === 0
-            ? 'Nada novo nos lugares'
+            ? translate('universe.mapPlacesCard.nadaNovoNosLugares')
             : result.created === 1
-              ? '1 lugar criado'
-              : `${result.created} lugares criados`,
+              ? translate('universe.mapPlacesCard.n1LugarCriado')
+              : translate('universe.mapPlacesCard.lugaresCriados', { p0: result.created }),
         detail: details.join(' ') || undefined,
         life: 5000,
       });
       this.drafts.set(null);
       this.imported.emit();
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível criar os lugares.') });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('universe.mapPlacesCard.naoFoiPossivelCriar')) });
     } finally {
       this.importing.set(false);
     }

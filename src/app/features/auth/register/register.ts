@@ -17,6 +17,9 @@ import { problemMessage } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
 import { cpfDigits, formatCpf, validCpf } from '../../../core/util/cpf';
 import { PASSWORD_PATTERN, passwordChecks } from '../password-rules';
+import { I18n, translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { LanguagePickerComponent } from '../../../core/i18n/language-picker';
 
 /** CPF com os dígitos verificadores certos (a Receita confere o resto no servidor). */
 function cpfValidator(control: AbstractControl<string>): ValidationErrors | null {
@@ -25,13 +28,14 @@ function cpfValidator(control: AbstractControl<string>): ValidationErrors | null
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
+  imports: [ReactiveFormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule, TPipe, LanguagePickerComponent],
   templateUrl: './register.html',
   styleUrl: '../auth-page.scss',
 })
 export class RegisterComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18n);
   private readonly toast = inject(MessageService);
 
   /** ?convite= do link que o convidado recebeu */
@@ -75,7 +79,7 @@ export class RegisterComponent {
   /** Beta fechado sem código: avisa antes de qualquer coisa. */
   private missingInvite(): boolean {
     if (this.inviteRequired() && !this.form.controls.inviteCode.value.trim()) {
-      this.message.set('O Booksmith está em beta fechado: digite o código de convite que você recebeu.');
+      this.message.set(this.i18n.t('auth.register.inviteMissing'));
       return true;
     }
     return false;
@@ -91,13 +95,13 @@ export class RegisterComponent {
     this.googleLoading.set(true);
     try {
       if (code && !(await this.auth.inviteValid(code))) {
-        this.message.set('Código de convite inválido, vencido ou já usado.');
+        this.message.set(this.i18n.t('auth.register.inviteInvalid'));
         this.googleLoading.set(false);
         return;
       }
       this.auth.loginWithGoogle(code || undefined);
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível conferir o convite.'));
+      this.message.set(problemMessage(error, this.i18n.t('auth.register.inviteCheckFailed')));
       this.googleLoading.set(false);
     }
   }
@@ -144,10 +148,10 @@ export class RegisterComponent {
         inviteCode: inviteCode.trim() || null,
         acceptTerms,
       });
-      this.toast.add({ severity: 'success', summary: 'Conta criada', detail: 'Falta confirmar o e-mail.' });
+      this.toast.add({ severity: 'success', summary: translate('account.register.contaCriada'), detail: translate('account.register.faltaConfirmarOE') });
       await this.router.navigate(['/verificar-email'], { queryParams: { email: email.trim() } });
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível criar a conta.'));
+      this.message.set(problemMessage(error, this.i18n.t('auth.register.failed')));
     } finally {
       this.loading.set(false);
     }

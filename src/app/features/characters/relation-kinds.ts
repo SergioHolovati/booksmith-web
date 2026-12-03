@@ -1,4 +1,5 @@
 import { CharacterSummary, Relation, RelationKind } from '../../core/models/api.models';
+import { appLocale, translate } from '../../core/i18n/i18n';
 
 /**
  * Tipos de relação. `forward` é como se lê de quem a relação parte ("Ana é mãe de Lia"); `backward`, do outro
@@ -11,17 +12,17 @@ export const RELATION_KINDS: {
   backward: string;
   group: 'family' | 'love' | 'bond' | 'conflict' | 'duty' | 'other';
 }[] = [
-  { value: 'parent', label: 'Pai ou mãe', forward: 'pai ou mãe de', backward: 'filho ou filha de', group: 'family' },
-  { value: 'sibling', label: 'Irmãos', forward: 'irmão ou irmã de', backward: 'irmão ou irmã de', group: 'family' },
-  { value: 'spouse', label: 'Casados', forward: 'casado(a) com', backward: 'casado(a) com', group: 'love' },
-  { value: 'romance', label: 'Romance', forward: 'romance com', backward: 'romance com', group: 'love' },
-  { value: 'friend', label: 'Amizade', forward: 'amigo(a) de', backward: 'amigo(a) de', group: 'bond' },
-  { value: 'ally', label: 'Aliados', forward: 'aliado(a) de', backward: 'aliado(a) de', group: 'bond' },
-  { value: 'mentor', label: 'Mentor', forward: 'mentor(a) de', backward: 'aprendiz de', group: 'duty' },
-  { value: 'serves', label: 'Serve a', forward: 'serve a', backward: 'servido(a) por', group: 'duty' },
-  { value: 'rival', label: 'Rivais', forward: 'rival de', backward: 'rival de', group: 'conflict' },
-  { value: 'enemy', label: 'Inimigos', forward: 'inimigo(a) de', backward: 'inimigo(a) de', group: 'conflict' },
-  { value: 'other', label: 'Outra', forward: 'ligado(a) a', backward: 'ligado(a) a', group: 'other' },
+  { value: 'parent', label: translate('universe.relationKinds.paiOuMae'), forward: translate('universe.relationKinds.paiOuMaeDe'), backward: translate('universe.relationKinds.filhoOuFilhaDe'), group: 'family' },
+  { value: 'sibling', label: translate('universe.relationKinds.irmaos'), forward: translate('universe.relationKinds.irmaoOuIrmaDe'), backward: translate('universe.relationKinds.irmaoOuIrmaDe'), group: 'family' },
+  { value: 'spouse', label: translate('universe.relationKinds.casados'), forward: translate('universe.relationKinds.casadoACom'), backward: translate('universe.relationKinds.casadoACom'), group: 'love' },
+  { value: 'romance', label: translate('universe.relationKinds.romance'), forward: translate('universe.relationKinds.romanceCom'), backward: translate('universe.relationKinds.romanceCom'), group: 'love' },
+  { value: 'friend', label: translate('universe.relationKinds.amizade'), forward: translate('universe.relationKinds.amigoADe'), backward: translate('universe.relationKinds.amigoADe'), group: 'bond' },
+  { value: 'ally', label: translate('universe.relationKinds.aliados'), forward: translate('universe.relationKinds.aliadoADe'), backward: translate('universe.relationKinds.aliadoADe'), group: 'bond' },
+  { value: 'mentor', label: translate('universe.relationKinds.mentor'), forward: translate('universe.relationKinds.mentorADe'), backward: translate('universe.relationKinds.aprendizDe'), group: 'duty' },
+  { value: 'serves', label: translate('universe.relationKinds.serveA'), forward: translate('universe.relationKinds.serveA2'), backward: translate('universe.relationKinds.servidoAPor'), group: 'duty' },
+  { value: 'rival', label: translate('universe.relationKinds.rivais'), forward: translate('universe.relationKinds.rivalDe'), backward: translate('universe.relationKinds.rivalDe'), group: 'conflict' },
+  { value: 'enemy', label: translate('universe.relationKinds.inimigos'), forward: translate('universe.relationKinds.inimigoADe'), backward: translate('universe.relationKinds.inimigoADe'), group: 'conflict' },
+  { value: 'other', label: translate('universe.relationKinds.outra'), forward: translate('universe.relationKinds.ligadoAA'), backward: translate('universe.relationKinds.ligadoAA'), group: 'other' },
 ];
 
 export const GROUP_COLOR: Record<(typeof RELATION_KINDS)[number]['group'], string> = {
@@ -60,7 +61,7 @@ export function relationLayout(
   }
   const linked = characters
     .filter((c) => links.has(c.id))
-    .sort((a, b) => (links.get(b.id) ?? 0) - (links.get(a.id) ?? 0) || a.name.localeCompare(b.name, 'pt-BR'));
+    .sort((a, b) => (links.get(b.id) ?? 0) - (links.get(a.id) ?? 0) || a.name.localeCompare(b.name, appLocale()));
   const radius = linked.length <= 2 ? 25 : 38;
   return linked.map((c, i) => {
     const angle = -Math.PI / 2 + (2 * Math.PI * i) / linked.length;

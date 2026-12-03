@@ -10,16 +10,18 @@ import { problemMessage } from '../../core/api/problem';
 import { SupportApi } from '../../core/api/support.api';
 import { SupportCategory, SupportContext, SupportRequest } from '../../core/models/api.models';
 import { APP_VERSION, ErrorTrail } from '../../core/support/error-trail';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 export const SUPPORT_CATEGORIES: { value: SupportCategory; label: string }[] = [
-  { value: 'lost_text', label: 'Meu texto sumiu' },
-  { value: 'bug', label: 'Algo não funciona' },
-  { value: 'account', label: 'Conta e login' },
-  { value: 'import_export', label: 'Importar ou baixar livro' },
-  { value: 'universe', label: 'Universo, personagens e imagens' },
-  { value: 'suggestion', label: 'Sugestão' },
-  { value: 'privacy', label: 'Privacidade e dados' },
-  { value: 'other', label: 'Outro assunto' },
+  { value: 'lost_text', label: translate('help.supportForm.meuTextoSumiu') },
+  { value: 'bug', label: translate('help.supportForm.algoNaoFunciona') },
+  { value: 'account', label: translate('help.supportForm.contaELogin') },
+  { value: 'import_export', label: translate('help.supportForm.importarOuBaixarLivro') },
+  { value: 'universe', label: translate('help.supportForm.universoPersonagensEImagens') },
+  { value: 'suggestion', label: translate('help.supportForm.sugestao') },
+  { value: 'privacy', label: translate('help.supportForm.privacidadeEDados') },
+  { value: 'other', label: translate('help.supportForm.outroAssunto') },
 ];
 
 /** Capítulo aberto, se a pessoa veio do editor (`/books/:id/chapters/:chapterId`). */
@@ -33,7 +35,7 @@ export function chapterFromRoute(route: string): string | null {
  */
 @Component({
   selector: 'app-support-form',
-  imports: [FormsModule, RouterLink, ButtonModule, TextareaModule],
+  imports: [TPipe, FormsModule, RouterLink, ButtonModule, TextareaModule],
   templateUrl: './support-form.html',
   styleUrl: './support-form.scss',
 })
@@ -73,7 +75,7 @@ export class SupportFormComponent {
     try {
       this.sent.set(await firstValueFrom(this.api.create(category, this.message().trim(), this.context())));
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível enviar o pedido.'), life: 6000 });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('help.supportForm.naoFoiPossivelEnviar')), life: 6000 });
     } finally {
       this.sending.set(false);
     }

@@ -2,17 +2,18 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { ShelfAccess, visibleItems } from '../../core/api/shelf-access';
+import { TPipe } from '../../core/i18n/t.pipe';
 import { NAV_ITEMS } from '../nav-items';
 
 @Component({
   selector: 'app-bottom-nav',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TPipe],
   template: `
-    <nav class="bottom-nav" aria-label="Navegação principal">
+    <nav class="bottom-nav" [attr.aria-label]="'common.nav.label' | t">
       @for (item of items(); track item.link) {
         <a [routerLink]="item.link" routerLinkActive="active" class="nav-item">
           <i [class]="item.icon" aria-hidden="true"></i>
-          <span>{{ item.label }}</span>
+          <span>{{ item.label | t }}</span>
         </a>
       }
     </nav>

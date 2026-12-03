@@ -1,0 +1,31 @@
+import type { Translation } from 'primeng/api';
+
+export const primeng: Translation = {
+  dayNames: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  dayNamesShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  dayNamesMin: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+  monthNames: [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ],
+  monthNamesShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  today: 'Today',
+  clear: 'Clear',
+  accept: 'Yes',
+  reject: 'No',
+  cancel: 'Cancel',
+  choose: 'Choose',
+  upload: 'Upload',
+  weekHeader: 'Wk',
+  firstDayOfWeek: 0,
+  dateFormat: 'mm/dd/yy',
+  emptyMessage: 'Nothing found',
+  emptyFilterMessage: 'Nothing found',
+  searchMessage: '{0} results',
+  selectionMessage: '{0} selected',
+  emptySelectionMessage: 'Nothing selected',
+  passwordPrompt: 'Enter a password',
+  weak: 'Weak',
+  medium: 'Medium',
+  strong: 'Strong',
+};

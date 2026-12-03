@@ -1,5 +1,6 @@
 import { BookLayout, BookPages, ExtraPage, ExtraPageKey, PagePreview } from '../../../core/models/api.models';
 import { printable } from '../book-pages/book-pages';
+import { translate } from '../../../core/i18n/i18n';
 
 /** Um item da organização: uma página da história ou uma página que o Booksmith gera. */
 export type OrganizerItem =
@@ -7,14 +8,14 @@ export type OrganizerItem =
   | { kind: 'extra'; id: string; extra: ExtraPage };
 
 export const EXTRA_TITLES: Record<ExtraPageKey, string> = {
-  cover: 'Folha de rosto',
-  credits: 'Créditos',
-  title: 'Página de rosto',
-  dedication: 'Dedicatória',
-  epigraph: 'Epígrafe',
-  acknowledgments: 'Agradecimentos',
-  about: 'Sobre o autor',
-  colophon: 'Colofão',
+  cover: translate('books.organizerItems.folhaDeRosto'),
+  credits: translate('books.organizerItems.creditos'),
+  title: translate('books.organizerItems.paginaDeRosto'),
+  dedication: translate('books.organizerItems.dedicatoria'),
+  epigraph: translate('books.organizerItems.epigrafe'),
+  acknowledgments: translate('books.organizerItems.agradecimentos'),
+  about: translate('books.organizerItems.sobreOAutor'),
+  colophon: translate('books.organizerItems.colofao'),
 };
 
 /**
@@ -92,9 +93,9 @@ export function extraLines(key: ExtraPageKey, pages: BookPages | null | undefine
     case 'epigraph':
       return lines(pages?.epigraph).slice(0, 3);
     case 'acknowledgments':
-      return ['Agradecimentos', ...lines(pages?.acknowledgments)].slice(0, 3);
+      return [translate('books.organizerItems.agradecimentos'), ...lines(pages?.acknowledgments)].slice(0, 3);
     case 'about':
-      return [pages?.aboutAuthorTitle || 'Sobre o autor', ...lines(pages?.aboutAuthor)].slice(0, 3);
+      return [pages?.aboutAuthorTitle || translate('books.organizerItems.sobreOAutor'), ...lines(pages?.aboutAuthor)].slice(0, 3);
     case 'colophon':
       return lines(pages?.colophon).slice(0, 3);
   }

@@ -8,6 +8,8 @@ import { problemMessage } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
 import { Profile } from '../../../core/models/api.models';
 import { MfaSettingsComponent } from '../../profile/mfa-settings/mfa-settings';
+import { I18n } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /**
  * Ativar a verificação em duas etapas (`/ativar-verificacao`), obrigatória para todas as contas: até ativar um
@@ -16,18 +18,15 @@ import { MfaSettingsComponent } from '../../profile/mfa-settings/mfa-settings';
  */
 @Component({
   selector: 'app-mfa-setup',
-  imports: [MessageModule, MfaSettingsComponent],
+  imports: [TPipe, MessageModule, MfaSettingsComponent],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card wide">
         <div class="brand">
           <div class="brand-icon">⚒</div>
-          <h1 class="brand-title">Proteja sua conta</h1>
-          <p class="brand-subtitle">
-            No Booksmith, a verificação em duas etapas é obrigatória: além da senha (ou do Google), pedimos um código
-            para entrar. Assim, ninguém abre seus livros só por descobrir a senha.
-          </p>
+          <h1 class="brand-title">{{ 'auth.mfaSetup.title' | t }}</h1>
+          <p class="brand-subtitle">{{ 'auth.mfaSetup.subtitle' | t }}</p>
         </div>
 
         @if (message(); as text) {
@@ -38,7 +37,7 @@ import { MfaSettingsComponent } from '../../profile/mfa-settings/mfa-settings';
           <app-mfa-settings [email]="u.email" [hasPassword]="u.hasPassword" (activated)="done()" />
         }
 
-        <div class="footer-link"><button type="button" class="link-button" (click)="leave()">Sair</button></div>
+        <div class="footer-link"><button type="button" class="link-button" (click)="leave()">{{ 'common.signOut' | t }}</button></div>
       </div>
     </div>
   `,
@@ -50,6 +49,7 @@ import { MfaSettingsComponent } from '../../profile/mfa-settings/mfa-settings';
   `,
 })
 export class MfaSetupComponent {
+  private readonly i18n = inject(I18n);
   private readonly auth = inject(AuthService);
   private readonly profiles = inject(ProfileApi);
   private readonly router = inject(Router);
@@ -67,7 +67,7 @@ export class MfaSetupComponent {
       await this.auth.reloadSession();
       await this.router.navigate(['/home'], { replaceUrl: true });
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível continuar. Entre de novo.'));
+      this.message.set(problemMessage(error, this.i18n.t('auth.mfaSetup.continueFailed')));
     }
   }
 
@@ -79,7 +79,7 @@ export class MfaSetupComponent {
     try {
       this.user.set((await firstValueFrom(this.profiles.get())).user);
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível carregar sua conta.'));
+      this.message.set(problemMessage(error, this.i18n.t('auth.mfaSetup.loadFailed')));
     }
   }
 }

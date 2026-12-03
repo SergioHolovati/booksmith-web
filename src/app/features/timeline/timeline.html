@@ -3,20 +3,19 @@
 
   <div class="page-header">
     <div>
-      <h1 class="page-title">Linha do tempo</h1>
+      <h1 class="page-title">{{ 'universe.timeline.linhaDoTempo' | t }}</h1>
       <p class="page-subtitle">
-        O que acontece, em ordem. Inclua o que veio antes do livro: é assim que dá para notar quando alguém sabe algo
-        cedo demais ou chega a um lugar rápido demais.
+        {{ 'universe.timeline.oQueAconteceEm' | t }}
       </p>
     </div>
   </div>
 
   @if (currentUniverseId(); as universeId) {
     <div class="tools">
-      <a class="tool" [routerLink]="['/universes', universeId, 'calendario']"><i class="pi pi-calendar"></i> Calendário</a>
+      <a class="tool" [routerLink]="['/universes', universeId, 'calendario']"><i class="pi pi-calendar"></i> {{ 'universe.timeline.calendario' | t }}</a>
       @if (datedCount() > 1) {
         <button type="button" class="tool" [disabled]="busy()" (click)="sortByDate()">
-          <i class="pi pi-sort-numeric-down"></i> Ordenar pelas datas
+          <i class="pi pi-sort-numeric-down"></i> {{ 'universe.timeline.ordenarPelasDatas' | t }}
         </button>
       }
     </div>
@@ -28,14 +27,14 @@
     <div class="glass-card empty-state">
       <i class="pi pi-wifi"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+      <p-button [label]="'universe.timeline.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else {
     @if (events().length === 0) {
       <div class="glass-card empty-state">
         <i class="pi pi-clock"></i>
-        <h3>Nenhum evento ainda</h3>
-        <p class="muted">Comece pelo acontecimento que dá início à história.</p>
+        <h3>{{ 'universe.timeline.nenhumEventoAinda' | t }}</h3>
+        <p class="muted">{{ 'universe.timeline.comecePeloAcontecimentoQue' | t }}</p>
       </div>
     } @else {
       <ol class="timeline">
@@ -43,7 +42,7 @@
           <li class="event">
             <span class="dot" aria-hidden="true"></span>
             <div class="card">
-              <button type="button" class="card-main" (click)="open(event)" [attr.aria-label]="'Editar ' + event.title">
+              <button type="button" class="card-main" (click)="open(event)" [attr.aria-label]="('universe.timeline.editar' | t) + event.title">
                 @if (event.dateLabel || event.whenLabel || event.kind) {
                   <span class="when">
                     @if (kindOf(event.kind); as kind) {
@@ -78,9 +77,9 @@
               </button>
               <div class="order">
                 <button type="button" class="mini" [disabled]="first || busy()" (click)="move(i, -1)"
-                  [attr.aria-label]="'Subir ' + event.title"><i class="pi pi-chevron-up"></i></button>
+                  [attr.aria-label]="('universe.timeline.subir' | t) + event.title"><i class="pi pi-chevron-up"></i></button>
                 <button type="button" class="mini" [disabled]="last || busy()" (click)="move(i, 1)"
-                  [attr.aria-label]="'Descer ' + event.title"><i class="pi pi-chevron-down"></i></button>
+                  [attr.aria-label]="('universe.timeline.descer' | t) + event.title"><i class="pi pi-chevron-down"></i></button>
               </div>
             </div>
           </li>
@@ -89,118 +88,118 @@
     }
 
     <form class="create" (ngSubmit)="create()">
-      <label for="new-event" class="visually-hidden">Novo evento</label>
+      <label for="new-event" class="visually-hidden">{{ 'universe.timeline.novoEvento' | t }}</label>
       <input id="new-event" pInputText name="title" [(ngModel)]="newTitle" maxlength="200"
-        placeholder="O que acontece depois?" autocomplete="off" />
-      <p-button type="submit" label="Adicionar" icon="pi pi-plus" [loading]="busy()" [disabled]="!newTitle.trim()" />
+        [placeholder]="'universe.timeline.oQueAconteceDepois' | t" autocomplete="off" />
+      <p-button type="submit" [label]="'universe.timeline.adicionar' | t" icon="pi pi-plus" [loading]="busy()" [disabled]="!newTitle.trim()" />
     </form>
   }
 </div>
 
 <!-- Escape não fecha a gaveta: fecharia por baixo das listas abertas e descartaria a edição sem aviso -->
-<p-drawer [(visible)]="drawerOpen" position="right" header="Evento" [style]="{ width: 'min(460px, 100vw)' }"
+<p-drawer [(visible)]="drawerOpen" position="right" [header]="'universe.timeline.evento' | t" [style]="{ width: 'min(460px, 100vw)' }"
   styleClass="event-drawer" [closeOnEscape]="false">
   @if (draft(); as draft) {
     <form class="fields" (ngSubmit)="save()">
       @if (conflict()) {
         <div class="conflict">
-          <span>Este evento foi alterado em outro aparelho.</span>
-          <p-button label="Ver a versão nova" size="small" severity="secondary" (onClick)="reloadEditing()" />
+          <span>{{ 'universe.timeline.esteEventoFoiAlterado' | t }}</span>
+          <p-button [label]="'universe.timeline.verAVersaoNova' | t" size="small" severity="secondary" (onClick)="reloadEditing()" />
         </div>
       }
 
       <div class="field">
-        <label for="event-title" class="field-label">O que acontece</label>
+        <label for="event-title" class="field-label">{{ 'universe.timeline.oQueAcontece' | t }}</label>
         <input id="event-title" pInputText name="title" [ngModel]="draft.title" (ngModelChange)="patch({ title: $event })"
           maxlength="200" />
       </div>
 
       <div class="field">
-        <label for="event-kind" class="field-label">Tipo</label>
+        <label for="event-kind" class="field-label">{{ 'universe.timeline.tipo' | t }}</label>
         <p-select inputId="event-kind" name="kind" [options]="kindOptions" optionLabel="label" optionValue="value"
-          [ngModel]="draft.kind" (ngModelChange)="patch({ kind: $event ?? null })" placeholder="Acontecimento"
+          [ngModel]="draft.kind" (ngModelChange)="patch({ kind: $event ?? null })" [placeholder]="'universe.timeline.acontecimento' | t"
           [showClear]="true" styleClass="full-width" appendTo="body">
           <ng-template #item let-option><i class="pi" [class]="option.icon"></i>&nbsp; {{ option.label }}</ng-template>
         </p-select>
       </div>
 
       <fieldset class="field date">
-        <legend class="field-label">Data no calendário do mundo</legend>
+        <legend class="field-label">{{ 'universe.timeline.dataNoCalendarioDo' | t }}</legend>
         <div class="date-row">
           @if (eraOptions().length > 1) {
             <p-select inputId="event-era" name="era" [options]="eraOptions()" optionLabel="label" optionValue="value"
               [ngModel]="draft.date.era" (ngModelChange)="patchDate({ era: $event })" styleClass="date-era"
-              appendTo="body" ariaLabel="Era" />
+              appendTo="body" [ariaLabel]="'universe.timeline.era' | t" />
           }
-          <input pInputText type="number" name="year" inputmode="numeric" min="1" class="date-year" placeholder="Ano"
-            aria-label="Ano" [ngModel]="draft.date.year" (ngModelChange)="patchDate({ year: $event || null })" />
+          <input pInputText type="number" name="year" inputmode="numeric" min="1" class="date-year" [placeholder]="'universe.timeline.ano' | t"
+            [attr.aria-label]="'universe.timeline.ano' | t" [ngModel]="draft.date.year" (ngModelChange)="patchDate({ year: $event || null })" />
         </div>
         <div class="date-row">
           <p-select inputId="event-month" name="month" [options]="monthOptions()" optionLabel="label"
             optionValue="value" [ngModel]="draft.date.month" (ngModelChange)="patchDate({ month: $event ?? null })"
-            placeholder="Mês" [showClear]="true" styleClass="date-month" appendTo="body" ariaLabel="Mês" />
+            [placeholder]="'universe.timeline.mes' | t" [showClear]="true" styleClass="date-month" appendTo="body" [ariaLabel]="'universe.timeline.mes' | t" />
           <input pInputText type="number" name="day" inputmode="numeric" min="1" [max]="maxDay()" class="date-day"
-            placeholder="Dia" aria-label="Dia" [disabled]="!draft.date.month" [ngModel]="draft.date.day"
+            [placeholder]="'universe.timeline.dia' | t" [attr.aria-label]="'universe.timeline.dia' | t" [disabled]="!draft.date.month" [ngModel]="draft.date.day"
             (ngModelChange)="patchDate({ day: $event || null })" />
         </div>
-        <small class="muted">Opcional. Com data, a idade dos personagens aparece sozinha.</small>
+        <small class="muted">{{ 'universe.timeline.opcionalComDataA' | t }}</small>
       </fieldset>
 
       <div class="field">
-        <label for="event-when" class="field-label">Quando (em palavras)</label>
+        <label for="event-when" class="field-label">{{ 'universe.timeline.quandoEmPalavras' | t }}</label>
         <input id="event-when" pInputText name="when" [ngModel]="draft.whenLabel ?? ''"
           (ngModelChange)="patch({ whenLabel: $event || null })" maxlength="100"
-          placeholder="Ex.: verão de 1999, três dias depois, ano 312" />
+          [placeholder]="'universe.timeline.exVeraoDe1999' | t" />
       </div>
 
       <div class="field">
-        <label for="event-description" class="field-label">Detalhes</label>
+        <label for="event-description" class="field-label">{{ 'universe.timeline.detalhes' | t }}</label>
         <textarea id="event-description" pTextarea name="description" [autoResize]="true" rows="3"
           [ngModel]="draft.description ?? ''" (ngModelChange)="patch({ description: $event || null })"
-          maxlength="4000" placeholder="O que muda, quem fica sabendo do quê"></textarea>
+          maxlength="4000" [placeholder]="'universe.timeline.oQueMudaQuem' | t"></textarea>
       </div>
 
       @if (book()) {
       <div class="field">
-        <label for="event-chapter" class="field-label">Capítulo</label>
+        <label for="event-chapter" class="field-label">{{ 'universe.timeline.capitulo' | t }}</label>
         <p-select inputId="event-chapter" name="chapter" [options]="chapterOptions()" optionLabel="label"
           optionValue="value" [ngModel]="draft.chapterId" (ngModelChange)="patch({ chapterId: $event ?? null })"
-          placeholder="Fora do livro ou ainda sem capítulo" [showClear]="true" styleClass="full-width"
+          [placeholder]="'universe.timeline.foraDoLivroOu' | t" [showClear]="true" styleClass="full-width"
           appendTo="body" />
       </div>
       }
 
       <div class="field">
-        <label for="event-place" class="field-label">Lugar</label>
+        <label for="event-place" class="field-label">{{ 'universe.timeline.lugar' | t }}</label>
         <p-select inputId="event-place" name="place" [options]="placeOptions()" optionLabel="label" optionValue="value"
-          [ngModel]="draft.placeId" (ngModelChange)="patch({ placeId: $event ?? null })" placeholder="Nenhum"
+          [ngModel]="draft.placeId" (ngModelChange)="patch({ placeId: $event ?? null })" [placeholder]="'universe.timeline.nenhum' | t"
           [showClear]="true" [filter]="placeOptions().length > 8" styleClass="full-width" appendTo="body"
-          emptyMessage="Nenhum lugar criado ainda" />
+          [emptyMessage]="'universe.timeline.nenhumLugarCriadoAinda' | t" />
       </div>
 
       <div class="field">
-        <label for="event-characters" class="field-label">Personagens</label>
+        <label for="event-characters" class="field-label">{{ 'universe.timeline.personagens' | t }}</label>
         <p-multiselect inputId="event-characters" name="characters" [options]="characterOptions()"
           optionLabel="label" optionValue="value" [ngModel]="draft.characterIds"
-          (ngModelChange)="patch({ characterIds: $event ?? [] })" placeholder="Quem participa" display="chip"
+          (ngModelChange)="patch({ characterIds: $event ?? [] })" [placeholder]="'universe.timeline.quemParticipa' | t" display="chip"
           [filter]="characterOptions().length > 8" styleClass="full-width" appendTo="body"
-          emptyMessage="Nenhum personagem criado ainda" />
+          [emptyMessage]="'universe.timeline.nenhumPersonagemCriadoAinda' | t" />
       </div>
 
       @if (loreOptions().length > 0) {
         <div class="field">
-          <label for="event-lore" class="field-label">Do mundo (religiões, organizações, objetos…)</label>
+          <label for="event-lore" class="field-label">{{ 'universe.timeline.doMundoReligioesOrganizacoes' | t }}</label>
           <p-multiselect inputId="event-lore" name="lore" [options]="loreOptions()" optionLabel="label"
             optionValue="value" [ngModel]="draft.loreIds" (ngModelChange)="patch({ loreIds: $event ?? [] })"
-            placeholder="Quem está envolvido" display="chip" [filter]="loreOptions().length > 8"
+            [placeholder]="'universe.timeline.quemEstaEnvolvido' | t" display="chip" [filter]="loreOptions().length > 8"
             styleClass="full-width" appendTo="body" />
         </div>
       }
 
       <div class="drawer-actions">
-        <p-button type="submit" label="Salvar" icon="pi pi-check" [loading]="saving()"
+        <p-button type="submit" [label]="'universe.timeline.salvar' | t" icon="pi pi-check" [loading]="saving()"
           [disabled]="!draft.title.trim()" styleClass="full-width" />
-        <p-button label="Excluir evento" icon="pi pi-trash" severity="danger" [text]="true" (onClick)="confirmDelete()" />
+        <p-button [label]="'universe.timeline.excluirEvento2' | t" icon="pi pi-trash" severity="danger" [text]="true" (onClick)="confirmDelete()" />
       </div>
     </form>
   }

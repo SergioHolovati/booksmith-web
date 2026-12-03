@@ -41,6 +41,8 @@ import { MapPlacesCardComponent } from '../map-places-card/map-places-card';
 import { GENERATOR_VERSION } from '../map-generator/world';
 import { AiSuggestComponent } from '../../../shared/assist/ai-suggest';
 import { appendIdea } from '../../../shared/assist/ideas';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Tamanho máximo de um campo de texto longo do construtor (o mesmo da API). */
 const LONG_TEXT_MAX = 2000;
@@ -57,7 +59,7 @@ interface Draft {
  */
 @Component({
   selector: 'app-universe-builder',
-  imports: [
+  imports: [TPipe, 
     RouterLink,
     FormsModule,
     ButtonModule,
@@ -185,7 +187,7 @@ export class UniverseBuilderComponent implements HasUnsavedChanges {
         this.stepKey.set(wanted);
       }
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o universo.'));
+      this.error.set(problemMessage(error, translate('universe.universeBuilder.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
@@ -228,7 +230,7 @@ export class UniverseBuilderComponent implements HasUnsavedChanges {
   appendText(field: AppearanceField, text: string): void {
     const next = appendIdea(this.textOf(field), text, LONG_TEXT_MAX);
     if (next === null) {
-      this.toast.add({ severity: 'warn', summary: 'O campo ficaria longo demais. Copie a ideia e resuma.', life: 4000 });
+      this.toast.add({ severity: 'warn', summary: translate('universe.universeBuilder.oCampoFicariaLongo'), life: 4000 });
       return;
     }
     this.setValue(field, next);
@@ -237,7 +239,7 @@ export class UniverseBuilderComponent implements HasUnsavedChanges {
   /** O universo como está na tela (mesmo sem salvar), para dar contexto às sugestões da IA. */
   readonly universeContext = (): ContextLine[] => {
     const form = this.form();
-    const lines: ContextLine[] = [{ label: 'Nome do universo', text: this.draft().name }];
+    const lines: ContextLine[] = [{ label: translate('universe.universeBuilder.nomeDoUniverso'), text: this.draft().name }];
     if (form) {
       for (const line of universePortrait(form, this.draft().details, this.universe()?.mapUrl ?? null)) {
         lines.push({ label: line.tab, text: line.text.slice(0, 2000) });
@@ -298,10 +300,10 @@ export class UniverseBuilderComponent implements HasUnsavedChanges {
       return;
     }
     this.confirm.confirm({
-      header: `Excluir "${itemTitle(collection, item, index)}"?`,
-      message: 'Só sai do universo depois de salvar; até lá, "Descartar" traz de volta.',
-      acceptLabel: 'Excluir',
-      rejectLabel: 'Cancelar',
+      header: translate('universe.universeBuilder.excluir', { p0: itemTitle(collection, item, index) }),
+      message: translate('universe.universeBuilder.soSaiDoUniverso'),
+      acceptLabel: translate('universe.universeBuilder.excluir2'),
+      rejectLabel: translate('universe.universeBuilder.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => this.removeItem(item),
@@ -363,7 +365,7 @@ export class UniverseBuilderComponent implements HasUnsavedChanges {
       const universe = await firstValueFrom(this.api.setUniverseMap(this.universeId(), image));
       // Só a imagem e a versão mudam: o que está sendo editado continua no rascunho
       this.universe.set(universe);
-      this.toast.add({ severity: 'success', summary: 'Mapa salvo', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('universe.universeBuilder.mapaSalvo'), life: 2500 });
     } catch (error) {
       this.toast.add({
         severity: 'error',
@@ -377,10 +379,10 @@ export class UniverseBuilderComponent implements HasUnsavedChanges {
 
   confirmRemoveMap(): void {
     this.confirm.confirm({
-      header: 'Tirar o mapa?',
-      message: 'A imagem é apagada. As regiões e distâncias escritas continuam.',
-      acceptLabel: 'Tirar',
-      rejectLabel: 'Cancelar',
+      header: translate('universe.universeBuilder.tirarOMapa'),
+      message: translate('universe.universeBuilder.aImagemEApagada'),
+      acceptLabel: translate('universe.universeBuilder.tirar'),
+      rejectLabel: translate('universe.universeBuilder.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.removeMap(),
@@ -409,7 +411,7 @@ export class UniverseBuilderComponent implements HasUnsavedChanges {
         this.api.saveUniverse(universe.id, { version: universe.version, name: draft.name, details: draft.details }),
       );
       this.reset(saved);
-      this.toast.add({ severity: 'success', summary: 'Universo salvo', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('universe.universeBuilder.universoSalvo'), life: 2500 });
     } catch (error) {
       if (problemOf(error)?.code === 'universe_version_conflict') {
         this.conflict.set(true);

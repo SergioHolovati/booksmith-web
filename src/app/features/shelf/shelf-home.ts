@@ -12,6 +12,8 @@ import { AuthService } from '../../core/auth/auth.service';
 import { ShelfHeaderComponent } from './shelf-header';
 import { RATINGS, RATING_LABEL, STATUS_LABEL } from './shelf-labels';
 import { WorkCardsComponent } from './work-cards';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 type Kind = 'all' | 'original' | 'fanfic';
 type Sort = 'recent' | 'popular';
@@ -52,74 +54,74 @@ export function parseHiddenTags(text: string): string[] {
  */
 @Component({
   selector: 'app-shelf-home',
-  imports: [FormsModule, InputTextModule, ProgressSpinnerModule, ShelfHeaderComponent, WorkCardsComponent],
+  imports: [TPipe, FormsModule, InputTextModule, ProgressSpinnerModule, ShelfHeaderComponent, WorkCardsComponent],
   template: `
     <app-shelf-header />
     <main class="shelf">
-      <h1 class="title">Estante</h1>
-      <p class="muted lead">Histórias de quem escreve no Booksmith. Ler é sempre de graça.</p>
+      <h1 class="title">{{ 'shelf.shelfHome.estante' | t }}</h1>
+      <p class="muted lead">{{ 'shelf.shelfHome.historiasDeQuemEscreve' | t }}</p>
 
       <form class="search" role="search" (ngSubmit)="load()">
-        <input pInputText type="search" name="q" [(ngModel)]="query" placeholder="Título, sinopse ou fandom"
-          aria-label="Buscar na Estante" data-shelf-search />
+        <input pInputText type="search" name="q" [(ngModel)]="query" [placeholder]="'shelf.shelfHome.tituloSinopseOuFandom' | t"
+          [attr.aria-label]="'shelf.shelfHome.buscarNaEstante' | t" data-shelf-search />
       </form>
 
       <div class="filters">
-        <div class="chips" role="group" aria-label="Ordem">
-          <button type="button" class="chip" [class.on]="sort() === 'recent'" (click)="setSort('recent')" data-sort="recent">Recentes</button>
+        <div class="chips" role="group" [attr.aria-label]="'shelf.shelfHome.ordem' | t">
+          <button type="button" class="chip" [class.on]="sort() === 'recent'" (click)="setSort('recent')" data-sort="recent">{{ 'shelf.shelfHome.recentes' | t }}</button>
           <button type="button" class="chip" [class.on]="sort() === 'popular'" (click)="setSort('popular')" data-sort="popular">
-            <i class="pi pi-bolt" aria-hidden="true"></i> Em alta</button>
+            <i class="pi pi-bolt" aria-hidden="true"></i> {{ 'shelf.shelfHome.emAlta' | t }}</button>
         </div>
         @if (activeTag(); as t) {
           <div class="chips">
-            <button type="button" class="chip on" (click)="clearTag()" [attr.aria-label]="'Tirar o filtro da tag ' + t"
+            <button type="button" class="chip on" (click)="clearTag()" [attr.aria-label]="('shelf.shelfHome.tirarOFiltroDa' | t) + t"
               data-active-tag>#{{ t }} <i class="pi pi-times" aria-hidden="true"></i></button>
           </div>
         }
-        <div class="chips" role="group" aria-label="Tipo">
+        <div class="chips" role="group" [attr.aria-label]="'shelf.shelfHome.tipo' | t">
           @for (k of kinds; track k.value) {
             <button type="button" class="chip" [class.on]="kind() === k.value" [attr.aria-pressed]="kind() === k.value"
               (click)="setKind(k.value)" [attr.data-kind]="k.value">{{ k.label }}</button>
           }
         </div>
-        <div class="chips" role="group" aria-label="Classificação">
+        <div class="chips" role="group" [attr.aria-label]="'shelf.shelfHome.classificacao' | t">
           @for (r of ratings; track r) {
             <button type="button" class="chip" [class.on]="maxRating() === r" [attr.aria-pressed]="maxRating() === r"
-              (click)="setRating(r)" [attr.data-max-rating]="r">até {{ ratingLabel[r] }}</button>
+              (click)="setRating(r)" [attr.data-max-rating]="r">{{ 'shelf.shelfHome.ate' | t: { p0: ratingLabel[r] } }}</button>
           }
         </div>
-        <div class="chips" role="group" aria-label="Situação">
+        <div class="chips" role="group" [attr.aria-label]="'shelf.shelfHome.situacao' | t">
           @for (s of statuses; track s) {
             <button type="button" class="chip" [class.on]="status() === s" [attr.aria-pressed]="status() === s"
               (click)="setStatus(s)" [attr.data-status]="s">{{ statusLabel[s] }}</button>
           }
         </div>
         <details class="hide-tags" [open]="hiddenTags().length > 0">
-          <summary class="small">Esconder obras com estas tags
+          <summary class="small">{{ 'shelf.shelfHome.esconderObrasComEstas' | t }}
             @if (hiddenTags().length > 0) { ({{ hiddenTags().length }}) }</summary>
           <form (ngSubmit)="saveHidden()" class="hide-form">
-            <input pInputText name="hidden" [(ngModel)]="hiddenText" placeholder="ex.: spoiler, morte de personagem"
-              aria-label="Tags para esconder, separadas por vírgula" data-hidden-tags />
-            <button type="submit" class="chip">Aplicar</button>
+            <input pInputText name="hidden" [(ngModel)]="hiddenText" [placeholder]="'shelf.shelfHome.exSpoilerMorteDe' | t"
+              [attr.aria-label]="'shelf.shelfHome.tagsParaEsconderSeparadas' | t" data-hidden-tags />
+            <button type="submit" class="chip">{{ 'shelf.shelfHome.aplicar' | t }}</button>
           </form>
         </details>
       </div>
 
       @if (following().length > 0 && !activeTag()) {
         <section class="block" data-shelf-following>
-          <h2>De quem você segue</h2>
+          <h2>{{ 'shelf.shelfHome.deQuemVoceSegue' | t }}</h2>
           <app-work-cards [works]="following()" />
         </section>
       }
 
       <section class="block">
-        <h2>{{ sort() === 'popular' ? 'Em alta nesta semana' : 'Atualizadas recentemente' }}</h2>
+        <h2>{{ sort() === 'popular' ? ('shelf.shelfHome.emAltaNestaSemana' | t) : ('shelf.shelfHome.atualizadasRecentemente' | t) }}</h2>
         @if (error(); as text) {
           <p class="muted">{{ text }}</p>
         } @else if (loading() && works().length === 0) {
           <div class="center"><p-progress-spinner strokeWidth="4" /></div>
         } @else if (works().length === 0) {
-          <p class="muted empty" data-shelf-empty>Nenhuma obra encontrada com esses filtros.</p>
+          <p class="muted empty" data-shelf-empty>{{ 'shelf.shelfHome.nenhumaObraEncontradaCom' | t }}</p>
         } @else {
           <app-work-cards [works]="works()" data-shelf-works />
         }
@@ -149,9 +151,9 @@ export class ShelfHomeComponent {
   readonly tag = input<string>('');
 
   readonly kinds: { value: Kind; label: string }[] = [
-    { value: 'all', label: 'Tudo' },
-    { value: 'original', label: 'Originais' },
-    { value: 'fanfic', label: 'Fanfics' },
+    { value: 'all', label: translate('shelf.shelfHome.tudo') },
+    { value: 'original', label: translate('shelf.shelfHome.originais') },
+    { value: 'fanfic', label: translate('shelf.shelfHome.fanfics') },
   ];
   readonly ratings = RATINGS.filter((r) => r !== '18');
   readonly statuses: WorkStatus[] = ['complete', 'ongoing'];
@@ -172,7 +174,7 @@ export class ShelfHomeComponent {
   readonly error = signal<string | null>(null);
 
   constructor() {
-    inject(Title).setTitle('Estante · Booksmith');
+    inject(Title).setTitle(translate('shelf.shelfHome.estanteBooksmith'));
     try {
       this.hiddenTags.set(parseHiddenTags(localStorage.getItem(HIDDEN_TAGS_KEY) ?? ''));
       this.hiddenText = this.hiddenTags().join(', ');
@@ -235,7 +237,7 @@ export class ShelfHomeComponent {
         tag: this.activeTag(), hiddenTags: this.hiddenTags(), sort: this.sort(),
       }))));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir a Estante.'));
+      this.error.set(problemMessage(error, translate('shelf.shelfHome.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }

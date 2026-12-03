@@ -6,6 +6,8 @@ import { TextareaModule } from 'primeng/textarea';
 
 import { AppearanceField, AppearanceValue } from '../../core/models/api.models';
 import { asList, formatMeters, isCustom, parseMeters } from './field-values';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /**
  * Um campo de formulário definido por dados (montador de personagem, construtor de universo): opções em
@@ -14,7 +16,7 @@ import { asList, formatMeters, isCustom, parseMeters } from './field-values';
  */
 @Component({
   selector: 'app-builder-field',
-  imports: [FormsModule, ButtonModule, InputTextModule, TextareaModule],
+  imports: [TPipe, FormsModule, ButtonModule, InputTextModule, TextareaModule],
   templateUrl: './builder-field.html',
   styleUrl: './builder-field.scss',
 })
@@ -50,7 +52,7 @@ export class BuilderFieldComponent {
   readonly scaleLabel = computed(() => {
     const field = this.field();
     const value = this.value();
-    return typeof value === 'number' ? (field.labels?.[value - (field.min ?? 1)] ?? String(value)) : 'Não definida';
+    return typeof value === 'number' ? (field.labels?.[value - (field.min ?? 1)] ?? String(value)) : translate('universe.builderField.naoDefinida');
   });
   readonly scalePosition = computed(() => {
     const field = this.field();

@@ -31,6 +31,8 @@ import { stableJson, withValue } from '../../characters/appearance-values';
 import { PLACE_FIELDS, PLACE_TYPE_OPTIONS, placeTree, selfAndDescendants } from '../place-labels';
 import { MentionedInComponent } from '../../../shared/mentions/mentioned-in';
 import { CustomFieldsComponent, CustomValueChange } from '../../../shared/custom-fields/custom-fields';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 interface Draft {
   name: string;
@@ -42,7 +44,7 @@ interface Draft {
 /** Ficha do lugar: tipo, "dentro de", onde fica, descrição, clima, regras e história. */
 @Component({
   selector: 'app-place-editor',
-  imports: [
+  imports: [TPipe, 
     RouterLink,
     FormsModule,
     AutoCompleteModule,
@@ -144,7 +146,7 @@ export class PlaceEditorComponent implements HasUnsavedChanges {
         () => this.lore.set([]),
       );
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o lugar.'));
+      this.error.set(problemMessage(error, translate('universe.placeEditor.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
@@ -200,7 +202,7 @@ export class PlaceEditorComponent implements HasUnsavedChanges {
     try {
       const saved = await firstValueFrom(this.api.updatePlace(place.id, { version: place.version, ...draft }));
       this.reset(saved);
-      this.toast.add({ severity: 'success', summary: 'Lugar salvo', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('universe.placeEditor.lugarSalvo'), life: 2500 });
     } catch (error) {
       if (problemOf(error)?.code === 'place_version_conflict') {
         this.conflict.set(true);
@@ -225,10 +227,10 @@ export class PlaceEditorComponent implements HasUnsavedChanges {
       return;
     }
     this.confirm.confirm({
-      header: 'Excluir lugar?',
-      message: `"${place.name}" vai para a lixeira por 30 dias. O que estiver dentro dele passa para o lugar de cima.`,
-      acceptLabel: 'Excluir',
-      rejectLabel: 'Cancelar',
+      header: translate('universe.placeEditor.excluirLugar'),
+      message: translate('universe.placeEditor.vaiParaALixeira', { p0: place.name }),
+      acceptLabel: translate('universe.placeEditor.excluir'),
+      rejectLabel: translate('universe.placeEditor.cancelar'),
       acceptButtonStyleClass: 'p-button-danger',
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
       accept: () => void this.delete(place),
@@ -239,7 +241,7 @@ export class PlaceEditorComponent implements HasUnsavedChanges {
     try {
       await firstValueFrom(this.api.deletePlace(place.id));
       this.saved.set(stableJson(this.draft()));
-      this.toast.add({ severity: 'success', summary: `"${place.name}" foi excluído`, life: 3000 });
+      this.toast.add({ severity: 'success', summary: translate('universe.placeEditor.foiExcluido', { p0: place.name }), life: 3000 });
       await this.router.navigate(this.listRoute());
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error) });

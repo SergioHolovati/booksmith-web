@@ -1,12 +1,12 @@
 <div class="page narrow">
   <a [routerLink]="['/universes', universeId()]" [queryParams]="{ passo: 'peoples' }" class="back-link">
-    <i class="pi pi-arrow-left"></i> {{ universe()?.name ?? 'Universo' }}
+    <i class="pi pi-arrow-left"></i> {{ universe()?.name ?? ('universe.loreList.universo' | t) }}
   </a>
 
   <div class="page-header">
     <div>
-      <h1 class="page-title">Mundo</h1>
-      <p class="page-subtitle">Religiões, governos, idiomas, organizações, criaturas, objetos e o glossário, e onde cada um está presente.</p>
+      <h1 class="page-title">{{ 'universe.loreList.mundo' | t }}</h1>
+      <p class="page-subtitle">{{ 'universe.loreList.religioesGovernosIdiomasOrganizacoes' | t }}</p>
     </div>
   </div>
 
@@ -16,10 +16,10 @@
     <div class="glass-card empty-state">
       <i class="pi pi-wifi"></i>
       <p>{{ message }}</p>
-      <p-button label="Tentar de novo" severity="secondary" [outlined]="true" (onClick)="load()" />
+      <p-button [label]="'universe.loreList.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else if (definition(); as definition) {
-    <nav class="tabs" aria-label="Tipos">
+    <nav class="tabs" [attr.aria-label]="'universe.loreList.tipos' | t">
       @for (type of types; track type) {
         <button type="button" class="tab" [class.on]="selected() === type" [attr.aria-current]="selected() === type ? 'page' : null"
           (click)="select(type)">
@@ -36,16 +36,16 @@
       <p class="muted small help">{{ current.help }}</p>
 
       <form class="create" (ngSubmit)="create()">
-        <label for="new-lore" class="visually-hidden">Nome</label>
+        <label for="new-lore" class="visually-hidden">{{ 'universe.loreList.nome' | t }}</label>
         <input id="new-lore" pInputText name="name" [(ngModel)]="newName" maxlength="120" autocomplete="off"
-          [placeholder]="'Nome: ' + current.label.toLowerCase()" />
-        <p-button type="submit" label="Criar" icon="pi pi-plus" [loading]="creating()" [disabled]="!newName.trim()" />
+          [placeholder]="('universe.loreList.nome2' | t) + current.label.toLowerCase()" />
+        <p-button type="submit" [label]="'universe.loreList.criar' | t" icon="pi pi-plus" [loading]="creating()" [disabled]="!newName.trim()" />
       </form>
 
       @if (visible().length === 0) {
         <div class="glass-card empty-state">
           <i class="pi" [class]="current.icon"></i>
-          <p class="muted">Nenhum item ainda. Crie acima, ou gere o mundo junto com os lugares do mapa.</p>
+          <p class="muted">{{ 'universe.loreList.nenhumItemAindaCrie' | t }}</p>
         </div>
       } @else {
         <ul class="items">
@@ -59,7 +59,7 @@
                     <small class="excerpt">{{ item.summary }}</small>
                   }
                   @if (item.places.length) {
-                    <small class="muted">Em {{ item.places.map((p) => p.name).join(', ') }}</small>
+                    <small class="muted">{{ 'universe.loreList.em' | t: { p0: item.places.map((p) => p.name).join(', ') } }}</small>
                   }
                 </span>
                 <i class="pi pi-chevron-right muted"></i>

@@ -2,8 +2,8 @@
   <button type="button" class="texts-head" [attr.aria-expanded]="open()" (click)="open.set(!open())">
     <i class="pi pi-file-check" aria-hidden="true"></i>
     <span class="texts-text">
-      <strong id="book-texts-title">Revisar textos do livro</strong>
-      <small class="muted">Sinopse, "sobre o autor" e fichas, comparados com a história</small>
+      <strong id="book-texts-title">{{ 'books.bookTexts.revisarTextosDoLivro' | t }}</strong>
+      <small class="muted">{{ 'books.bookTexts.sinopseSobreOAutor' | t }}</small>
     </span>
     <i class="pi muted" [class.pi-chevron-down]="!open()" [class.pi-chevron-up]="open()" aria-hidden="true"></i>
   </button>
@@ -12,28 +12,26 @@
     <div class="texts-body">
       <div class="action">
         <div class="action-head">
-          <strong>Sem IA</strong>
-          <span class="free-badge">livre</span>
+          <strong>{{ 'books.bookTexts.semIa' | t }}</strong>
+          <span class="free-badge">{{ 'books.bookTexts.livre' | t }}</span>
         </div>
         <p class="muted small">
-          Ortografia, formatação e nomes escritos diferente da história (como "Sergio" na sinopse e "Sérgio" nos
-          capítulos).
+          {{ 'books.bookTexts.ortografiaFormatacaoENomes' | t }}
         </p>
-        <p-button label="Revisar sem IA" icon="pi pi-align-left" severity="secondary" size="small"
+        <p-button [label]="'books.bookTexts.revisarSemIa' | t" icon="pi pi-align-left" severity="secondary" size="small"
           [loading]="loading() === 'free'" [disabled]="!!loading()" (onClick)="checkFree()" />
       </div>
 
       @if (aiEnabled()) {
         <div class="action ai">
           <div class="action-head">
-            <strong>Comparar com a história</strong>
-            <span class="ai-badge">IA</span>
+            <strong>{{ 'books.bookTexts.compararComAHistoria' | t }}</strong>
+            <span class="ai-badge">{{ 'books.bookTexts.ia' | t }}</span>
           </div>
           <p class="muted small">
-            Fatos que divergem: idade, parentesco, aparência, datas, o que acontece. Usa 1 dos seus usos de IA:
-            restam {{ remaining() }} de {{ status()?.dailyLimit }} {{ status()?.windowHours | aiWindow: 'nas' }}.
+            {{ 'books.bookTexts.fatosQueDivergemIdade' | t: { p0: remaining(), p1: (status()?.dailyLimit), p2: (status()?.windowHours | aiWindow: 'nas') } }}
           </p>
-          <p-button label="Comparar com IA" icon="pi pi-sparkles" size="small" [loading]="loading() === 'ai'"
+          <p-button [label]="'books.bookTexts.compararComIa' | t" icon="pi pi-sparkles" size="small" [loading]="loading() === 'ai'"
             [disabled]="!!loading() || remaining() === 0" (onClick)="compareAi()" />
         </div>
       }
@@ -51,9 +49,9 @@
           <label class="mark-all">
             <input type="checkbox" [checked]="marked().length === fixable().length"
               [indeterminate]="marked().length > 0 && marked().length < fixable().length" (change)="toggleAll()" />
-            Marcar todos ({{ fixable().length }})
+            {{ 'books.bookTexts.marcarTodos' | t: { p0: fixable().length } }}
           </label>
-          <p-button [label]="'Corrigir marcados (' + marked().length + ')'" icon="pi pi-check-circle" size="small"
+          <p-button [label]="('books.bookTexts.corrigirMarcados' | t) + marked().length + ')'" icon="pi pi-check-circle" size="small"
             [loading]="loading() === 'apply'" [disabled]="!marked().length || !!loading()" (onClick)="fixMarked()" />
         </div>
       }
@@ -61,14 +59,14 @@
       @if (checked()) {
         @if (groups().length === 0) {
           <p class="muted small" role="status">
-            Nada para apontar em {{ texts() }} {{ texts() === 1 ? 'texto' : 'textos' }}.
+            {{ 'books.bookTexts.nadaParaApontarEm' | t: { p0: texts(), p1: (texts() === 1 ? 'texto' : 'textos') } }}
           </p>
         }
         @for (group of groups(); track group.label) {
           <section class="group">
             <div class="group-head">
               <h4>{{ group.label }} <span class="count">{{ group.items.length }}</span></h4>
-              <a class="edit" [routerLink]="group.link">Editar <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+              <a class="edit" [routerLink]="group.link">{{ 'books.bookTexts.editar' | t }} <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
             </div>
             <ul class="items">
               @for (item of group.items; track $index) {
@@ -77,7 +75,7 @@
                     @if (item.fix) {
                       <label class="mark">
                         <input type="checkbox" [checked]="selected().has(item)" (change)="toggle(item)"
-                          [attr.aria-label]="'Marcar para corrigir: ' + item.quote" />
+                          [attr.aria-label]="('books.bookTexts.marcarParaCorrigir' | t) + item.quote" />
                       </label>
                     }
                     <span class="kind small">{{ kindLabels[item.kind] ?? item.kind }}</span>
@@ -89,15 +87,15 @@
                       @if (item.kind === 'fact') {
                         {{ item.suggestion }}
                       } @else {
-                        <span class="muted">Sugestão: </span><strong>{{ item.suggestion }}</strong>
+                        <span class="muted">{{ 'books.bookTexts.sugestao' | t }} </span><strong>{{ item.suggestion }}</strong>
                         @if (item.all) {
-                          <span class="muted"> (em todo o texto)</span>
+                          <span class="muted"> {{ 'books.bookTexts.emTodoOTexto' | t }}</span>
                         }
                       }
                     </p>
                   }
                   @if (item.fix) {
-                    <p-button class="fix-one" label="Corrigir" icon="pi pi-check" size="small" [text]="true"
+                    <p-button class="fix-one" [label]="'books.bookTexts.corrigir' | t" icon="pi pi-check" size="small" [text]="true"
                       [disabled]="!!loading()" (onClick)="fixOne(item)" />
                   }
                 </li>

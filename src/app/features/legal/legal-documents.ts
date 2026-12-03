@@ -1,3 +1,6 @@
+import { appLocale } from '../../core/i18n/i18n';
+import { LEGAL_TEXTS_EN } from './legal-documents.en';
+
 /**
  * Termos de uso (com o termo de responsabilidade do autor) e política de privacidade, como texto estruturado: o
  * template monta títulos, parágrafos e listas sem `innerHTML`. A versão em vigor vem do servidor
@@ -19,7 +22,7 @@ export interface LegalText {
   sections: LegalSection[];
 }
 
-export const LEGAL_TEXTS: Record<LegalDocument, LegalText> = {
+const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
   terms: {
     title: 'Termos de uso e termo de responsabilidade',
     intro:
@@ -208,3 +211,6 @@ export const LEGAL_TEXTS: Record<LegalDocument, LegalText> = {
     ],
   },
 };
+
+/** No idioma do app (o inglês, em `legal-documents.en.ts`, é tradução: vale o português). */
+export const LEGAL_TEXTS: Record<LegalDocument, LegalText> = appLocale() === 'en-US' ? LEGAL_TEXTS_EN : LEGAL_TEXTS_PT;

@@ -13,6 +13,8 @@ import { SupportApi } from '../../core/api/support.api';
 import { SupportConversation } from '../../core/models/api.models';
 import { SUPPORT_STATUS } from './support-requests';
 import { SUPPORT_CATEGORIES } from './support-form';
+import { translate } from '../../core/i18n/i18n';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** A conversa em ordem: o que a pessoa mandou primeiro e as mensagens depois. */
 export function conversationLines(conversation: SupportConversation): {
@@ -30,10 +32,10 @@ export function conversationLines(conversation: SupportConversation): {
 /** Um pedido (`/ajuda/pedidos/:id`): a conversa com a equipe e a resposta da pessoa. */
 @Component({
   selector: 'app-support-conversation',
-  imports: [DatePipe, FormsModule, RouterLink, ButtonModule, ProgressSpinnerModule, TextareaModule],
+  imports: [TPipe, DatePipe, FormsModule, RouterLink, ButtonModule, ProgressSpinnerModule, TextareaModule],
   template: `
     <div class="page narrow">
-      <a routerLink="/ajuda/pedidos" class="back-link"><i class="pi pi-arrow-left"></i> Meus pedidos</a>
+      <a routerLink="/ajuda/pedidos" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'help.supportConversation.meusPedidos' | t }}</a>
       @if (conversation(); as c) {
         <div class="page-header">
           <div>
@@ -46,8 +48,8 @@ export function conversationLines(conversation: SupportConversation): {
           @for (line of lines(); track line.key) {
             <article class="line glass-card" [class.team]="!line.mine" [attr.data-message]="line.mine ? 'mine' : 'team'">
               <header class="small muted">
-                <strong>{{ line.mine ? 'Você' : 'Equipe do Booksmith' }}</strong> ·
-                {{ line.createdAt | date: "d 'de' MMM, HH:mm" }}
+                <strong>{{ line.mine ? ('help.supportConversation.voce' | t) : ('help.supportConversation.equipeDoBooksmith' | t) }}</strong> ·
+                {{ line.createdAt | date: ('help.supportConversation.dDeMmmHh' | t) }}
               </header>
               <p class="body">{{ line.body }}</p>
             </article>
@@ -56,10 +58,10 @@ export function conversationLines(conversation: SupportConversation): {
 
         <form class="reply" (ngSubmit)="send()" data-reply-form>
           <label for="reply" class="small muted">
-            {{ c.request.status === 'resolved' ? 'Ainda precisa de ajuda? Responda e o pedido volta para a equipe.' : 'Responder' }}
+            {{ c.request.status === 'resolved' ? ('help.supportConversation.aindaPrecisaDeAjuda' | t) : ('help.supportConversation.responder' | t) }}
           </label>
           <textarea id="reply" name="body" pTextarea rows="4" maxlength="5000" [(ngModel)]="body"></textarea>
-          <p-button type="submit" label="Enviar" icon="pi pi-send" [loading]="sending()" [disabled]="!body.trim()" />
+          <p-button type="submit" [label]="'help.supportConversation.enviar' | t" icon="pi pi-send" [loading]="sending()" [disabled]="!body.trim()" />
         </form>
       } @else if (error(); as message) {
         <p class="muted">{{ message }}</p>
@@ -108,7 +110,7 @@ export class SupportConversationComponent {
     try {
       this.conversation.set(await firstValueFrom(this.api.conversation(this.id())));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o pedido.'));
+      this.error.set(problemMessage(error, translate('help.supportConversation.naoFoiPossivelAbrir')));
     }
   }
 
@@ -121,7 +123,7 @@ export class SupportConversationComponent {
     try {
       this.conversation.set(await firstValueFrom(this.api.reply(this.id(), text)));
       this.body = '';
-      this.toast.add({ severity: 'success', summary: 'Mensagem enviada', detail: 'A equipe responde por aqui e no seu e-mail.', life: 3000 });
+      this.toast.add({ severity: 'success', summary: translate('help.supportConversation.mensagemEnviada'), detail: translate('help.supportConversation.aEquipeRespondePor'), life: 3000 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error), life: 5000 });
     } finally {

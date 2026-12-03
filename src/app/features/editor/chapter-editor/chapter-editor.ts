@@ -51,6 +51,8 @@ import { NodeSelection } from '@tiptap/pm/state';
 import { UniverseImage } from '../../../core/models/api.models';
 import { ChapterAutosave, SaveStatus } from './chapter-autosave';
 import { MessageService } from 'primeng/api';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 interface ToolbarState {
   bold: boolean;
@@ -67,27 +69,27 @@ interface ToolbarState {
 }
 
 const STATUS_LABEL: Record<SaveStatus, string> = {
-  saved: 'Salvo',
-  pending: 'Alterações não salvas',
+  saved: translate('editor.chapterEditor.salvo'),
+  pending: translate('editor.chapterEditor.alteracoesNaoSalvas'),
   saving: 'Salvando…',
-  offline: 'Sem conexão — salvo no aparelho',
-  conflict: 'Conflito de versões',
-  error: 'Erro ao salvar — salvo no aparelho',
+  offline: translate('editor.chapterEditor.semConexaoSalvoNo'),
+  conflict: translate('editor.chapterEditor.conflitoDeVersoes'),
+  error: translate('editor.chapterEditor.erroAoSalvarSalvo'),
 };
 
 const LORE_HINT: Record<string, string> = {
-  religion: 'Religião',
-  government: 'Governo',
-  language: 'Idioma',
-  organization: 'Organização',
-  creature: 'Criatura',
-  object: 'Objeto',
-  term: 'Termo',
+  religion: translate('editor.chapterEditor.religiao'),
+  government: translate('editor.chapterEditor.governo'),
+  language: translate('editor.chapterEditor.idioma'),
+  organization: translate('editor.chapterEditor.organizacao'),
+  creature: translate('editor.chapterEditor.criatura'),
+  object: translate('editor.chapterEditor.objeto'),
+  term: translate('editor.chapterEditor.termo'),
 };
 
 @Component({
   selector: 'app-chapter-editor',
-  imports: [BookRatingGateComponent, FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
+  imports: [TPipe, BookRatingGateComponent, FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
   templateUrl: './chapter-editor.html',
   styleUrls: ['./chapter-editor.scss', './page-nav.scss'],
   host: {
@@ -134,7 +136,7 @@ export class ChapterEditorComponent {
   readonly goalLabel = computed(() => {
     const stats = this.writingStats();
     const today = this.todayWords();
-    return stats?.goal && today !== null ? `${formatCount(today)} de ${formatCount(stats.goal)} hoje` : null;
+    return stats?.goal && today !== null ? translate('editor.chapterEditor.deHoje', { p0: formatCount(today), p1: formatCount(stats.goal) }) : null;
   });
   readonly goalReached = computed(() => {
     const goal = this.writingStats()?.goal;
@@ -209,7 +211,7 @@ export class ChapterEditorComponent {
       const chapter = await firstValueFrom(this.api.createChapter(bookId));
       await this.router.navigate(['/write', chapter.id]);
     } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível criar a página.'), life: 5000 });
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('editor.chapterEditor.naoFoiPossivelCriar')), life: 5000 });
     } finally {
       this.changingPage.set(false);
     }
@@ -267,7 +269,7 @@ export class ChapterEditorComponent {
   readonly historyActions: HistoryActions = {
     saveVersion: async (label) => {
       await this.requireAutosave().saveNamedVersion(label);
-      this.toast.add({ severity: 'success', summary: 'Versão salva', life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('editor.chapterEditor.versaoSalva'), life: 2500 });
     },
     restore: async (versionId) => {
       const restored = await this.requireAutosave().restoreVersion(versionId);
@@ -275,8 +277,8 @@ export class ChapterEditorComponent {
       this.updateWords();
       this.toast.add({
         severity: 'success',
-        summary: 'Versão restaurada',
-        detail: 'O texto anterior ficou guardado no histórico.',
+        summary: translate('editor.chapterEditor.versaoRestaurada'),
+        detail: translate('editor.chapterEditor.oTextoAnteriorFicou'),
         life: 3500,
       });
     },
@@ -284,7 +286,7 @@ export class ChapterEditorComponent {
 
   private requireAutosave(): ChapterAutosave {
     if (!this.autosave) {
-      throw new Error('O editor ainda está carregando.');
+      throw new Error(translate('editor.chapterEditor.oEditorAindaEsta'));
     }
     return this.autosave;
   }
@@ -336,7 +338,7 @@ export class ChapterEditorComponent {
       chapter = await firstValueFrom(this.api.getChapter(chapterId));
     } catch (error) {
       if (!(isNetworkError(error) && draft)) {
-        this.loadError.set(problemMessage(error, 'Não foi possível abrir o capítulo.'));
+        this.loadError.set(problemMessage(error, translate('editor.chapterEditor.naoFoiPossivelAbrir')));
         this.loading.set(false);
         return;
       }
@@ -387,7 +389,7 @@ export class ChapterEditorComponent {
     this.editor = new Editor({
       element: host,
       extensions: [
-        ...manuscriptExtensions('Comece a escrever… (@ menciona um personagem ou lugar)', () => this.mentionTargets, () => this.imageUrls, () => this.printGeometry),
+        ...manuscriptExtensions(translate('editor.chapterEditor.comeceAEscreverMenciona'), () => this.mentionTargets, () => this.imageUrls, () => this.printGeometry),
         Proofread,
       ],
       content,
@@ -397,7 +399,7 @@ export class ChapterEditorComponent {
           spellcheck: 'true',
           lang: this.language(),
           autocapitalize: 'sentences',
-          'aria-label': 'Texto do capítulo',
+          'aria-label': translate('editor.chapterEditor.textoDoCapitulo'),
         },
         // Tocar num trecho com nota abre a nota (o cursor continua indo para onde a pessoa tocou)
         handleClick: (view, pos) => {
@@ -549,7 +551,7 @@ export class ChapterEditorComponent {
       await firstValueFrom(this.api.addDictionaryWord(bookId, issue.word));
       this.proofreader?.accept(issue.word);
       this.issue.set(null);
-      this.toast.add({ severity: 'success', summary: `"${issue.word}" no dicionário do livro`, life: 2500 });
+      this.toast.add({ severity: 'success', summary: translate('editor.chapterEditor.noDicionarioDoLivro', { p0: issue.word }), life: 2500 });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error), life: 5000 });
     }
@@ -557,7 +559,7 @@ export class ChapterEditorComponent {
 
   openIllustrationPicker(): void {
     if (!this.universeId()) {
-      this.toast.add({ severity: 'info', summary: 'Abrindo a biblioteca do universo… tente de novo em instantes', life: 3000 });
+      this.toast.add({ severity: 'info', summary: translate('editor.chapterEditor.abrindoABibliotecaDo'), life: 3000 });
       return;
     }
     this.pickerOpen.set(true);
@@ -588,7 +590,7 @@ export class ChapterEditorComponent {
       this.measureBackground();
     }
     this.autosave?.setPage(page).catch((error: unknown) =>
-      this.toast.add({ severity: 'error', summary: problemMessage(error, 'Não foi possível salvar a página.'), life: 5000 }),
+      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('editor.chapterEditor.naoFoiPossivelSalvar')), life: 5000 }),
     );
   }
 
@@ -755,7 +757,7 @@ export class ChapterEditorComponent {
     }
     const { from, to, empty } = editor.state.selection;
     if (empty) {
-      this.toast.add({ severity: 'info', summary: 'Selecione o trecho da nota primeiro', life: 3000 });
+      this.toast.add({ severity: 'info', summary: translate('editor.chapterEditor.selecioneOTrechoDa'), life: 3000 });
       return;
     }
     this.notesPanel()?.startNew(from, to, editor.state.doc.textBetween(from, to, ' '));
@@ -786,7 +788,7 @@ export class ChapterEditorComponent {
       this.savedTitle = title;
     } catch (error) {
       this.title.set(this.savedTitle);
-      this.autosave.errorMessage.set(problemMessage(error, 'Não foi possível renomear.'));
+      this.autosave.errorMessage.set(problemMessage(error, translate('editor.chapterEditor.naoFoiPossivelRenomear')));
     }
   }
 
@@ -872,9 +874,9 @@ export class ChapterEditorComponent {
         firstValueFrom(this.universeApi.listLore(universeId)),
       ]);
       this.mentionTargets = [
-        ...characters.map((c) => ({ id: c.id, kind: 'character' as const, label: c.name, hint: 'Personagem', aliases: c.aliases })),
-        ...places.map((p) => ({ id: p.id, kind: 'place' as const, label: p.name, hint: 'Lugar', aliases: p.aliases })),
-        ...lore.map((l) => ({ id: l.id, kind: 'lore' as const, label: l.name, hint: LORE_HINT[l.type] ?? 'Mundo', aliases: l.aliases })),
+        ...characters.map((c) => ({ id: c.id, kind: 'character' as const, label: c.name, hint: translate('editor.chapterEditor.personagem'), aliases: c.aliases })),
+        ...places.map((p) => ({ id: p.id, kind: 'place' as const, label: p.name, hint: translate('editor.chapterEditor.lugar'), aliases: p.aliases })),
+        ...lore.map((l) => ({ id: l.id, kind: 'lore' as const, label: l.name, hint: LORE_HINT[l.type] ?? translate('editor.chapterEditor.mundo'), aliases: l.aliases })),
       ];
       if (this.editor && refreshMentionLabels(this.editor, this.mentionTargets) > 0) {
         this.autosave?.markChanged();
@@ -904,8 +906,8 @@ export class ChapterEditorComponent {
     const streak = streakAfterToday(stats, this.todayWords() ?? 0);
     this.toast.add({
       severity: 'success',
-      summary: 'Meta do dia batida!',
-      detail: streak > 1 ? `${streak} dias seguidos.` : 'Continue amanhã para começar uma sequência.',
+      summary: translate('editor.chapterEditor.metaDoDiaBatida'),
+      detail: streak > 1 ? translate('editor.chapterEditor.diasSeguidos', { p0: streak }) : translate('editor.chapterEditor.continueAmanhaParaComecar'),
       life: 5000,
     });
   }

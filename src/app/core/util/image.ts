@@ -1,3 +1,5 @@
+import { translate } from '../i18n/i18n';
+
 /**
  * Reduz uma foto antes do upload. Fotos de celular passam fácil de 5 MB (limite da API);
  * redimensionar no aparelho economiza o plano de dados de quem envia.
@@ -9,7 +11,7 @@ export async function compressImage(
   format: 'webp' | 'portable' = 'webp',
 ): Promise<string> {
   if (!file.type.startsWith('image/')) {
-    throw new Error('Escolha um arquivo de imagem.');
+    throw new Error(translate('account.image.escolhaUmArquivoDe'));
   }
 
   const bitmap = await createImageBitmap(file);
@@ -22,7 +24,7 @@ export async function compressImage(
   canvas.height = height;
   const context = canvas.getContext('2d');
   if (!context) {
-    throw new Error('Não foi possível processar a imagem.');
+    throw new Error(translate('account.image.naoFoiPossivelProcessar'));
   }
   context.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();

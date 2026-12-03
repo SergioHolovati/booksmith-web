@@ -12,6 +12,8 @@ import { problemMessage } from '../../../core/api/problem';
 import { ChapterVersionDetail, ChapterVersionSummary, VersionReason } from '../../../core/models/api.models';
 import { formatCount } from '../../../core/util/word-count';
 import { manuscriptExtensions } from '../schema/manuscript-extensions';
+import { appLocale, translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** Operações que passam pela fila do autosave (o editor é quem sabe o texto atual e a versão). */
 export interface HistoryActions {
@@ -20,16 +22,16 @@ export interface HistoryActions {
 }
 
 const REASON_LABEL: Record<VersionReason, string> = {
-  AUTOMATIC: 'Salva automaticamente',
-  MANUAL: 'Versão salva por você',
-  BEFORE_RESTORE: 'Antes de restaurar uma versão',
+  AUTOMATIC: translate('editor.chapterHistory.salvaAutomaticamente'),
+  MANUAL: translate('editor.chapterHistory.versaoSalvaPorVoce'),
+  BEFORE_RESTORE: translate('editor.chapterHistory.antesDeRestaurarUma'),
 };
 
 const PREVIEW_EXTENSIONS = manuscriptExtensions('');
 
 @Component({
   selector: 'app-chapter-history',
-  imports: [FormsModule, ButtonModule, DrawerModule, InputTextModule, ProgressSpinnerModule],
+  imports: [TPipe, FormsModule, ButtonModule, DrawerModule, InputTextModule, ProgressSpinnerModule],
   templateUrl: './chapter-history.html',
   styleUrl: './chapter-history.scss',
 })
@@ -69,7 +71,7 @@ export class ChapterHistoryComponent {
     try {
       this.versions.set(await firstValueFrom(this.api.listVersions(this.chapterId())));
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível carregar o histórico.'));
+      this.message.set(problemMessage(error, translate('editor.chapterHistory.naoFoiPossivelCarregar')));
     } finally {
       this.loading.set(false);
     }
@@ -80,7 +82,7 @@ export class ChapterHistoryComponent {
     try {
       this.preview.set(await firstValueFrom(this.api.getVersion(this.chapterId(), version.id)));
     } catch (error) {
-      this.message.set(problemMessage(error, 'Não foi possível abrir a versão.'));
+      this.message.set(problemMessage(error, translate('editor.chapterHistory.naoFoiPossivelAbrir')));
     } finally {
       this.busy.set(false);
     }
@@ -107,17 +109,17 @@ export class ChapterHistoryComponent {
 
   when(iso: string): string {
     const date = new Date(iso);
-    const time = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const time = date.toLocaleTimeString(appLocale(), { hour: '2-digit', minute: '2-digit' });
     const today = new Date();
     const yesterday = new Date(today);
     yesterday.setDate(today.getDate() - 1);
     if (date.toDateString() === today.toDateString()) {
-      return `Hoje às ${time}`;
+      return translate('editor.chapterHistory.hojeAs', { p0: time });
     }
     if (date.toDateString() === yesterday.toDateString()) {
-      return `Ontem às ${time}`;
+      return translate('editor.chapterHistory.ontemAs', { p0: time });
     }
-    return `${date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })} às ${time}`;
+    return translate('editor.chapterHistory.as', { p0: date.toLocaleDateString(appLocale(), { day: 'numeric', month: 'short' }), p1: time });
   }
 
   private async run(operation: () => Promise<void>): Promise<void> {

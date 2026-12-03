@@ -11,15 +11,10 @@ import { problemMessage } from '../../../core/api/problem';
 import { BookDetail, OutlineItem } from '../../../core/models/api.models';
 import { OUTLINE_KINDS } from '../file-import/import-structure';
 import { OutlineTemplate, templatesFor } from './outline-templates';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
-export const OUTLINE_EXAMPLE = `Apresentação
-Parte 1 - O chamado
-Introdução
-Capítulo 1 - Seja cheio do Espírito
-  1.1 - Natureza divina
-  1.2 - O poder do Espírito
-Capítulo 2 - Existe um legado
-Conclusão`;
+export const OUTLINE_EXAMPLE = translate('books.outlineBuilder.example');
 
 /** Quantos capítulos (com e sem número) o sumário vai criar. */
 export function outlineChapters(items: OutlineItem[]): number {
@@ -33,16 +28,15 @@ export function outlineChapters(items: OutlineItem[]): number {
  */
 @Component({
   selector: 'app-outline-builder',
-  imports: [RouterLink, FormsModule, ButtonModule, MessageModule],
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, MessageModule],
   template: `
     <div class="page narrow">
       <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i>
-        {{ book()?.title ?? 'Livro' }}</a>
+        {{ book()?.title ?? ('books.outlineBuilder.livro' | t) }}</a>
       <div class="page-header">
         <div>
-          <h1 class="page-title">Criar pelo sumário</h1>
-          <p class="page-subtitle">Cole ou escreva o sumário do livro. Criamos os capítulos vazios, com as partes e os
-            subcapítulos, prontos para escrever. Os capítulos entram no fim do livro.</p>
+          <h1 class="page-title">{{ 'books.outlineBuilder.criarPeloSumario' | t }}</h1>
+          <p class="page-subtitle">{{ 'books.outlineBuilder.coleOuEscrevaO' | t }}</p>
         </div>
       </div>
 
@@ -52,7 +46,7 @@ export function outlineChapters(items: OutlineItem[]): number {
 
       @if (items().length === 0) {
         <div class="templates" data-outline-templates>
-          <span class="field-label">Começar de um modelo</span>
+          <span class="field-label">{{ 'books.outlineBuilder.comecarDeUmModelo' | t }}</span>
           <div class="template-list">
             @for (t of templates(); track t.id) {
               <button type="button" class="template" [class.on]="template() === t.id" (click)="useTemplate(t)"
@@ -63,40 +57,39 @@ export function outlineChapters(items: OutlineItem[]): number {
             }
           </div>
         </div>
-        <label for="outline-text" class="field-label">Sumário (uma linha por capítulo)</label>
+        <label for="outline-text" class="field-label">{{ 'books.outlineBuilder.sumarioUmaLinhaPor' | t }}</label>
         <textarea id="outline-text" class="bs-input outline-text" rows="12" maxlength="40000" [(ngModel)]="text"
           [placeholder]="example"></textarea>
-        <p class="muted small">"Parte 1" vira parte; "Introdução", "Apresentação" e "Conclusão" viram capítulos sem
-          número; "1.1 - …" ou linhas com espaço no começo viram subcapítulos. Números de página no fim são ignorados.</p>
+        <p class="muted small">{{ 'books.outlineBuilder.parte1ViraParte' | t }}</p>
         <div class="actions">
-          <p-button label="Ver a estrutura" icon="pi pi-list" styleClass="full-width" [loading]="busy()"
+          <p-button [label]="'books.outlineBuilder.verAEstrutura' | t" icon="pi pi-list" styleClass="full-width" [loading]="busy()"
             [disabled]="!text.trim()" (onClick)="preview()" />
         </div>
       } @else {
-        <p class="totals" data-outline-total><strong>{{ chapters() }} {{ chapters() === 1 ? 'capítulo' : 'capítulos' }}</strong>
-          · {{ items().length }} itens</p>
+        <p class="totals" data-outline-total><strong>{{ chapters() }} {{ chapters() === 1 ? ('books.outlineBuilder.capitulo' | t) : ('books.outlineBuilder.capitulos' | t) }}</strong>
+          {{ 'books.outlineBuilder.itens' | t: { p0: items().length } }}</p>
         <ol class="outline" data-outline-items>
           @for (item of items(); track $index; let i = $index) {
             <li class="outline-item" [class.section]="item.kind === 'section'" [class.part]="item.kind === 'part'">
-              <select class="kind-select" [attr.aria-label]="'Tipo de ' + item.title" [ngModel]="item.kind"
+              <select class="kind-select" [attr.aria-label]="('books.outlineBuilder.tipoDe' | t) + item.title" [ngModel]="item.kind"
                 (ngModelChange)="set(i, { kind: $event })">
                 @for (k of kinds; track k.value) {
                   <option [value]="k.value">{{ k.label }}</option>
                 }
               </select>
-              <input class="title-input" [attr.aria-label]="'Título de ' + item.title" maxlength="200"
+              <input class="title-input" [attr.aria-label]="('books.outlineBuilder.tituloDe' | t) + item.title" maxlength="200"
                 [ngModel]="item.title" (ngModelChange)="set(i, { title: $event })" />
-              <button type="button" class="remove" [attr.aria-label]="'Tirar ' + item.title" (click)="remove(i)">
+              <button type="button" class="remove" [attr.aria-label]="('books.outlineBuilder.tirar' | t) + item.title" (click)="remove(i)">
                 <i class="pi pi-times" aria-hidden="true"></i>
               </button>
             </li>
           }
         </ol>
         <div class="actions">
-          <p-button [label]="chapters() === 1 ? 'Criar 1 capítulo' : 'Criar ' + chapters() + ' capítulos'"
+          <p-button [label]="chapters() === 1 ? ('books.outlineBuilder.criar1Capitulo' | t) : ('books.outlineBuilder.criar' | t) + chapters() + ('books.outlineBuilder.capitulos2' | t)"
             icon="pi pi-check" styleClass="full-width" [loading]="busy()" [disabled]="chapters() === 0"
             (onClick)="create()" data-create />
-          <p-button label="Voltar ao texto" severity="secondary" [text]="true" [disabled]="busy()"
+          <p-button [label]="'books.outlineBuilder.voltarAoTexto' | t" severity="secondary" [text]="true" [disabled]="busy()"
             (onClick)="items.set([])" />
         </div>
       }
@@ -155,7 +148,7 @@ export class OutlineBuilderComponent {
     try {
       this.book.set(await firstValueFrom(this.api.getBook(this.bookId())));
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível abrir o livro.'));
+      this.error.set(problemMessage(error, translate('books.outlineBuilder.naoFoiPossivelAbrir')));
     }
   }
 
@@ -176,7 +169,7 @@ export class OutlineBuilderComponent {
       const items = this.items().filter((i) => i.title.trim()).map((i) => ({ kind: i.kind, title: i.title.trim() }));
       const result = await firstValueFrom(this.api.createFromOutline(this.bookId(), items));
       const count = result.chapters.length;
-      this.toast.add({ severity: 'success', summary: count === 1 ? '1 capítulo criado' : `${count} capítulos criados`, life: 4000 });
+      this.toast.add({ severity: 'success', summary: count === 1 ? translate('books.outlineBuilder.n1CapituloCriado') : translate('books.outlineBuilder.capitulosCriados', { p0: count }), life: 4000 });
       await this.router.navigate(['/books', this.bookId()]);
     });
   }
@@ -187,7 +180,7 @@ export class OutlineBuilderComponent {
     try {
       await action();
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível concluir.'));
+      this.error.set(problemMessage(error, translate('books.outlineBuilder.naoFoiPossivelConcluir')));
     } finally {
       this.busy.set(false);
     }

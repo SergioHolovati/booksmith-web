@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ManuscriptApi } from '../../core/api/manuscript.api';
 import { MentionedIn } from '../../core/models/api.models';
+import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Agrupa os capítulos por livro, na ordem em que chegam (livros mais recentes primeiro). */
 export function groupByBook(items: MentionedIn[]): { bookId: string; bookTitle: string; chapters: MentionedIn[] }[] {
@@ -22,12 +23,12 @@ export function groupByBook(items: MentionedIn[]): { bookId: string; bookTitle: 
  */
 @Component({
   selector: 'app-mentioned-in',
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   template: `
     <section class="glass-card mentioned" aria-labelledby="mentioned-title">
-      <h2 id="mentioned-title" class="title">Aparece em</h2>
+      <h2 id="mentioned-title" class="title">{{ 'universe.mentionedIn.apareceEm' | t }}</h2>
       @if (loaded() && groups().length === 0) {
-        <p class="muted small">Escreva <strong>&#64;{{ name() }}</strong> no texto de um capítulo para ligar o trecho a esta ficha.</p>
+        <p class="muted small">{{ 'universe.mentionedIn.escreva' | t }} <strong>&#64;{{ name() }}</strong> {{ 'universe.mentionedIn.noTextoDeUm' | t }}</p>
       }
       @for (group of groups(); track group.bookId) {
         <div class="book">
@@ -38,8 +39,8 @@ export function groupByBook(items: MentionedIn[]): { bookId: string; bookTitle: 
             @for (chapter of group.chapters; track chapter.chapterId) {
               <li>
                 <a [routerLink]="['/write', chapter.chapterId]">
-                  <span class="chapter">{{ chapter.chapterTitle || 'Capítulo ' + chapter.position }}</span>
-                  <small class="muted">{{ chapter.count }} {{ chapter.count === 1 ? 'menção' : 'menções' }}</small>
+                  <span class="chapter">{{ chapter.chapterTitle || ('universe.mentionedIn.capitulo' | t) + chapter.position }}</span>
+                  <small class="muted">{{ chapter.count }} {{ chapter.count === 1 ? ('universe.mentionedIn.mencao' | t) : ('universe.mentionedIn.mencoes' | t) }}</small>
                 </a>
               </li>
             }

@@ -7,14 +7,16 @@ import { AssistApi } from '../../../core/api/assist.api';
 import { problemMessage } from '../../../core/api/problem';
 import { BookTextItem } from '../../../core/models/api.models';
 import { AiWindowPipe } from '../../../shared/assist/ai-window.pipe';
+import { translate } from '../../../core/i18n/i18n';
+import { TPipe } from '../../../core/i18n/t.pipe';
 
 /** O nome de cada tipo de apontamento na tela. */
 export const KIND_LABELS: Partial<Record<string, string>> = {
-  name: 'Nome diferente da história',
-  spelling: 'Ortografia',
-  grammar: 'Gramática',
-  format: 'Formatação',
-  fact: 'Diverge da história (IA)',
+  name: translate('books.bookTexts.nomeDiferenteDaHistoria'),
+  spelling: translate('books.bookTexts.ortografia'),
+  grammar: translate('books.bookTexts.gramatica'),
+  format: translate('books.bookTexts.formatacao'),
+  fact: translate('books.bookTexts.divergeDaHistoriaIa'),
 };
 
 export interface TextGroup {
@@ -32,7 +34,7 @@ export interface TextGroup {
  */
 @Component({
   selector: 'app-book-texts',
-  imports: [AiWindowPipe, RouterLink, ButtonModule],
+  imports: [TPipe, AiWindowPipe, RouterLink, ButtonModule],
   templateUrl: './book-texts.html',
   styleUrl: './book-texts.scss',
 })
@@ -115,8 +117,8 @@ export class BookTextsComponent {
         all: i.all,
       }));
       const result = await firstValueFrom(this.api.applyBookTexts(this.bookId(), fixes));
-      const done = result.applied === 1 ? '1 correção aplicada.' : `${result.applied} correções aplicadas.`;
-      this.applied.set(result.skipped ? `${done} ${result.skipped} trecho(s) já tinham mudado.` : done);
+      const done = result.applied === 1 ? translate('books.bookTexts.n1CorrecaoAplicada') : translate('books.bookTexts.correcoesAplicadas', { p0: result.applied });
+      this.applied.set(result.skipped ? translate('books.bookTexts.trechoSJaTinham', { p0: done, p1: result.skipped }) : done);
       // Os fatos da IA continuam na lista (só apontam); o resto é revisado de novo no texto salvo
       const fresh = await firstValueFrom(this.api.checkBookTexts(this.bookId()));
       this.freeItems.set(fresh.items);
@@ -146,7 +148,7 @@ export class BookTextsComponent {
     try {
       await call();
     } catch (error) {
-      this.error.set(problemMessage(error, 'Não foi possível revisar os textos agora.'));
+      this.error.set(problemMessage(error, translate('books.bookTexts.naoFoiPossivelRevisar')));
     } finally {
       this.loading.set(null);
     }
@@ -164,7 +166,9 @@ export function groupItems(items: BookTextItem[], bookId: string): TextGroup[] {
     }
     group.items.push(item);
   }
-  const order = (g: TextGroup) => (g.label === 'Sinopse' ? 0 : g.label === 'Sobre o autor' ? 1 : 2);
+  // Pela origem, não pelo rótulo (que vem no idioma da conta)
+  const rank: Record<string, number> = { synopsis: 0, about: 1 };
+  const order = (g: TextGroup) => rank[g.items[0]?.source ?? ''] ?? 2;
   return [...groups.values()].sort((a, b) => order(a) - order(b));
 }
 

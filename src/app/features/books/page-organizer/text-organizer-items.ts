@@ -1,4 +1,5 @@
 import { ArtPage, PageMapBlock } from '../../../core/models/api.models';
+import { translate } from '../../../core/i18n/i18n';
 
 /**
  * Os lugares de uma página de ilustração no livro de texto, na ordem do livro: 'start' (antes da folha de rosto),
@@ -98,5 +99,5 @@ export function moveChapter(order: readonly string[], id: string, direction: -1 
 /** "pág. 7" ou "págs. 7–12". */
 export function pageRange(block: PageMapBlock): string {
   const last = block.firstPage + block.pageCount - 1;
-  return block.pageCount > 1 ? `págs. ${block.firstPage}–${last}` : `pág. ${block.firstPage}`;
+  return block.pageCount > 1 ? translate('books.textOrganizerItems.pags', { p0: block.firstPage, p1: last }) : translate('books.textOrganizerItems.pag', { p0: block.firstPage });
 }

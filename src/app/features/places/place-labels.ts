@@ -1,22 +1,23 @@
 import { PlaceSheet, PlaceSummary, PlaceType } from '../../core/models/api.models';
+import { appLocale, translate } from '../../core/i18n/i18n';
 
 export const PLACE_TYPE_LABEL: Record<PlaceType, string> = {
-  city: 'Cidade',
-  town: 'Vila / povoado',
-  neighborhood: 'Bairro',
-  building: 'Construção',
-  home: 'Casa',
-  school: 'Escola',
-  workplace: 'Trabalho',
-  shop: 'Comércio',
-  nature: 'Natureza',
-  water: 'Mar / rio / lago',
-  mountain: 'Montanha',
-  realm: 'Reino / país',
-  region: 'Região',
-  planet: 'Planeta / mundo',
-  vehicle: 'Veículo / nave',
-  other: 'Outro',
+  city: translate('universe.placeLabels.cidade'),
+  town: translate('universe.placeLabels.vilaPovoado'),
+  neighborhood: translate('universe.placeLabels.bairro'),
+  building: translate('universe.placeLabels.construcao'),
+  home: translate('universe.placeLabels.casa'),
+  school: translate('universe.placeLabels.escola'),
+  workplace: translate('universe.placeLabels.trabalho'),
+  shop: translate('universe.placeLabels.comercio'),
+  nature: translate('universe.placeLabels.natureza'),
+  water: translate('universe.placeLabels.marRioLago'),
+  mountain: translate('universe.placeLabels.montanha'),
+  realm: translate('universe.placeLabels.reinoPais'),
+  region: translate('universe.placeLabels.regiao'),
+  planet: translate('universe.placeLabels.planetaMundo'),
+  vehicle: translate('universe.placeLabels.veiculoNave'),
+  other: translate('universe.placeLabels.outro'),
 };
 
 export const PLACE_TYPE_OPTIONS = (Object.keys(PLACE_TYPE_LABEL) as PlaceType[]).map((value) => ({
@@ -44,12 +45,12 @@ export const PLACE_ICON: Partial<Record<PlaceType, string>> = {
 
 /** Campos de texto da ficha, na ordem da tela. */
 export const PLACE_FIELDS: { key: keyof PlaceSheet; label: string; placeholder: string; long: boolean }[] = [
-  { key: 'location', label: 'Onde fica', placeholder: 'Ex.: na esquina da praça, ao norte do rio', long: false },
-  { key: 'description', label: 'Descrição', placeholder: 'Como é o lugar? O que se vê ao chegar?', long: true },
-  { key: 'atmosphere', label: 'Clima e sensações', placeholder: 'Sons, cheiros, luz, temperatura, quem costuma estar lá', long: true },
-  { key: 'rules', label: 'Regras do lugar', placeholder: 'O que pode ou não acontecer aqui. Ex.: "a magia não funciona dentro dos muros"', long: true },
-  { key: 'history', label: 'História', placeholder: 'O que aconteceu aqui antes do livro', long: true },
-  { key: 'notes', label: 'Anotações', placeholder: 'Qualquer outra coisa', long: true },
+  { key: 'location', label: translate('universe.placeLabels.ondeFica'), placeholder: translate('universe.placeLabels.exNaEsquinaDa'), long: false },
+  { key: 'description', label: translate('universe.placeLabels.descricao'), placeholder: translate('universe.placeLabels.comoEOLugar'), long: true },
+  { key: 'atmosphere', label: translate('universe.placeLabels.climaESensacoes'), placeholder: translate('universe.placeLabels.sonsCheirosLuzTemperatura'), long: true },
+  { key: 'rules', label: translate('universe.placeLabels.regrasDoLugar'), placeholder: translate('universe.placeLabels.oQuePodeOu'), long: true },
+  { key: 'history', label: translate('universe.placeLabels.historia'), placeholder: translate('universe.placeLabels.oQueAconteceuAqui'), long: true },
+  { key: 'notes', label: translate('universe.placeLabels.anotacoes'), placeholder: translate('universe.placeLabels.qualquerOutraCoisa'), long: true },
 ];
 
 export interface PlaceNode {
@@ -70,7 +71,7 @@ export function placeTree(places: PlaceSummary[]): PlaceNode[] {
   }
   const result: PlaceNode[] = [];
   const visit = (parent: string | null, depth: number, seen: Set<string>) => {
-    const list = [...(children.get(parent) ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    const list = [...(children.get(parent) ?? [])].sort((a, b) => a.name.localeCompare(b.name, appLocale()));
     for (const place of list) {
       if (seen.has(place.id)) {
         continue;
