@@ -40,8 +40,7 @@
           <h2 id="other-title">{{ 'books.coverEditor.fazerOutraCapa' | t }}</h2>
           <p class="muted small">{{ 'books.coverEditor.aNovaCapaSubstitui' | t }} <strong>{{ 'books.coverEditor.usarComoCapa' | t }}</strong>.</p>
           <div class="other-actions">
-            <p-button [label]="'books.coverEditor.criarCapaComIa' | t" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
-              [disabled]="!bookComplete()" (onClick)="studioOpen.set(true)" data-pdf-studio />
+            <p-button [label]="'books.coverEditor.criarCapaComIa' | t" icon="pi pi-sparkles" severity="secondary" [outlined]="true" (onClick)="studioOpen.set(true)" data-pdf-studio />
             <label class="p-button p-button-secondary p-button-outlined ready-upload" [class.p-disabled]="uploading()">
               <input type="file" accept="image/png,image/jpeg,image/webp" hidden (change)="uploadCover($event)"
                 [disabled]="uploading()" data-pdf-image-upload />
@@ -50,10 +49,6 @@
               {{ 'books.coverEditor.enviarCapaPorImagem' | t }}
             </label>
           </div>
-          @if (!bookComplete()) {
-            <small class="muted">{{ 'books.coverEditor.aCapaComIa' | t }}
-              <strong>{{ 'books.coverEditor.concluido' | t }}</strong>.</small>
-          }
         </section>
       } @else {
         <p class="glass-card replacing-note small" data-replacing>
@@ -62,7 +57,7 @@
         </p>
       }
     }
-    <app-illustration-studio kind="cover" [universeId]="book.universeId" [bookId]="book.id" [bookTitle]="book.title"
+    <app-illustration-studio kind="cover" [universeId]="book.universeId" [bookId]="book.id" [bookTitle]="book.title" [bookSynopsis]="book.synopsis"
       [(visible)]="studioOpen" (generated)="onArtwork($event)" />
 
     @if (showEditor()) {
@@ -153,11 +148,7 @@
     <div class="group" data-group="image">
       <span class="group-label">{{ 'books.coverEditor.imagem' | t }}</span>
       <div class="studio-entry">
-        <p-button [label]="'books.coverEditor.gerarArteDaCapa' | t" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
-          [disabled]="!bookComplete()" (onClick)="studioOpen.set(true)" data-studio-open />
-        @if (!bookComplete()) {
-          <small class="muted">{{ 'books.coverEditor.disponivelQuandoOLivro' | t }} <strong>{{ 'books.coverEditor.concluido' | t }}</strong> {{ 'books.coverEditor.naTelaDoLivro' | t }}</small>
-        }
+        <p-button [label]="'books.coverEditor.gerarArteDaCapa' | t" icon="pi pi-sparkles" severity="secondary" [outlined]="true" (onClick)="studioOpen.set(true)" data-studio-open />
       </div>
       @if (images().length) {
         <div class="thumbs" role="radiogroup" [attr.aria-label]="'books.coverEditor.imagemDeFundo' | t">

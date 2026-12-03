@@ -205,7 +205,7 @@ export interface IllustrationRequest extends IllustrationStyle {
   timeOfDay?: string | null;
   mood?: string | null;
   shot?: string | null;
-  /** Capa: o livro (concluído) e o que ela mostra. */
+  /** Capa: o livro e o que ela mostra (em branco: sai da sinopse, de quem e de onde). */
   bookId?: string | null;
   subject?: string | null;
   /** Ajuste: a imagem atual (vai como referência) e o que mudar nela; sem o que mudar, gera do zero. */

@@ -63,11 +63,19 @@
         }
         @case ('cover') {
           <p class="small">{{ 'ai.illustrationStudio.arteDaCapaDe' | t }} <strong>{{ bookTitle() }}</strong>{{ 'ai.illustrationStudio.semLetrasOTitulo' | t }}</p>
+          <p class="muted small">{{ 'ai.illustrationStudio.capaPeloUniverso' | t }}</p>
           <div class="field">
-            <label for="studio-subject" class="field-label">{{ 'ai.illustrationStudio.oQueACapa' | t }}</label>
+            <label for="studio-subject" class="field-label">{{ 'ai.illustrationStudio.oQueACapa' | t }}
+              <span class="muted">{{ 'ai.illustrationStudio.temaOpcional' | t }}</span></label>
             <textarea id="studio-subject" class="bs-input" rows="3" [maxlength]="maxSubject" [(ngModel)]="subject"
-              [placeholder]="'ai.illustrationStudio.exUmFarolSolitario' | t"></textarea>
-            <small class="muted">{{ subject.length }}/{{ maxSubject }}</small>
+              [placeholder]="'ai.illustrationStudio.exUmFarolSolitario' | t" data-studio-subject></textarea>
+            <small class="muted">{{ subject.length }}/{{ maxSubject }} ·
+              @if (bookSynopsis()?.trim()) {
+                {{ 'ai.illustrationStudio.emBrancoSinopse' | t }}
+              } @else {
+                {{ 'ai.illustrationStudio.emBrancoSemSinopse' | t }}
+              }
+            </small>
           </div>
         }
         @default {
@@ -102,7 +110,7 @@
         </fieldset>
       }
 
-      @if (kind() === 'scene') {
+      @if (kind() === 'scene' || kind() === 'cover') {
         @if (places().length) {
           <fieldset class="group">
             <legend class="field-label">{{ 'ai.illustrationStudio.onde' | t }} <span class="muted">{{ 'ai.illustrationStudio.aFichaDoLugar' | t }}</span></legend>
@@ -114,6 +122,8 @@
             </div>
           </fieldset>
         }
+      }
+      @if (kind() === 'scene') {
         <fieldset class="group">
           <legend class="field-label">{{ 'ai.illustrationStudio.luzEHora' | t }}</legend>
           <div class="chips">
@@ -228,7 +238,7 @@
       }
 
       <div class="field">
-        <label for="studio-extra" class="field-label">{{ 'ai.illustrationStudio.maisAlgumDetalhe' | t }} <span class="muted small">{{ 'ai.illustrationStudio.opcional' | t }}</span></label>
+        <label for="studio-extra" class="field-label">{{ 'ai.illustrationStudio.maisAlgumDetalhe' | t }} <span class="muted small">{{ 'ai.illustrationStudio.temaOpcional' | t }}</span></label>
         <input id="studio-extra" class="bs-input" [maxlength]="maxExtra" [(ngModel)]="extra"
           [placeholder]="'ai.illustrationStudio.exLuzDeFim' | t" />
       </div>
