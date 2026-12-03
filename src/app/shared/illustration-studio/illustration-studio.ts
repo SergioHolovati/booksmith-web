@@ -40,7 +40,7 @@ import {
 /**
  * Estúdio Visual (§4.8): gera com IA o retrato de um personagem (a partir da aparência da ficha), a cena de um
  * capítulo (com o lugar do universo e os retratos dos personagens como referência) ou a arte da capa de um livro
- * concluído (sem letras; o título entra no editor de capa). Tudo o que o formulário pede vira texto estruturado no
+ * (sem letras; o título entra no editor de capa; com o tema em branco, sai da sinopse, de quem e de onde). Tudo o que o formulário pede vira texto estruturado no
  * servidor: nenhum modelo de texto participa. O estilo fica guardado por universo, para as imagens saírem coerentes.
  */
 @Component({
@@ -59,9 +59,10 @@ export class IllustrationStudioComponent {
   /** Retrato: o personagem. */
   readonly characterId = input<string | null>(null);
   readonly characterName = input<string | null>(null);
-  /** Capa: o livro (precisa estar concluído). */
+  /** Capa: o livro e a sinopse (com o tema em branco, a capa sai dela, de quem e de onde). */
   readonly bookId = input<string | null>(null);
   readonly bookTitle = input<string | null>(null);
+  readonly bookSynopsis = input<string | null>(null);
   readonly generated = output<IllustrationResult>();
 
   readonly arts = ART_STYLES;
@@ -127,7 +128,7 @@ export class IllustrationStudioComponent {
       if (this.kind() !== 'portrait') {
         this.characters.set(await firstValueFrom(this.universes.listCharacters(universeId)));
       }
-      if (this.kind() === 'scene') {
+      if (this.kind() === 'scene' || this.kind() === 'cover') {
         this.places.set(await firstValueFrom(this.universes.listPlaces(universeId)));
       }
     } catch (error) {
@@ -163,9 +164,15 @@ export class IllustrationStudioComponent {
     }
     switch (this.kind()) {
       case 'portrait': return !!this.characterId();
-      case 'cover': return !!this.bookId() && this.subject.trim().length > 0;
+      case 'cover': return !!this.bookId() && this.coverHasSomething();
       default: return this.scene.trim().length > 0;
     }
+  }
+
+  /** A capa precisa de um tema, ou de algo do universo para sair dele: sinopse, quem ou onde. */
+  coverHasSomething(): boolean {
+    return this.subject.trim().length > 0 || !!this.bookSynopsis()?.trim() || this.chosen().length > 0
+      || !!this.placeId();
   }
 
   askAgain(): void {
@@ -208,14 +215,14 @@ export class IllustrationStudioComponent {
           characterIds: kind === 'portrait' ? [] : this.chosen(),
           scene: kind === 'scene' ? this.scene.trim() : null,
           format: kind === 'scene' ? this.format : null,
-          placeId: kind === 'scene' ? this.placeId() : null,
+          placeId: kind === 'portrait' ? null : this.placeId(),
           timeOfDay: kind === 'scene' ? this.timeOfDay || null : null,
           shot: kind === 'scene' ? this.shot || null : null,
           mood: kind === 'portrait' ? null : this.mood || null,
           framing: kind === 'portrait' ? this.framing : null,
           expression: kind === 'portrait' ? this.expression : null,
           bookId: kind === 'cover' ? this.bookId() : null,
-          subject: kind === 'cover' ? this.subject.trim() : null,
+          subject: kind === 'cover' ? this.subject.trim() || null : null,
           extra: this.extra.trim() || null,
           setAsPortrait: kind === 'portrait' && this.setAsPortrait,
           editImageId: edit?.editImageId ?? null,

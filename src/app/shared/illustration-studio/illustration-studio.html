@@ -64,13 +64,21 @@
             Se ele já tem retrato, o novo fica parecido com o atual.</p>
         }
         @case ('cover') {
-          <p class="small">Arte da capa de <strong>{{ bookTitle() }}</strong>, sem letras: o título e o autor entram
+          <p class="small">Arte da capa de <strong>{{ bookTitle() }}</strong>, feita a partir do universo do livro: os
+            personagens (com o retrato de cada um) e o lugar que você escolher. Sai sem letras: o título e o autor entram
             no editor de capa, por cima da arte.</p>
           <div class="field">
-            <label for="studio-subject" class="field-label">O que a capa mostra</label>
+            <label for="studio-subject" class="field-label">O que a capa mostra <span class="muted">(opcional)</span></label>
             <textarea id="studio-subject" class="bs-input" rows="3" [maxlength]="maxSubject" [(ngModel)]="subject"
-              placeholder="Ex.: um farol solitário na ponta do cais, mar revolto, uma figura pequena na porta"></textarea>
-            <small class="muted">{{ subject.length }}/{{ maxSubject }}</small>
+              placeholder="Ex.: um farol solitário na ponta do cais, mar revolto, uma figura pequena na porta"
+              data-studio-subject></textarea>
+            <small class="muted">{{ subject.length }}/{{ maxSubject }} ·
+              @if (bookSynopsis()?.trim()) {
+                em branco, a capa sai da sinopse do livro, de quem e de onde você marcar.
+              } @else {
+                em branco, a capa sai de quem e de onde você marcar (ou escreva a sinopse do livro).
+              }
+            </small>
           </div>
         }
         @default {
@@ -112,7 +120,7 @@
         </fieldset>
       }
 
-      @if (kind() === 'scene') {
+      @if (kind() === 'scene' || kind() === 'cover') {
         @if (places().length) {
           <fieldset class="group">
             <legend class="field-label">Onde <span class="muted">(a ficha do lugar entra na descrição)</span></legend>
@@ -124,6 +132,8 @@
             </div>
           </fieldset>
         }
+      }
+      @if (kind() === 'scene') {
         <fieldset class="group">
           <legend class="field-label">Luz e hora</legend>
           <div class="chips">

@@ -42,8 +42,7 @@
           <h2 id="other-title">Fazer outra capa</h2>
           <p class="muted small">A nova capa substitui o PDF quando você tocar em <strong>Usar como capa</strong>.</p>
           <div class="other-actions">
-            <p-button label="Criar capa com IA" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
-              [disabled]="!bookComplete()" (onClick)="studioOpen.set(true)" data-pdf-studio />
+            <p-button label="Criar capa com IA" icon="pi pi-sparkles" severity="secondary" [outlined]="true" (onClick)="studioOpen.set(true)" data-pdf-studio />
             <label class="p-button p-button-secondary p-button-outlined ready-upload" [class.p-disabled]="uploading()">
               <input type="file" accept="image/png,image/jpeg,image/webp" hidden (change)="uploadCover($event)"
                 [disabled]="uploading()" data-pdf-image-upload />
@@ -52,10 +51,6 @@
               Enviar capa por imagem
             </label>
           </div>
-          @if (!bookComplete()) {
-            <small class="muted">A capa com IA fica disponível quando o livro estiver marcado como
-              <strong>Concluído</strong>.</small>
-          }
         </section>
       } @else {
         <p class="glass-card replacing-note small" data-replacing>
@@ -64,7 +59,7 @@
         </p>
       }
     }
-    <app-illustration-studio kind="cover" [universeId]="book.universeId" [bookId]="book.id" [bookTitle]="book.title"
+    <app-illustration-studio kind="cover" [universeId]="book.universeId" [bookId]="book.id" [bookTitle]="book.title" [bookSynopsis]="book.synopsis"
       [(visible)]="studioOpen" (generated)="onArtwork($event)" />
 
     @if (showEditor()) {
@@ -156,11 +151,7 @@
     <div class="group" data-group="image">
       <span class="group-label">Imagem</span>
       <div class="studio-entry">
-        <p-button label="Gerar arte da capa com IA" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
-          [disabled]="!bookComplete()" (onClick)="studioOpen.set(true)" data-studio-open />
-        @if (!bookComplete()) {
-          <small class="muted">Disponível quando o livro estiver marcado como <strong>Concluído</strong> na tela do livro.</small>
-        }
+        <p-button label="Gerar arte da capa com IA" icon="pi pi-sparkles" severity="secondary" [outlined]="true" (onClick)="studioOpen.set(true)" data-studio-open />
       </div>
       @if (images().length) {
         <div class="thumbs" role="radiogroup" aria-label="Imagem de fundo">

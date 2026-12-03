@@ -83,9 +83,8 @@ export class CoverEditorComponent implements HasUnsavedChanges {
   readonly book = signal<BookDetail | null>(null);
   readonly loadError = signal<string | null>(null);
   readonly images = signal<UniverseImage[]>([]);
-  /** Estúdio Visual: a arte da capa com IA (só no livro concluído). */
+  /** Estúdio Visual: a arte da capa com IA, a partir do universo do livro. */
   readonly studioOpen = signal(false);
-  readonly bookComplete = computed(() => this.book()?.status === 'COMPLETE');
   readonly design = signal<CoverDesign>(initialDesign('', null));
   private readonly saved = signal<string>('');
   readonly saving = signal(false);
