@@ -39,6 +39,8 @@ import {
   savedStyle,
 } from './illustration-options';
 import { translate } from '../../core/i18n/i18n';
+import { compressImage } from '../../core/util/image';
+import { GALLERY_MAX_DIMENSION } from '../gallery/image-gallery';
 import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Palavras mínimas do capítulo para a IA tirar dele o tema da capa (igual à API). */
@@ -50,6 +52,11 @@ const MIN_THEME_WORDS = 50;
  * (sem letras; o título entra no editor de capa; com o tema em branco, sai da sinopse, de quem e de onde). Tudo o que o formulário pede vira texto estruturado no
  * servidor: nenhum modelo de texto participa. O estilo fica guardado por universo, para as imagens saírem coerentes.
  */
+/** Só o retrato leva a imagem de exemplo do autor como referência. */
+export function exampleReference(kind: IllustrationKind, example: { id: string } | null): string[] | null {
+  return kind === 'portrait' && example ? [example.id] : null;
+}
+
 @Component({
   selector: 'app-illustration-studio',
   imports: [TPipe, FormsModule, ButtonModule, DialogModule, MessageModule, ProgressSpinnerModule],
@@ -120,6 +127,9 @@ export class IllustrationStudioComponent {
   subject = '';
   extra = '';
   setAsPortrait = true;
+  /** Retrato: a imagem de exemplo enviada agora (vai para a galeria do personagem e segue como referência). */
+  readonly example = signal<{ id: string; url: string } | null>(null);
+  readonly uploadingExample = signal(false);
 
   readonly limitReached = computed(() => (this.status()?.remaining ?? 1) <= 0);
   readonly nextSlotText = computed(() => nextSlot(this.status()?.nextAt ?? null));
@@ -272,6 +282,7 @@ export class IllustrationStudioComponent {
           setAsPortrait: kind === 'portrait' && this.setAsPortrait,
           editImageId: edit?.editImageId ?? null,
           change: edit?.change ?? null,
+          referenceImageIds: exampleReference(kind, this.example()),
         }),
       );
       this.result.set(result);
@@ -281,6 +292,30 @@ export class IllustrationStudioComponent {
       this.error.set(problemMessage(error, translate('ai.illustrationStudio.naoFoiPossivelGerar')));
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  /** Retrato: envia a imagem de exemplo para a galeria do personagem; o retrato atual fica como está. */
+  async pickExample(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    const universeId = this.universeId();
+    const characterId = this.characterId();
+    if (!file || !universeId || !characterId) {
+      return;
+    }
+    this.uploadingExample.set(true);
+    this.error.set(null);
+    try {
+      const dataUrl = await compressImage(file, GALLERY_MAX_DIMENSION, 0.85, 'portable');
+      const caption = translate('ai.illustrationStudio.legendaExemplo', { p0: this.characterName() ?? '' }).trim();
+      const image = await firstValueFrom(this.universes.uploadImage(universeId, dataUrl, caption, [characterId]));
+      this.example.set({ id: image.id, url: image.url });
+    } catch (error) {
+      this.error.set(problemMessage(error, translate('ai.illustrationStudio.naoFoiPossivelEnviarExemplo')));
+    } finally {
+      this.uploadingExample.set(false);
     }
   }
 

@@ -131,3 +131,54 @@
 [data-cover-chapter] select {
   margin-bottom: .5rem;
 }
+
+.example-row {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+}
+
+.example-img {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: none;
+}
+
+.example-text {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  min-width: 0;
+}
+
+.example-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+}
+
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: var(--bs-touch);
+  padding: .3rem .8rem;
+  border: 1px solid var(--bs-border);
+  border-radius: 8px;
+  font-size: .85rem;
+  cursor: pointer;
+
+  &:focus-within { outline: 2px solid var(--bs-ember); outline-offset: 2px; }
+  &.disabled { opacity: .5; cursor: default; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

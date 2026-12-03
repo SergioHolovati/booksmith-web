@@ -211,6 +211,8 @@ export interface IllustrationRequest extends IllustrationStyle {
   /** Ajuste: a imagem atual (vai como referência) e o que mudar nela; sem o que mudar, gera do zero. */
   editImageId?: string | null;
   change?: string | null;
+  /** Retrato: a imagem de exemplo do autor (da galeria do universo), que o desenho segue sem virar o retrato. */
+  referenceImageIds?: string[] | null;
 }
 
 export interface IllustrationResult {
