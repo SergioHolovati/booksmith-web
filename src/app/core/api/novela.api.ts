@@ -103,6 +103,8 @@ export interface NovelaEpisode {
   chapterId: string | null;
   chapterTitle: string | null;
   scenes: NovelaScene[];
+  /** Pedido inteiro: o filme do episódio sai sozinho quando a última cena ficar pronta. */
+  filmWanted: boolean;
 }
 
 /** Um filme montado com as cenas prontas escolhidas (ffmpeg no servidor, sem custo de vídeo). */
@@ -131,6 +133,8 @@ export interface NovelaScript {
   videoPaused: boolean;
   /** De onde sai o crédito do vídeo: a chave do autor, o do Booksmith, ou falta a chave. */
   videoCredit: 'own' | 'house' | 'missing';
+  /** Quanto o gerador cobra por segundo de vídeo (US$), para mostrar o custo antes de pedir. */
+  videoUsdPerSecond: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -254,6 +258,16 @@ export class NovelaApi {
   /** {@code change}: ao refazer, o que mudar no movimento. */
   video(bookId: string, sceneId: string, change: string | null = null): Observable<NovelaScene> {
     return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change });
+  }
+
+  /** O episódio inteiro: os vídeos das {@code scenes} cenas que faltam (o número confirmado com o custo). */
+  episodeVideo(bookId: string, episodeId: string, scenes: number): Observable<NovelaScript> {
+    return this.http.post<NovelaScript>(this.base(bookId) + '/episodes/' + episodeId + '/video', { scenes });
+  }
+
+  /** Desiste do filme automático do episódio (os vídeos pedidos continuam). */
+  cancelEpisodeFilm(bookId: string, episodeId: string): Observable<NovelaScript> {
+    return this.http.delete<NovelaScript>(this.base(bookId) + '/episodes/' + episodeId + '/video');
   }
 
   /** {@code dataUrl}: a imagem já reduzida no aparelho (vai para a galeria do universo). */

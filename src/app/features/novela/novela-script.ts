@@ -26,7 +26,9 @@ export function playlist(episode: NovelaEpisode): NovelaScene[] {
 /** Algum vídeo ou filme ainda sendo feito: a tela consulta de novo. */
 export function anyRunning(script: NovelaScript | null): boolean {
   return !!script?.episodes.some((e) => e.scenes.some((s) => s.videoState === 'queued'))
-    || !!script?.films?.some((f) => f.status === 'rendering');
+    || !!script?.films?.some((f) => f.status === 'rendering')
+    // Episódio inteiro com tudo pronto: o servidor está para montar o filme
+    || !!script?.episodes.some((e) => e.filmWanted && e.scenes.length > 0 && e.scenes.every((s) => s.videoState === 'ready'));
 }
 
 /** Liga ou tira a cena do filme; a ordem é a dos cliques (até o máximo de cenas). */
@@ -105,6 +107,29 @@ export function sceneStatus(scene: NovelaScene): string {
 /** Segundos de um filme com essas cenas. */
 export function filmSeconds(picked: string[], sceneSeconds: number): number {
   return picked.length * sceneSeconds;
+}
+
+/** O que falta para o episódio inteiro: quadros a gerar, quadros a aprovar e cenas sem vídeo (nem prontas, nem na fila). */
+export interface EpisodePlan {
+  noFrame: NovelaScene[];
+  unapproved: NovelaScene[];
+  toVideo: NovelaScene[];
+  allReady: boolean;
+}
+
+export function episodePlan(episode: NovelaEpisode): EpisodePlan {
+  const toVideo = episode.scenes.filter((s) => s.videoState !== 'ready' && s.videoState !== 'queued');
+  return {
+    noFrame: toVideo.filter((s) => !s.frameUrl),
+    unapproved: toVideo.filter((s) => !!s.frameUrl && !s.frameApproved),
+    toVideo,
+    allReady: episode.scenes.length > 0 && episode.scenes.every((s) => s.videoState === 'ready'),
+  };
+}
+
+/** O custo estimado (US$) de {@code scenes} vídeos de {@code seconds} segundos. */
+export function episodeCost(scenes: number, seconds: number, usdPerSecond: number): number {
+  return Math.round(scenes * seconds * (usdPerSecond || 0) * 100) / 100;
 }
 
 /**
@@ -243,6 +268,46 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
           <div class="ep-body" [id]="'ep-' + ep.id">
           @if (mode() === 'videos' && playlistOf(ep).length) {
             <p-button [label]="'ai.novelaScript.assistirOEpisodio' | t" icon="pi pi-play" size="small" (onClick)="play(ep)" data-episode-play />
+          }
+          @if (mode() === 'videos' && s.videoEnabled && ep.scenes.length) {
+            @let plan = planOf(ep);
+            <div class="whole" data-episode-whole>
+              <strong class="small">{{ 'ai.novelaScript.episodioInteiro' | t }}</strong>
+              @if (plan.allReady) {
+                <p class="small muted">{{ 'ai.novelaScript.episodioCompleto' | t }}</p>
+              } @else if (plan.toVideo.length) {
+                <p class="small muted">{{ 'ai.novelaScript.episodioInteiroExplica' | t }}</p>
+                <div class="actions">
+                  @if (plan.noFrame.length) {
+                    <p-button [label]="'ai.novelaScript.gerarQuadrosQueFaltam' | t: { p0: plan.noFrame.length }" icon="pi pi-images"
+                      size="small" severity="secondary" [outlined]="true" [loading]="busy() === 'frames:' + ep.id"
+                      [disabled]="busy() !== null" (onClick)="framesOf(ep)" data-episode-frames />
+                  }
+                  @if (plan.unapproved.length) {
+                    <p-button [label]="'ai.novelaScript.aprovarTodosOsQuadros' | t: { p0: plan.unapproved.length }" icon="pi pi-check"
+                      size="small" severity="success" [outlined]="true" [loading]="busy() === 'approve:' + ep.id"
+                      [disabled]="busy() !== null" (onClick)="askApproveAll(ep)" data-episode-approve-all />
+                  }
+                  <p-button [label]="'ai.novelaScript.gerarVideosDoEpisodio' | t: { p0: plan.toVideo.length, p1: plan.toVideo.length * s.sceneSeconds }"
+                    icon="pi pi-video" size="small" [loading]="busy() === 'videos:' + ep.id"
+                    [disabled]="busy() !== null || plan.noFrame.length > 0 || plan.unapproved.length > 0 || s.videoPaused || s.videoCredit === 'missing'"
+                    (onClick)="askEpisodeVideos(ep)" data-episode-videos />
+                </div>
+                @if (progress(); as pr) {
+                  @if (pr.episodeId === ep.id) { <p class="small muted" aria-live="polite" data-episode-progress>{{ 'ai.novelaScript.gerandoQuadro' | t: { p0: pr.done + 1, p1: pr.total } }}</p> }
+                }
+                @if (plan.noFrame.length) {
+                  <p class="small muted">{{ 'ai.novelaScript.quadrosContamComo' | t }}</p>
+                } @else if (plan.unapproved.length) {
+                  <p class="small muted">{{ 'ai.novelaScript.faltamAprovar' | t }}</p>
+                }
+              }
+              @if (ep.filmWanted) {
+                <p class="small" data-episode-film-wanted><i class="pi pi-film"></i> {{ 'ai.novelaScript.filmeAutomatico' | t }}</p>
+                <p-button [label]="'ai.novelaScript.naoMontarSozinho' | t" size="small" severity="secondary" [text]="true"
+                  [disabled]="busy() !== null" (onClick)="cancelEpisodeFilm(ep)" data-episode-film-cancel />
+              }
+            </div>
           }
           @if (ep.chapterTitle) { <p class="small chapter-tag" data-episode-chapter>{{ 'ai.novelaScript.doCapitulo' | t: { p0: ep.chapterTitle } }}</p> }
           @if (ep.synopsis) { <p class="small muted">{{ ep.synopsis }}</p> }
@@ -492,7 +557,7 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
     .scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
     .scene { display: flex; flex-direction: column; gap: .4rem; padding: .3rem .6rem; border: 1px solid var(--bs-border);
       border-radius: 10px; overflow-wrap: anywhere; }
-    .scene-n { font-size: .78rem; color: var(--bs-text-soft); }
+    .scene-n { flex: none; white-space: nowrap; font-size: .78rem; color: var(--bs-text-soft); }
     .scene textarea, .scene input { width: 100%; font: inherit; }
     .who { display: flex; flex-wrap: wrap; gap: .35rem; }
     .speech { display: grid; grid-template-columns: auto 1fr; gap: .35rem .5rem; align-items: center; }
@@ -549,6 +614,8 @@ export function filmSeconds(picked: string[], sceneSeconds: number): number {
       .compare { grid-template-columns: 1fr 1fr; max-width: 660px; }
     }
     .change { width: 100%; font: inherit; margin: .3rem 0 .5rem; }
+    .whole { display: flex; flex-direction: column; gap: .4rem; padding: .6rem; border: 1px dashed var(--bs-ember);
+      border-radius: 10px; }
   `,
 })
 export class NovelaScriptComponent {
@@ -598,6 +665,9 @@ export class NovelaScriptComponent {
   newEpisode = '';
   readonly redoing = signal<NovelaScene | null>(null);
   readonly redoingVideo = signal<NovelaScene | null>(null);
+  readonly planOf = episodePlan;
+  /** Os quadros do episódio inteiro sendo feitos, um por vez. */
+  readonly progress = signal<{ episodeId: string; done: number; total: number } | null>(null);
   episodes = 3;
   /** null = o livro inteiro; senão, o id do capítulo. */
   source: string | null = null;
@@ -970,6 +1040,85 @@ export class NovelaScriptComponent {
       this.replace(await firstValueFrom(this.api.video(this.bookId(), scene.id, change)));
       this.schedulePoll();
     });
+  }
+
+  /** Os quadros que faltam no episódio, um por vez (cada um conta como 1 ilustração); para no primeiro erro. */
+  async framesOf(episode: NovelaEpisode): Promise<void> {
+    const todo = episodePlan(episode).noFrame;
+    await this.run('frames:' + episode.id, async () => {
+      try {
+        for (const [i, scene] of todo.entries()) {
+          this.progress.set({ episodeId: episode.id, done: i, total: todo.length });
+          this.replace(await firstValueFrom(this.api.frame(this.bookId(), scene.id, this.referenceOf(scene), null)));
+        }
+      } finally {
+        this.progress.set(null);
+      }
+    });
+  }
+
+  askApproveAll(episode: NovelaEpisode): void {
+    const todo = episodePlan(episode).unapproved;
+    this.confirm.confirm({
+      header: translate('ai.novelaScript.aprovarTodosConfira', { p0: todo.length }),
+      message: translate('ai.novelaScript.aprovarTodosMensagem'),
+      acceptLabel: translate('ai.novelaScript.aprovarTodos'),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => void this.run('approve:' + episode.id, async () => {
+        for (const scene of todo) {
+          this.replace(await firstValueFrom(this.api.approveFrame(this.bookId(), scene.id, true)));
+        }
+      }),
+    });
+  }
+
+  /** Confirma o custo do episódio inteiro (cenas, segundos e US$) antes de pedir. */
+  askEpisodeVideos(episode: NovelaEpisode): void {
+    const script = this.script();
+    const scenes = episodePlan(episode).toVideo.length;
+    if (!script || !scenes) {
+      return;
+    }
+    const cost = episodeCost(scenes, script.sceneSeconds, script.videoUsdPerSecond);
+    this.confirm.confirm({
+      header: translate('ai.novelaScript.gerarOsVideosDoEpisodio', { p0: episode.number }),
+      message: translate('ai.novelaScript.custoEpisodio', {
+        p0: scenes, p1: script.sceneSeconds, p2: scenes * script.sceneSeconds,
+        p3: cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        p4: script.videoCredit === 'own' ? translate('ai.novelaScript.custoNaSuaConta') : '',
+      }),
+      acceptLabel: translate('ai.novelaScript.gerarVideos', { p0: scenes }),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => void this.episodeVideos(episode, scenes),
+    });
+  }
+
+  private async episodeVideos(episode: NovelaEpisode, scenes: number): Promise<void> {
+    await this.run('videos:' + episode.id, async () => {
+      try {
+        this.script.set(await firstValueFrom(this.api.episodeVideo(this.bookId(), episode.id, scenes)));
+      } finally {
+        // Mesmo se parou no meio, as cenas já pedidas aparecem na fila
+        await this.refresh();
+      }
+    });
+  }
+
+  async cancelEpisodeFilm(episode: NovelaEpisode): Promise<void> {
+    await this.run('film-cancel:' + episode.id, async () =>
+      this.script.set(await firstValueFrom(this.api.cancelEpisodeFilm(this.bookId(), episode.id))));
+  }
+
+  /** Lê o roteiro de novo sem apagar o erro da tela; volta a consultar se tiver vídeo na fila. */
+  private async refresh(): Promise<void> {
+    try {
+      this.script.set(await firstValueFrom(this.api.script(this.bookId())));
+    } catch {
+      // fica o que já está na tela
+    }
+    this.schedulePoll();
   }
 
   pick(scene: NovelaScene): void {

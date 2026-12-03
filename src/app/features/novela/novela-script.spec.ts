@@ -4,7 +4,7 @@ import {
   MAX_FILM_SCENES, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene, NovelaScript,
 } from '../../core/api/novela.api';
 import {
-  anyRunning, filmSeconds, isOpen, keepSpeakers, linesOf, momentsByChapter, moveLine, playlist, sameLines, sceneStatus,
+  anyRunning, episodeCost, episodePlan, filmSeconds, isOpen, keepSpeakers, linesOf, momentsByChapter, moveLine, playlist, sameLines, sceneStatus,
   togglePick,
 } from './novela-script';
 
@@ -23,9 +23,11 @@ describe('episódio da novela', () => {
   const episode: NovelaEpisode = {
     id: 'e1', number: 1, title: 'O começo', synopsis: null, approved: false, chapterId: null, chapterTitle: null,
     scenes: [scene(1, 'ready', '/v/1.mp4'), scene(2, 'queued'), scene(3, 'ready', '/v/3.mp4'), scene(4, null)],
+    filmWanted: false,
   };
   const script = (episodes: NovelaEpisode[], films: NovelaFilm[] = []): NovelaScript =>
-    ({ episodes, films, moments: [], videoEnabled: true, sceneSeconds: 5, videoPaused: false, videoCredit: 'house' });
+    ({ episodes, films, moments: [], videoEnabled: true, sceneSeconds: 5, videoPaused: false, videoCredit: 'house',
+      videoUsdPerSecond: 0.48 });
 
   it('toca só as cenas com vídeo pronto, na ordem', () => {
     expect(playlist(episode).map((s) => s.position)).toEqual([1, 3]);
@@ -114,5 +116,39 @@ describe('falas da cena', () => {
     expect(keepSpeakers([monstro], [])[0].speakerId).toBeNull();
     expect(sameLines([{ ...monstro, text: ' Te achei. ' }, { speakerId: null, text: ' ', voice: null }], [monstro])).toBe(true);
     expect(sameLines([monstro, narrador], [narrador, monstro])).toBe(false);
+  });
+});
+
+describe('episódio inteiro', () => {
+  const withFrame = (s: NovelaScene, approved: boolean): NovelaScene => ({ ...s, frameUrl: '/f.jpg', frameApproved: approved });
+  const ep = (scenes: NovelaScene[], filmWanted = false): NovelaEpisode => ({
+    id: 'e1', number: 1, title: 'O começo', synopsis: null, approved: false, chapterId: null, chapterTitle: null,
+    scenes, filmWanted,
+  });
+
+  it('separa quadros a gerar, a aprovar e as cenas que ainda pedem vídeo', () => {
+    const plan = episodePlan(ep([
+      scene(1, 'ready', '/v/1.mp4'), scene(2, 'queued'), scene(3, null), withFrame(scene(4, null), false),
+      withFrame(scene(5, 'failed'), true),
+    ]));
+    expect(plan.noFrame.map((s) => s.position)).toEqual([3]);
+    expect(plan.unapproved.map((s) => s.position)).toEqual([4]);
+    expect(plan.toVideo.map((s) => s.position)).toEqual([3, 4, 5]);
+    expect(plan.allReady).toBe(false);
+    expect(episodePlan(ep([scene(1, 'ready', '/v')])).allReady).toBe(true);
+    expect(episodePlan(ep([])).allReady).toBe(false);
+  });
+
+  it('estima o custo pelas cenas, segundos e preço por segundo', () => {
+    expect(episodeCost(6, 5, 0.48)).toBe(14.4);
+    expect(episodeCost(3, 5, 0)).toBe(0);
+  });
+
+  it('continua consultando até o filme automático começar', () => {
+    const base = { films: [], moments: [], videoEnabled: true, sceneSeconds: 5, videoPaused: false,
+      videoCredit: 'house' as const, videoUsdPerSecond: 0.48 };
+    expect(anyRunning({ ...base, episodes: [ep([scene(1, 'ready', '/v')], true)] })).toBe(true);
+    expect(anyRunning({ ...base, episodes: [ep([scene(1, 'ready', '/v')], false)] })).toBe(false);
+    expect(anyRunning({ ...base, episodes: [ep([scene(1, 'failed')], true)] })).toBe(false);
   });
 });
