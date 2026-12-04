@@ -275,6 +275,12 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
               <strong class="small">{{ 'ai.novelaScript.episodioInteiro' | t }}</strong>
               @if (plan.allReady) {
                 <p class="small muted">{{ 'ai.novelaScript.episodioCompleto' | t }}</p>
+                <div class="actions">
+                  <p-button [label]="'ai.novelaScript.refazerEpisodioComMudanca' | t" icon="pi pi-pencil" size="small"
+                    severity="secondary" [outlined]="true" [loading]="busy() === 'videos:' + ep.id"
+                    [disabled]="busy() !== null || s.videoPaused || s.videoCredit === 'missing'"
+                    (onClick)="redoingEpisode.set(ep)" data-episode-redo />
+                </div>
               } @else if (plan.toVideo.length) {
                 <p class="small muted">{{ 'ai.novelaScript.episodioInteiroExplica' | t }}</p>
                 <div class="actions">
@@ -525,11 +531,19 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
       [label]="'ai.novelaScript.oQueMudarNeste' | t" [placeholder]="'ai.novelaScript.exOLampiaoNa' | t"
       hint="O quadro atual vai como referência e só muda o que você escrever; enquadramento, rostos, roupa e luz ficam. Uma mudança por vez sai melhor. Gerar do zero faz outro pela descrição da cena. Os dois contam como 1 ilustração."
       (adjust)="redo($event)" (fresh)="redo(null)" (closed)="redoing.set(null)" />
-    <app-change-dialog [open]="!!redoingVideo()" [header]="'ai.novelaScript.refazerOVideo' | t" adjustLabel="Refazer com esta mudança"
-      freshLabel="Refazer igual" [label]="'ai.novelaScript.oQueMudarNo' | t"
-      [placeholder]="'ai.novelaScript.exCameraParadaEla' | t"
-      hint="O vídeo sai do quadro aprovado; o que você escrever vai junto no pedido ao gerador. É a parte que custa: um vídeo novo de 5 segundos."
+    @let editing = redoingVideo()?.videoState === 'ready';
+    <app-change-dialog [open]="!!redoingVideo()" [header]="'ai.novelaScript.refazerOVideo' | t"
+      [adjustLabel]="editing ? ('ai.novelaScript.ajustarEsteVideo' | t) : 'Refazer com esta mudança'"
+      [freshLabel]="editing ? ('ai.novelaScript.refazerDoQuadro' | t) : 'Refazer igual'"
+      [label]="(editing ? 'ai.novelaScript.oQueMudarNoVideo' : 'ai.novelaScript.oQueMudarNo') | t"
+      [placeholder]="(editing ? 'ai.novelaScript.exMudancaVideo' : 'ai.novelaScript.exCameraParadaEla') | t"
+      [hint]="editing ? ('ai.novelaScript.ajusteVideoExplica' | t) : 'O vídeo sai do quadro aprovado; o que você escrever vai junto no pedido ao gerador. É a parte que custa: um vídeo novo de 5 segundos.'"
       (adjust)="redoVideo($event)" (fresh)="redoVideo(null)" (closed)="redoingVideo.set(null)" />
+    <app-change-dialog [open]="!!redoingEpisode()" [header]="'ai.novelaScript.refazerEpisodioComMudanca' | t"
+      [adjustLabel]="'ai.novelaScript.continuar' | t" [allowFresh]="false"
+      [label]="'ai.novelaScript.oQueMudarNoEpisodio' | t" [placeholder]="'ai.novelaScript.exMudancaVideo' | t"
+      [hint]="'ai.novelaScript.ajusteEpisodioExplica' | t"
+      (adjust)="askRedoEpisode($event)" (closed)="redoingEpisode.set(null)" />
   `,
   styles: `
     .block { margin-bottom: 1rem; }
@@ -665,6 +679,8 @@ export class NovelaScriptComponent {
   newEpisode = '';
   readonly redoing = signal<NovelaScene | null>(null);
   readonly redoingVideo = signal<NovelaScene | null>(null);
+  /** O episódio sendo refeito com uma mudança (o popup "o que mudar" aberto). */
+  readonly redoingEpisode = signal<NovelaEpisode | null>(null);
   readonly planOf = episodePlan;
   /** Os quadros do episódio inteiro sendo feitos, um por vez. */
   readonly progress = signal<{ episodeId: string; done: number; total: number } | null>(null);
@@ -834,7 +850,8 @@ export class NovelaScriptComponent {
     const scene = this.redoingVideo();
     this.redoingVideo.set(null);
     if (scene) {
-      void this.video(scene, change);
+      // Vídeo pronto + o que mudar: ajusta o vídeo atual (vai como referência), como na imagem
+      void this.video(scene, change, !!change && scene.videoState === 'ready');
     }
   }
 
@@ -1035,9 +1052,9 @@ export class NovelaScriptComponent {
     });
   }
 
-  private async video(scene: NovelaScene, change: string | null): Promise<void> {
+  private async video(scene: NovelaScene, change: string | null, edit = false): Promise<void> {
     await this.run(scene.id + ':video', async () => {
-      this.replace(await firstValueFrom(this.api.video(this.bookId(), scene.id, change)));
+      this.replace(await firstValueFrom(this.api.video(this.bookId(), scene.id, change, edit)));
       this.schedulePoll();
     });
   }
@@ -1095,10 +1112,34 @@ export class NovelaScriptComponent {
     });
   }
 
-  private async episodeVideos(episode: NovelaEpisode, scenes: number): Promise<void> {
+  /** Refazer o episódio com uma mudança: confirma o custo de todas as cenas e ajusta o vídeo de cada uma. */
+  askRedoEpisode(change: string): void {
+    const episode = this.redoingEpisode();
+    this.redoingEpisode.set(null);
+    const script = this.script();
+    const scenes = episode?.scenes.length ?? 0;
+    if (!episode || !script || !scenes) {
+      return;
+    }
+    const cost = episodeCost(scenes, script.sceneSeconds, script.videoUsdPerSecond);
+    this.confirm.confirm({
+      header: translate('ai.novelaScript.refazerOEpisodio', { p0: episode.number }),
+      message: translate('ai.novelaScript.custoRefazerEpisodio', {
+        p0: scenes, p1: script.sceneSeconds, p2: scenes * script.sceneSeconds,
+        p3: cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        p4: script.videoCredit === 'own' ? translate('ai.novelaScript.custoNaSuaConta') : '',
+      }),
+      acceptLabel: translate('ai.novelaScript.refazerVideos', { p0: scenes }),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => void this.episodeVideos(episode, scenes, change),
+    });
+  }
+
+  private async episodeVideos(episode: NovelaEpisode, scenes: number, change: string | null = null): Promise<void> {
     await this.run('videos:' + episode.id, async () => {
       try {
-        this.script.set(await firstValueFrom(this.api.episodeVideo(this.bookId(), episode.id, scenes)));
+        this.script.set(await firstValueFrom(this.api.episodeVideo(this.bookId(), episode.id, scenes, change)));
       } finally {
         // Mesmo se parou no meio, as cenas já pedidas aparecem na fila
         await this.refresh();

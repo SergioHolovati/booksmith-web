@@ -255,14 +255,18 @@ export class NovelaApi {
   }
 
   /** Pede o vídeo da cena; fica pronto em alguns minutos (o app consulta o roteiro até lá). */
-  /** {@code change}: ao refazer, o que mudar no movimento. */
-  video(bookId: string, sceneId: string, change: string | null = null): Observable<NovelaScene> {
-    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change });
+  /**
+   * {@code change}: ao refazer, o que mudar. {@code edit}: ajusta o vídeo pronto (o atual vai como referência e muda
+   * só o que foi pedido), em vez de gerar de novo a partir do quadro.
+   */
+  video(bookId: string, sceneId: string, change: string | null = null, edit = false): Observable<NovelaScene> {
+    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change, edit });
   }
 
   /** O episódio inteiro: os vídeos das {@code scenes} cenas que faltam (o número confirmado com o custo). */
-  episodeVideo(bookId: string, episodeId: string, scenes: number): Observable<NovelaScript> {
-    return this.http.post<NovelaScript>(this.base(bookId) + '/episodes/' + episodeId + '/video', { scenes });
+  /** Com {@code change}: refaz o episódio inteiro ajustando o vídeo pronto de cada cena com a mudança. */
+  episodeVideo(bookId: string, episodeId: string, scenes: number, change: string | null = null): Observable<NovelaScript> {
+    return this.http.post<NovelaScript>(this.base(bookId) + '/episodes/' + episodeId + '/video', { scenes, change });
   }
 
   /** Desiste do filme automático do episódio (os vídeos pedidos continuam). */
