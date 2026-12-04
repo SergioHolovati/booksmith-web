@@ -7,7 +7,8 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
 import { problemMessage } from '../../core/api/problem';
-import { BrowseFilter, Rating, ShelfApi, WorkCard, WorkStatus } from '../../core/api/shelf.api';
+import { BrowseFilter, Rating, ShelfApi, ShelfFandom, WorkCard, WorkStatus } from '../../core/api/shelf.api';
+import { LITERARY_GENRES, genreLabel } from '../../shared/literary-genres';
 import { AuthService } from '../../core/auth/auth.service';
 import { ShelfHeaderComponent } from './shelf-header';
 import { RATINGS, RATING_LABEL, STATUS_LABEL } from './shelf-labels';
@@ -28,6 +29,8 @@ export interface BrowseChoices {
   tag?: string | null;
   hiddenTags?: string[];
   sort?: Sort;
+  fandom?: string | null;
+  literaryGenre?: string | null;
 }
 
 /** Os filtros escolhidos viram os parâmetros da busca. */
@@ -40,6 +43,8 @@ export function toFilter(c: BrowseChoices): BrowseFilter {
     tag: c.tag || undefined,
     excludeTags: c.hiddenTags?.length ? c.hiddenTags : undefined,
     sort: c.sort === 'popular' ? 'popular' : undefined,
+    fandom: c.fandom?.trim() || undefined,
+    literaryGenre: c.literaryGenre || undefined,
   };
 }
 
@@ -78,6 +83,27 @@ export function parseHiddenTags(text: string): string[] {
               data-active-tag>#{{ t }} <i class="pi pi-times" aria-hidden="true"></i></button>
           </div>
         }
+        @if (activeFandom(); as f) {
+          <div class="chips">
+            <button type="button" class="chip on" (click)="setFandom(null)"
+              [attr.aria-label]="'books.literaryGenres.tirarFiltro' | t: { p0: f }" data-active-fandom>
+              {{ f }} <i class="pi pi-times" aria-hidden="true"></i></button>
+          </div>
+        }
+        <div class="chips scroll" role="group" [attr.aria-label]="'books.literaryGenres.genero' | t" data-genre-filter>
+          @for (g of literaryGenres; track g) {
+            <button type="button" class="chip" [class.on]="literaryGenre() === g" [attr.aria-pressed]="literaryGenre() === g"
+              (click)="setGenre(g)" [attr.data-genre]="g">{{ genreLabel(g) }}</button>
+          }
+        </div>
+        @if (kind() === 'fanfic' && fandoms().length > 0 && !activeFandom()) {
+          <div class="chips scroll" role="group" [attr.aria-label]="'books.literaryGenres.fandomsNaEstante' | t" data-fandom-filter>
+            @for (f of fandoms(); track f.name) {
+              <button type="button" class="chip" (click)="setFandom(f.name)" [attr.data-fandom]="f.name">{{ f.name }}
+                <span class="muted">· {{ f.works }}</span></button>
+            }
+          </div>
+        }
         <div class="chips" role="group" [attr.aria-label]="'shelf.shelfHome.tipo' | t">
           @for (k of kinds; track k.value) {
             <button type="button" class="chip" [class.on]="kind() === k.value" [attr.aria-pressed]="kind() === k.value"
@@ -107,7 +133,7 @@ export function parseHiddenTags(text: string): string[] {
         </details>
       </div>
 
-      @if (following().length > 0 && !activeTag()) {
+      @if (following().length > 0 && !activeTag() && !activeFandom() && !literaryGenre()) {
         <section class="block" data-shelf-following>
           <h2>{{ 'shelf.shelfHome.deQuemVoceSegue' | t }}</h2>
           <app-work-cards [works]="following()" />
@@ -149,6 +175,11 @@ export class ShelfHomeComponent {
 
   /** ?tag= (vem da tag tocada na ficha de uma obra). */
   readonly tag = input<string>('');
+  /** ?fandom= e ?genero= (vêm do fandom ou do gênero tocado na ficha de uma obra). */
+  readonly fandom = input<string>('');
+  readonly genero = input<string>('');
+  readonly literaryGenres = LITERARY_GENRES;
+  readonly genreLabel = genreLabel;
 
   readonly kinds: { value: Kind; label: string }[] = [
     { value: 'all', label: translate('shelf.shelfHome.tudo') },
@@ -167,6 +198,9 @@ export class ShelfHomeComponent {
   readonly status = signal<WorkStatus | null>(null);
   readonly sort = signal<Sort>('recent');
   readonly activeTag = signal<string | null>(null);
+  readonly activeFandom = signal<string | null>(null);
+  readonly literaryGenre = signal<string | null>(null);
+  readonly fandoms = signal<ShelfFandom[]>([]);
   readonly hiddenTags = signal<string[]>([]);
   readonly works = signal<WorkCard[]>([]);
   readonly following = signal<WorkCard[]>([]);
@@ -183,6 +217,12 @@ export class ShelfHomeComponent {
     }
     effect(() => {
       this.activeTag.set(this.tag() || null);
+      this.activeFandom.set(this.fandom().trim() || null);
+      this.literaryGenre.set(this.genero() || null);
+      // Veio de um fandom: mostra só fanfics
+      if (this.fandom().trim()) {
+        this.kind.set('fanfic');
+      }
       queueMicrotask(() => void this.load());
     });
     queueMicrotask(() => {
@@ -199,6 +239,25 @@ export class ShelfHomeComponent {
 
   setKind(kind: Kind): void {
     this.kind.set(kind);
+    if (kind === 'fanfic' && this.fandoms().length === 0) {
+      void firstValueFrom(this.api.fandoms()).then((f) => this.fandoms.set(f)).catch(() => undefined);
+    }
+    if (kind !== 'fanfic') {
+      this.activeFandom.set(null);
+    }
+    void this.load();
+  }
+
+  setGenre(genre: string): void {
+    this.literaryGenre.set(this.literaryGenre() === genre ? null : genre);
+    void this.load();
+  }
+
+  setFandom(fandom: string | null): void {
+    this.activeFandom.set(fandom);
+    if (fandom) {
+      this.kind.set('fanfic');
+    }
     void this.load();
   }
 
@@ -235,6 +294,7 @@ export class ShelfHomeComponent {
       this.works.set(await firstValueFrom(this.api.browse(toFilter({
         query: this.query, kind: this.kind(), maxRating: this.maxRating(), status: this.status(),
         tag: this.activeTag(), hiddenTags: this.hiddenTags(), sort: this.sort(),
+        fandom: this.activeFandom(), literaryGenre: this.literaryGenre(),
       }))));
     } catch (error) {
       this.error.set(problemMessage(error, translate('shelf.shelfHome.naoFoiPossivelAbrir')));

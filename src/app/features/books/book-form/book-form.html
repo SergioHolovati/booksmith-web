@@ -43,12 +43,23 @@
     @if (kind() === 'FANFIC') {
       <div class="field">
         <label for="fandom">{{ 'books.bookForm.fandomObraOriginal' | t }}</label>
-        <input id="fandom" pInputText formControlName="fandom" [placeholder]="'books.bookForm.harryPotterNarutoPercy' | t" />
+        <input id="fandom" pInputText formControlName="fandom" list="fandom-options" autocomplete="off"
+          [placeholder]="'books.bookForm.harryPotterNarutoPercy' | t" data-fandom-input />
+        <datalist id="fandom-options">
+          @for (f of fandoms(); track f) { <option [value]="f"></option> }
+        </datalist>
+        <div class="rating-chips fandom-chips" data-fandom-suggestions>
+          @for (f of fandoms().slice(0, 10); track f) {
+            <button type="button" class="rating-chip" [class.on]="fandomValue().trim().toLowerCase() === f.toLowerCase()"
+              (click)="form.controls.fandom.setValue(f)" [attr.data-fandom]="f">{{ f }}</button>
+          }
+        </div>
+        <small class="field-hint">{{ 'books.literaryGenres.fandomsSugeridos' | t }}</small>
       </div>
     }
 
     <div class="field">
-      <label for="genre">{{ 'books.bookForm.generoDoLivro' | t }}</label>
+      <label for="genre">{{ 'books.literaryGenres.tipoDeLivro' | t }}</label>
       <p-select inputId="genre" [options]="genreOptions" formControlName="genre" optionLabel="label"
         optionValue="value" styleClass="full-width" />
       @if (genre() === 'CHILDREN') {
@@ -56,6 +67,19 @@
       } @else if (genre() !== 'FICTION' && genre() !== 'OTHER') {
         <small class="field-hint" data-genre-hint>{{ 'books.bookForm.asFerramentasDeEnredo' | t }}</small>
       }
+    </div>
+
+    <div class="field">
+      <span class="field-label" id="genres-label">{{ 'books.literaryGenres.generos' | t }}
+        <span class="muted small">({{ 'books.literaryGenres.ateTres' | t }})</span></span>
+      <div class="rating-chips" role="group" aria-labelledby="genres-label" data-literary-genres>
+        @for (g of literaryGenreOptions; track g) {
+          <button type="button" class="rating-chip" [class.on]="literaryGenres().includes(g)"
+            [attr.aria-pressed]="literaryGenres().includes(g)"
+            [disabled]="!literaryGenres().includes(g) && literaryGenres().length >= maxGenres"
+            (click)="literaryGenres.set(toggleGenre(literaryGenres(), g))" [attr.data-literary-genre]="g">{{ genreLabel(g) }}</button>
+        }
+      </div>
     </div>
 
     <div class="field">

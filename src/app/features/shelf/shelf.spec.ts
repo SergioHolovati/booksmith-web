@@ -38,6 +38,8 @@ describe('Estante', () => {
     expect(toFilter({ query: '  dragão ', kind: 'fanfic', maxRating: '12', status: null })).toEqual({
       q: 'dragão', fanfic: true, maxRating: '12', status: undefined, tag: undefined, excludeTags: undefined, sort: undefined,
     });
+    expect(toFilter({ query: '', kind: 'fanfic', maxRating: null, status: null, fandom: ' Harry Potter ', literaryGenre: 'fantasy' }))
+      .toEqual(expect.objectContaining({ fanfic: true, fandom: 'Harry Potter', literaryGenre: 'fantasy' }));
     expect(toFilter({ query: '', kind: 'all', maxRating: null, status: 'complete', tag: 'magia', hiddenTags: ['morte'], sort: 'popular' }))
       .toEqual({ q: undefined, fanfic: undefined, maxRating: undefined, status: 'complete', tag: 'magia', excludeTags: ['morte'], sort: 'popular' });
   });

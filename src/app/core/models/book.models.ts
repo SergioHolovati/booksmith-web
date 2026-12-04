@@ -134,6 +134,8 @@ export interface BookSummary {
   genre: BookGenre;
   /** null nos livros criados antes da classificação (o app pede ao abrir). */
   ageRating: AgeRating | null;
+  /** Gêneros literários (até 3; ver shared/literary-genres). */
+  literaryGenres?: string[];
 }
 
 /** Classificação indicativa do livro (as mesmas faixas da Estante). */
@@ -173,6 +175,8 @@ export interface BookDetail {
   pictureBook: boolean;
   /** null nos livros criados antes da classificação (o app pede ao abrir). */
   ageRating: AgeRating | null;
+  /** Gêneros literários (até 3; ver shared/literary-genres). */
+  literaryGenres?: string[];
   createdAt: string;
   updatedAt: string;
   chapters: ChapterSummary[];
@@ -404,4 +408,6 @@ export interface BookRequest {
   genre?: BookGenre;
   /** Obrigatória ao criar; omitir na edição mantém a atual. */
   ageRating?: AgeRating;
+  /** Até 3; omitir na edição mantém os atuais. */
+  literaryGenres?: string[];
 }

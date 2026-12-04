@@ -31,6 +31,13 @@ export interface WorkCard {
   words: number;
   likes: number;
   updatedAt: string;
+  literaryGenres?: string[];
+}
+
+/** Um fandom com obras na vitrine. */
+export interface ShelfFandom {
+  name: string;
+  works: number;
 }
 
 /** O que é da pessoa logada nesta obra; `lastChapter` 0 = ainda não leu. */
@@ -100,6 +107,10 @@ export interface BrowseFilter {
   excludeTags?: string[];
   /** recent (padrão) ou popular (mais curtidas na semana). */
   sort?: 'recent' | 'popular';
+  /** Só deste fandom (sem diferença de maiúsculas). */
+  fandom?: string;
+  /** Só deste gênero literário. */
+  literaryGenre?: string;
 }
 
 /** Como o livro está na Estante (painel do autor). */
@@ -179,6 +190,11 @@ export class ShelfApi {
       }
     }
     return this.http.get<WorkCard[]>(`${this.base}/works`, { params });
+  }
+
+  /** Os fandoms com obras na vitrine, os mais escritos primeiro. */
+  fandoms(): Observable<ShelfFandom[]> {
+    return this.http.get<ShelfFandom[]>(`${this.base}/fandoms`);
   }
 
   work(slug: string): Observable<WorkDetail> {

@@ -1,6 +1,32 @@
 import type { Dictionary } from '../types';
 
 export const books: Dictionary['books'] = {
+  literaryGenres: {
+    romance: 'Romance',
+    thriller: 'Thriller',
+    fantasy: 'Fantasy',
+    horror: 'Horror',
+    mystery: 'Mystery and crime',
+    scifi: 'Science fiction',
+    dystopia: 'Dystopia',
+    adventure: 'Adventure',
+    drama: 'Drama',
+    comedy: 'Comedy',
+    historical: 'Historical',
+    biography: 'Biography',
+    self_help: 'Self-help',
+    religion: 'Religion and spirituality',
+    poetry: 'Poetry',
+    young_adult: 'Young adult',
+    generos: 'Genres',
+    ateTres: 'up to 3, for readers searching the Shelf',
+    fandomsSugeridos: 'Tap to choose or type another one.',
+    tipoDeLivro: 'Book type',
+    fandomsNaEstante: 'Fandoms',
+    genero: 'Genre',
+    tirarFiltro: 'Remove the {p0} filter',
+    verHistoriasDe: 'See stories from {p0}',
+  },
   askBook: {
     quemJaSabeDo: 'Who already knows the secret?',
     quantosAnosElaTem: 'How old is she in this part of the story?',

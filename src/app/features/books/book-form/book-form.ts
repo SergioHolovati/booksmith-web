@@ -21,6 +21,8 @@ import { BookCoverComponent } from '../book-cover';
 import { AGE_RATINGS, AGE_RATING_HINT, AGE_RATING_LABEL, GENRE_LABEL, KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL } from '../book-labels';
 import { appLocale, translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { ShelfApi } from '../../../core/api/shelf.api';
+import { LITERARY_GENRES, MAX_LITERARY_GENRES, genreLabel, mergeFandoms, toggleGenre } from '../../../shared/literary-genres';
 
 /**
  * Cria (/books/new) ou edita (/books/:bookId/edit) um livro. Ao criar, o livro pode entrar num universo que
@@ -50,6 +52,7 @@ export class BookFormComponent {
   private readonly router = inject(Router);
   private readonly toast = inject(MessageService);
   private readonly universeApi = inject(UniverseApi);
+  private readonly shelf = inject(ShelfApi);
   private readonly confirm = inject(ConfirmationService);
 
   readonly bookId = input<string>();
@@ -89,6 +92,14 @@ export class BookFormComponent {
   readonly genre = toSignal(this.form.controls.genre.valueChanges, { initialValue: this.form.controls.genre.value });
   readonly genreOptions = (Object.keys(GENRE_LABEL) as BookGenre[]).map((value) => ({ value, label: GENRE_LABEL[value] }));
   readonly titleValue = toSignal(this.form.controls.title.valueChanges, { initialValue: '' });
+  readonly fandomValue = toSignal(this.form.controls.fandom.valueChanges, { initialValue: '' });
+  readonly literaryGenreOptions = LITERARY_GENRES;
+  readonly maxGenres = MAX_LITERARY_GENRES;
+  readonly genreLabel = genreLabel;
+  readonly toggleGenre = toggleGenre;
+  readonly literaryGenres = signal<string[]>([]);
+  /** Os fandoms com obras na Estante primeiro, depois os sugeridos. */
+  readonly fandoms = signal<string[]>(mergeFandoms([]));
 
   readonly coverPreview = signal<string | null>(null);
   private newCover: string | null = null;
@@ -114,6 +125,10 @@ export class BookFormComponent {
     queueMicrotask(() => {
       void this.loadBook();
       void this.loadUniverses();
+      // Estante fechada ou fora do ar: ficam só as sugestões fixas
+      firstValueFrom(this.shelf.fandoms())
+        .then((list) => this.fandoms.set(mergeFandoms(list.map((f) => f.name))))
+        .catch(() => undefined);
     });
   }
 
@@ -195,6 +210,7 @@ export class BookFormComponent {
         status: book.status,
         ageRating: book.ageRating ?? '',
       });
+      this.literaryGenres.set(book.literaryGenres ?? []);
       this.coverPreview.set(book.coverUrl);
       this.currentUniverseId.set(book.universeId);
     } catch (error) {
@@ -237,6 +253,7 @@ export class BookFormComponent {
       cover: this.newCover,
       universeId: this.isEdit() ? undefined : this.universeId(),
       ageRating: ageRating || undefined,
+      literaryGenres: this.literaryGenres(),
     };
 
     this.saving.set(true);

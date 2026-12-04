@@ -14,6 +14,7 @@ import { ShelfHeaderComponent } from './shelf-header';
 import { AI_USE_LABEL, RATING_LABEL, STATUS_LABEL, WARNING_LABEL, readingMinutes, wordsLabel } from './shelf-labels';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { genreLabel } from '../../shared/literary-genres';
 
 /**
  * Ficha da obra (`/estante/obra/:slug`): capa, autor, classificação, avisos de conteúdo (antes de começar), uso de
@@ -37,7 +38,20 @@ import { TPipe } from '../../core/i18n/t.pipe';
               <div class="meta">
                 <span class="badge rating" data-work-rating>{{ ratingLabel[d.work.rating] }}</span>
                 <span class="badge">{{ statusLabel[d.work.status] }}</span>
-                @if (d.work.fanfic) { <span class="badge">{{ 'shelf.workPage.fanfic' | t: { p0: (d.work.fandom ? ' · ' + d.work.fandom : '') } }}</span> }
+                @if (d.work.fanfic) {
+                  @if (d.work.fandom) {
+                    <a class="badge link" [routerLink]="['/estante']" [queryParams]="{ fandom: d.work.fandom }"
+                      [attr.aria-label]="'books.literaryGenres.verHistoriasDe' | t: { p0: d.work.fandom }"
+                      data-work-fandom>{{ 'shelf.workPage.fanfic' | t: { p0: ' · ' + d.work.fandom } }}</a>
+                  } @else {
+                    <span class="badge">{{ 'shelf.workPage.fanfic' | t: { p0: '' } }}</span>
+                  }
+                }
+                @for (g of d.work.literaryGenres ?? []; track g) {
+                  <a class="badge link genre" [routerLink]="['/estante']" [queryParams]="{ genero: g }"
+                    [attr.aria-label]="'books.literaryGenres.verHistoriasDe' | t: { p0: genreLabel(g) }"
+                    [attr.data-work-genre]="g">{{ genreLabel(g) }}</a>
+                }
                 <span class="badge" data-work-ai><i class="pi pi-info-circle" aria-hidden="true"></i>
                   {{ aiLabel[d.work.aiUse] }}</span>
               </div>
@@ -152,6 +166,7 @@ export class WorkPageComponent {
   readonly ageLogin = signal(false);
   readonly reporting = signal(false);
   readonly ratingLabel = RATING_LABEL;
+  readonly genreLabel = genreLabel;
   readonly statusLabel = STATUS_LABEL;
   readonly aiLabel = AI_USE_LABEL;
   readonly words = wordsLabel;
