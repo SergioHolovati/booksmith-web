@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -13,6 +13,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
 import { compressImage } from '../../core/util/image';
 import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
 import { GALLERY_MAX_DIMENSION } from '../../shared/gallery/image-gallery';
+import { NovelaImageJobs } from './novela-jobs';
 
 /** Um cenário e até dois objetos por cena (com o elenco, cabe no limite de referências do gerador). */
 export const MAX_LOCATIONS_PER_SCENE = 1;
@@ -144,11 +145,15 @@ export function byKind(items: WorldItem[], kind: WorldKind): WorldItem[] {
                 @if (item.sheetUrl) {
                   <img class="sheet" [src]="item.sheetUrl" [alt]="('ai.novelaWorld.folhaDe' | t) + item.name" loading="lazy"
                     data-world-sheet />
+                  @if (jobs.reviewing(item.sheetImageId)) {
+                    <span class="review-tag" data-image-review>{{ 'ai.novelaJobs.selo' | t }}</span>
+                  }
                 }
                 <div class="actions">
                   <p-button [label]="item.sheetUrl ? ('ai.novelaWorld.gerarDeNovo' | t) : ('ai.novelaWorld.gerarFolha' | t)"
                     icon="pi pi-sparkles" size="small" [severity]="item.sheetUrl ? 'secondary' : 'primary'"
-                    [outlined]="!!item.sheetUrl" [loading]="busy() === item.id + ':sheet'" [disabled]="busy() !== null"
+                    [outlined]="!!item.sheetUrl" [loading]="busy() === item.id + ':sheet' || jobs.running('world', item.id)"
+                    [disabled]="busy() !== null || jobs.running('world', item.id)"
                     (onClick)="askSheet(item)" data-world-generate />
                   @if (item.sheetUrl) {
                     <p-button [label]="item.approved ? ('ai.novelaWorld.desaprovar' | t) : ('ai.novelaWorld.aprovar' | t)"
@@ -162,8 +167,8 @@ export function byKind(items: WorldItem[], kind: WorldKind): WorldItem[] {
                   <p-button [label]="'ai.novelaWorld.apagar' | t" icon="pi pi-trash" size="small" severity="danger"
                     [text]="true" [disabled]="busy() !== null" (onClick)="askDelete(item)" data-world-delete />
                 </div>
-                @if (busy() === item.id + ':sheet') {
-                  <p class="small muted" aria-live="polite">{{ 'ai.novelaWorld.desenhando' | t }}</p>
+                @if (jobs.running('world', item.id)) {
+                  <p class="small muted" aria-live="polite" data-world-running>{{ 'ai.novelaJobs.gerando' | t }}</p>
                 }
               </li>
             }
@@ -212,6 +217,7 @@ export function byKind(items: WorldItem[], kind: WorldKind): WorldItem[] {
 export class NovelaWorldComponent {
   private readonly api = inject(NovelaApi);
   private readonly confirm = inject(ConfirmationService);
+  readonly jobs = inject(NovelaImageJobs);
 
   readonly bookId = input.required<string>();
   /** O estilo da novela (sem estilo, a folha não sai). */
@@ -239,7 +245,19 @@ export class NovelaWorldComponent {
   ]);
 
   constructor() {
-    queueMicrotask(() => void this.load());
+    queueMicrotask(() => {
+      this.jobs.watch(this.bookId());
+      void this.load();
+    });
+    // Uma imagem terminou (aqui ou em segundo plano): recarrega os cenários e objetos.
+    let seen = this.jobs.finished();
+    effect(() => {
+      const now = this.jobs.finished();
+      if (now !== seen) {
+        seen = now;
+        untracked(() => void this.load());
+      }
+    });
   }
 
   async load(): Promise<void> {
@@ -310,8 +328,9 @@ export class NovelaWorldComponent {
   }
 
   private async sheet(item: WorldItem, change: string | null): Promise<void> {
-    await this.run(item.id + ':sheet', async () =>
-      this.replace(await firstValueFrom(this.api.worldSheet(this.bookId(), item.id, change))));
+    await this.run(item.id + ':sheet', async () => {
+      await this.jobs.start(this.bookId(), this.api.worldSheet(this.bookId(), item.id, change));
+    });
   }
 
   async approve(item: WorldItem, approved: boolean): Promise<void> {

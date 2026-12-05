@@ -436,3 +436,15 @@ router-outlet + * {
 .mention-empty {
   padding: .6rem;
 }
+
+/* Selo "Em revisão pela equipe" nas imagens da novela que a moderação mandou para a equipe conferir. */
+.review-tag {
+  display: inline-block;
+  margin-top: .3rem;
+  font-size: .72rem;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  border: 1px solid #f5b544;
+  color: #f5b544;
+  background: rgba(10, 10, 10, 0.75);
+}

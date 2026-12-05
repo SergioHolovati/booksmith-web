@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -16,6 +16,7 @@ import {
 import { problemMessage } from '../../core/api/problem';
 import { ChapterSummary } from '../../core/models/api.models';
 import { toggleWorld } from './novela-world';
+import { NovelaImageJobs } from './novela-jobs';
 import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
@@ -346,8 +347,8 @@ export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove'
                       (onClick)="askEpisodeVideos(ep, 'higgsfield')" data-episode-videos-higgsfield />
                   }
                 </div>
-                @if (progress(); as pr) {
-                  @if (pr.episodeId === ep.id) { <p class="small muted" aria-live="polite" data-episode-progress>{{ 'ai.novelaScript.gerandoQuadro' | t: { p0: pr.done + 1, p1: pr.total } }}</p> }
+                @if (framesRunning(ep); as count) {
+                  <p class="small muted" aria-live="polite" data-episode-progress>{{ 'ai.novelaJobs.naFila' | t: { p0: count } }}</p>
                 }
                 @if (plan.noFrame.length) {
                   <p class="small muted">{{ 'ai.novelaScript.quadrosContamComo' | t }}</p>
@@ -551,6 +552,12 @@ export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove'
                   } @else if (sc.frameUrl) {
                     <img class="frame" [src]="sc.frameUrl" [alt]="('ai.novelaScript.quadroDaCena' | t) + sc.position" loading="lazy" data-scene-frame />
                   }
+                  @if (sc.frameUrl && jobs.reviewing(sc.frameImageId)) {
+                    <span class="review-tag" data-image-review>{{ 'ai.novelaJobs.selo' | t }}</span>
+                  }
+                  @if (jobs.running('frame', sc.id)) {
+                    <p class="small muted" aria-live="polite" data-scene-frame-running>{{ 'ai.novelaJobs.gerando' | t }}</p>
+                  }
                   @if (sc.videoState === 'queued') {
                     <p class="small muted" aria-live="polite"><i class="pi pi-spin pi-spinner"></i> {{ 'ai.novelaScript.fazendoOVideoLeva' | t }}</p>
                   }
@@ -565,8 +572,8 @@ export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove'
                   </div>
                   <div class="actions">
                     <p-button [label]="sc.frameUrl ? ('ai.novelaScript.refazerQuadro' | t) : ('ai.novelaScript.gerarQuadro' | t)" icon="pi pi-image" size="small"
-                      severity="secondary" [outlined]="true" [loading]="busy() === sc.id + ':frame'"
-                      [disabled]="busy() !== null || sc.videoState === 'queued'" (onClick)="askFrame(sc)" data-scene-frame-generate />
+                      severity="secondary" [outlined]="true" [loading]="busy() === sc.id + ':frame' || jobs.running('frame', sc.id)"
+                      [disabled]="busy() !== null || sc.videoState === 'queued' || jobs.running('frame', sc.id)" (onClick)="askFrame(sc)" data-scene-frame-generate />
                     @if (sc.frameUrl) {
                       <p-button [label]="sc.frameApproved ? ('ai.novelaScript.quadroAprovado2' | t) : ('ai.novelaScript.aprovarQuadro' | t)" size="small"
                         [severity]="sc.frameApproved ? 'secondary' : 'success'" [text]="sc.frameApproved"
@@ -826,8 +833,9 @@ export class NovelaScriptComponent {
   /** O gerador do botão tocado (fal.ai ou Higgsfield): vale para o popup e a confirmação que ele abre. */
   readonly generator = signal<VideoProvider>('fal');
   readonly planOf = episodePlan;
-  /** Os quadros do episódio inteiro sendo feitos, um por vez. */
-  readonly progress = signal<{ episodeId: string; done: number; total: number } | null>(null);
+  readonly jobs = inject(NovelaImageJobs);
+  /** Quantos quadros do episódio estão sendo gerados em segundo plano. */
+  readonly framesRunning = (ep: NovelaEpisode): number => ep.scenes.filter((sc) => this.jobs.running('frame', sc.id)).length;
   episodes = 0;
   /** null = o livro inteiro; senão, o id do capítulo. */
   source: string | null = null;
@@ -836,7 +844,19 @@ export class NovelaScriptComponent {
 
   constructor() {
     queueMicrotask(() => this.folds.set(this.readFolds()));
-    queueMicrotask(() => void this.load());
+    queueMicrotask(() => {
+      this.jobs.watch(this.bookId());
+      void this.load();
+    });
+    // Um quadro terminou (aqui ou em segundo plano): recarrega o roteiro.
+    let seen = this.jobs.finished();
+    effect(() => {
+      const now = this.jobs.finished();
+      if (now !== seen) {
+        seen = now;
+        untracked(() => void this.load());
+      }
+    });
     queueMicrotask(() => void this.loadChapters());
     queueMicrotask(() => void this.loadWorld());
     inject(DestroyRef).onDestroy(() => this.stopPolling());
@@ -1282,8 +1302,9 @@ export class NovelaScriptComponent {
   }
 
   async frame(scene: NovelaScene, change: string | null): Promise<void> {
-    await this.run(scene.id + ':frame', async () => this.replace(
-      await firstValueFrom(this.api.frame(this.bookId(), scene.id, this.referenceOf(scene), change || null))));
+    await this.run(scene.id + ':frame', async () => {
+      await this.jobs.start(this.bookId(), this.api.frame(this.bookId(), scene.id, this.referenceOf(scene), change || null));
+    });
   }
 
   async approve(scene: NovelaScene, approved: boolean): Promise<void> {
@@ -1315,17 +1336,12 @@ export class NovelaScriptComponent {
     });
   }
 
-  /** Os quadros que faltam no episódio, um por vez (cada um conta como 1 ilustração); para no primeiro erro. */
+  /** Põe na fila os quadros que faltam no episódio (cada um conta como 1 ilustração); para no primeiro pedido recusado. */
   async framesOf(episode: NovelaEpisode): Promise<void> {
-    const todo = episodePlan(episode).noFrame;
+    const todo = episodePlan(episode).noFrame.filter((sc) => !this.jobs.running('frame', sc.id));
     await this.run('frames:' + episode.id, async () => {
-      try {
-        for (const [i, scene] of todo.entries()) {
-          this.progress.set({ episodeId: episode.id, done: i, total: todo.length });
-          this.replace(await firstValueFrom(this.api.frame(this.bookId(), scene.id, this.referenceOf(scene), null)));
-        }
-      } finally {
-        this.progress.set(null);
+      for (const scene of todo) {
+        await this.jobs.start(this.bookId(), this.api.frame(this.bookId(), scene.id, this.referenceOf(scene), null));
       }
     });
   }
