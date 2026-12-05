@@ -19,7 +19,18 @@ export interface CastMember {
   /** A imagem de exemplo do autor: vai como referência nas próximas folhas. */
   exampleImageId: string | null;
   exampleUrl: string | null;
+  /** As opções de rosto da última leva; a escolhida é a que está em exampleImageId. */
+  faces: CastFace[];
 }
+
+/** Uma opção de rosto do personagem (foto de teste de elenco). */
+export interface CastFace {
+  imageId: string;
+  url: string;
+}
+
+/** Quantas opções de rosto saem de uma vez (cada uma conta como 1 ilustração). */
+export const CAST_FACES = 4;
 
 export interface Novela {
   bookId: string;
@@ -222,6 +233,16 @@ export class NovelaApi {
   /** {@code change}: o que mudar na folha atual (ela vai como referência); vazio = do zero. */
   generateSheet(bookId: string, characterId: string, change: string | null = null): Observable<CastMember> {
     return this.http.post<CastMember>(`${this.base(bookId)}/cast/${characterId}/sheet`, { change });
+  }
+
+  /** Quatro opções de rosto do personagem: leva uns 30 segundos e conta 4 ilustrações. */
+  generateFaces(bookId: string, characterId: string): Observable<Novela> {
+    return this.http.post<Novela>(`${this.base(bookId)}/cast/${characterId}/faces`, {});
+  }
+
+  /** O rosto escolhido vira a imagem de exemplo e guia a próxima folha. */
+  pickFace(bookId: string, characterId: string, imageId: string): Observable<Novela> {
+    return this.http.put<Novela>(`${this.base(bookId)}/cast/${characterId}/face`, { imageId });
   }
 
   script(bookId: string): Observable<NovelaScript> {

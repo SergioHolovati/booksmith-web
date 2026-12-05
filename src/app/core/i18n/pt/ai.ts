@@ -1,5 +1,21 @@
 /** Textos da área "ai" (gerado da extração; edite à vontade). */
 export const ai = {
+  novelaCast: {
+    rostos: 'Rosto',
+    rostosDe: 'Rostos de ',
+    explica: 'Opcional: gere {p0} rostos e escolha um; ele guia a folha de referência.',
+    escolhaUm: 'Toque no rosto que combina: ele guia a próxima folha.',
+    gerarRostos: 'Gerar {p0} rostos',
+    outrosRostos: 'Outros {p0} rostos',
+    desenhando: 'Desenhando {p0} rostos… leva uns 30 segundos. Cada um conta 1 ilustração.',
+    opcao: 'Rosto {p0} de',
+    gerarTudo: 'Gerar todas as folhas ({p0})',
+    gerarTudoTitulo: 'Gerar as folhas que faltam?',
+    gerarTudoMensagem: 'Desenha a folha de referência de {p0} personagem(ns) com a ficha completa e ainda sem folha, uma por vez. Conta {p0} ilustração(ões) da sua cota. Se a cota acabar, para e o que já saiu fica.',
+    gerandoTudo: 'Desenhando a folha {p0} de {p1}…',
+    gerar: 'Gerar',
+    cancelar: 'Cancelar',
+  },
   novelaPage: {
     cenarios: 'Cenários',
     anime: 'Anime',

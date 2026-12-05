@@ -1,6 +1,22 @@
 import type { Dictionary } from '../types';
 
 export const ai: Dictionary['ai'] = {
+  novelaCast: {
+    rostos: 'Face',
+    rostosDe: 'Faces of ',
+    explica: 'Optional: make {p0} faces and pick one; it guides the reference sheet.',
+    escolhaUm: 'Tap the face that fits: it guides the next sheet.',
+    gerarRostos: 'Make {p0} faces',
+    outrosRostos: 'Another {p0} faces',
+    desenhando: 'Drawing {p0} faces… it takes about 30 seconds. Each one counts as 1 illustration.',
+    opcao: 'Face {p0} of',
+    gerarTudo: 'Make all sheets ({p0})',
+    gerarTudoTitulo: 'Make the missing sheets?',
+    gerarTudoMensagem: 'Draws the reference sheet of {p0} character(s) with a complete profile and no sheet yet, one at a time. Uses {p0} illustration(s) from your quota. If the quota runs out, it stops and keeps what is done.',
+    gerandoTudo: 'Drawing sheet {p0} of {p1}…',
+    gerar: 'Make',
+    cancelar: 'Cancel',
+  },
   novelaPage: {
     cenarios: 'Sets',
     anime: 'Anime',

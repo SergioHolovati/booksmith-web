@@ -1,11 +1,13 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageModule } from 'primeng/message';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
-import { CastMember, Novela, NovelaApi, NovelaStyle } from '../../core/api/novela.api';
+import { CAST_FACES, CastMember, Novela, NovelaApi, NovelaStyle } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
 import { compressImage } from '../../core/util/image';
 import { GALLERY_MAX_DIMENSION } from '../../shared/gallery/image-gallery';
@@ -29,6 +31,11 @@ export function approvedCount(cast: CastMember[]): number {
   return cast.filter((m) => m.approved).length;
 }
 
+/** Os personagens que o "Gerar tudo" desenha: ficha completa e ainda sem folha (precisa do estilo escolhido). */
+export function pendingSheets(novela: Novela): CastMember[] {
+  return novela.style ? novela.cast.filter((m) => !m.missing.length && !m.sheetUrl) : [];
+}
+
 /**
  * Novela em vídeo (`/books/:bookId/novela`), parte 1: o estilo e o elenco. Para cada personagem, a ficha precisa
  * estar completa e a folha de referência (frente, perfil, costas e rostos) aprovada: é ela que mantém a mesma cara
@@ -36,7 +43,8 @@ export function approvedCount(cast: CastMember[]): number {
  */
 @Component({
   selector: 'app-novela-page',
-  imports: [TPipe, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, NovelaScriptComponent, NovelaVideoKeyComponent, NovelaWorldComponent, ChangeDialogComponent],
+  providers: [ConfirmationService],
+  imports: [TPipe, RouterLink, ButtonModule, ConfirmDialogModule, MessageModule, ProgressSpinnerModule, NovelaScriptComponent, NovelaVideoKeyComponent, NovelaWorldComponent, ChangeDialogComponent],
   template: `
     <div class="page narrow">
       <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'ai.novelaPage.livro' | t }}</a>
@@ -86,6 +94,15 @@ export function approvedCount(cast: CastMember[]): number {
           @if (n.cast.length === 0) {
             <p class="muted">{{ 'ai.novelaPage.oUniversoDoLivro' | t }}</p>
           }
+          @if (pendingOf(n).length > 0 || busy() === 'all') {
+            <div class="actions all">
+              <p-button [label]="'ai.novelaCast.gerarTudo' | t: { p0: pendingOf(n).length }" icon="pi pi-sparkles" size="small"
+                [disabled]="busy() !== null" [loading]="busy() === 'all'" (onClick)="askGenerateAll(n)" data-cast-generate-all />
+              @if (progress(); as p) {
+                <span class="small muted" aria-live="polite" data-cast-progress>{{ 'ai.novelaCast.gerandoTudo' | t: { p0: p.done + 1, p1: p.total } }}</span>
+              }
+            </div>
+          }
           <ul class="cast">
             @for (m of n.cast; track m.characterId) {
               <li class="glass-card member" [attr.data-cast]="m.characterId">
@@ -97,6 +114,32 @@ export function approvedCount(cast: CastMember[]): number {
                 @if (m.missing.length) {
                   <p class="small">{{ 'ai.novelaPage.faltaNaFicha' | t: { p0: m.missing.join(', ') } }}
                     <a [routerLink]="['/books', bookId(), 'characters', m.characterId]">{{ 'ai.novelaPage.completarAFicha' | t }}</a></p>
+                }
+                @if (!m.missing.length && n.style) {
+                  <div class="faces-block" data-cast-faces>
+                    <p class="small"><strong>{{ 'ai.novelaCast.rostos' | t }}</strong>
+                      <span class="muted">{{ m.faces.length ? ('ai.novelaCast.escolhaUm' | t) : ('ai.novelaCast.explica' | t: { p0: faceCount }) }}</span></p>
+                    @if (m.faces.length) {
+                      <div class="faces" role="radiogroup" [attr.aria-label]="('ai.novelaCast.rostosDe' | t) + m.name">
+                        @for (f of m.faces; track f.imageId; let i = $index) {
+                          <button type="button" class="face" role="radio" [class.on]="m.exampleImageId === f.imageId"
+                            [attr.aria-checked]="m.exampleImageId === f.imageId" [disabled]="busy() !== null"
+                            (click)="pickFace(m, f.imageId)" data-cast-face>
+                            <img [src]="f.url" [alt]="('ai.novelaCast.opcao' | t: { p0: i + 1 }) + ' ' + m.name" loading="lazy" />
+                          </button>
+                        }
+                      </div>
+                    }
+                    <div class="actions">
+                      <p-button [label]="m.faces.length ? ('ai.novelaCast.outrosRostos' | t: { p0: faceCount }) : ('ai.novelaCast.gerarRostos' | t: { p0: faceCount })"
+                        icon="pi pi-user" size="small" severity="secondary" [outlined]="true"
+                        [disabled]="busy() !== null" [loading]="busy() === 'faces-' + m.characterId"
+                        (onClick)="generateFaces(m)" data-cast-faces-generate />
+                    </div>
+                    @if (busy() === 'faces-' + m.characterId) {
+                      <p class="small muted" aria-live="polite">{{ 'ai.novelaCast.desenhando' | t: { p0: faceCount } }}</p>
+                    }
+                  </div>
                 }
                 <div class="example" data-cast-example>
                   @if (m.exampleUrl) {
@@ -162,6 +205,7 @@ export function approvedCount(cast: CastMember[]): number {
       [label]="'ai.novelaPage.oQueMudarNa' | t" [placeholder]="'ai.novelaPage.exCabeloMaisCurto' | t"
       hint="A folha atual vai como referência e só muda o que você escrever; o resto fica igual. Uma mudança por vez sai melhor. Gerar do zero faz outra pela ficha. Os dois contam como 1 ilustração."
       (adjust)="redo($event)" (fresh)="redo(null)" (closed)="redoing.set(null)" />
+    <p-confirmdialog />
   `,
   styles: `
     .steps { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.2rem; }
@@ -191,10 +235,23 @@ export function approvedCount(cast: CastMember[]): number {
     .file-btn:focus-within { outline: 2px solid var(--bs-ember); outline-offset: 2px; }
     .file-btn.disabled { opacity: .5; cursor: default; }
     .center { display: flex; justify-content: center; }
+    .all { margin-bottom: .7rem; }
+    .faces-block { display: flex; flex-direction: column; gap: .4rem; }
+    .faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+    .face { padding: 0; border: 2px solid transparent; border-radius: 10px; background: none; cursor: pointer;
+      overflow: hidden; min-height: var(--bs-touch); }
+    .face img { display: block; width: 100%; aspect-ratio: 7 / 9; object-fit: cover; }
+    .face.on { border-color: var(--bs-ember); }
+    .face:focus-visible { outline: 2px solid var(--bs-ember); outline-offset: 2px; }
   `,
 })
 export class NovelaPageComponent {
   private readonly api = inject(NovelaApi);
+  private readonly confirm = inject(ConfirmationService);
+  readonly faceCount = CAST_FACES;
+  readonly pendingOf = pendingSheets;
+  /** O andamento do "Gerar tudo": quantas folhas já saíram de quantas. */
+  readonly progress = signal<{ done: number; total: number } | null>(null);
   /** O personagem cuja folha está sendo refeita (o popup "o que mudar" aberto). */
   readonly redoing = signal<CastMember | null>(null);
 
@@ -254,7 +311,54 @@ export class NovelaPageComponent {
       const updated = await firstValueFrom(this.api.generateSheet(this.bookId(), member.characterId, change));
       const n = this.novela();
       if (n) {
-        this.novela.set({ ...n, cast: n.cast.map((m) => (m.characterId === updated.characterId ? updated : m)) });
+        this.novela.set({ ...n, cast: n.cast.map((m) => (m.characterId === updated.characterId ? { ...m, ...updated, faces: m.faces } : m)) });
+      }
+    });
+  }
+
+  async generateFaces(member: CastMember): Promise<void> {
+    await this.run('faces-' + member.characterId, async () =>
+      this.novela.set(await firstValueFrom(this.api.generateFaces(this.bookId(), member.characterId))));
+  }
+
+  async pickFace(member: CastMember, imageId: string): Promise<void> {
+    if (member.exampleImageId === imageId) {
+      return;
+    }
+    await this.run('face-' + member.characterId, async () =>
+      this.novela.set(await firstValueFrom(this.api.pickFace(this.bookId(), member.characterId, imageId))));
+  }
+
+  /** Confirma quantas ilustrações vão sair e desenha as folhas que faltam, uma por vez. */
+  askGenerateAll(novela: Novela): void {
+    const pending = pendingSheets(novela);
+    if (!pending.length) {
+      return;
+    }
+    this.confirm.confirm({
+      header: translate('ai.novelaCast.gerarTudoTitulo'),
+      message: translate('ai.novelaCast.gerarTudoMensagem', { p0: pending.length }),
+      acceptLabel: translate('ai.novelaCast.gerar'),
+      rejectLabel: translate('ai.novelaCast.cancelar'),
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => void this.generateAll(pending),
+    });
+  }
+
+  /** Para no primeiro erro (cota da semana, moderação): o que já saiu fica. */
+  async generateAll(pending: CastMember[]): Promise<void> {
+    await this.run('all', async () => {
+      try {
+        for (let i = 0; i < pending.length; i++) {
+          this.progress.set({ done: i, total: pending.length });
+          const updated = await firstValueFrom(this.api.generateSheet(this.bookId(), pending[i].characterId, null));
+          const n = this.novela();
+          if (n) {
+            this.novela.set({ ...n, cast: n.cast.map((m) => (m.characterId === updated.characterId ? { ...m, ...updated, faces: m.faces } : m)) });
+          }
+        }
+      } finally {
+        this.progress.set(null);
       }
     });
   }
