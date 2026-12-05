@@ -135,7 +135,14 @@ export interface NovelaScript {
   videoCredit: 'own' | 'house' | 'missing';
   /** Quanto o gerador cobra por segundo de vídeo (US$), para mostrar o custo antes de pedir. */
   videoUsdPerSecond: number;
+  /** Esta conta pode escolher o segundo gerador (Higgsfield, na conta do Booksmith). */
+  higgsfield: boolean;
+  /** Quanto o Higgsfield cobra por segundo (US$). */
+  higgsfieldUsdPerSecond: number;
 }
+
+/** O gerador do vídeo: o principal (fal.ai) ou o Higgsfield. */
+export type VideoProvider = 'fal' | 'higgsfield';
 
 @Injectable({ providedIn: 'root' })
 export class NovelaApi {
@@ -259,14 +266,17 @@ export class NovelaApi {
    * {@code change}: ao refazer, o que mudar. {@code edit}: ajusta o vídeo pronto (o atual vai como referência e muda
    * só o que foi pedido), em vez de gerar de novo a partir do quadro.
    */
-  video(bookId: string, sceneId: string, change: string | null = null, edit = false): Observable<NovelaScene> {
-    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change, edit });
+  video(bookId: string, sceneId: string, change: string | null = null, edit = false,
+        provider: VideoProvider = 'fal'): Observable<NovelaScene> {
+    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change, edit, provider });
   }
 
   /** O episódio inteiro: os vídeos das {@code scenes} cenas que faltam (o número confirmado com o custo). */
   /** Com {@code change}: refaz o episódio inteiro ajustando o vídeo pronto de cada cena com a mudança. */
-  episodeVideo(bookId: string, episodeId: string, scenes: number, change: string | null = null): Observable<NovelaScript> {
-    return this.http.post<NovelaScript>(this.base(bookId) + '/episodes/' + episodeId + '/video', { scenes, change });
+  episodeVideo(bookId: string, episodeId: string, scenes: number, change: string | null = null,
+               provider: VideoProvider = 'fal'): Observable<NovelaScript> {
+    return this.http.post<NovelaScript>(this.base(bookId) + '/episodes/' + episodeId + '/video',
+      { scenes, change, provider });
   }
 
   /** Desiste do filme automático do episódio (os vídeos pedidos continuam). */

@@ -192,6 +192,7 @@ export const ai: Dictionary['ai'] = {
     gerarOVideoDesta: "Create this scene's video?",
     oQuadroAprovadoVira: 'The approved frame becomes a 5-second video. This is the part that costs: check the frame first.',
     gerarVideo2: 'Create video',
+    noHiggsfield: 'On Higgsfield',
     episodioInteiro: 'Whole episode',
     episodioInteiroExplica: 'Do it all at once: the missing frames, the approval and the videos. The episode film is assembled on its own when the last scene is ready.',
     gerarQuadrosQueFaltam: 'Create missing frames ({p0})',

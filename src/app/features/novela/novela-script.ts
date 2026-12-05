@@ -10,7 +10,7 @@ import { firstValueFrom } from 'rxjs';
 import { ManuscriptApi } from '../../core/api/manuscript.api';
 import {
   CastMember, FrameReference, MAX_FILM_SCENES, MAX_LINES, SceneLine, NovelaApi, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene,
-  NovelaScript, SceneDraft,
+  NovelaScript, SceneDraft, VideoProvider,
 } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
 import { ChapterSummary } from '../../core/models/api.models';
@@ -279,7 +279,13 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
                   <p-button [label]="'ai.novelaScript.refazerEpisodioComMudanca' | t" icon="pi pi-pencil" size="small"
                     severity="secondary" [outlined]="true" [loading]="busy() === 'videos:' + ep.id"
                     [disabled]="busy() !== null || s.videoPaused || s.videoCredit === 'missing'"
-                    (onClick)="redoingEpisode.set(ep)" data-episode-redo />
+                    (onClick)="openRedoEpisode(ep, 'fal')" data-episode-redo />
+                  @if (s.higgsfield) {
+                    <p-button [label]="'ai.novelaScript.noHiggsfield' | t" icon="pi pi-pencil" size="small"
+                      severity="secondary" [text]="true" [loading]="busy() === 'videos:' + ep.id"
+                      [disabled]="busy() !== null"
+                      (onClick)="openRedoEpisode(ep, 'higgsfield')" data-episode-redo-higgsfield />
+                  }
                 </div>
               } @else if (plan.toVideo.length) {
                 <p class="small muted">{{ 'ai.novelaScript.episodioInteiroExplica' | t }}</p>
@@ -297,7 +303,13 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
                   <p-button [label]="'ai.novelaScript.gerarVideosDoEpisodio' | t: { p0: plan.toVideo.length, p1: plan.toVideo.length * s.sceneSeconds }"
                     icon="pi pi-video" size="small" [loading]="busy() === 'videos:' + ep.id"
                     [disabled]="busy() !== null || plan.noFrame.length > 0 || plan.unapproved.length > 0 || s.videoPaused || s.videoCredit === 'missing'"
-                    (onClick)="askEpisodeVideos(ep)" data-episode-videos />
+                    (onClick)="askEpisodeVideos(ep, 'fal')" data-episode-videos />
+                  @if (s.higgsfield) {
+                    <p-button [label]="'ai.novelaScript.noHiggsfield' | t" icon="pi pi-video" size="small"
+                      severity="secondary" [outlined]="true" [loading]="busy() === 'videos:' + ep.id"
+                      [disabled]="busy() !== null || plan.noFrame.length > 0 || plan.unapproved.length > 0"
+                      (onClick)="askEpisodeVideos(ep, 'higgsfield')" data-episode-videos-higgsfield />
+                  }
                 </div>
                 @if (progress(); as pr) {
                   @if (pr.episodeId === ep.id) { <p class="small muted" aria-live="polite" data-episode-progress>{{ 'ai.novelaScript.gerandoQuadro' | t: { p0: pr.done + 1, p1: pr.total } }}</p> }
@@ -449,7 +461,13 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
                     @if (sc.frameApproved && s.videoEnabled) {
                       <p-button [label]="sc.videoState === 'ready' ? ('ai.novelaScript.refazerVideo' | t) : ('ai.novelaScript.gerarVideo' | t) + s.sceneSeconds + ' s)'"
                         icon="pi pi-video" size="small" [loading]="busy() === sc.id + ':video'"
-                        [disabled]="busy() !== null || sc.videoState === 'queued' || s.videoPaused || s.videoCredit === 'missing'" (onClick)="askVideo(sc)" data-scene-video-generate />
+                        [disabled]="busy() !== null || sc.videoState === 'queued' || s.videoPaused || s.videoCredit === 'missing'" (onClick)="askVideo(sc, 'fal')" data-scene-video-generate />
+                      @if (s.higgsfield) {
+                        <p-button [label]="'ai.novelaScript.noHiggsfield' | t" icon="pi pi-video" size="small"
+                          severity="secondary" [outlined]="true" [loading]="busy() === sc.id + ':video'"
+                          [disabled]="busy() !== null || sc.videoState === 'queued'"
+                          (onClick)="askVideo(sc, 'higgsfield')" data-scene-video-higgsfield />
+                      }
                     }
                   </div>
                 }
@@ -532,14 +550,14 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
       hint="O quadro atual vai como referência e só muda o que você escrever; enquadramento, rostos, roupa e luz ficam. Uma mudança por vez sai melhor. Gerar do zero faz outro pela descrição da cena. Os dois contam como 1 ilustração."
       (adjust)="redo($event)" (fresh)="redo(null)" (closed)="redoing.set(null)" />
     @let editing = redoingVideo()?.videoState === 'ready';
-    <app-change-dialog [open]="!!redoingVideo()" [header]="'ai.novelaScript.refazerOVideo' | t"
+    <app-change-dialog [open]="!!redoingVideo()" [header]="('ai.novelaScript.refazerOVideo' | t) + generatorSuffix()"
       [adjustLabel]="editing ? ('ai.novelaScript.ajustarEsteVideo' | t) : 'Refazer com esta mudança'"
       [freshLabel]="editing ? ('ai.novelaScript.refazerDoQuadro' | t) : 'Refazer igual'"
       [label]="(editing ? 'ai.novelaScript.oQueMudarNoVideo' : 'ai.novelaScript.oQueMudarNo') | t"
       [placeholder]="(editing ? 'ai.novelaScript.exMudancaVideo' : 'ai.novelaScript.exCameraParadaEla') | t"
       [hint]="editing ? ('ai.novelaScript.ajusteVideoExplica' | t) : 'O vídeo sai do quadro aprovado; o que você escrever vai junto no pedido ao gerador. É a parte que custa: um vídeo novo de 5 segundos.'"
       (adjust)="redoVideo($event)" (fresh)="redoVideo(null)" (closed)="redoingVideo.set(null)" />
-    <app-change-dialog [open]="!!redoingEpisode()" [header]="'ai.novelaScript.refazerEpisodioComMudanca' | t"
+    <app-change-dialog [open]="!!redoingEpisode()" [header]="('ai.novelaScript.refazerEpisodioComMudanca' | t) + generatorSuffix()"
       [adjustLabel]="'ai.novelaScript.continuar' | t" [allowFresh]="false"
       [label]="'ai.novelaScript.oQueMudarNoEpisodio' | t" [placeholder]="'ai.novelaScript.exMudancaVideo' | t"
       [hint]="'ai.novelaScript.ajusteEpisodioExplica' | t"
@@ -681,6 +699,8 @@ export class NovelaScriptComponent {
   readonly redoingVideo = signal<NovelaScene | null>(null);
   /** O episódio sendo refeito com uma mudança (o popup "o que mudar" aberto). */
   readonly redoingEpisode = signal<NovelaEpisode | null>(null);
+  /** O gerador do botão tocado (fal.ai ou Higgsfield): vale para o popup e a confirmação que ele abre. */
+  readonly generator = signal<VideoProvider>('fal');
   readonly planOf = episodePlan;
   /** Os quadros do episódio inteiro sendo feitos, um por vez. */
   readonly progress = signal<{ episodeId: string; done: number; total: number } | null>(null);
@@ -1037,13 +1057,14 @@ export class NovelaScriptComponent {
   }
 
   /** O primeiro vídeo confirma o custo; refazer pergunta o que mudar. */
-  askVideo(scene: NovelaScene): void {
+  askVideo(scene: NovelaScene, provider: VideoProvider = 'fal'): void {
+    this.generator.set(provider);
     if (scene.videoState === 'ready' || scene.videoState === 'failed' || scene.videoState === 'moderated') {
       this.redoingVideo.set(scene);
       return;
     }
     this.confirm.confirm({
-      header: translate('ai.novelaScript.gerarOVideoDesta'),
+      header: translate('ai.novelaScript.gerarOVideoDesta') + this.generatorSuffix(),
       message: translate('ai.novelaScript.oQuadroAprovadoVira'),
       acceptLabel: translate('ai.novelaScript.gerarVideo2'),
       rejectLabel: translate('ai.novelaScript.cancelar'),
@@ -1054,7 +1075,7 @@ export class NovelaScriptComponent {
 
   private async video(scene: NovelaScene, change: string | null, edit = false): Promise<void> {
     await this.run(scene.id + ':video', async () => {
-      this.replace(await firstValueFrom(this.api.video(this.bookId(), scene.id, change, edit)));
+      this.replace(await firstValueFrom(this.api.video(this.bookId(), scene.id, change, edit, this.generator())));
       this.schedulePoll();
     });
   }
@@ -1091,19 +1112,20 @@ export class NovelaScriptComponent {
   }
 
   /** Confirma o custo do episódio inteiro (cenas, segundos e US$) antes de pedir. */
-  askEpisodeVideos(episode: NovelaEpisode): void {
+  askEpisodeVideos(episode: NovelaEpisode, provider: VideoProvider = 'fal'): void {
     const script = this.script();
     const scenes = episodePlan(episode).toVideo.length;
     if (!script || !scenes) {
       return;
     }
-    const cost = episodeCost(scenes, script.sceneSeconds, script.videoUsdPerSecond);
+    this.generator.set(provider);
+    const cost = episodeCost(scenes, script.sceneSeconds, this.usdPerSecond(script));
     this.confirm.confirm({
-      header: translate('ai.novelaScript.gerarOsVideosDoEpisodio', { p0: episode.number }),
+      header: translate('ai.novelaScript.gerarOsVideosDoEpisodio', { p0: episode.number }) + this.generatorSuffix(),
       message: translate('ai.novelaScript.custoEpisodio', {
         p0: scenes, p1: script.sceneSeconds, p2: scenes * script.sceneSeconds,
         p3: cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-        p4: script.videoCredit === 'own' ? translate('ai.novelaScript.custoNaSuaConta') : '',
+        p4: this.ownAccountNote(script),
       }),
       acceptLabel: translate('ai.novelaScript.gerarVideos', { p0: scenes }),
       rejectLabel: translate('ai.novelaScript.cancelar'),
@@ -1113,6 +1135,26 @@ export class NovelaScriptComponent {
   }
 
   /** Refazer o episódio com uma mudança: confirma o custo de todas as cenas e ajusta o vídeo de cada uma. */
+  /** Abre o "o que mudar" do episódio inteiro no gerador do botão tocado. */
+  openRedoEpisode(episode: NovelaEpisode, provider: VideoProvider): void {
+    this.generator.set(provider);
+    this.redoingEpisode.set(episode);
+  }
+
+  /** O preço por segundo do gerador escolhido. */
+  private usdPerSecond(script: NovelaScript): number {
+    return this.generator() === 'higgsfield' ? script.higgsfieldUsdPerSecond : script.videoUsdPerSecond;
+  }
+
+  /** "Cobrados na sua conta da fal.ai" só vale para a chave do autor no fal.ai. */
+  private ownAccountNote(script: NovelaScript): string {
+    return this.generator() === 'fal' && script.videoCredit === 'own' ? translate('ai.novelaScript.custoNaSuaConta') : '';
+  }
+
+  generatorSuffix(): string {
+    return this.generator() === 'higgsfield' ? ' · Higgsfield' : '';
+  }
+
   askRedoEpisode(change: string): void {
     const episode = this.redoingEpisode();
     this.redoingEpisode.set(null);
@@ -1121,13 +1163,13 @@ export class NovelaScriptComponent {
     if (!episode || !script || !scenes) {
       return;
     }
-    const cost = episodeCost(scenes, script.sceneSeconds, script.videoUsdPerSecond);
+    const cost = episodeCost(scenes, script.sceneSeconds, this.usdPerSecond(script));
     this.confirm.confirm({
-      header: translate('ai.novelaScript.refazerOEpisodio', { p0: episode.number }),
+      header: translate('ai.novelaScript.refazerOEpisodio', { p0: episode.number }) + this.generatorSuffix(),
       message: translate('ai.novelaScript.custoRefazerEpisodio', {
         p0: scenes, p1: script.sceneSeconds, p2: scenes * script.sceneSeconds,
         p3: cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-        p4: script.videoCredit === 'own' ? translate('ai.novelaScript.custoNaSuaConta') : '',
+        p4: this.ownAccountNote(script),
       }),
       acceptLabel: translate('ai.novelaScript.refazerVideos', { p0: scenes }),
       rejectLabel: translate('ai.novelaScript.cancelar'),
@@ -1139,7 +1181,8 @@ export class NovelaScriptComponent {
   private async episodeVideos(episode: NovelaEpisode, scenes: number, change: string | null = null): Promise<void> {
     await this.run('videos:' + episode.id, async () => {
       try {
-        this.script.set(await firstValueFrom(this.api.episodeVideo(this.bookId(), episode.id, scenes, change)));
+        this.script.set(await firstValueFrom(
+          this.api.episodeVideo(this.bookId(), episode.id, scenes, change, this.generator())));
       } finally {
         // Mesmo se parou no meio, as cenas já pedidas aparecem na fila
         await this.refresh();
