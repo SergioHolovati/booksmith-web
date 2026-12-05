@@ -10,7 +10,7 @@ import { firstValueFrom } from 'rxjs';
 import { ManuscriptApi } from '../../core/api/manuscript.api';
 import {
   CastMember, FrameReference, MAX_FILM_SCENES, MAX_LINES, SceneLine, NovelaApi, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene,
-  NovelaScript, SceneDraft, VideoProvider, WorldItem,
+  NovelaScript, SceneDraft, VideoProvider, WorldItem, CAMERA_MOVES, CAMERA_SHOTS, CameraMove, CameraShot,
 } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
 import { ChapterSummary } from '../../core/models/api.models';
@@ -138,6 +138,19 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
  * (imagem barata), aprovar e só então gerar o vídeo (5 s). O episódio toca as cenas prontas em sequência, com a
  * narração na legenda.
  */
+/** Uma mudança na direção da cena; o que não vem fica como está. */
+export type DirectionChange = { cameraShot?: CameraShot | null; cameraMove?: CameraMove | null; lighting?: string | null };
+
+/** A direção inteira depois da mudança (a luz em branco vira vazio, e o gerador decide). */
+export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove' | 'lighting'>, change: DirectionChange):
+  { cameraShot: CameraShot | null; cameraMove: CameraMove | null; lighting: string | null } {
+  return {
+    cameraShot: change.cameraShot !== undefined ? change.cameraShot : scene.cameraShot,
+    cameraMove: change.cameraMove !== undefined ? change.cameraMove : scene.cameraMove,
+    lighting: change.lighting !== undefined ? (change.lighting?.trim() || null) : scene.lighting,
+  };
+}
+
 @Component({
   selector: 'app-novela-script',
   imports: [TPipe, FormsModule, ButtonModule, ChangeDialogComponent, ConfirmDialogModule, MessageModule, ProgressSpinnerModule],
@@ -423,6 +436,30 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
                       <span class="small muted">{{ 'ai.novelaWorld.naCenaExplica' | t }}</span>
                     </div>
                   }
+                  <div class="direction" role="group" [attr.aria-label]="'ai.novelaDirection.titulo' | t" data-scene-direction>
+                    <span class="small muted">{{ 'ai.novelaDirection.titulo' | t }}</span>
+                    <label class="small" [for]="'shot-' + sc.id">{{ 'ai.novelaDirection.plano' | t }}</label>
+                    <select [id]="'shot-' + sc.id" class="bs-input" [ngModel]="sc.cameraShot ?? ''" [disabled]="busy() !== null"
+                      (ngModelChange)="direct(sc, { cameraShot: $event || null })" data-scene-shot>
+                      <option value="">{{ 'ai.novelaDirection.livre' | t }}</option>
+                      @for (s of shots; track s) { <option [value]="s">{{ shotKey(s) | t }}</option> }
+                    </select>
+                    <label class="small" [for]="'move-' + sc.id">{{ 'ai.novelaDirection.camera' | t }}</label>
+                    <select [id]="'move-' + sc.id" class="bs-input" [ngModel]="sc.cameraMove ?? ''" [disabled]="busy() !== null"
+                      (ngModelChange)="direct(sc, { cameraMove: $event || null })" data-scene-move>
+                      <option value="">{{ 'ai.novelaDirection.livre' | t }}</option>
+                      @for (m of moves; track m) { <option [value]="m">{{ moveKey(m) | t }}</option> }
+                    </select>
+                    <label class="small" [for]="'light-' + sc.id">{{ 'ai.novelaDirection.luz' | t }}</label>
+                    <input #light [id]="'light-' + sc.id" class="bs-input" maxlength="120" [value]="sc.lighting ?? ''"
+                      [placeholder]="'ai.novelaDirection.luzEx' | t" (input)="true" (keydown.enter)="direct(sc, { lighting: light.value })"
+                      data-scene-lighting />
+                    @if ((light.value.trim() || null) !== (sc.lighting ?? null)) {
+                      <p-button [label]="'ai.novelaDirection.salvarLuz' | t" size="small" severity="secondary"
+                        [disabled]="busy() !== null" (onClick)="direct(sc, { lighting: light.value })" data-scene-lighting-save />
+                    }
+                    <span class="small muted">{{ 'ai.novelaDirection.explica' | t }}</span>
+                  </div>
                   @if (dirty(sc)) {
                     <p-button [label]="'ai.novelaScript.salvarCena' | t" size="small" [loading]="busy() === sc.id" [disabled]="busy() !== null"
                       (onClick)="save(sc)" data-scene-save />
@@ -608,6 +645,8 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
     .scene-n { flex: none; white-space: nowrap; font-size: .78rem; color: var(--bs-text-soft); }
     .scene textarea, .scene input { width: 100%; font: inherit; }
     .who { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .direction { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+    .direction select, .direction input { flex: 1 1 10rem; min-width: 0; }
     .speech { display: grid; grid-template-columns: auto 1fr; gap: .35rem .5rem; align-items: center; }
     .speech select, .speech input { width: 100%; font: inherit; min-width: 0; }
     .chip { min-height: 36px; padding: 0 .75rem; border: 1px solid var(--bs-border); border-radius: 999px;
@@ -755,6 +794,26 @@ export class NovelaScriptComponent {
     } catch {
       // sem a lista, a cena só não mostra os cenários para marcar
     }
+  }
+
+  readonly shots = CAMERA_SHOTS;
+  readonly moves = CAMERA_MOVES;
+
+  shotKey(shot: CameraShot) {
+    return `ai.novelaDirection.shot.${shot}` as const;
+  }
+
+  moveKey(move: CameraMove) {
+    return `ai.novelaDirection.move.${move}` as const;
+  }
+
+  /** Muda a direção da cena (plano, câmera ou luz); o resto fica como está. */
+  async direct(scene: NovelaScene,
+               change: DirectionChange): Promise<void> {
+    const d = directionOf(scene, change);
+    await this.run(scene.id + ':direction', async () =>
+      this.replace(await firstValueFrom(this.api.sceneDirection(this.bookId(), scene.id, d.cameraShot, d.cameraMove,
+        d.lighting))));
   }
 
   /** Liga ou desliga um cenário ou objeto na cena (um cenário e até dois objetos). */

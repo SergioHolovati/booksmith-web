@@ -5,13 +5,13 @@ import {
 } from '../../core/api/novela.api';
 import {
   anyRunning, episodeCost, episodePlan, filmSeconds, isOpen, keepSpeakers, linesOf, momentsByChapter, moveLine, playlist, sameLines, sceneStatus,
-  togglePick,
+  togglePick, directionOf,
 } from './novela-script';
 
 function scene(position: number, videoState: NovelaScene['videoState'], videoUrl: string | null = null): NovelaScene {
   return {
     id: 's' + position, position, description: 'cena', narration: null, characterIds: [], frameImageId: null,
-    frameUrl: null, frameApproved: false, videoState, videoUrl, videoError: null, frameReference: 'sheets', speakerId: null, voice: null, lines: [], worldIds: [],
+    frameUrl: null, frameApproved: false, videoState, videoUrl, videoError: null, frameReference: 'sheets', speakerId: null, voice: null, lines: [], worldIds: [], cameraShot: null, cameraMove: null, lighting: null,
   };
 }
 
@@ -151,5 +151,15 @@ describe('episódio inteiro', () => {
     expect(anyRunning({ ...base, episodes: [ep([scene(1, 'ready', '/v')], true)] })).toBe(true);
     expect(anyRunning({ ...base, episodes: [ep([scene(1, 'ready', '/v')], false)] })).toBe(false);
     expect(anyRunning({ ...base, episodes: [ep([scene(1, 'failed')], true)] })).toBe(false);
+  });
+});
+
+describe('direção da cena', () => {
+  it('muda só o que veio e a luz em branco volta a ser do gerador', () => {
+    const scene = { cameraShot: 'wide' as const, cameraMove: 'push' as const, lighting: 'noite' };
+    expect(directionOf(scene, { cameraShot: 'close' })).toEqual({ cameraShot: 'close', cameraMove: 'push', lighting: 'noite' });
+    expect(directionOf(scene, { cameraMove: null })).toEqual({ cameraShot: 'wide', cameraMove: null, lighting: 'noite' });
+    expect(directionOf(scene, { lighting: '  ' })).toEqual({ cameraShot: 'wide', cameraMove: 'push', lighting: null });
+    expect(directionOf(scene, { lighting: ' fim de tarde ' }).lighting).toBe('fim de tarde');
   });
 });

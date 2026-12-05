@@ -53,7 +53,18 @@ export interface NovelaScene {
   lines: SceneLine[];
   /** Os cenários e objetos da novela que aparecem na cena (as folhas vão no quadro e no vídeo). */
   worldIds: string[];
+  /** A direção da cena: o plano (com a lente), o movimento da câmera e a luz; null = o gerador decide. */
+  cameraShot: CameraShot | null;
+  cameraMove: CameraMove | null;
+  lighting: string | null;
 }
+
+/** O plano da cena: geral, médio, close, detalhe ou por cima do ombro. */
+export type CameraShot = 'wide' | 'medium' | 'close' | 'extreme' | 'over';
+/** O movimento da câmera na cena. */
+export type CameraMove = 'static' | 'push' | 'pull' | 'track' | 'handheld' | 'orbit' | 'crane' | 'follow';
+export const CAMERA_SHOTS: CameraShot[] = ['wide', 'medium', 'close', 'extreme', 'over'];
+export const CAMERA_MOVES: CameraMove[] = ['static', 'push', 'pull', 'track', 'handheld', 'orbit', 'crane', 'follow'];
 
 /** Cenário (location) ou objeto (prop) da novela. */
 export type WorldKind = 'location' | 'prop';
@@ -357,5 +368,12 @@ export class NovelaApi {
   /** Os cenários e objetos da cena: um cenário e até dois objetos. */
   sceneWorld(bookId: string, sceneId: string, itemIds: string[]): Observable<NovelaScene> {
     return this.http.put<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/world`, { itemIds });
+  }
+
+  /** A direção da cena (plano, câmera e luz); vazio = o gerador decide. */
+  sceneDirection(bookId: string, sceneId: string, cameraShot: CameraShot | null, cameraMove: CameraMove | null,
+                 lighting: string | null): Observable<NovelaScene> {
+    return this.http.put<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/direction`,
+      { cameraShot, cameraMove, lighting });
   }
 }
