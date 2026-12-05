@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -15,6 +15,7 @@ import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog'
 import { NovelaScriptComponent } from './novela-script';
 import { NovelaVideoKeyComponent } from './novela-video-key';
 import { NovelaWorldComponent } from './novela-world';
+import { NovelaImageJobs } from './novela-jobs';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 
@@ -94,12 +95,14 @@ export function pendingSheets(novela: Novela): CastMember[] {
           @if (n.cast.length === 0) {
             <p class="muted">{{ 'ai.novelaPage.oUniversoDoLivro' | t }}</p>
           }
-          @if (pendingOf(n).length > 0 || busy() === 'all') {
+          @if (toDraw(n).length > 0 || busy() === 'all' || jobs.runningOf('sheet') > 0) {
             <div class="actions all">
-              <p-button [label]="'ai.novelaCast.gerarTudo' | t: { p0: pendingOf(n).length }" icon="pi pi-sparkles" size="small"
-                [disabled]="busy() !== null" [loading]="busy() === 'all'" (onClick)="askGenerateAll(n)" data-cast-generate-all />
-              @if (progress(); as p) {
-                <span class="small muted" aria-live="polite" data-cast-progress>{{ 'ai.novelaCast.gerandoTudo' | t: { p0: p.done + 1, p1: p.total } }}</span>
+              @if (toDraw(n).length > 0 || busy() === 'all') {
+                <p-button [label]="'ai.novelaCast.gerarTudo' | t: { p0: toDraw(n).length }" icon="pi pi-sparkles" size="small"
+                  [disabled]="busy() !== null" [loading]="busy() === 'all'" (onClick)="askGenerateAll(n)" data-cast-generate-all />
+              }
+              @if (jobs.runningOf('sheet'); as count) {
+                <span class="small muted" aria-live="polite" data-cast-progress>{{ 'ai.novelaJobs.naFila' | t: { p0: count } }}</span>
               }
             </div>
           }
@@ -126,6 +129,9 @@ export function pendingSheets(novela: Novela): CastMember[] {
                             [attr.aria-checked]="m.exampleImageId === f.imageId" [disabled]="busy() !== null"
                             (click)="pickFace(m, f.imageId)" data-cast-face>
                             <img [src]="f.url" [alt]="('ai.novelaCast.opcao' | t: { p0: i + 1 }) + ' ' + m.name" loading="lazy" />
+                            @if (jobs.reviewing(f.imageId)) {
+                              <span class="review-tag" data-image-review>{{ 'ai.novelaJobs.selo' | t }}</span>
+                            }
                           </button>
                         }
                       </div>
@@ -133,11 +139,12 @@ export function pendingSheets(novela: Novela): CastMember[] {
                     <div class="actions">
                       <p-button [label]="m.faces.length ? ('ai.novelaCast.outrosRostos' | t: { p0: faceCount }) : ('ai.novelaCast.gerarRostos' | t: { p0: faceCount })"
                         icon="pi pi-user" size="small" severity="secondary" [outlined]="true"
-                        [disabled]="busy() !== null" [loading]="busy() === 'faces-' + m.characterId"
+                        [disabled]="busy() !== null || jobs.running('faces', m.characterId)"
+                        [loading]="busy() === 'faces-' + m.characterId || jobs.running('faces', m.characterId)"
                         (onClick)="generateFaces(m)" data-cast-faces-generate />
                     </div>
-                    @if (busy() === 'faces-' + m.characterId) {
-                      <p class="small muted" aria-live="polite">{{ 'ai.novelaCast.desenhando' | t: { p0: faceCount } }}</p>
+                    @if (jobs.running('faces', m.characterId)) {
+                      <p class="small muted" aria-live="polite" data-cast-faces-running>{{ 'ai.novelaJobs.gerandoRostos' | t: { p0: faceCount } }}</p>
                     }
                   </div>
                 }
@@ -169,20 +176,23 @@ export function pendingSheets(novela: Novela): CastMember[] {
                 @if (m.sheetUrl) {
                   <img class="sheet" [src]="m.sheetUrl" [alt]="('ai.novelaPage.folhaDeReferenciaDe' | t) + m.name" loading="lazy"
                     data-cast-sheet />
+                  @if (jobs.reviewing(m.sheetImageId)) {
+                    <span class="review-tag" data-image-review>{{ 'ai.novelaJobs.selo' | t }}</span>
+                  }
                 }
                 <div class="actions">
                   <p-button [label]="m.sheetUrl ? ('ai.novelaPage.gerarDeNovo' | t) : ('ai.novelaPage.gerarFolhaDeReferencia' | t)" icon="pi pi-sparkles"
                     size="small" [severity]="m.sheetUrl ? 'secondary' : 'primary'" [outlined]="!!m.sheetUrl"
-                    [disabled]="!n.style || m.missing.length > 0 || (busy() !== null && busy() !== m.characterId)"
-                    [loading]="busy() === m.characterId" (onClick)="askGenerate(m)" data-cast-generate />
+                    [disabled]="!n.style || m.missing.length > 0 || busy() !== null || jobs.running('sheet', m.characterId)"
+                    [loading]="busy() === m.characterId || jobs.running('sheet', m.characterId)" (onClick)="askGenerate(m)" data-cast-generate />
                   @if (m.sheetUrl) {
                     <p-button [label]="m.approved ? ('ai.novelaPage.desaprovar' | t) : ('ai.novelaPage.aprovar' | t)" size="small"
                       [severity]="m.approved ? 'secondary' : 'success'" [text]="m.approved"
                       [disabled]="busy() !== null" (onClick)="approve(m, !m.approved)" data-cast-approve />
                   }
                 </div>
-                @if (busy() === m.characterId) {
-                  <p class="small muted" aria-live="polite">{{ 'ai.novelaPage.desenhandoLevaUns20' | t }}</p>
+                @if (jobs.running('sheet', m.characterId)) {
+                  <p class="small muted" aria-live="polite" data-cast-sheet-running>{{ 'ai.novelaJobs.gerando' | t }}</p>
                 }
                 @if (busy() === 'ex-' + m.characterId) {
                   <p class="small muted" aria-live="polite" data-cast-example-busy>{{ 'ai.novelaPage.enviandoAImagem' | t }}</p>
@@ -242,16 +252,18 @@ export function pendingSheets(novela: Novela): CastMember[] {
       overflow: hidden; min-height: var(--bs-touch); }
     .face img { display: block; width: 100%; aspect-ratio: 7 / 9; object-fit: cover; }
     .face.on { border-color: var(--bs-ember); }
+    .face { position: relative; }
+    .face .review-tag { position: absolute; left: 4px; right: 4px; bottom: 4px; margin: 0; text-align: center; }
     .face:focus-visible { outline: 2px solid var(--bs-ember); outline-offset: 2px; }
   `,
 })
 export class NovelaPageComponent {
   private readonly api = inject(NovelaApi);
   private readonly confirm = inject(ConfirmationService);
+  readonly jobs = inject(NovelaImageJobs);
   readonly faceCount = CAST_FACES;
-  readonly pendingOf = pendingSheets;
-  /** O andamento do "Gerar tudo": quantas folhas já saíram de quantas. */
-  readonly progress = signal<{ done: number; total: number } | null>(null);
+  /** As folhas que o "Gerar tudo" ainda pode pedir (sem as que já estão na fila). */
+  readonly toDraw = (n: Novela): CastMember[] => pendingSheets(n).filter((m) => !this.jobs.running('sheet', m.characterId));
   /** O personagem cuja folha está sendo refeita (o popup "o que mudar" aberto). */
   readonly redoing = signal<CastMember | null>(null);
 
@@ -274,7 +286,19 @@ export class NovelaPageComponent {
   readonly ready = computed(() => !!this.novela()?.style);
 
   constructor() {
-    queueMicrotask(() => void this.load());
+    queueMicrotask(() => {
+      this.jobs.watch(this.bookId());
+      void this.load();
+    });
+    // Uma imagem terminou (aqui ou em segundo plano): recarrega o elenco.
+    let seen = this.jobs.finished();
+    effect(() => {
+      const now = this.jobs.finished();
+      if (now !== seen) {
+        seen = now;
+        untracked(() => void this.load());
+      }
+    });
   }
 
   async load(): Promise<void> {
@@ -306,19 +330,17 @@ export class NovelaPageComponent {
     }
   }
 
+  /** Põe a folha na fila e volta na hora; o aviso e a imagem chegam quando ela sair. */
   async generate(member: CastMember, change: string | null): Promise<void> {
     await this.run(member.characterId, async () => {
-      const updated = await firstValueFrom(this.api.generateSheet(this.bookId(), member.characterId, change));
-      const n = this.novela();
-      if (n) {
-        this.novela.set({ ...n, cast: n.cast.map((m) => (m.characterId === updated.characterId ? { ...m, ...updated, faces: m.faces } : m)) });
-      }
+      await this.jobs.start(this.bookId(), this.api.generateSheet(this.bookId(), member.characterId, change));
     });
   }
 
   async generateFaces(member: CastMember): Promise<void> {
-    await this.run('faces-' + member.characterId, async () =>
-      this.novela.set(await firstValueFrom(this.api.generateFaces(this.bookId(), member.characterId))));
+    await this.run('faces-' + member.characterId, async () => {
+      await this.jobs.start(this.bookId(), this.api.generateFaces(this.bookId(), member.characterId));
+    });
   }
 
   async pickFace(member: CastMember, imageId: string): Promise<void> {
@@ -331,7 +353,7 @@ export class NovelaPageComponent {
 
   /** Confirma quantas ilustrações vão sair e desenha as folhas que faltam, uma por vez. */
   askGenerateAll(novela: Novela): void {
-    const pending = pendingSheets(novela);
+    const pending = this.toDraw(novela);
     if (!pending.length) {
       return;
     }
@@ -345,20 +367,11 @@ export class NovelaPageComponent {
     });
   }
 
-  /** Para no primeiro erro (cota da semana, moderação): o que já saiu fica. */
+  /** Põe todas na fila (saem duas por vez); para no primeiro pedido recusado (cota da semana, ficha): o que já foi fica. */
   async generateAll(pending: CastMember[]): Promise<void> {
     await this.run('all', async () => {
-      try {
-        for (let i = 0; i < pending.length; i++) {
-          this.progress.set({ done: i, total: pending.length });
-          const updated = await firstValueFrom(this.api.generateSheet(this.bookId(), pending[i].characterId, null));
-          const n = this.novela();
-          if (n) {
-            this.novela.set({ ...n, cast: n.cast.map((m) => (m.characterId === updated.characterId ? { ...m, ...updated, faces: m.faces } : m)) });
-          }
-        }
-      } finally {
-        this.progress.set(null);
+      for (const member of pending) {
+        await this.jobs.start(this.bookId(), this.api.generateSheet(this.bookId(), member.characterId, null));
       }
     });
   }

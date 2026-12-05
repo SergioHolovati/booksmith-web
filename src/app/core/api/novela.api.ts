@@ -7,6 +7,30 @@ import { environment } from '../../../environments/environment';
 /** Estilo visual da novela (o mesmo para todos os personagens e cenas). */
 export type NovelaStyle = 'anime' | 'realistic' | 'render3d' | 'watercolor' | 'comic';
 
+/** Uma imagem da novela sendo gerada em segundo plano. */
+export type ImageJobKind = 'sheet' | 'faces' | 'world' | 'frame';
+
+export interface ImageJob {
+  id: string;
+  kind: ImageJobKind;
+  /** O personagem, o cenário/objeto ou a cena. */
+  targetId: string;
+  status: 'running' | 'done' | 'failed';
+  /** Por que não saiu (no idioma de quem pediu). */
+  error: string | null;
+  imageId: string | null;
+  /** Saiu, mas a moderação mandou para a revisão da equipe. */
+  inReview: boolean;
+  createdAt: string;
+  finishedAt: string | null;
+}
+
+export interface ImageJobs {
+  jobs: ImageJob[];
+  /** As imagens atuais da novela que esperam a revisão da equipe. */
+  inReview: string[];
+}
+
 export interface CastMember {
   characterId: string;
   name: string;
@@ -229,15 +253,22 @@ export class NovelaApi {
     return this.http.put<Novela>(this.base(bookId), { style });
   }
 
-  /** Gera a folha de referência (leva alguns segundos e conta na cota semanal de ilustrações). */
-  /** {@code change}: o que mudar na folha atual (ela vai como referência); vazio = do zero. */
-  generateSheet(bookId: string, characterId: string, change: string | null = null): Observable<CastMember> {
-    return this.http.post<CastMember>(`${this.base(bookId)}/cast/${characterId}/sheet`, { change });
+  /**
+   * Põe na fila a folha de referência (conta na cota semanal de ilustrações) e volta na hora; a imagem sai em
+   * segundo plano ({@link jobs}). {@code change}: o que mudar na folha atual (ela vai como referência); vazio = do zero.
+   */
+  generateSheet(bookId: string, characterId: string, change: string | null = null): Observable<ImageJob> {
+    return this.http.post<ImageJob>(`${this.base(bookId)}/cast/${characterId}/sheet`, { change });
   }
 
-  /** Quatro opções de rosto do personagem: leva uns 30 segundos e conta 4 ilustrações. */
-  generateFaces(bookId: string, characterId: string): Observable<Novela> {
-    return this.http.post<Novela>(`${this.base(bookId)}/cast/${characterId}/faces`, {});
+  /** Põe na fila as quatro opções de rosto do personagem (contam 4 ilustrações). */
+  generateFaces(bookId: string, characterId: string): Observable<ImageJob> {
+    return this.http.post<ImageJob>(`${this.base(bookId)}/cast/${characterId}/faces`, {});
+  }
+
+  /** As imagens em geração, as que terminaram há pouco e as que esperam a revisão da equipe. */
+  jobs(bookId: string): Observable<ImageJobs> {
+    return this.http.get<ImageJobs>(`${this.base(bookId)}/jobs`);
   }
 
   /** O rosto escolhido vira a imagem de exemplo e guia a próxima folha. */
@@ -286,11 +317,11 @@ export class NovelaApi {
     return this.http.put<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}`, scene);
   }
 
-  /** O quadro do storyboard (conta como ilustração). */
+  /** Põe na fila o quadro do storyboard (conta como ilustração). */
   /** {@code change}: o que mudar no quadro atual (ajusta em vez de gerar do zero). */
   frame(bookId: string, sceneId: string, reference: FrameReference | null = null, change: string | null = null):
-    Observable<NovelaScene> {
-    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/frame`, { reference, change });
+    Observable<ImageJob> {
+    return this.http.post<ImageJob>(`${this.base(bookId)}/scenes/${sceneId}/frame`, { reference, change });
   }
 
   /** A IA separa os momentos que rendem cena (do livro ou de um capítulo). Gasta 1 uso de IA. */
@@ -380,8 +411,8 @@ export class NovelaApi {
     return this.http.post<WorldItem[]>(`${this.base(bookId)}/world/suggest`, {});
   }
 
-  worldSheet(bookId: string, itemId: string, change: string | null = null): Observable<WorldItem> {
-    return this.http.post<WorldItem>(`${this.base(bookId)}/world/${itemId}/sheet`, { change });
+  worldSheet(bookId: string, itemId: string, change: string | null = null): Observable<ImageJob> {
+    return this.http.post<ImageJob>(`${this.base(bookId)}/world/${itemId}/sheet`, { change });
   }
 
   approveWorld(bookId: string, itemId: string, approved: boolean): Observable<WorldItem> {
