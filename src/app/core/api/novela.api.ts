@@ -183,14 +183,18 @@ export interface NovelaScript {
   sceneSeconds: number;
   /** Sem crédito no fornecedor de vídeo: os botões de vídeo ficam desligados até recarregar. */
   videoPaused: boolean;
-  /** De onde sai o crédito do vídeo: a chave do autor, o do Booksmith, ou falta a chave. */
-  videoCredit: 'own' | 'house' | 'missing';
+  /** De onde sai o crédito do vídeo: a chave do autor, o do Booksmith, o saldo pré-pago da conta, ou falta a chave. */
+  videoCredit: 'own' | 'house' | 'wallet' | 'missing';
   /** Quanto o gerador cobra por segundo de vídeo (US$), para mostrar o custo antes de pedir. */
   videoUsdPerSecond: number;
   /** Esta conta pode escolher o segundo gerador (Higgsfield, na conta do Booksmith). */
   higgsfield: boolean;
   /** Quanto o Higgsfield cobra por segundo (US$). */
   higgsfieldUsdPerSecond: number;
+  /** Com o saldo pré-pago: o saldo e o preço do segundo de cada gerador, em centavos (0 = não vende). */
+  walletBalanceCents?: number;
+  videoCentsPerSecond?: number;
+  higgsfieldCentsPerSecond?: number;
 }
 
 /** O gerador do vídeo: o principal (fal.ai) ou o Higgsfield. */

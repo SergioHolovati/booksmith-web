@@ -1,5 +1,6 @@
 import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
@@ -19,8 +20,14 @@ import { toggleWorld } from './novela-world';
 import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { brl } from '../../core/util/money';
 
 /** As cenas que já têm vídeo, na ordem, para tocar o episódio em sequência. */
+/** Preço do vídeo no saldo: segundos × preço do segundo; o ajuste de um vídeo pronto conta em dobro. */
+export function walletCost(centsPerSecond: number, seconds: number, edit: boolean): number {
+  return centsPerSecond * seconds * (edit ? 2 : 1);
+}
+
 export function playlist(episode: NovelaEpisode): NovelaScene[] {
   return episode.scenes.filter((s) => s.videoState === 'ready' && !!s.videoUrl);
 }
@@ -173,7 +180,7 @@ export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove'
 
 @Component({
   selector: 'app-novela-script',
-  imports: [TPipe, FormsModule, ButtonModule, ChangeDialogComponent, ConfirmDialogModule, MessageModule, ProgressSpinnerModule],
+  imports: [TPipe, FormsModule, RouterLink, ButtonModule, ChangeDialogComponent, ConfirmDialogModule, MessageModule, ProgressSpinnerModule],
   providers: [ConfirmationService],
   template: `
     @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" data-script-error /> }
@@ -267,6 +274,10 @@ export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove'
     }
 
     @if (script(); as s) {
+      @if (mode() === 'videos' && s.videoEnabled && s.videoCredit === 'wallet') {
+        <p class="small muted" data-video-wallet>{{ 'ai.novelaScript.saldoDaNovela' | t: { p0: money(s.walletBalanceCents ?? 0) } }}
+          <a routerLink="/saldo">{{ 'ai.novelaScript.recarregar' | t }}</a></p>
+      }
       @if (mode() === 'videos' && s.videoEnabled && s.videoCredit === 'missing') {
         <p class="small muted" data-video-key-needed>{{ 'ai.novelaScript.paraGerarOsVideos' | t }}</p>
       } @else if (mode() === 'videos' && s.videoEnabled && s.videoPaused) {
@@ -1300,7 +1311,7 @@ export class NovelaScriptComponent {
     }
     this.confirm.confirm({
       header: translate('ai.novelaScript.gerarOVideoDesta') + this.generatorSuffix(),
-      message: translate('ai.novelaScript.oQuadroAprovadoVira'),
+      message: translate('ai.novelaScript.oQuadroAprovadoVira') + this.sceneWalletNote(scene),
       acceptLabel: translate('ai.novelaScript.gerarVideo2'),
       rejectLabel: translate('ai.novelaScript.cancelar'),
       rejectButtonStyleClass: 'p-button-text p-button-secondary',
@@ -1360,7 +1371,7 @@ export class NovelaScriptComponent {
       header: translate('ai.novelaScript.gerarOsVideosDoEpisodio', { p0: episode.number }) + this.generatorSuffix(),
       message: translate('ai.novelaScript.custoEpisodio', {
         p0: scenes, p1: script.sceneSeconds, p2: total,
-        p3: cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        p3: this.priceText(script, total, cost, false),
         p4: this.ownAccountNote(script),
       }),
       acceptLabel: translate('ai.novelaScript.gerarVideos', { p0: scenes }),
@@ -1382,9 +1393,39 @@ export class NovelaScriptComponent {
     return this.generator() === 'higgsfield' ? script.higgsfieldUsdPerSecond : script.videoUsdPerSecond;
   }
 
-  /** "Cobrados na sua conta da fal.ai" só vale para a chave do autor no fal.ai. */
+  /** "Cobrados na sua conta da fal.ai" só vale para a chave do autor no fal.ai; com o saldo, mostra o saldo. */
   private ownAccountNote(script: NovelaScript): string {
+    if (script.videoCredit === 'wallet') {
+      return translate('ai.novelaScript.doSeuSaldo', { p0: brl(script.walletBalanceCents ?? 0) });
+    }
     return this.generator() === 'fal' && script.videoCredit === 'own' ? translate('ai.novelaScript.custoNaSuaConta') : '';
+  }
+
+  readonly money = brl;
+
+  /** O preço do segundo no saldo, do gerador escolhido (centavos). */
+  private centsPerSecond(script: NovelaScript): number {
+    return (this.generator() === 'higgsfield' ? script.higgsfieldCentsPerSecond : script.videoCentsPerSecond) ?? 0;
+  }
+
+  /** O custo para mostrar: em reais, do saldo (o ajuste conta em dobro), ou o custo do gerador em dólar. */
+  private priceText(script: NovelaScript, seconds: number, usd: number, edit: boolean): string {
+    if (script.videoCredit === 'wallet') {
+      return brl(walletCost(this.centsPerSecond(script), seconds, edit));
+    }
+    return 'US$ ' + usd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  /** Na confirmação do vídeo de uma cena com o saldo: quanto custa e quanto há. */
+  private sceneWalletNote(scene: NovelaScene): string {
+    const script = this.script();
+    if (!script || script.videoCredit !== 'wallet') {
+      return '';
+    }
+    const seconds = scene.seconds ?? script.sceneSeconds;
+    return translate('ai.novelaScript.custoCenaSaldo', {
+      p0: brl(walletCost(this.centsPerSecond(script), seconds, false)), p1: brl(script.walletBalanceCents ?? 0),
+    });
   }
 
   generatorSuffix(): string {
@@ -1405,7 +1446,7 @@ export class NovelaScriptComponent {
       header: translate('ai.novelaScript.refazerOEpisodio', { p0: episode.number }) + this.generatorSuffix(),
       message: translate('ai.novelaScript.custoRefazerEpisodio', {
         p0: scenes, p1: script.sceneSeconds, p2: total,
-        p3: cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        p3: this.priceText(script, total, cost, true),
         p4: this.ownAccountNote(script),
       }),
       acceptLabel: translate('ai.novelaScript.refazerVideos', { p0: scenes }),
