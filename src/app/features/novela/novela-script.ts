@@ -10,10 +10,12 @@ import { firstValueFrom } from 'rxjs';
 import { ManuscriptApi } from '../../core/api/manuscript.api';
 import {
   CastMember, FrameReference, MAX_FILM_SCENES, MAX_LINES, SceneLine, NovelaApi, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene,
-  NovelaScript, SceneDraft,
+  NovelaScript, SceneDraft, VideoProvider, WorldItem, CAMERA_MOVES, CAMERA_SHOTS, CameraMove, CameraShot,
+  MAX_SCREENPLAY, SCENE_SECONDS, SceneSeconds,
 } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
 import { ChapterSummary } from '../../core/models/api.models';
+import { toggleWorld } from './novela-world';
 import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
@@ -104,6 +106,21 @@ export function sceneStatus(scene: NovelaScene): string {
   return '';
 }
 
+/** A duração da cena: a dela ou, sem duração própria, a padrão do gerador. */
+export function secondsOf(scene: Pick<NovelaScene, 'seconds'>, fallback: number): number {
+  return scene.seconds ?? fallback;
+}
+
+/** Os segundos de vídeo dessas cenas, cada uma com a sua duração. */
+export function totalSeconds(scenes: Pick<NovelaScene, 'seconds'>[], fallback: number): number {
+  return scenes.reduce((sum, s) => sum + secondsOf(s, fallback), 0);
+}
+
+/** O roteiro mudou de verdade (espaços nas pontas não contam). */
+export function screenplayChanged(draft: string | undefined, saved: string | null): boolean {
+  return draft !== undefined && draft.trim() !== (saved ?? '').trim();
+}
+
 /** Segundos de um filme com essas cenas. */
 export function filmSeconds(picked: string[], sceneSeconds: number): number {
   return picked.length * sceneSeconds;
@@ -137,6 +154,23 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
  * (imagem barata), aprovar e só então gerar o vídeo (5 s). O episódio toca as cenas prontas em sequência, com a
  * narração na legenda.
  */
+/** Uma mudança na direção da cena; o que não vem fica como está. */
+export type DirectionChange = {
+  cameraShot?: CameraShot | null; cameraMove?: CameraMove | null; lighting?: string | null; seconds?: SceneSeconds | null;
+};
+
+/** A direção inteira depois da mudança (a luz em branco vira vazio, e o gerador decide). */
+export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove' | 'lighting' | 'seconds'>,
+                            change: DirectionChange):
+  { cameraShot: CameraShot | null; cameraMove: CameraMove | null; lighting: string | null; seconds: SceneSeconds | null } {
+  return {
+    cameraShot: change.cameraShot !== undefined ? change.cameraShot : scene.cameraShot,
+    cameraMove: change.cameraMove !== undefined ? change.cameraMove : scene.cameraMove,
+    lighting: change.lighting !== undefined ? (change.lighting?.trim() || null) : scene.lighting,
+    seconds: change.seconds !== undefined ? change.seconds : (scene.seconds ?? null),
+  };
+}
+
 @Component({
   selector: 'app-novela-script',
   imports: [TPipe, FormsModule, ButtonModule, ChangeDialogComponent, ConfirmDialogModule, MessageModule, ProgressSpinnerModule],
@@ -156,6 +190,7 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
           </select>
           <label for="episodes" class="small">{{ 'ai.novelaScript.episodios' | t }}</label>
           <select id="episodes" class="bs-input episodes" [(ngModel)]="episodes" data-script-episodes>
+            <option [ngValue]="0">{{ 'ai.novelaScreenplay.iaDecide' | t }}</option>
             @for (n of episodeOptions; track n) { <option [ngValue]="n">{{ n }}</option> }
           </select>
           <p-button [label]="writeLabel()" icon="pi pi-sparkles"
@@ -275,6 +310,18 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
               <strong class="small">{{ 'ai.novelaScript.episodioInteiro' | t }}</strong>
               @if (plan.allReady) {
                 <p class="small muted">{{ 'ai.novelaScript.episodioCompleto' | t }}</p>
+                <div class="actions">
+                  <p-button [label]="'ai.novelaScript.refazerEpisodioComMudanca' | t" icon="pi pi-pencil" size="small"
+                    severity="secondary" [outlined]="true" [loading]="busy() === 'videos:' + ep.id"
+                    [disabled]="busy() !== null || s.videoPaused || s.videoCredit === 'missing'"
+                    (onClick)="openRedoEpisode(ep, 'fal')" data-episode-redo />
+                  @if (s.higgsfield) {
+                    <p-button [label]="'ai.novelaScript.noHiggsfield' | t" icon="pi pi-pencil" size="small"
+                      severity="secondary" [text]="true" [loading]="busy() === 'videos:' + ep.id"
+                      [disabled]="busy() !== null"
+                      (onClick)="openRedoEpisode(ep, 'higgsfield')" data-episode-redo-higgsfield />
+                  }
+                </div>
               } @else if (plan.toVideo.length) {
                 <p class="small muted">{{ 'ai.novelaScript.episodioInteiroExplica' | t }}</p>
                 <div class="actions">
@@ -288,10 +335,16 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
                       size="small" severity="success" [outlined]="true" [loading]="busy() === 'approve:' + ep.id"
                       [disabled]="busy() !== null" (onClick)="askApproveAll(ep)" data-episode-approve-all />
                   }
-                  <p-button [label]="'ai.novelaScript.gerarVideosDoEpisodio' | t: { p0: plan.toVideo.length, p1: plan.toVideo.length * s.sceneSeconds }"
+                  <p-button [label]="'ai.novelaScript.gerarVideosDoEpisodio' | t: { p0: plan.toVideo.length, p1: totalOf(plan.toVideo) }"
                     icon="pi pi-video" size="small" [loading]="busy() === 'videos:' + ep.id"
                     [disabled]="busy() !== null || plan.noFrame.length > 0 || plan.unapproved.length > 0 || s.videoPaused || s.videoCredit === 'missing'"
-                    (onClick)="askEpisodeVideos(ep)" data-episode-videos />
+                    (onClick)="askEpisodeVideos(ep, 'fal')" data-episode-videos />
+                  @if (s.higgsfield) {
+                    <p-button [label]="'ai.novelaScript.noHiggsfield' | t" icon="pi pi-video" size="small"
+                      severity="secondary" [outlined]="true" [loading]="busy() === 'videos:' + ep.id"
+                      [disabled]="busy() !== null || plan.noFrame.length > 0 || plan.unapproved.length > 0"
+                      (onClick)="askEpisodeVideos(ep, 'higgsfield')" data-episode-videos-higgsfield />
+                  }
                 </div>
                 @if (progress(); as pr) {
                   @if (pr.episodeId === ep.id) { <p class="small muted" aria-live="polite" data-episode-progress>{{ 'ai.novelaScript.gerandoQuadro' | t: { p0: pr.done + 1, p1: pr.total } }}</p> }
@@ -320,7 +373,41 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
             </div>
           }
 
-          <ol class="scenes">
+          @if (mode() === 'script') {
+            <div class="screenplay" data-episode-screenplay>
+              <label class="small" [for]="'sp-' + ep.id"><strong>{{ 'ai.novelaScreenplay.titulo' | t }}</strong></label>
+              <textarea [id]="'sp-' + ep.id" class="bs-input screenplay-text" rows="12" [maxlength]="maxScreenplay"
+                [placeholder]="'ai.novelaScreenplay.exemplo' | t" [ngModel]="screenplayOf(ep)"
+                (ngModelChange)="setScreenplay(ep.id, $event)" data-screenplay-text></textarea>
+              <div class="actions">
+                @if (screenplayDirty(ep)) {
+                  <p-button [label]="'ai.novelaScreenplay.salvar' | t" icon="pi pi-check" size="small"
+                    [loading]="busy() === 'screenplay:' + ep.id" [disabled]="busy() !== null"
+                    (onClick)="saveScreenplay(ep)" data-screenplay-save />
+                }
+                <p-button [label]="ep.scenes.length ? ('ai.novelaScreenplay.refazerCenas' | t) : ('ai.novelaScreenplay.gerarCenas' | t)"
+                  icon="pi pi-sparkles" size="small" [severity]="ep.scenes.length ? 'secondary' : 'primary'" [outlined]="!!ep.scenes.length"
+                  [loading]="busy() === 'scenes:' + ep.id"
+                  [disabled]="busy() !== null || !screenplayOf(ep).trim() || screenplayDirty(ep) || approvedCast() === 0"
+                  (onClick)="askWriteScenes(ep)" data-screenplay-scenes />
+              </div>
+              @if (screenplayDirty(ep)) {
+                <p class="small muted">{{ 'ai.novelaScreenplay.salveAntes' | t }}</p>
+              } @else if (!ep.screenplay) {
+                <p class="small muted">{{ 'ai.novelaScreenplay.semRoteiro' | t }}</p>
+              } @else {
+                <p class="small muted">{{ 'ai.novelaScreenplay.explica' | t }}</p>
+              }
+              @if (busy() === 'scenes:' + ep.id) { <p class="small muted" aria-live="polite">{{ 'ai.novelaScreenplay.montando' | t }}</p> }
+            </div>
+            <button type="button" class="fold scenes-fold" [attr.aria-expanded]="scenesOpen(ep)" [attr.aria-controls]="'scenes-' + ep.id"
+              (click)="toggleScenes(ep)" data-scenes-toggle>
+              <i class="pi" [class.pi-chevron-down]="scenesOpen(ep)" [class.pi-chevron-right]="!scenesOpen(ep)"></i>
+              <strong>{{ 'ai.novelaScreenplay.cenas' | t: { p0: ep.scenes.length, p1: secondsOfEpisode(ep) } }}</strong>
+            </button>
+          }
+          @if (mode() !== 'script' || scenesOpen(ep)) {
+          <ol class="scenes" [id]="'scenes-' + ep.id">
             @for (sc of ep.scenes; track sc.id; let si = $index, slast = $last) {
               <li class="scene" [attr.data-scene]="sc.position">
                 <div class="scene-head">
@@ -389,6 +476,51 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
                         (click)="toggleWho(sc, m.characterId)">{{ m.name }}</button>
                     }
                   </div>
+                  @if (world().length) {
+                    <div class="who" role="group" [attr.aria-label]="'ai.novelaWorld.naCena' | t" data-scene-world>
+                      <span class="small muted">{{ 'ai.novelaWorld.naCena' | t }}</span>
+                      @for (w of world(); track w.id) {
+                        <button type="button" class="chip" [class.on]="sc.worldIds.includes(w.id)"
+                          [attr.aria-pressed]="sc.worldIds.includes(w.id)" [disabled]="busy() !== null"
+                          [title]="w.approved ? '' : ('ai.novelaWorld.semFolha' | t)"
+                          (click)="toggleSceneWorld(sc, w.id)" [attr.data-scene-world-item]="w.name">
+                          <i [class]="w.kind === 'location' ? 'pi pi-map-marker' : 'pi pi-box'" aria-hidden="true"></i>
+                          {{ w.name }}@if (!w.approved) { <span class="muted"> *</span> }
+                        </button>
+                      }
+                      <span class="small muted">{{ 'ai.novelaWorld.naCenaExplica' | t }}</span>
+                    </div>
+                  }
+                  <div class="direction" role="group" [attr.aria-label]="'ai.novelaDirection.titulo' | t" data-scene-direction>
+                    <span class="small muted">{{ 'ai.novelaDirection.titulo' | t }}</span>
+                    <label class="small" [for]="'shot-' + sc.id">{{ 'ai.novelaDirection.plano' | t }}</label>
+                    <select [id]="'shot-' + sc.id" class="bs-input" [ngModel]="sc.cameraShot ?? ''" [disabled]="busy() !== null"
+                      (ngModelChange)="direct(sc, { cameraShot: $event || null })" data-scene-shot>
+                      <option value="">{{ 'ai.novelaDirection.livre' | t }}</option>
+                      @for (s of shots; track s) { <option [value]="s">{{ shotKey(s) | t }}</option> }
+                    </select>
+                    <label class="small" [for]="'move-' + sc.id">{{ 'ai.novelaDirection.camera' | t }}</label>
+                    <select [id]="'move-' + sc.id" class="bs-input" [ngModel]="sc.cameraMove ?? ''" [disabled]="busy() !== null"
+                      (ngModelChange)="direct(sc, { cameraMove: $event || null })" data-scene-move>
+                      <option value="">{{ 'ai.novelaDirection.livre' | t }}</option>
+                      @for (m of moves; track m) { <option [value]="m">{{ moveKey(m) | t }}</option> }
+                    </select>
+                    <label class="small" [for]="'secs-' + sc.id">{{ 'ai.novelaScreenplay.duracao' | t }}</label>
+                    <select [id]="'secs-' + sc.id" class="bs-input secs" [ngModel]="sc.seconds ?? 0" [disabled]="busy() !== null"
+                      (ngModelChange)="direct(sc, { seconds: +$event ? $any(+$event) : null })" data-scene-seconds>
+                      <option [ngValue]="0">{{ 'ai.novelaScreenplay.padrao' | t: { p0: script()?.sceneSeconds ?? 5 } }}</option>
+                      @for (n of secondsOptions; track n) { <option [ngValue]="n">{{ n }} s</option> }
+                    </select>
+                    <label class="small" [for]="'light-' + sc.id">{{ 'ai.novelaDirection.luz' | t }}</label>
+                    <input #light [id]="'light-' + sc.id" class="bs-input" maxlength="120" [value]="sc.lighting ?? ''"
+                      [placeholder]="'ai.novelaDirection.luzEx' | t" (input)="true" (keydown.enter)="direct(sc, { lighting: light.value })"
+                      data-scene-lighting />
+                    @if ((light.value.trim() || null) !== (sc.lighting ?? null)) {
+                      <p-button [label]="'ai.novelaDirection.salvarLuz' | t" size="small" severity="secondary"
+                        [disabled]="busy() !== null" (onClick)="direct(sc, { lighting: light.value })" data-scene-lighting-save />
+                    }
+                    <span class="small muted">{{ 'ai.novelaDirection.explica' | t }}</span>
+                  </div>
                   @if (dirty(sc)) {
                     <p-button [label]="'ai.novelaScript.salvarCena' | t" size="small" [loading]="busy() === sc.id" [disabled]="busy() !== null"
                       (onClick)="save(sc)" data-scene-save />
@@ -441,9 +573,15 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
                         [disabled]="busy() !== null" (onClick)="approve(sc, !sc.frameApproved)" data-scene-frame-approve />
                     }
                     @if (sc.frameApproved && s.videoEnabled) {
-                      <p-button [label]="sc.videoState === 'ready' ? ('ai.novelaScript.refazerVideo' | t) : ('ai.novelaScript.gerarVideo' | t) + s.sceneSeconds + ' s)'"
+                      <p-button [label]="sc.videoState === 'ready' ? ('ai.novelaScript.refazerVideo' | t) : ('ai.novelaScript.gerarVideo' | t) + sceneSeconds(sc) + ' s)'"
                         icon="pi pi-video" size="small" [loading]="busy() === sc.id + ':video'"
-                        [disabled]="busy() !== null || sc.videoState === 'queued' || s.videoPaused || s.videoCredit === 'missing'" (onClick)="askVideo(sc)" data-scene-video-generate />
+                        [disabled]="busy() !== null || sc.videoState === 'queued' || s.videoPaused || s.videoCredit === 'missing'" (onClick)="askVideo(sc, 'fal')" data-scene-video-generate />
+                      @if (s.higgsfield) {
+                        <p-button [label]="'ai.novelaScript.noHiggsfield' | t" icon="pi pi-video" size="small"
+                          severity="secondary" [outlined]="true" [loading]="busy() === sc.id + ':video'"
+                          [disabled]="busy() !== null || sc.videoState === 'queued'"
+                          (onClick)="askVideo(sc, 'higgsfield')" data-scene-video-higgsfield />
+                      }
                     }
                   </div>
                 }
@@ -462,6 +600,7 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
                 [disabled]="busy() !== null || !(newScene()[ep.id] ?? '').trim()" [loading]="busy() === 'scene:' + ep.id"
                 (onClick)="addScene(ep)" data-scene-new-add />
             </div>
+          }
           }
           </div>
           }
@@ -525,11 +664,19 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
       [label]="'ai.novelaScript.oQueMudarNeste' | t" [placeholder]="'ai.novelaScript.exOLampiaoNa' | t"
       hint="O quadro atual vai como referência e só muda o que você escrever; enquadramento, rostos, roupa e luz ficam. Uma mudança por vez sai melhor. Gerar do zero faz outro pela descrição da cena. Os dois contam como 1 ilustração."
       (adjust)="redo($event)" (fresh)="redo(null)" (closed)="redoing.set(null)" />
-    <app-change-dialog [open]="!!redoingVideo()" [header]="'ai.novelaScript.refazerOVideo' | t" adjustLabel="Refazer com esta mudança"
-      freshLabel="Refazer igual" [label]="'ai.novelaScript.oQueMudarNo' | t"
-      [placeholder]="'ai.novelaScript.exCameraParadaEla' | t"
-      hint="O vídeo sai do quadro aprovado; o que você escrever vai junto no pedido ao gerador. É a parte que custa: um vídeo novo de 5 segundos."
+    @let editing = redoingVideo()?.videoState === 'ready';
+    <app-change-dialog [open]="!!redoingVideo()" [header]="('ai.novelaScript.refazerOVideo' | t) + generatorSuffix()"
+      [adjustLabel]="editing ? ('ai.novelaScript.ajustarEsteVideo' | t) : 'Refazer com esta mudança'"
+      [freshLabel]="editing ? ('ai.novelaScript.refazerDoQuadro' | t) : 'Refazer igual'"
+      [label]="(editing ? 'ai.novelaScript.oQueMudarNoVideo' : 'ai.novelaScript.oQueMudarNo') | t"
+      [placeholder]="(editing ? 'ai.novelaScript.exMudancaVideo' : 'ai.novelaScript.exCameraParadaEla') | t"
+      [hint]="editing ? ('ai.novelaScript.ajusteVideoExplica' | t) : 'O vídeo sai do quadro aprovado; o que você escrever vai junto no pedido ao gerador. É a parte que custa: um vídeo novo de 5 segundos.'"
       (adjust)="redoVideo($event)" (fresh)="redoVideo(null)" (closed)="redoingVideo.set(null)" />
+    <app-change-dialog [open]="!!redoingEpisode()" [header]="('ai.novelaScript.refazerEpisodioComMudanca' | t) + generatorSuffix()"
+      [adjustLabel]="'ai.novelaScript.continuar' | t" [allowFresh]="false"
+      [label]="'ai.novelaScript.oQueMudarNoEpisodio' | t" [placeholder]="'ai.novelaScript.exMudancaVideo' | t"
+      [hint]="'ai.novelaScript.ajusteEpisodioExplica' | t"
+      (adjust)="askRedoEpisode($event)" (closed)="redoingEpisode.set(null)" />
   `,
   styles: `
     .block { margin-bottom: 1rem; }
@@ -560,6 +707,13 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
     .scene-n { flex: none; white-space: nowrap; font-size: .78rem; color: var(--bs-text-soft); }
     .scene textarea, .scene input { width: 100%; font: inherit; }
     .who { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .direction { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+    .direction select, .direction input { flex: 1 1 10rem; min-width: 0; }
+    .direction select.secs { flex: 0 1 8rem; }
+    .screenplay { display: flex; flex-direction: column; gap: .4rem; margin: .6rem 0; }
+    .screenplay-text { width: 100%; font-family: var(--bs-font-mono, ui-monospace, monospace); font-size: .85rem;
+      line-height: 1.45; white-space: pre-wrap; }
+    .scenes-fold { margin: .4rem 0; }
     .speech { display: grid; grid-template-columns: auto 1fr; gap: .35rem .5rem; align-items: center; }
     .speech select, .speech input { width: 100%; font: inherit; min-width: 0; }
     .chip { min-height: 36px; padding: 0 .75rem; border: 1px solid var(--bs-border); border-radius: 999px;
@@ -629,6 +783,8 @@ export class NovelaScriptComponent {
   readonly cast = input.required<CastMember[]>();
 
   readonly script = signal<NovelaScript | null>(null);
+  /** Os cenários e objetos da novela, para marcar em cada cena (no roteiro). */
+  readonly world = signal<WorldItem[]>([]);
   readonly error = signal<string | null>(null);
   readonly busy = signal<string | null>(null);
   readonly drafts = signal<Record<string, SceneDraft>>({});
@@ -665,10 +821,14 @@ export class NovelaScriptComponent {
   newEpisode = '';
   readonly redoing = signal<NovelaScene | null>(null);
   readonly redoingVideo = signal<NovelaScene | null>(null);
+  /** O episódio sendo refeito com uma mudança (o popup "o que mudar" aberto). */
+  readonly redoingEpisode = signal<NovelaEpisode | null>(null);
+  /** O gerador do botão tocado (fal.ai ou Higgsfield): vale para o popup e a confirmação que ele abre. */
+  readonly generator = signal<VideoProvider>('fal');
   readonly planOf = episodePlan;
   /** Os quadros do episódio inteiro sendo feitos, um por vez. */
   readonly progress = signal<{ episodeId: string; done: number; total: number } | null>(null);
-  episodes = 3;
+  episodes = 0;
   /** null = o livro inteiro; senão, o id do capítulo. */
   source: string | null = null;
   filmTitle = '';
@@ -678,6 +838,7 @@ export class NovelaScriptComponent {
     queueMicrotask(() => this.folds.set(this.readFolds()));
     queueMicrotask(() => void this.load());
     queueMicrotask(() => void this.loadChapters());
+    queueMicrotask(() => void this.loadWorld());
     inject(DestroyRef).onDestroy(() => this.stopPolling());
   }
 
@@ -689,6 +850,116 @@ export class NovelaScriptComponent {
     } catch (error) {
       this.error.set(problemMessage(error, translate('ai.novelaScript.naoFoiPossivelAbrir')));
     }
+  }
+
+  private async loadWorld(): Promise<void> {
+    if (this.mode() !== 'script') {
+      return;
+    }
+    try {
+      this.world.set(await firstValueFrom(this.api.world(this.bookId())));
+    } catch {
+      // sem a lista, a cena só não mostra os cenários para marcar
+    }
+  }
+
+  readonly maxScreenplay = MAX_SCREENPLAY;
+  readonly secondsOptions = SCENE_SECONDS;
+  /** O que o autor está escrevendo no roteiro de cada episódio, antes de salvar. */
+  readonly screenplayDrafts = signal<Record<string, string>>({});
+
+  screenplayOf(episode: NovelaEpisode): string {
+    return this.screenplayDrafts()[episode.id] ?? episode.screenplay ?? '';
+  }
+
+  screenplayDirty(episode: NovelaEpisode): boolean {
+    return screenplayChanged(this.screenplayDrafts()[episode.id], episode.screenplay);
+  }
+
+  setScreenplay(episodeId: string, text: string): void {
+    this.screenplayDrafts.update((d) => ({ ...d, [episodeId]: text }));
+  }
+
+  private dropScreenplayDraft(episodeId: string): void {
+    this.screenplayDrafts.update((d) => {
+      const { [episodeId]: _, ...rest } = d;
+      return rest;
+    });
+  }
+
+  async saveScreenplay(episode: NovelaEpisode): Promise<void> {
+    const text = this.screenplayOf(episode);
+    await this.run('screenplay:' + episode.id, async () => {
+      this.script.set(await firstValueFrom(this.api.editScreenplay(this.bookId(), episode.id, text)));
+      this.dropScreenplayDraft(episode.id);
+    });
+  }
+
+  /** Gera as cenas a partir do roteiro; se já há cenas, confirma antes (elas são trocadas). */
+  askWriteScenes(episode: NovelaEpisode): void {
+    if (!episode.scenes.length) {
+      void this.writeScenes(episode);
+      return;
+    }
+    this.confirm.confirm({
+      header: translate('ai.novelaScreenplay.refazerTitulo'),
+      message: translate('ai.novelaScreenplay.refazerMensagem'),
+      acceptLabel: translate('ai.novelaScreenplay.refazer'),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => void this.writeScenes(episode),
+    });
+  }
+
+  async writeScenes(episode: NovelaEpisode): Promise<void> {
+    await this.run('scenes:' + episode.id, async () => {
+      this.script.set(await firstValueFrom(this.api.writeScenes(this.bookId(), episode.id)));
+      this.saveFolds({ ...this.folds(), ['scenes:' + episode.id]: true });
+    });
+  }
+
+  /** A lista de cenas do episódio: fechada quando há roteiro (ele vem primeiro), aberta no episódio feito à mão. */
+  scenesOpen(episode: NovelaEpisode): boolean {
+    return this.folds()['scenes:' + episode.id] ?? !episode.screenplay;
+  }
+
+  toggleScenes(episode: NovelaEpisode): void {
+    this.saveFolds({ ...this.folds(), ['scenes:' + episode.id]: !this.scenesOpen(episode) });
+  }
+
+  secondsOfEpisode(episode: NovelaEpisode): number {
+    return totalSeconds(episode.scenes, this.script()?.sceneSeconds ?? 5);
+  }
+
+  sceneSeconds(scene: NovelaScene): number {
+    return secondsOf(scene, this.script()?.sceneSeconds ?? 5);
+  }
+
+  readonly shots = CAMERA_SHOTS;
+  readonly moves = CAMERA_MOVES;
+
+  shotKey(shot: CameraShot) {
+    return `ai.novelaDirection.shot.${shot}` as const;
+  }
+
+  moveKey(move: CameraMove) {
+    return `ai.novelaDirection.move.${move}` as const;
+  }
+
+  /** Muda a direção da cena (plano, câmera ou luz); o resto fica como está. */
+  async direct(scene: NovelaScene,
+               change: DirectionChange): Promise<void> {
+    const d = directionOf(scene, change);
+    await this.run(scene.id + ':direction', async () =>
+      this.replace(await firstValueFrom(this.api.sceneDirection(this.bookId(), scene.id, d.cameraShot, d.cameraMove,
+        d.lighting, d.seconds))));
+  }
+
+  /** Liga ou desliga um cenário ou objeto na cena (um cenário e até dois objetos). */
+  async toggleSceneWorld(scene: NovelaScene, id: string): Promise<void> {
+    const ids = toggleWorld(scene.worldIds, id, this.world());
+    await this.run(scene.id + ':world', async () =>
+      this.replace(await firstValueFrom(this.api.sceneWorld(this.bookId(), scene.id, ids))));
   }
 
   private async loadChapters(): Promise<void> {
@@ -834,7 +1105,8 @@ export class NovelaScriptComponent {
     const scene = this.redoingVideo();
     this.redoingVideo.set(null);
     if (scene) {
-      void this.video(scene, change);
+      // Vídeo pronto + o que mudar: ajusta o vídeo atual (vai como referência), como na imagem
+      void this.video(scene, change, !!change && scene.videoState === 'ready');
     }
   }
 
@@ -1020,13 +1292,14 @@ export class NovelaScriptComponent {
   }
 
   /** O primeiro vídeo confirma o custo; refazer pergunta o que mudar. */
-  askVideo(scene: NovelaScene): void {
+  askVideo(scene: NovelaScene, provider: VideoProvider = 'fal'): void {
+    this.generator.set(provider);
     if (scene.videoState === 'ready' || scene.videoState === 'failed' || scene.videoState === 'moderated') {
       this.redoingVideo.set(scene);
       return;
     }
     this.confirm.confirm({
-      header: translate('ai.novelaScript.gerarOVideoDesta'),
+      header: translate('ai.novelaScript.gerarOVideoDesta') + this.generatorSuffix(),
       message: translate('ai.novelaScript.oQuadroAprovadoVira'),
       acceptLabel: translate('ai.novelaScript.gerarVideo2'),
       rejectLabel: translate('ai.novelaScript.cancelar'),
@@ -1035,9 +1308,9 @@ export class NovelaScriptComponent {
     });
   }
 
-  private async video(scene: NovelaScene, change: string | null): Promise<void> {
+  private async video(scene: NovelaScene, change: string | null, edit = false): Promise<void> {
     await this.run(scene.id + ':video', async () => {
-      this.replace(await firstValueFrom(this.api.video(this.bookId(), scene.id, change)));
+      this.replace(await firstValueFrom(this.api.video(this.bookId(), scene.id, change, edit, this.generator())));
       this.schedulePoll();
     });
   }
@@ -1074,19 +1347,21 @@ export class NovelaScriptComponent {
   }
 
   /** Confirma o custo do episódio inteiro (cenas, segundos e US$) antes de pedir. */
-  askEpisodeVideos(episode: NovelaEpisode): void {
+  askEpisodeVideos(episode: NovelaEpisode, provider: VideoProvider = 'fal'): void {
     const script = this.script();
     const scenes = episodePlan(episode).toVideo.length;
     if (!script || !scenes) {
       return;
     }
-    const cost = episodeCost(scenes, script.sceneSeconds, script.videoUsdPerSecond);
+    this.generator.set(provider);
+    const total = totalSeconds(episodePlan(episode).toVideo, script.sceneSeconds);
+    const cost = episodeCost(1, total, this.usdPerSecond(script));
     this.confirm.confirm({
-      header: translate('ai.novelaScript.gerarOsVideosDoEpisodio', { p0: episode.number }),
+      header: translate('ai.novelaScript.gerarOsVideosDoEpisodio', { p0: episode.number }) + this.generatorSuffix(),
       message: translate('ai.novelaScript.custoEpisodio', {
-        p0: scenes, p1: script.sceneSeconds, p2: scenes * script.sceneSeconds,
+        p0: scenes, p1: script.sceneSeconds, p2: total,
         p3: cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-        p4: script.videoCredit === 'own' ? translate('ai.novelaScript.custoNaSuaConta') : '',
+        p4: this.ownAccountNote(script),
       }),
       acceptLabel: translate('ai.novelaScript.gerarVideos', { p0: scenes }),
       rejectLabel: translate('ai.novelaScript.cancelar'),
@@ -1095,10 +1370,56 @@ export class NovelaScriptComponent {
     });
   }
 
-  private async episodeVideos(episode: NovelaEpisode, scenes: number): Promise<void> {
+  /** Refazer o episódio com uma mudança: confirma o custo de todas as cenas e ajusta o vídeo de cada uma. */
+  /** Abre o "o que mudar" do episódio inteiro no gerador do botão tocado. */
+  openRedoEpisode(episode: NovelaEpisode, provider: VideoProvider): void {
+    this.generator.set(provider);
+    this.redoingEpisode.set(episode);
+  }
+
+  /** O preço por segundo do gerador escolhido. */
+  private usdPerSecond(script: NovelaScript): number {
+    return this.generator() === 'higgsfield' ? script.higgsfieldUsdPerSecond : script.videoUsdPerSecond;
+  }
+
+  /** "Cobrados na sua conta da fal.ai" só vale para a chave do autor no fal.ai. */
+  private ownAccountNote(script: NovelaScript): string {
+    return this.generator() === 'fal' && script.videoCredit === 'own' ? translate('ai.novelaScript.custoNaSuaConta') : '';
+  }
+
+  generatorSuffix(): string {
+    return this.generator() === 'higgsfield' ? ' · Higgsfield' : '';
+  }
+
+  askRedoEpisode(change: string): void {
+    const episode = this.redoingEpisode();
+    this.redoingEpisode.set(null);
+    const script = this.script();
+    const scenes = episode?.scenes.length ?? 0;
+    if (!episode || !script || !scenes) {
+      return;
+    }
+    const total = totalSeconds(episode.scenes, script.sceneSeconds);
+    const cost = episodeCost(1, total, this.usdPerSecond(script));
+    this.confirm.confirm({
+      header: translate('ai.novelaScript.refazerOEpisodio', { p0: episode.number }) + this.generatorSuffix(),
+      message: translate('ai.novelaScript.custoRefazerEpisodio', {
+        p0: scenes, p1: script.sceneSeconds, p2: total,
+        p3: cost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        p4: this.ownAccountNote(script),
+      }),
+      acceptLabel: translate('ai.novelaScript.refazerVideos', { p0: scenes }),
+      rejectLabel: translate('ai.novelaScript.cancelar'),
+      rejectButtonStyleClass: 'p-button-text p-button-secondary',
+      accept: () => void this.episodeVideos(episode, scenes, change),
+    });
+  }
+
+  private async episodeVideos(episode: NovelaEpisode, scenes: number, change: string | null = null): Promise<void> {
     await this.run('videos:' + episode.id, async () => {
       try {
-        this.script.set(await firstValueFrom(this.api.episodeVideo(this.bookId(), episode.id, scenes)));
+        this.script.set(await firstValueFrom(
+          this.api.episodeVideo(this.bookId(), episode.id, scenes, change, this.generator())));
       } finally {
         // Mesmo se parou no meio, as cenas já pedidas aparecem na fila
         await this.refresh();
@@ -1126,7 +1447,14 @@ export class NovelaScriptComponent {
   }
 
   seconds(script: NovelaScript): number {
-    return filmSeconds(this.picked(), script.sceneSeconds);
+    const byId = new Map(script.episodes.flatMap((e) => e.scenes).map((s) => [s.id, s] as const));
+    const picked = this.picked().map((id) => byId.get(id)).filter((s): s is NovelaScene => !!s);
+    return picked.length === this.picked().length ? totalSeconds(picked, script.sceneSeconds)
+      : filmSeconds(this.picked(), script.sceneSeconds);
+  }
+
+  totalOf(scenes: NovelaScene[]): number {
+    return totalSeconds(scenes, this.script()?.sceneSeconds ?? 5);
   }
 
   async createFilm(): Promise<void> {

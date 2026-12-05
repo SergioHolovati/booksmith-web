@@ -19,7 +19,18 @@ export interface CastMember {
   /** A imagem de exemplo do autor: vai como referência nas próximas folhas. */
   exampleImageId: string | null;
   exampleUrl: string | null;
+  /** As opções de rosto da última leva; a escolhida é a que está em exampleImageId. */
+  faces: CastFace[];
 }
+
+/** Uma opção de rosto do personagem (foto de teste de elenco). */
+export interface CastFace {
+  imageId: string;
+  url: string;
+}
+
+/** Quantas opções de rosto saem de uma vez (cada uma conta como 1 ilustração). */
+export const CAST_FACES = 4;
 
 export interface Novela {
   bookId: string;
@@ -51,6 +62,42 @@ export interface NovelaScene {
   voice: string | null;
   /** As falas em ordem (Narrador:, Monstro:, Lia:); a narração é a legenda, as falas juntas. */
   lines: SceneLine[];
+  /** Os cenários e objetos da novela que aparecem na cena (as folhas vão no quadro e no vídeo). */
+  worldIds: string[];
+  /** A direção da cena: o plano (com a lente), o movimento da câmera e a luz; null = o gerador decide. */
+  cameraShot: CameraShot | null;
+  cameraMove: CameraMove | null;
+  lighting: string | null;
+  /** A duração da cena (5, 10 ou 15 s); null = a padrão do gerador. */
+  seconds: SceneSeconds | null;
+}
+
+export type SceneSeconds = 5 | 10 | 15;
+export const SCENE_SECONDS: SceneSeconds[] = [5, 10, 15];
+
+/** O plano da cena: geral, médio, close, detalhe ou por cima do ombro. */
+export type CameraShot = 'wide' | 'medium' | 'close' | 'extreme' | 'over';
+/** O movimento da câmera na cena. */
+export type CameraMove = 'static' | 'push' | 'pull' | 'track' | 'handheld' | 'orbit' | 'crane' | 'follow';
+export const CAMERA_SHOTS: CameraShot[] = ['wide', 'medium', 'close', 'extreme', 'over'];
+export const CAMERA_MOVES: CameraMove[] = ['static', 'push', 'pull', 'track', 'handheld', 'orbit', 'crane', 'follow'];
+
+/** Cenário (location) ou objeto (prop) da novela. */
+export type WorldKind = 'location' | 'prop';
+
+/** Um cenário ou objeto que se repete nas cenas, com a folha de referência aprovada pelo autor. */
+export interface WorldItem {
+  id: string;
+  kind: WorldKind;
+  name: string;
+  description: string;
+  sheetImageId: string | null;
+  sheetUrl: string | null;
+  approved: boolean;
+  exampleImageId: string | null;
+  exampleUrl: string | null;
+  /** Em quantas cenas aparece. */
+  scenes: number;
 }
 
 /** Uma fala da cena: quem diz (null = o narrador), o texto e a voz. */
@@ -105,7 +152,12 @@ export interface NovelaEpisode {
   scenes: NovelaScene[];
   /** Pedido inteiro: o filme do episódio sai sozinho quando a última cena ficar pronta. */
   filmWanted: boolean;
+  /** O roteiro do episódio em texto (etapa 1); as cenas saem dele (etapa 2). null = episódio feito à mão. */
+  screenplay: string | null;
 }
+
+/** O tamanho máximo do roteiro de um episódio. */
+export const MAX_SCREENPLAY = 6000;
 
 /** Um filme montado com as cenas prontas escolhidas (ffmpeg no servidor, sem custo de vídeo). */
 export interface NovelaFilm {
@@ -135,7 +187,14 @@ export interface NovelaScript {
   videoCredit: 'own' | 'house' | 'missing';
   /** Quanto o gerador cobra por segundo de vídeo (US$), para mostrar o custo antes de pedir. */
   videoUsdPerSecond: number;
+  /** Esta conta pode escolher o segundo gerador (Higgsfield, na conta do Booksmith). */
+  higgsfield: boolean;
+  /** Quanto o Higgsfield cobra por segundo (US$). */
+  higgsfieldUsdPerSecond: number;
 }
+
+/** O gerador do vídeo: o principal (fal.ai) ou o Higgsfield. */
+export type VideoProvider = 'fal' | 'higgsfield';
 
 @Injectable({ providedIn: 'root' })
 export class NovelaApi {
@@ -174,6 +233,16 @@ export class NovelaApi {
   /** {@code change}: o que mudar na folha atual (ela vai como referência); vazio = do zero. */
   generateSheet(bookId: string, characterId: string, change: string | null = null): Observable<CastMember> {
     return this.http.post<CastMember>(`${this.base(bookId)}/cast/${characterId}/sheet`, { change });
+  }
+
+  /** Quatro opções de rosto do personagem: leva uns 30 segundos e conta 4 ilustrações. */
+  generateFaces(bookId: string, characterId: string): Observable<Novela> {
+    return this.http.post<Novela>(`${this.base(bookId)}/cast/${characterId}/faces`, {});
+  }
+
+  /** O rosto escolhido vira a imagem de exemplo e guia a próxima folha. */
+  pickFace(bookId: string, characterId: string, imageId: string): Observable<Novela> {
+    return this.http.put<Novela>(`${this.base(bookId)}/cast/${characterId}/face`, { imageId });
   }
 
   script(bookId: string): Observable<NovelaScript> {
@@ -255,14 +324,21 @@ export class NovelaApi {
   }
 
   /** Pede o vídeo da cena; fica pronto em alguns minutos (o app consulta o roteiro até lá). */
-  /** {@code change}: ao refazer, o que mudar no movimento. */
-  video(bookId: string, sceneId: string, change: string | null = null): Observable<NovelaScene> {
-    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change });
+  /**
+   * {@code change}: ao refazer, o que mudar. {@code edit}: ajusta o vídeo pronto (o atual vai como referência e muda
+   * só o que foi pedido), em vez de gerar de novo a partir do quadro.
+   */
+  video(bookId: string, sceneId: string, change: string | null = null, edit = false,
+        provider: VideoProvider = 'fal'): Observable<NovelaScene> {
+    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change, edit, provider });
   }
 
   /** O episódio inteiro: os vídeos das {@code scenes} cenas que faltam (o número confirmado com o custo). */
-  episodeVideo(bookId: string, episodeId: string, scenes: number): Observable<NovelaScript> {
-    return this.http.post<NovelaScript>(this.base(bookId) + '/episodes/' + episodeId + '/video', { scenes });
+  /** Com {@code change}: refaz o episódio inteiro ajustando o vídeo pronto de cada cena com a mudança. */
+  episodeVideo(bookId: string, episodeId: string, scenes: number, change: string | null = null,
+               provider: VideoProvider = 'fal'): Observable<NovelaScript> {
+    return this.http.post<NovelaScript>(this.base(bookId) + '/episodes/' + episodeId + '/video',
+      { scenes, change, provider });
   }
 
   /** Desiste do filme automático do episódio (os vídeos pedidos continuam). */
@@ -281,5 +357,64 @@ export class NovelaApi {
 
   approve(bookId: string, characterId: string, approved: boolean): Observable<Novela> {
     return this.http.put<Novela>(`${this.base(bookId)}/cast/${characterId}/approval`, { approved });
+  }
+
+  world(bookId: string): Observable<WorldItem[]> {
+    return this.http.get<WorldItem[]>(`${this.base(bookId)}/world`);
+  }
+
+  createWorld(bookId: string, kind: WorldKind, name: string, description: string): Observable<WorldItem[]> {
+    return this.http.post<WorldItem[]>(`${this.base(bookId)}/world`, { kind, name, description });
+  }
+
+  updateWorld(bookId: string, itemId: string, name: string, description: string): Observable<WorldItem[]> {
+    return this.http.put<WorldItem[]>(`${this.base(bookId)}/world/${itemId}`, { name, description });
+  }
+
+  deleteWorld(bookId: string, itemId: string): Observable<WorldItem[]> {
+    return this.http.delete<WorldItem[]>(`${this.base(bookId)}/world/${itemId}`);
+  }
+
+  /** A IA separa os cenários e objetos do roteiro e marca as cenas (gasta um uso de IA). */
+  suggestWorld(bookId: string): Observable<WorldItem[]> {
+    return this.http.post<WorldItem[]>(`${this.base(bookId)}/world/suggest`, {});
+  }
+
+  worldSheet(bookId: string, itemId: string, change: string | null = null): Observable<WorldItem> {
+    return this.http.post<WorldItem>(`${this.base(bookId)}/world/${itemId}/sheet`, { change });
+  }
+
+  approveWorld(bookId: string, itemId: string, approved: boolean): Observable<WorldItem> {
+    return this.http.put<WorldItem>(`${this.base(bookId)}/world/${itemId}/approval`, { approved });
+  }
+
+  setWorldExample(bookId: string, itemId: string, dataUrl: string): Observable<WorldItem> {
+    return this.http.put<WorldItem>(`${this.base(bookId)}/world/${itemId}/example`, { dataUrl });
+  }
+
+  removeWorldExample(bookId: string, itemId: string): Observable<WorldItem> {
+    return this.http.delete<WorldItem>(`${this.base(bookId)}/world/${itemId}/example`);
+  }
+
+  /** Os cenários e objetos da cena: um cenário e até dois objetos. */
+  sceneWorld(bookId: string, sceneId: string, itemIds: string[]): Observable<NovelaScene> {
+    return this.http.put<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/world`, { itemIds });
+  }
+
+  /** A direção da cena (plano, câmera e luz); vazio = o gerador decide. */
+  sceneDirection(bookId: string, sceneId: string, cameraShot: CameraShot | null, cameraMove: CameraMove | null,
+                 lighting: string | null, seconds: SceneSeconds | null = null): Observable<NovelaScene> {
+    return this.http.put<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/direction`,
+      { cameraShot, cameraMove, lighting, seconds });
+  }
+
+  /** O autor ajusta o roteiro do episódio (etapa 1). */
+  editScreenplay(bookId: string, episodeId: string, screenplay: string): Observable<NovelaScript> {
+    return this.http.put<NovelaScript>(`${this.base(bookId)}/episodes/${episodeId}/screenplay`, { screenplay });
+  }
+
+  /** As cenas do episódio a partir do roteiro dele (etapa 2); troca as que havia. Gasta 1 uso de IA. */
+  writeScenes(bookId: string, episodeId: string): Observable<NovelaScript> {
+    return this.http.post<NovelaScript>(`${this.base(bookId)}/episodes/${episodeId}/scenes/write`, {});
   }
 }

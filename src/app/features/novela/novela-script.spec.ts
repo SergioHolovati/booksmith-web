@@ -5,13 +5,13 @@ import {
 } from '../../core/api/novela.api';
 import {
   anyRunning, episodeCost, episodePlan, filmSeconds, isOpen, keepSpeakers, linesOf, momentsByChapter, moveLine, playlist, sameLines, sceneStatus,
-  togglePick,
+  togglePick, directionOf, secondsOf, totalSeconds, screenplayChanged,
 } from './novela-script';
 
 function scene(position: number, videoState: NovelaScene['videoState'], videoUrl: string | null = null): NovelaScene {
   return {
     id: 's' + position, position, description: 'cena', narration: null, characterIds: [], frameImageId: null,
-    frameUrl: null, frameApproved: false, videoState, videoUrl, videoError: null, frameReference: 'sheets', speakerId: null, voice: null, lines: [],
+    frameUrl: null, frameApproved: false, videoState, videoUrl, videoError: null, frameReference: 'sheets', speakerId: null, voice: null, lines: [], worldIds: [], cameraShot: null, cameraMove: null, lighting: null, seconds: null,
   };
 }
 
@@ -23,11 +23,11 @@ describe('episódio da novela', () => {
   const episode: NovelaEpisode = {
     id: 'e1', number: 1, title: 'O começo', synopsis: null, approved: false, chapterId: null, chapterTitle: null,
     scenes: [scene(1, 'ready', '/v/1.mp4'), scene(2, 'queued'), scene(3, 'ready', '/v/3.mp4'), scene(4, null)],
-    filmWanted: false,
+    filmWanted: false, screenplay: null,
   };
   const script = (episodes: NovelaEpisode[], films: NovelaFilm[] = []): NovelaScript =>
     ({ episodes, films, moments: [], videoEnabled: true, sceneSeconds: 5, videoPaused: false, videoCredit: 'house',
-      videoUsdPerSecond: 0.48 });
+      videoUsdPerSecond: 0.48, higgsfield: false, higgsfieldUsdPerSecond: 0.27 });
 
   it('toca só as cenas com vídeo pronto, na ordem', () => {
     expect(playlist(episode).map((s) => s.position)).toEqual([1, 3]);
@@ -123,7 +123,7 @@ describe('episódio inteiro', () => {
   const withFrame = (s: NovelaScene, approved: boolean): NovelaScene => ({ ...s, frameUrl: '/f.jpg', frameApproved: approved });
   const ep = (scenes: NovelaScene[], filmWanted = false): NovelaEpisode => ({
     id: 'e1', number: 1, title: 'O começo', synopsis: null, approved: false, chapterId: null, chapterTitle: null,
-    scenes, filmWanted,
+    scenes, filmWanted, screenplay: null,
   });
 
   it('separa quadros a gerar, a aprovar e as cenas que ainda pedem vídeo', () => {
@@ -146,9 +146,36 @@ describe('episódio inteiro', () => {
 
   it('continua consultando até o filme automático começar', () => {
     const base = { films: [], moments: [], videoEnabled: true, sceneSeconds: 5, videoPaused: false,
-      videoCredit: 'house' as const, videoUsdPerSecond: 0.48 };
+      videoCredit: 'house' as const, videoUsdPerSecond: 0.48, higgsfield: false,
+      higgsfieldUsdPerSecond: 0.27 };
     expect(anyRunning({ ...base, episodes: [ep([scene(1, 'ready', '/v')], true)] })).toBe(true);
     expect(anyRunning({ ...base, episodes: [ep([scene(1, 'ready', '/v')], false)] })).toBe(false);
     expect(anyRunning({ ...base, episodes: [ep([scene(1, 'failed')], true)] })).toBe(false);
+  });
+});
+
+describe('direção da cena', () => {
+  it('muda só o que veio e a luz em branco volta a ser do gerador', () => {
+    const scene = { cameraShot: 'wide' as const, cameraMove: 'push' as const, lighting: 'noite', seconds: 10 as const };
+    expect(directionOf(scene, { cameraShot: 'close' })).toEqual({ cameraShot: 'close', cameraMove: 'push', lighting: 'noite', seconds: 10 });
+    expect(directionOf(scene, { cameraMove: null })).toEqual({ cameraShot: 'wide', cameraMove: null, lighting: 'noite', seconds: 10 });
+    expect(directionOf(scene, { lighting: '  ' })).toEqual({ cameraShot: 'wide', cameraMove: 'push', lighting: null, seconds: 10 });
+    expect(directionOf(scene, { seconds: null }).seconds).toBeNull();
+    expect(directionOf(scene, { lighting: ' fim de tarde ' }).lighting).toBe('fim de tarde');
+  });
+});
+
+describe('roteiro e duração das cenas', () => {
+  it('cada cena conta a sua duração; sem duração própria, a padrão', () => {
+    expect(secondsOf({ seconds: 15 }, 5)).toBe(15);
+    expect(secondsOf({ seconds: null }, 5)).toBe(5);
+    expect(totalSeconds([{ seconds: 10 }, { seconds: null }, { seconds: 15 }], 5)).toBe(30);
+  });
+
+  it('o roteiro só muda quando o texto muda, não os espaços', () => {
+    expect(screenplayChanged(undefined, 'CASA - MANHÃ')).toBe(false);
+    expect(screenplayChanged(' CASA - MANHÃ ', 'CASA - MANHÃ')).toBe(false);
+    expect(screenplayChanged('CASA - NOITE', 'CASA - MANHÃ')).toBe(true);
+    expect(screenplayChanged('Novo', null)).toBe(true);
   });
 });
