@@ -195,7 +195,13 @@ export interface NovelaScript {
   walletBalanceCents?: number;
   videoCentsPerSecond?: number;
   higgsfieldCentsPerSecond?: number;
+  /** O preço do rascunho em 480p, por gerador (centavos por segundo; 0 = não vende). */
+  videoDraftCentsPerSecond?: number;
+  higgsfieldDraftCentsPerSecond?: number;
 }
+
+/** A qualidade do vídeo: a final ou o rascunho em 480p (mais barato, para testar a cena). */
+export type VideoQuality = 'final' | 'draft';
 
 /** O gerador do vídeo: o principal (fal.ai) ou o Higgsfield. */
 export type VideoProvider = 'fal' | 'higgsfield';
@@ -332,17 +338,18 @@ export class NovelaApi {
    * {@code change}: ao refazer, o que mudar. {@code edit}: ajusta o vídeo pronto (o atual vai como referência e muda
    * só o que foi pedido), em vez de gerar de novo a partir do quadro.
    */
+  /** {@code quality}: final (a resolução normal) ou draft (rascunho em 480p, mais barato). */
   video(bookId: string, sceneId: string, change: string | null = null, edit = false,
-        provider: VideoProvider = 'fal'): Observable<NovelaScene> {
-    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change, edit, provider });
+        provider: VideoProvider = 'fal', quality: VideoQuality = 'final'): Observable<NovelaScene> {
+    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change, edit, provider, quality });
   }
 
   /** O episódio inteiro: os vídeos das {@code scenes} cenas que faltam (o número confirmado com o custo). */
   /** Com {@code change}: refaz o episódio inteiro ajustando o vídeo pronto de cada cena com a mudança. */
   episodeVideo(bookId: string, episodeId: string, scenes: number, change: string | null = null,
-               provider: VideoProvider = 'fal'): Observable<NovelaScript> {
+               provider: VideoProvider = 'fal', quality: VideoQuality = 'final'): Observable<NovelaScript> {
     return this.http.post<NovelaScript>(this.base(bookId) + '/episodes/' + episodeId + '/video',
-      { scenes, change, provider });
+      { scenes, change, provider, quality });
   }
 
   /** Desiste do filme automático do episódio (os vídeos pedidos continuam). */

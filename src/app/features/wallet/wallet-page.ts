@@ -151,9 +151,12 @@ export class WalletPageComponent {
   readonly amount = entryAmount;
   readonly generators = computed(() => {
     const prices = this.wallet()?.videoCentsPerSecond ?? {};
+    const draft = ' · ' + translate('ai.novelaScript.rascunho480');
     return [
-      { key: 'fal', label: translate('account.wallet.geradorFal'), cents: prices['fal'] ?? 0 },
       { key: 'higgsfield', label: translate('account.wallet.geradorHiggsfield'), cents: prices['higgsfield'] ?? 0 },
+      { key: 'higgsfield-draft', label: translate('account.wallet.geradorHiggsfield') + draft, cents: prices['higgsfield-draft'] ?? 0 },
+      { key: 'fal', label: translate('account.wallet.geradorFal'), cents: prices['fal'] ?? 0 },
+      { key: 'fal-draft', label: translate('account.wallet.geradorFal') + draft, cents: prices['fal-draft'] ?? 0 },
     ].filter((g) => g.cents > 0);
   });
   private timer: ReturnType<typeof setTimeout> | null = null;

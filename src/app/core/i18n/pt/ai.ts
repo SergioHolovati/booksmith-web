@@ -304,6 +304,7 @@ export const ai = {
     gerarOVideoDesta: 'Gerar o vídeo desta cena?',
     oQuadroAprovadoVira: 'O quadro aprovado vira um vídeo de 5 segundos. É a parte que custa: confira o quadro antes.',
     gerarVideo2: 'Gerar vídeo',
+    rascunho480: 'Rascunho 480p',
     noHiggsfield: 'No Higgsfield',
     episodioInteiro: 'Episódio inteiro',
     episodioInteiroExplica: 'Faça tudo de uma vez: os quadros que faltam, a aprovação e os vídeos. O filme do episódio sai sozinho quando a última cena ficar pronta.',

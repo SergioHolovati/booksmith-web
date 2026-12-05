@@ -1,6 +1,7 @@
 import { WalletEntry } from '../../core/api/wallet.api';
 import { brl } from '../../core/util/money';
-import { walletCost } from '../novela/novela-script';
+import { draftCents, walletCost } from '../novela/novela-script';
+import { NovelaScript } from '../../core/api/novela.api';
 import { entryAmount, entryLabel } from './wallet-page';
 
 const entry = (kind: WalletEntry['kind'], status: WalletEntry['status'], amountCents: number, reason = 'pix'): WalletEntry => ({
@@ -16,6 +17,13 @@ describe('saldo', () => {
   it('o vídeo custa segundos × preço e o ajuste conta em dobro', () => {
     expect(walletCost(390, 5, false)).toBe(1950);
     expect(walletCost(390, 5, true)).toBe(3900);
+  });
+
+  it('o rascunho em 480p tem o preço do gerador escolhido', () => {
+    const script = { higgsfieldDraftCentsPerSecond: 190, videoDraftCentsPerSecond: 300 } as NovelaScript;
+    expect(draftCents(script, 'higgsfield')).toBe(190);
+    expect(draftCents(script, 'fal')).toBe(300);
+    expect(draftCents({} as NovelaScript, 'fal')).toBe(0);
   });
 
   it('o extrato diz o que foi cada linha', () => {
