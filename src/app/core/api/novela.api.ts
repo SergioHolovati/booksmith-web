@@ -51,6 +51,26 @@ export interface NovelaScene {
   voice: string | null;
   /** As falas em ordem (Narrador:, Monstro:, Lia:); a narração é a legenda, as falas juntas. */
   lines: SceneLine[];
+  /** Os cenários e objetos da novela que aparecem na cena (as folhas vão no quadro e no vídeo). */
+  worldIds: string[];
+}
+
+/** Cenário (location) ou objeto (prop) da novela. */
+export type WorldKind = 'location' | 'prop';
+
+/** Um cenário ou objeto que se repete nas cenas, com a folha de referência aprovada pelo autor. */
+export interface WorldItem {
+  id: string;
+  kind: WorldKind;
+  name: string;
+  description: string;
+  sheetImageId: string | null;
+  sheetUrl: string | null;
+  approved: boolean;
+  exampleImageId: string | null;
+  exampleUrl: string | null;
+  /** Em quantas cenas aparece. */
+  scenes: number;
 }
 
 /** Uma fala da cena: quem diz (null = o narrador), o texto e a voz. */
@@ -295,5 +315,47 @@ export class NovelaApi {
 
   approve(bookId: string, characterId: string, approved: boolean): Observable<Novela> {
     return this.http.put<Novela>(`${this.base(bookId)}/cast/${characterId}/approval`, { approved });
+  }
+
+  world(bookId: string): Observable<WorldItem[]> {
+    return this.http.get<WorldItem[]>(`${this.base(bookId)}/world`);
+  }
+
+  createWorld(bookId: string, kind: WorldKind, name: string, description: string): Observable<WorldItem[]> {
+    return this.http.post<WorldItem[]>(`${this.base(bookId)}/world`, { kind, name, description });
+  }
+
+  updateWorld(bookId: string, itemId: string, name: string, description: string): Observable<WorldItem[]> {
+    return this.http.put<WorldItem[]>(`${this.base(bookId)}/world/${itemId}`, { name, description });
+  }
+
+  deleteWorld(bookId: string, itemId: string): Observable<WorldItem[]> {
+    return this.http.delete<WorldItem[]>(`${this.base(bookId)}/world/${itemId}`);
+  }
+
+  /** A IA separa os cenários e objetos do roteiro e marca as cenas (gasta um uso de IA). */
+  suggestWorld(bookId: string): Observable<WorldItem[]> {
+    return this.http.post<WorldItem[]>(`${this.base(bookId)}/world/suggest`, {});
+  }
+
+  worldSheet(bookId: string, itemId: string, change: string | null = null): Observable<WorldItem> {
+    return this.http.post<WorldItem>(`${this.base(bookId)}/world/${itemId}/sheet`, { change });
+  }
+
+  approveWorld(bookId: string, itemId: string, approved: boolean): Observable<WorldItem> {
+    return this.http.put<WorldItem>(`${this.base(bookId)}/world/${itemId}/approval`, { approved });
+  }
+
+  setWorldExample(bookId: string, itemId: string, dataUrl: string): Observable<WorldItem> {
+    return this.http.put<WorldItem>(`${this.base(bookId)}/world/${itemId}/example`, { dataUrl });
+  }
+
+  removeWorldExample(bookId: string, itemId: string): Observable<WorldItem> {
+    return this.http.delete<WorldItem>(`${this.base(bookId)}/world/${itemId}/example`);
+  }
+
+  /** Os cenários e objetos da cena: um cenário e até dois objetos. */
+  sceneWorld(bookId: string, sceneId: string, itemIds: string[]): Observable<NovelaScene> {
+    return this.http.put<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/world`, { itemIds });
   }
 }

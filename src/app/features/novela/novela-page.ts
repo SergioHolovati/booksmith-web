@@ -12,6 +12,7 @@ import { GALLERY_MAX_DIMENSION } from '../../shared/gallery/image-gallery';
 import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
 import { NovelaScriptComponent } from './novela-script';
 import { NovelaVideoKeyComponent } from './novela-video-key';
+import { NovelaWorldComponent } from './novela-world';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 
@@ -35,7 +36,7 @@ export function approvedCount(cast: CastMember[]): number {
  */
 @Component({
   selector: 'app-novela-page',
-  imports: [TPipe, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, NovelaScriptComponent, NovelaVideoKeyComponent, ChangeDialogComponent],
+  imports: [TPipe, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, NovelaScriptComponent, NovelaVideoKeyComponent, NovelaWorldComponent, ChangeDialogComponent],
   template: `
     <div class="page narrow">
       <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'ai.novelaPage.livro' | t }}</a>
@@ -56,7 +57,9 @@ export function approvedCount(cast: CastMember[]): number {
       @if (error(); as text) { <p-message severity="error" [text]="text" styleClass="block-message" data-novela-error /> }
 
       @if (novela(); as n) {
-        @if (step() !== 'cast') {
+        @if (step() === 'world') {
+          <app-novela-world [bookId]="bookId()" [style]="n.style" (next)="step.set('videos')" />
+        } @else if (step() !== 'cast') {
           @if (step() === 'videos') { <app-novela-video-key (changed)="keyVersion.update((v) => v + 1)" /> }
           @for (v of [keyVersion()]; track v) {
             <app-novela-script [bookId]="bookId()" [mode]="step() === 'script' ? 'script' : 'videos'" [cast]="n.cast" />
@@ -204,9 +207,10 @@ export class NovelaPageComponent {
   readonly steps = [
     { key: 'cast', label: translate('ai.novelaPage.elenco') },
     { key: 'script', label: translate('ai.novelaPage.roteiro') },
+    { key: 'world', label: translate('ai.novelaPage.cenarios') },
     { key: 'videos', label: translate('ai.novelaPage.videos') },
   ] as const;
-  readonly step = signal<'cast' | 'script' | 'videos'>('cast');
+  readonly step = signal<'cast' | 'script' | 'world' | 'videos'>('cast');
   /** Muda quando a chave da fal.ai muda: o roteiro recarrega (os botões de vídeo dependem dela). */
   readonly keyVersion = signal(0);
   readonly approvedOf = (n: Novela): number => approvedCount(n.cast);

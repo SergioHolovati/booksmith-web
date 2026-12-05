@@ -10,10 +10,11 @@ import { firstValueFrom } from 'rxjs';
 import { ManuscriptApi } from '../../core/api/manuscript.api';
 import {
   CastMember, FrameReference, MAX_FILM_SCENES, MAX_LINES, SceneLine, NovelaApi, NovelaEpisode, NovelaFilm, NovelaMoment, NovelaScene,
-  NovelaScript, SceneDraft, VideoProvider,
+  NovelaScript, SceneDraft, VideoProvider, WorldItem,
 } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
 import { ChapterSummary } from '../../core/models/api.models';
+import { toggleWorld } from './novela-world';
 import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
@@ -407,6 +408,21 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
                         (click)="toggleWho(sc, m.characterId)">{{ m.name }}</button>
                     }
                   </div>
+                  @if (world().length) {
+                    <div class="who" role="group" [attr.aria-label]="'ai.novelaWorld.naCena' | t" data-scene-world>
+                      <span class="small muted">{{ 'ai.novelaWorld.naCena' | t }}</span>
+                      @for (w of world(); track w.id) {
+                        <button type="button" class="chip" [class.on]="sc.worldIds.includes(w.id)"
+                          [attr.aria-pressed]="sc.worldIds.includes(w.id)" [disabled]="busy() !== null"
+                          [title]="w.approved ? '' : ('ai.novelaWorld.semFolha' | t)"
+                          (click)="toggleSceneWorld(sc, w.id)" [attr.data-scene-world-item]="w.name">
+                          <i [class]="w.kind === 'location' ? 'pi pi-map-marker' : 'pi pi-box'" aria-hidden="true"></i>
+                          {{ w.name }}@if (!w.approved) { <span class="muted"> *</span> }
+                        </button>
+                      }
+                      <span class="small muted">{{ 'ai.novelaWorld.naCenaExplica' | t }}</span>
+                    </div>
+                  }
                   @if (dirty(sc)) {
                     <p-button [label]="'ai.novelaScript.salvarCena' | t" size="small" [loading]="busy() === sc.id" [disabled]="busy() !== null"
                       (onClick)="save(sc)" data-scene-save />
@@ -661,6 +677,8 @@ export class NovelaScriptComponent {
   readonly cast = input.required<CastMember[]>();
 
   readonly script = signal<NovelaScript | null>(null);
+  /** Os cenários e objetos da novela, para marcar em cada cena (no roteiro). */
+  readonly world = signal<WorldItem[]>([]);
   readonly error = signal<string | null>(null);
   readonly busy = signal<string | null>(null);
   readonly drafts = signal<Record<string, SceneDraft>>({});
@@ -714,6 +732,7 @@ export class NovelaScriptComponent {
     queueMicrotask(() => this.folds.set(this.readFolds()));
     queueMicrotask(() => void this.load());
     queueMicrotask(() => void this.loadChapters());
+    queueMicrotask(() => void this.loadWorld());
     inject(DestroyRef).onDestroy(() => this.stopPolling());
   }
 
@@ -725,6 +744,24 @@ export class NovelaScriptComponent {
     } catch (error) {
       this.error.set(problemMessage(error, translate('ai.novelaScript.naoFoiPossivelAbrir')));
     }
+  }
+
+  private async loadWorld(): Promise<void> {
+    if (this.mode() !== 'script') {
+      return;
+    }
+    try {
+      this.world.set(await firstValueFrom(this.api.world(this.bookId())));
+    } catch {
+      // sem a lista, a cena só não mostra os cenários para marcar
+    }
+  }
+
+  /** Liga ou desliga um cenário ou objeto na cena (um cenário e até dois objetos). */
+  async toggleSceneWorld(scene: NovelaScene, id: string): Promise<void> {
+    const ids = toggleWorld(scene.worldIds, id, this.world());
+    await this.run(scene.id + ':world', async () =>
+      this.replace(await firstValueFrom(this.api.sceneWorld(this.bookId(), scene.id, ids))));
   }
 
   private async loadChapters(): Promise<void> {

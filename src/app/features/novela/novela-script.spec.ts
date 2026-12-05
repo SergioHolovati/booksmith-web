@@ -11,7 +11,7 @@ import {
 function scene(position: number, videoState: NovelaScene['videoState'], videoUrl: string | null = null): NovelaScene {
   return {
     id: 's' + position, position, description: 'cena', narration: null, characterIds: [], frameImageId: null,
-    frameUrl: null, frameApproved: false, videoState, videoUrl, videoError: null, frameReference: 'sheets', speakerId: null, voice: null, lines: [],
+    frameUrl: null, frameApproved: false, videoState, videoUrl, videoError: null, frameReference: 'sheets', speakerId: null, voice: null, lines: [], worldIds: [],
   };
 }
 
