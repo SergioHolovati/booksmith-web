@@ -57,7 +57,7 @@ export const ai = {
     aprovar: 'Aprovar',
     desenhandoLevaUns20: 'Desenhando… leva uns 20 segundos.',
     enviandoAImagem: 'Enviando a imagem…',
-    cadaFolhaGeradaConta: 'Cada folha gerada conta uma ilustração da sua cota da semana. A novela é só para obras originais e não aceita conteúdo sexual nem sexualização de personagens.',
+    cadaFolhaGeradaConta: 'Cada folha gerada conta uma ilustração da sua cota da semana. A novela é só para obras originais. Nudez e sexo não entram, nem insinuados; sensualidade só entre personagens adultos, nunca com criança ou adolescente.',
     proximoRoteiro: 'Próximo: roteiro',
     refazerAFolha: 'Refazer a folha',
     oQueMudarNa: 'O que mudar na folha de referência?',

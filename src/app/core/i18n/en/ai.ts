@@ -58,7 +58,7 @@ export const ai: Dictionary['ai'] = {
     aprovar: 'Approve',
     desenhandoLevaUns20: 'Drawing… it takes about 20 seconds.',
     enviandoAImagem: 'Uploading the image…',
-    cadaFolhaGeradaConta: "Each sheet created counts as one illustration from your weekly quota. The video series is only for original works and doesn't accept sexual content or sexualization of characters.",
+    cadaFolhaGeradaConta: "Each sheet created counts as one illustration from your weekly quota. The video series is only for original works. No nudity or sex, not even implied; sensuality only between adult characters, never with children or teens.",
     proximoRoteiro: 'Next: script',
     refazerAFolha: 'Redo the sheet',
     oQueMudarNa: 'What to change in the reference sheet?',
