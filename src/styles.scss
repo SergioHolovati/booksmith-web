@@ -448,3 +448,19 @@ router-outlet + * {
   color: #f5b544;
   background: rgba(10, 10, 10, 0.75);
 }
+
+/*
+ * Toasts (aviso de versão nova e os outros): logo abaixo da barra do app, fora do entalhe e da barra de status do
+ * celular. O PrimeNG põe a 20px do topo da janela, que no app instalado (viewport-fit=cover) fica atrás do relógio.
+ */
+.p-toast.p-toast-top-center {
+  top: calc(var(--bs-safe-top) + var(--bs-topbar-h) + 8px) !important;
+}
+
+@media (max-width: 640px) {
+  .p-toast.p-toast-top-center {
+    left: 16px !important;
+    right: 16px !important;
+    transform: none !important;
+  }
+}
