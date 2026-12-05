@@ -228,6 +228,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/account-export/account-export').then((c) => c.AccountExportComponent),
       },
       {
+        path: 'creditos',
+        loadComponent: () => import('./features/wallet/wallet-page').then((c) => c.WalletPageComponent),
+      },
+      {
         path: 'plano',
         loadComponent: () => import('./features/plan/my-plan').then((c) => c.MyPlanComponent),
       },

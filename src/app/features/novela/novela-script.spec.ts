@@ -27,7 +27,7 @@ describe('episódio da novela', () => {
   };
   const script = (episodes: NovelaEpisode[], films: NovelaFilm[] = []): NovelaScript =>
     ({ episodes, films, moments: [], videoEnabled: true, sceneSeconds: 5, videoPaused: false, videoCredit: 'house',
-      videoUsdPerSecond: 0.48, higgsfield: false, higgsfieldUsdPerSecond: 0.27 });
+      videoUsdPerSecond: 0.48 });
 
   it('toca só as cenas com vídeo pronto, na ordem', () => {
     expect(playlist(episode).map((s) => s.position)).toEqual([1, 3]);
@@ -146,8 +146,7 @@ describe('episódio inteiro', () => {
 
   it('continua consultando até o filme automático começar', () => {
     const base = { films: [], moments: [], videoEnabled: true, sceneSeconds: 5, videoPaused: false,
-      videoCredit: 'house' as const, videoUsdPerSecond: 0.48, higgsfield: false,
-      higgsfieldUsdPerSecond: 0.27 };
+      videoCredit: 'house' as const, videoUsdPerSecond: 0.48 };
     expect(anyRunning({ ...base, episodes: [ep([scene(1, 'ready', '/v')], true)] })).toBe(true);
     expect(anyRunning({ ...base, episodes: [ep([scene(1, 'ready', '/v')], false)] })).toBe(false);
     expect(anyRunning({ ...base, episodes: [ep([scene(1, 'failed')], true)] })).toBe(false);
