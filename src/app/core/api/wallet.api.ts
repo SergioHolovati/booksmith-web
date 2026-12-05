@@ -4,17 +4,19 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 
-/** Um pacote de recarga: o valor pago e o bônus que entra junto (centavos). */
+/** Um pacote de créditos: o preço (centavos, só para pagar), os créditos e o bônus que entra junto. */
 export interface WalletPack {
-  cents: number;
-  bonusCents: number;
+  priceCents: number;
+  credits: number;
+  bonusCredits: number;
 }
 
-/** Uma recarga por Pix. */
+/** Uma compra de créditos por Pix. */
 export interface WalletTopup {
   id: string;
-  amountCents: number;
-  bonusCents: number;
+  priceCents: number;
+  credits: number;
+  bonusCredits: number;
   status: 'pending' | 'paid' | 'expired' | 'failed';
   /** Pix copia e cola. */
   pixPayload: string | null;
@@ -25,12 +27,12 @@ export interface WalletTopup {
   paidAt: string | null;
 }
 
-/** Uma linha do extrato: positivo entra, negativo sai. */
+/** Uma linha do extrato, em créditos: positivo entra, negativo sai. */
 export interface WalletEntry {
   id: string;
   kind: 'topup' | 'grant' | 'hold';
   status: 'posted' | 'held' | 'captured' | 'released';
-  amountCents: number;
+  credits: number;
   reason: string;
   refId: string | null;
   note: string | null;
@@ -40,10 +42,11 @@ export interface WalletEntry {
 export interface WalletView {
   enabled: boolean;
   topupOpen: boolean;
-  balanceCents: number;
+  /** Quantos créditos a conta tem. */
+  credits: number;
   packs: WalletPack[];
-  /** Preço do segundo de vídeo por gerador (fal, higgsfield), em centavos. */
-  videoCentsPerSecond: Record<string, number>;
+  /** Créditos por segundo de vídeo: final e rascunho em 480p. */
+  prices: { videoPerSecond: number; draftPerSecond: number };
   pending: WalletTopup[];
   entries: WalletEntry[];
 }
@@ -57,6 +60,7 @@ export class WalletApi {
     return this.http.get<WalletView>(this.base);
   }
 
+  /** Compra o pacote pelo preço dele (centavos). */
   topup(cents: number): Observable<WalletTopup> {
     return this.http.post<WalletTopup>(`${this.base}/topups`, { cents });
   }

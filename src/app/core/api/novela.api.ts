@@ -183,28 +183,18 @@ export interface NovelaScript {
   sceneSeconds: number;
   /** Sem crédito no fornecedor de vídeo: os botões de vídeo ficam desligados até recarregar. */
   videoPaused: boolean;
-  /** De onde sai o crédito do vídeo: a chave do autor, o do Booksmith, o saldo pré-pago da conta, ou falta a chave. */
+  /** De onde sai o crédito do vídeo: a chave do autor, o do Booksmith, os créditos pré-pagos da conta, ou falta a chave. */
   videoCredit: 'own' | 'house' | 'wallet' | 'missing';
   /** Quanto o gerador cobra por segundo de vídeo (US$), para mostrar o custo antes de pedir. */
   videoUsdPerSecond: number;
-  /** Esta conta pode escolher o segundo gerador (Higgsfield, na conta do Booksmith). */
-  higgsfield: boolean;
-  /** Quanto o Higgsfield cobra por segundo (US$). */
-  higgsfieldUsdPerSecond: number;
-  /** Com o saldo pré-pago: o saldo e o preço do segundo de cada gerador, em centavos (0 = não vende). */
-  walletBalanceCents?: number;
-  videoCentsPerSecond?: number;
-  higgsfieldCentsPerSecond?: number;
-  /** O preço do rascunho em 480p, por gerador (centavos por segundo; 0 = não vende). */
-  videoDraftCentsPerSecond?: number;
-  higgsfieldDraftCentsPerSecond?: number;
+  /** Com os créditos pré-pagos: quantos a conta tem e quantos o segundo de vídeo usa (final e rascunho; 0 = não vende). */
+  credits?: number;
+  videoCreditsPerSecond?: number;
+  draftCreditsPerSecond?: number;
 }
 
 /** A qualidade do vídeo: a final ou o rascunho em 480p (mais barato, para testar a cena). */
 export type VideoQuality = 'final' | 'draft';
-
-/** O gerador do vídeo: o principal (fal.ai) ou o Higgsfield. */
-export type VideoProvider = 'fal' | 'higgsfield';
 
 @Injectable({ providedIn: 'root' })
 export class NovelaApi {
@@ -340,16 +330,16 @@ export class NovelaApi {
    */
   /** {@code quality}: final (a resolução normal) ou draft (rascunho em 480p, mais barato). */
   video(bookId: string, sceneId: string, change: string | null = null, edit = false,
-        provider: VideoProvider = 'fal', quality: VideoQuality = 'final'): Observable<NovelaScene> {
-    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change, edit, provider, quality });
+        quality: VideoQuality = 'final'): Observable<NovelaScene> {
+    return this.http.post<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/video`, { change, edit, quality });
   }
 
   /** O episódio inteiro: os vídeos das {@code scenes} cenas que faltam (o número confirmado com o custo). */
   /** Com {@code change}: refaz o episódio inteiro ajustando o vídeo pronto de cada cena com a mudança. */
   episodeVideo(bookId: string, episodeId: string, scenes: number, change: string | null = null,
-               provider: VideoProvider = 'fal', quality: VideoQuality = 'final'): Observable<NovelaScript> {
+               quality: VideoQuality = 'final'): Observable<NovelaScript> {
     return this.http.post<NovelaScript>(this.base(bookId) + '/episodes/' + episodeId + '/video',
-      { scenes, change, provider, quality });
+      { scenes, change, quality });
   }
 
   /** Desiste do filme automático do episódio (os vídeos pedidos continuam). */

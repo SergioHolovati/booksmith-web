@@ -228,7 +228,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/account-export/account-export').then((c) => c.AccountExportComponent),
       },
       {
-        path: 'saldo',
+        path: 'creditos',
         loadComponent: () => import('./features/wallet/wallet-page').then((c) => c.WalletPageComponent),
       },
       {

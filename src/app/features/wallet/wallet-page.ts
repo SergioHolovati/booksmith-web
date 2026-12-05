@@ -10,7 +10,7 @@ import { problemMessage } from '../../core/api/problem';
 import { WalletApi, WalletEntry, WalletTopup, WalletView } from '../../core/api/wallet.api';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
-import { brl } from '../../core/util/money';
+import { brl, count } from '../../core/util/money';
 
 /** De quanto em quanto tempo a recarga em aberto é consultada até o Pix cair. */
 export const TOPUP_POLL_MS = 5000;
@@ -24,16 +24,17 @@ export function entryLabel(entry: WalletEntry): string {
   return translate('account.wallet.videoCobrado');
 }
 
-/** A reserva devolvida não mexe no saldo: aparece riscada, sem sinal. */
+/** Créditos da linha; a reserva devolvida não mexe nos créditos: aparece riscada, sem sinal. */
 export function entryAmount(entry: WalletEntry): string {
-  const value = brl(Math.abs(entry.amountCents));
+  const value = count(Math.abs(entry.credits));
   if (entry.status === 'released') return value;
-  return (entry.amountCents >= 0 ? '+ ' : '− ') + value;
+  return (entry.credits >= 0 ? '+ ' : '− ') + value;
 }
 
 /**
- * "Saldo" (`/saldo`, 05/12/2026): quanto há, os preços do vídeo, a recarga por Pix (QR code e copia e cola, que
- * entra sozinho quando o Asaas confirma) e o extrato.
+ * "Créditos" (`/creditos`, 05/12/2026): quantos créditos a conta tem, quanto o vídeo usa, a compra de pacotes por Pix
+ * (QR code e copia e cola, que entra sozinho quando o Asaas confirma) e o extrato. Reais só no preço do pacote: o que a
+ * pessoa tem é sempre em créditos.
  */
 @Component({
   selector: 'app-wallet-page',
@@ -47,8 +48,8 @@ export function entryAmount(entry: WalletEntry): string {
           <p class="muted" data-wallet-off>{{ 'account.wallet.desligado' | t }}</p>
         } @else {
           <div class="glass-card balance">
-            <span class="small muted">{{ 'account.wallet.seuSaldo' | t }}</span>
-            <strong class="value" data-wallet-balance>{{ money(w.balanceCents) }}</strong>
+            <span class="small muted">{{ 'account.wallet.seusCreditos' | t }}</span>
+            <strong class="value" data-wallet-balance>{{ 'account.wallet.creditos' | t: { p0: number(w.credits) } }}</strong>
             <p class="small muted">{{ 'account.wallet.explica' | t }}</p>
           </div>
 
@@ -56,9 +57,9 @@ export function entryAmount(entry: WalletEntry): string {
             <div class="glass-card pix" data-wallet-pix>
               @if (t.status === 'paid') {
                 <p-message severity="success" styleClass="block-message" data-wallet-paid
-                  [text]="'account.wallet.pago' | t: { p0: money(t.amountCents + t.bonusCents) }" />
+                  [text]="'account.wallet.pago' | t: { p0: number(t.credits + t.bonusCredits) }" />
               } @else {
-                <h2>{{ 'account.wallet.pagueOPix' | t: { p0: money(t.amountCents) } }}</h2>
+                <h2>{{ 'account.wallet.pagueOPix' | t: { p0: money(t.priceCents) } }}</h2>
                 <p class="small muted">{{ 'account.wallet.pagueExplica' | t }}</p>
                 @if (t.pixImage) {
                   <img class="qr" [src]="'data:image/png;base64,' + t.pixImage" alt="QR code Pix" />
@@ -74,26 +75,28 @@ export function entryAmount(entry: WalletEntry): string {
             </div>
           }
 
-          <h2>{{ 'account.wallet.recarregar' | t }}</h2>
+          <h2>{{ 'account.wallet.comprar' | t }}</h2>
           @if (!w.topupOpen) {
             <p class="small muted" data-wallet-topup-closed>{{ 'account.wallet.recargaFechada' | t }}</p>
           } @else {
             <div class="packs">
-              @for (p of w.packs; track p.cents) {
-                <button type="button" class="glass-card pack" [disabled]="busy()" (click)="topup(p.cents)" [attr.data-wallet-pack]="p.cents">
-                  <strong>{{ money(p.cents) }}</strong>
-                  @if (p.bonusCents) { <span class="small bonus">{{ 'account.wallet.bonus' | t: { p0: money(p.bonusCents) } }}</span> }
+              @for (p of w.packs; track p.priceCents) {
+                <button type="button" class="glass-card pack" [disabled]="busy()" (click)="topup(p.priceCents)" [attr.data-wallet-pack]="p.priceCents">
+                  <strong>{{ 'account.wallet.pacote' | t: { p0: number(p.credits) } }}</strong>
+                  @if (p.bonusCredits) { <span class="small bonus">{{ 'account.wallet.bonus' | t: { p0: number(p.bonusCredits) } }}</span> }
+                  <span class="small muted">{{ money(p.priceCents) }}</span>
                 </button>
               }
             </div>
             <p class="small muted">{{ 'account.wallet.soMaiores' | t }}</p>
+            <p class="small muted" data-wallet-terms>{{ 'account.wallet.semValor' | t }}</p>
           }
 
           <h2>{{ 'account.wallet.precos' | t }}</h2>
           <ul class="prices">
-            @for (g of generators(); track g.key) {
-              <li class="small"><strong>{{ g.label }}</strong>: {{ 'account.wallet.precoSegundo' | t: { p0: money(g.cents) } }}
-                · {{ 'account.wallet.precoCena' | t: { p0: money(g.cents * 5) } }}</li>
+            @for (g of prices(); track g.key) {
+              <li class="small"><strong>{{ g.label }}</strong>: {{ 'account.wallet.porSegundo' | t: { p0: number(g.credits) } }}
+                · {{ 'account.wallet.porCena' | t: { p0: number(g.credits * 5) } }}</li>
             }
           </ul>
 
@@ -103,7 +106,7 @@ export function entryAmount(entry: WalletEntry): string {
           } @else {
             <ul class="entries" data-wallet-entries>
               @for (e of w.entries; track e.id) {
-                <li [class.released]="e.status === 'released'" [class.plus]="e.amountCents > 0" [attr.data-wallet-entry]="e.kind">
+                <li [class.released]="e.status === 'released'" [class.plus]="e.credits > 0" [attr.data-wallet-entry]="e.kind">
                   <span>{{ label(e) }} <span class="muted small">{{ e.createdAt | date: 'short' }}</span></span>
                   <strong>{{ amount(e) }}</strong>
                 </li>
@@ -147,17 +150,15 @@ export class WalletPageComponent {
   /** A recarga aberta na tela (a criada agora ou a última esperando o Pix). */
   readonly open = signal<WalletTopup | null>(null);
   readonly money = brl;
+  readonly number = count;
   readonly label = entryLabel;
   readonly amount = entryAmount;
-  readonly generators = computed(() => {
-    const prices = this.wallet()?.videoCentsPerSecond ?? {};
-    const draft = ' · ' + translate('ai.novelaScript.rascunho480');
+  readonly prices = computed(() => {
+    const prices = this.wallet()?.prices;
     return [
-      { key: 'higgsfield', label: translate('account.wallet.geradorHiggsfield'), cents: prices['higgsfield'] ?? 0 },
-      { key: 'higgsfield-draft', label: translate('account.wallet.geradorHiggsfield') + draft, cents: prices['higgsfield-draft'] ?? 0 },
-      { key: 'fal', label: translate('account.wallet.geradorFal'), cents: prices['fal'] ?? 0 },
-      { key: 'fal-draft', label: translate('account.wallet.geradorFal') + draft, cents: prices['fal-draft'] ?? 0 },
-    ].filter((g) => g.cents > 0);
+      { key: 'final', label: translate('account.wallet.videoFinal'), credits: prices?.videoPerSecond ?? 0 },
+      { key: 'draft', label: translate('account.wallet.videoRascunho'), credits: prices?.draftPerSecond ?? 0 },
+    ].filter((g) => g.credits > 0);
   });
   private timer: ReturnType<typeof setTimeout> | null = null;
 
