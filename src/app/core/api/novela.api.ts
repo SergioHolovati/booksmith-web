@@ -57,7 +57,12 @@ export interface NovelaScene {
   cameraShot: CameraShot | null;
   cameraMove: CameraMove | null;
   lighting: string | null;
+  /** A duração da cena (5, 10 ou 15 s); null = a padrão do gerador. */
+  seconds: SceneSeconds | null;
 }
+
+export type SceneSeconds = 5 | 10 | 15;
+export const SCENE_SECONDS: SceneSeconds[] = [5, 10, 15];
 
 /** O plano da cena: geral, médio, close, detalhe ou por cima do ombro. */
 export type CameraShot = 'wide' | 'medium' | 'close' | 'extreme' | 'over';
@@ -136,7 +141,12 @@ export interface NovelaEpisode {
   scenes: NovelaScene[];
   /** Pedido inteiro: o filme do episódio sai sozinho quando a última cena ficar pronta. */
   filmWanted: boolean;
+  /** O roteiro do episódio em texto (etapa 1); as cenas saem dele (etapa 2). null = episódio feito à mão. */
+  screenplay: string | null;
 }
+
+/** O tamanho máximo do roteiro de um episódio. */
+export const MAX_SCREENPLAY = 6000;
 
 /** Um filme montado com as cenas prontas escolhidas (ffmpeg no servidor, sem custo de vídeo). */
 export interface NovelaFilm {
@@ -372,8 +382,18 @@ export class NovelaApi {
 
   /** A direção da cena (plano, câmera e luz); vazio = o gerador decide. */
   sceneDirection(bookId: string, sceneId: string, cameraShot: CameraShot | null, cameraMove: CameraMove | null,
-                 lighting: string | null): Observable<NovelaScene> {
+                 lighting: string | null, seconds: SceneSeconds | null = null): Observable<NovelaScene> {
     return this.http.put<NovelaScene>(`${this.base(bookId)}/scenes/${sceneId}/direction`,
-      { cameraShot, cameraMove, lighting });
+      { cameraShot, cameraMove, lighting, seconds });
+  }
+
+  /** O autor ajusta o roteiro do episódio (etapa 1). */
+  editScreenplay(bookId: string, episodeId: string, screenplay: string): Observable<NovelaScript> {
+    return this.http.put<NovelaScript>(`${this.base(bookId)}/episodes/${episodeId}/screenplay`, { screenplay });
+  }
+
+  /** As cenas do episódio a partir do roteiro dele (etapa 2); troca as que havia. Gasta 1 uso de IA. */
+  writeScenes(bookId: string, episodeId: string): Observable<NovelaScript> {
+    return this.http.post<NovelaScript>(`${this.base(bookId)}/episodes/${episodeId}/scenes/write`, {});
   }
 }
