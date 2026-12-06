@@ -88,6 +88,14 @@ export function pendingSheets(novela: Novela): CastMember[] {
           @if (n.style && approvedOf(n) > 0) {
             <p class="small muted">{{ 'ai.novelaPage.trocarOEstiloNao' | t }}</p>
           }
+          <label class="glass-card kids" [class.on]="n.kids" data-novela-kids>
+            <input type="checkbox" [checked]="n.kids" [disabled]="!n.style || busy() !== null"
+              (change)="setKids(n, $any($event.target).checked)" data-novela-kids-input />
+            <span class="kids-text">
+              <strong>{{ 'ai.novelaPage.novelaInfantil' | t }}</strong>
+              <small class="muted">{{ n.style ? ('ai.novelaPage.novelaInfantilExplica' | t) : ('ai.novelaPage.novelaInfantilAntes' | t) }}</small>
+            </span>
+          </label>
         </section>
 
         <section class="block" aria-labelledby="cast-title">
@@ -259,6 +267,10 @@ export function pendingSheets(novela: Novela): CastMember[] {
     .center { display: flex; justify-content: center; }
     .all { margin-bottom: .7rem; }
     .faces-block { display: flex; flex-direction: column; gap: .4rem; }
+    .kids { display: flex; align-items: flex-start; gap: .7rem; padding: .7rem .9rem; margin-top: .6rem; cursor: pointer; }
+    .kids input { width: 1.3rem; height: 1.3rem; margin-top: .15rem; flex: none; accent-color: var(--bs-ember); }
+    .kids.on { border-color: var(--bs-ember); }
+    .kids-text { display: flex; flex-direction: column; gap: .15rem; }
     .chosen { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; padding: .5rem .6rem;
       border-radius: 10px; background: color-mix(in srgb, var(--bs-ember) 12%, transparent); }
     .chosen .pi { color: var(--bs-ember); }
@@ -324,6 +336,15 @@ export class NovelaPageComponent {
     } catch (error) {
       this.error.set(problemMessage(error, translate('ai.novelaPage.naoFoiPossivelAbrir')));
     }
+  }
+
+  /** Liga ou desliga a novela infantil (precisa do estilo já escolhido). */
+  async setKids(novela: Novela, kids: boolean): Promise<void> {
+    if (!novela.style) {
+      return;
+    }
+    const style = novela.style;
+    await this.run('kids', async () => this.novela.set(await firstValueFrom(this.api.setStyle(this.bookId(), style, kids))));
   }
 
   async chooseStyle(style: NovelaStyle): Promise<void> {

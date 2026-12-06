@@ -35,6 +35,9 @@ export const ai: Dictionary['ai'] = {
     naFila: '{p0} image(s) being generated in the background.',
   },
   novelaPage: {
+    novelaInfantil: "Children's series",
+    novelaInfantilExplica: 'For kids: the script has no romance, violence or scares, and images and videos go through the strictest filter, with any character.',
+    novelaInfantilAntes: 'Pick the style first.',
     cenarios: 'Sets',
     anime: 'Anime',
     tracoJaponesOlhosExpressivos: 'Japanese line art, expressive eyes',

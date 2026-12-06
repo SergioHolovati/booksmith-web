@@ -62,6 +62,8 @@ export interface Novela {
   /** null até o autor escolher. */
   style: NovelaStyle | null;
   cast: CastMember[];
+  /** Novela infantil: roteiro para crianças, imagens e vídeo no rigor máximo. */
+  kids: boolean;
 }
 
 /** Uma cena de 5 segundos: o que a câmera mostra, a narração (legenda), quem aparece, o quadro e o vídeo. */
@@ -249,8 +251,9 @@ export class NovelaApi {
     return this.http.get<Novela>(this.base(bookId));
   }
 
-  setStyle(bookId: string, style: NovelaStyle): Observable<Novela> {
-    return this.http.put<Novela>(this.base(bookId), { style });
+  /** `kids` ausente mantém como está. */
+  setStyle(bookId: string, style: NovelaStyle, kids?: boolean): Observable<Novela> {
+    return this.http.put<Novela>(this.base(bookId), kids === undefined ? { style } : { style, kids });
   }
 
   /**

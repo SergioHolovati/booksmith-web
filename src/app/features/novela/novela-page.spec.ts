@@ -12,7 +12,7 @@ describe('novela', () => {
     const member = (id: string, missing: string[], sheetUrl: string | null) => ({ characterId: id, name: id, missing,
       sheetImageId: null, sheetUrl, approved: false, exampleImageId: null, exampleUrl: null, faces: [] });
     const cast = [member('a', [], null), member('b', ['Altura'], null), member('c', [], '/f.png')];
-    expect(pendingSheets({ bookId: 'l', title: 'L', style: 'realistic', cast }).map((m) => m.characterId)).toEqual(['a', 'b']);
-    expect(pendingSheets({ bookId: 'l', title: 'L', style: null, cast })).toEqual([]);
+    expect(pendingSheets({ bookId: 'l', title: 'L', style: 'realistic', cast, kids: false }).map((m) => m.characterId)).toEqual(['a', 'b']);
+    expect(pendingSheets({ bookId: 'l', title: 'L', style: null, cast, kids: false })).toEqual([]);
   });
 });

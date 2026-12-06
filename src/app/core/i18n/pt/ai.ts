@@ -34,6 +34,9 @@ export const ai = {
     naFila: '{p0} imagem(ns) sendo gerada(s) em segundo plano.',
   },
   novelaPage: {
+    novelaInfantil: 'Novela infantil',
+    novelaInfantilExplica: 'Para crianças: o roteiro sai sem romance, violência ou susto, e as imagens e os vídeos passam pelo filtro mais rígido, com qualquer personagem.',
+    novelaInfantilAntes: 'Escolha o estilo primeiro.',
     cenarios: 'Cenários',
     anime: 'Anime',
     tracoJaponesOlhosExpressivos: 'Traço japonês, olhos expressivos',
