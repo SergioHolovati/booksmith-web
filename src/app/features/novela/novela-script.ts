@@ -163,9 +163,9 @@ export function episodeCost(scenes: number, seconds: number, usdPerSecond: numbe
  * narração na legenda.
  */
 /** Uma mudança na direção da cena; o que não vem fica como está. */
-export type DirectionChange = {
+export interface DirectionChange {
   cameraShot?: CameraShot | null; cameraMove?: CameraMove | null; lighting?: string | null; seconds?: SceneSeconds | null;
-};
+}
 
 /** A direção inteira depois da mudança (a luz em branco vira vazio, e o gerador decide). */
 export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove' | 'lighting' | 'seconds'>,
