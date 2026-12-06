@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -22,7 +23,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
  */
 @Component({
   selector: 'app-ai-suggest',
-  imports: [TPipe, AiWindowPipe, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule],
+  imports: [TPipe, RouterLink, AiWindowPipe, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule],
   templateUrl: './ai-suggest.html',
   styleUrl: './ai-suggest.scss',
 })

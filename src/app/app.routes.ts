@@ -167,6 +167,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/timeline/timeline').then((c) => c.TimelineComponent),
       },
       {
+        path: 'books/:bookId/notas',
+        loadComponent: () => import('./features/books/book-notes/book-notes').then((c) => c.BookNotesComponent),
+      },
+      {
         path: 'books/:bookId/continuity',
         loadComponent: () => import('./features/continuity/continuity').then((c) => c.ContinuityComponent),
       },

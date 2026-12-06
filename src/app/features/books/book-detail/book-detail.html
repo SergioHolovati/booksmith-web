@@ -127,6 +127,14 @@
         <i class="pi pi-chevron-right muted"></i>
       </a>
       }
+      <a class="universe-card" [routerLink]="['/books', book.id, 'notas']" data-book-notes>
+        <i class="pi pi-bookmark"></i>
+        <span class="universe-text">
+          <span class="universe-title">{{ 'books.bookDetail.notas' | t }}</span>
+          <small class="muted">{{ 'books.bookDetail.notasExplica' | t }}</small>
+        </span>
+        <i class="pi pi-chevron-right muted"></i>
+      </a>
       @if (hasPlotTools(book.genre)) {
       <a class="universe-card" [routerLink]="['/books', book.id, 'timeline']">
         <i class="pi pi-clock"></i>

@@ -60,6 +60,10 @@
             </li>
           }
         </ol>
+        @if (history().length > 0) {
+          <p class="muted small saved-note" data-saved-in-notes><i class="pi pi-bookmark" aria-hidden="true"></i>
+          {{ 'books.bookNotes.ficaSalvo' | t }} <a [routerLink]="['/books', bookId(), 'notas']">{{ 'books.bookNotes.verNotas' | t }}</a></p>
+        }
 
         @if (status(); as s) {
           <p class="muted small footer">

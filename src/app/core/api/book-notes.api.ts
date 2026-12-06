@@ -1,0 +1,44 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { environment } from '../../../environments/environment';
+
+/** De onde veio a nota: o autor ou uma resposta da IA guardada na hora. */
+export type BookNoteSource = 'author' | 'ask' | 'review' | 'ideas';
+
+export interface BookNote {
+  id: string;
+  bookId: string;
+  source: BookNoteSource;
+  title: string | null;
+  body: string;
+  chapterId: string | null;
+  pinned: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** As notas do livro: as do autor e as respostas da IA sobre o texto. */
+@Injectable({ providedIn: 'root' })
+export class BookNotesApi {
+  private readonly http = inject(HttpClient);
+  private readonly base = environment.apiBaseUrl;
+
+  list(bookId: string): Observable<BookNote[]> {
+    return this.http.get<BookNote[]>(`${this.base}/books/${bookId}/notes`);
+  }
+
+  create(bookId: string, title: string | null, body: string): Observable<BookNote> {
+    return this.http.post<BookNote>(`${this.base}/books/${bookId}/notes`, { title, body });
+  }
+
+  /** Campos ausentes ficam como estão. */
+  update(id: string, change: { title?: string | null; body?: string; pinned?: boolean }): Observable<BookNote> {
+    return this.http.patch<BookNote>(`${this.base}/book-notes/${id}`, change);
+  }
+
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.base}/book-notes/${id}`);
+  }
+}
