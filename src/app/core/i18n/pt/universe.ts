@@ -746,6 +746,13 @@ export const universe = {
     faltaAlgoNestaFicha: 'Falta algo nesta ficha? Crie campos seus, como "Signo" ou "Arma preferida". Eles valem para todas as fichas deste tipo no universo.',
   },
   imageGallery: {
+    naoFoiPossivelBaixar: 'Não foi possível baixar a imagem.',
+    imagensNaLixeira: '{p0} imagens na lixeira por 30 dias',
+    selecionar: 'Selecionar',
+    cancelar: 'Cancelar',
+    selecionadas: '{p0} selecionadas',
+    todas: 'Todas',
+    baixar: 'Baixar',
     naoFoiPossivelCarregar: 'Não foi possível carregar as imagens.',
     naoFoiPossivelEnviar: 'Não foi possível enviar a imagem.',
     imagemEnviada: 'Imagem enviada',

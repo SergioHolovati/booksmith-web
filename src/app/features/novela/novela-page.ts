@@ -32,9 +32,9 @@ export function approvedCount(cast: CastMember[]): number {
   return cast.filter((m) => m.approved).length;
 }
 
-/** Os personagens que o "Gerar tudo" desenha: ficha completa e ainda sem folha (precisa do estilo escolhido). */
+/** Os personagens que o "Gerar tudo" desenha: ainda sem folha (precisa do estilo escolhido; a ficha pode ter lacunas). */
 export function pendingSheets(novela: Novela): CastMember[] {
-  return novela.style ? novela.cast.filter((m) => !m.missing.length && !m.sheetUrl) : [];
+  return novela.style ? novela.cast.filter((m) => !m.sheetUrl) : [];
 }
 
 /**
@@ -115,10 +115,10 @@ export function pendingSheets(novela: Novela): CastMember[] {
                   @else if (m.sheetUrl) { <span class="tag">{{ 'ai.novelaPage.esperandoAprovacao' | t }}</span> }
                 </div>
                 @if (m.missing.length) {
-                  <p class="small">{{ 'ai.novelaPage.faltaNaFicha' | t: { p0: m.missing.join(', ') } }}
+                  <p class="small muted" data-cast-hint>{{ 'ai.novelaPage.faltaNaFicha' | t: { p0: m.missing.join(', ') } }}
                     <a [routerLink]="['/books', bookId(), 'characters', m.characterId]">{{ 'ai.novelaPage.completarAFicha' | t }}</a></p>
                 }
-                @if (!m.missing.length && n.style) {
+                @if (n.style) {
                   <div class="faces-block" data-cast-faces>
                     <p class="small"><strong>{{ 'ai.novelaCast.rostos' | t }}</strong>
                       <span class="muted">{{ m.faces.length ? ('ai.novelaCast.escolhaUm' | t) : ('ai.novelaCast.explica' | t: { p0: faceCount }) }}</span></p>
@@ -135,6 +135,16 @@ export function pendingSheets(novela: Novela): CastMember[] {
                           </button>
                         }
                       </div>
+                      @if (chosenFace(m)) {
+                        <div class="chosen" data-cast-face-chosen>
+                          <p class="small"><i class="pi pi-check-circle" aria-hidden="true"></i> {{ 'ai.novelaCast.rostoEscolhido' | t }}</p>
+                          <p-button [label]="m.sheetUrl ? ('ai.novelaCast.refazerFolhaComEsteRosto' | t) : ('ai.novelaCast.gerarFolhaComEsteRosto' | t)"
+                            icon="pi pi-sparkles" size="small"
+                            [disabled]="busy() !== null || jobs.running('sheet', m.characterId)"
+                            [loading]="busy() === m.characterId || jobs.running('sheet', m.characterId)"
+                            (onClick)="askGenerate(m)" data-cast-face-sheet />
+                        </div>
+                      }
                     }
                     <div class="actions">
                       <p-button [label]="m.faces.length ? ('ai.novelaCast.outrosRostos' | t: { p0: faceCount }) : ('ai.novelaCast.gerarRostos' | t: { p0: faceCount })"
@@ -148,13 +158,14 @@ export function pendingSheets(novela: Novela): CastMember[] {
                     }
                   </div>
                 }
+                <details class="example-wrap" [open]="!!m.exampleUrl && !chosenFace(m)">
+                <summary class="small">{{ 'ai.novelaPage.usarImagemMinha' | t }} <span class="muted">{{ 'ai.novelaPage.opcional' | t }}</span></summary>
                 <div class="example" data-cast-example>
                   @if (m.exampleUrl) {
                     <img class="example-img" [src]="m.exampleUrl" [alt]="('ai.novelaPage.imagemDeExemploDe' | t) + m.name" loading="lazy"
                       data-cast-example-img />
                   }
                   <div class="example-text">
-                    <p class="small"><strong>{{ 'ai.novelaPage.imagemDeExemplo' | t }}</strong> <span class="muted">{{ 'ai.novelaPage.opcional' | t }}</span></p>
                     <p class="small muted">
                       @if (m.exampleUrl) { {{ 'ai.novelaPage.aProximaFolhaSai' | t }} }
                       @else { {{ 'ai.novelaPage.temUmaImagemQue' | t: { p0: m.name } }} }
@@ -173,6 +184,7 @@ export function pendingSheets(novela: Novela): CastMember[] {
                     </div>
                   </div>
                 </div>
+                </details>
                 @if (m.sheetUrl) {
                   <img class="sheet" [src]="m.sheetUrl" [alt]="('ai.novelaPage.folhaDeReferenciaDe' | t) + m.name" loading="lazy"
                     data-cast-sheet />
@@ -183,7 +195,7 @@ export function pendingSheets(novela: Novela): CastMember[] {
                 <div class="actions">
                   <p-button [label]="m.sheetUrl ? ('ai.novelaPage.gerarDeNovo' | t) : ('ai.novelaPage.gerarFolhaDeReferencia' | t)" icon="pi pi-sparkles"
                     size="small" [severity]="m.sheetUrl ? 'secondary' : 'primary'" [outlined]="!!m.sheetUrl"
-                    [disabled]="!n.style || m.missing.length > 0 || busy() !== null || jobs.running('sheet', m.characterId)"
+                    [disabled]="!n.style || busy() !== null || jobs.running('sheet', m.characterId)"
                     [loading]="busy() === m.characterId || jobs.running('sheet', m.characterId)" (onClick)="askGenerate(m)" data-cast-generate />
                   @if (m.sheetUrl) {
                     <p-button [label]="m.approved ? ('ai.novelaPage.desaprovar' | t) : ('ai.novelaPage.aprovar' | t)" size="small"
@@ -238,7 +250,7 @@ export function pendingSheets(novela: Novela): CastMember[] {
     .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
     .example { display: flex; gap: .7rem; align-items: flex-start; padding: .6rem; border: 1px dashed var(--bs-border);
       border-radius: 10px; }
-    .example-img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; }
+    .example-img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; flex: none; }
     .example-text { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
     .file-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--bs-touch); padding: .3rem .8rem;
       border: 1px solid var(--bs-border); border-radius: 8px; font-size: .85rem; cursor: pointer; }
@@ -247,6 +259,11 @@ export function pendingSheets(novela: Novela): CastMember[] {
     .center { display: flex; justify-content: center; }
     .all { margin-bottom: .7rem; }
     .faces-block { display: flex; flex-direction: column; gap: .4rem; }
+    .chosen { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; padding: .5rem .6rem;
+      border-radius: 10px; background: color-mix(in srgb, var(--bs-ember) 12%, transparent); }
+    .chosen .pi { color: var(--bs-ember); }
+    .example-wrap summary { cursor: pointer; min-height: var(--bs-touch); display: flex; align-items: center; gap: .3rem; }
+    .example-wrap[open] summary { margin-bottom: .4rem; }
     .faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
     .face { padding: 0; border: 2px solid transparent; border-radius: 10px; background: none; cursor: pointer;
       overflow: hidden; min-height: var(--bs-touch); }
@@ -311,6 +328,11 @@ export class NovelaPageComponent {
 
   async chooseStyle(style: NovelaStyle): Promise<void> {
     await this.run('style', async () => this.novela.set(await firstValueFrom(this.api.setStyle(this.bookId(), style))));
+  }
+
+  /** Um dos rostos da leva foi escolhido: é ele que vai como exemplo na folha. */
+  chosenFace(member: CastMember): boolean {
+    return !!member.exampleImageId && member.faces.some((f) => f.imageId === member.exampleImageId);
   }
 
   /** Sem folha, gera; com folha, pergunta o que mudar (a folha atual vai como referência). */

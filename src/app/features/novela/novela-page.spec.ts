@@ -8,11 +8,11 @@ describe('novela', () => {
     expect(NOVELA_STYLES.map((s) => s.value)).toEqual(['anime', 'realistic', 'render3d', 'watercolor', 'comic']);
   });
 
-  it('gerar tudo desenha só quem tem a ficha completa e ainda não tem folha', () => {
+  it('gerar tudo desenha quem ainda não tem folha, mesmo com a ficha incompleta', () => {
     const member = (id: string, missing: string[], sheetUrl: string | null) => ({ characterId: id, name: id, missing,
       sheetImageId: null, sheetUrl, approved: false, exampleImageId: null, exampleUrl: null, faces: [] });
     const cast = [member('a', [], null), member('b', ['Altura'], null), member('c', [], '/f.png')];
-    expect(pendingSheets({ bookId: 'l', title: 'L', style: 'realistic', cast }).map((m) => m.characterId)).toEqual(['a']);
+    expect(pendingSheets({ bookId: 'l', title: 'L', style: 'realistic', cast }).map((m) => m.characterId)).toEqual(['a', 'b']);
     expect(pendingSheets({ bookId: 'l', title: 'L', style: null, cast })).toEqual([]);
   });
 });

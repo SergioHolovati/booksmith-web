@@ -154,3 +154,52 @@
   color: #fff;
   background: rgba(0, 0, 0, .65);
 }
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.head:not(:has(.title)) {
+  justify-content: flex-end;
+}
+
+.bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem;
+  border-radius: var(--bs-radius-sm);
+  background: color-mix(in srgb, var(--bs-ember) 10%, transparent);
+}
+
+.bulk > span {
+  margin-right: auto;
+}
+
+.thumb.picked {
+  outline: 3px solid var(--bs-ember);
+  outline-offset: -3px;
+}
+
+.check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgb(0 0 0 / 45%);
+  color: #fff;
+  font-size: .75rem;
+}
+
+.thumb.picked .check {
+  background: var(--bs-ember);
+}

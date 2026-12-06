@@ -12,6 +12,7 @@ import { problemMessage } from '../../core/api/problem';
 import { UniverseApi } from '../../core/api/universe.api';
 import { Portrait, UniverseImage } from '../../core/models/api.models';
 import { compressImage } from '../../core/util/image';
+import { saveFile } from '../../core/util/save-file';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 
@@ -55,6 +56,10 @@ export class ImageGalleryComponent {
   readonly selected = signal<UniverseImage | null>(null);
   readonly saving = signal(false);
   readonly linkGroups = signal<LinkGroup[]>([]);
+  /** Modo de seleção: tocar marca/desmarca em vez de abrir; baixar e excluir valem para as marcadas. */
+  readonly selecting = signal(false);
+  readonly picked = signal<ReadonlySet<string>>(new Set());
+  readonly busyMany = signal(false);
   drawerOpen = false;
   caption = '';
   links: string[] = [];
@@ -104,6 +109,90 @@ export class ImageGalleryComponent {
     const sent = files.length - failed;
     if (sent > 0) {
       this.toast.add({ severity: 'success', summary: sent === 1 ? translate('universe.imageGallery.imagemEnviada') : translate('universe.imageGallery.imagensEnviadas', { p0: sent }), life: 3000 });
+    }
+  }
+
+  /** Toque na miniatura: no modo de seleção marca ou desmarca; fora dele, abre a imagem. */
+  async tap(image: UniverseImage): Promise<void> {
+    if (!this.selecting()) {
+      await this.open(image);
+      return;
+    }
+    this.picked.update((set) => {
+      const next = new Set(set);
+      if (!next.delete(image.id)) {
+        next.add(image.id);
+      }
+      return next;
+    });
+  }
+
+  toggleSelecting(): void {
+    this.selecting.update((on) => !on);
+    this.picked.set(new Set());
+  }
+
+  selectAll(): void {
+    const all = this.images().map((i) => i.id);
+    this.picked.set(this.picked().size === all.length ? new Set() : new Set(all));
+  }
+
+  /** Baixa uma imagem para o aparelho (a mídia é privada: vai com o cookie da sessão). */
+  async download(image: UniverseImage): Promise<void> {
+    try {
+      const response = await fetch(image.url, { credentials: 'include' });
+      if (!response.ok) {
+        throw new Error(String(response.status));
+      }
+      const blob = await response.blob();
+      saveFile({ filename: imageFilename(image, blob.type), blob });
+    } catch {
+      this.toast.add({ severity: 'error', summary: translate('universe.imageGallery.naoFoiPossivelBaixar') });
+    }
+  }
+
+  /** Baixa as marcadas, uma por vez (o navegador pode pedir para permitir vários downloads). */
+  async downloadPicked(): Promise<void> {
+    const chosen = this.images().filter((i) => this.picked().has(i.id));
+    this.busyMany.set(true);
+    try {
+      for (const image of chosen) {
+        await this.download(image);
+      }
+    } finally {
+      this.busyMany.set(false);
+    }
+  }
+
+  /** Manda as marcadas para a lixeira (ficam 30 dias lá); uma que falhe não impede as outras. */
+  async removePicked(): Promise<void> {
+    const chosen = this.images().filter((i) => this.picked().has(i.id));
+    if (chosen.length === 0) {
+      return;
+    }
+    this.busyMany.set(true);
+    let removed = 0;
+    let lastError: unknown = null;
+    for (const image of chosen) {
+      try {
+        await firstValueFrom(this.api.deleteImage(image.id));
+        removed++;
+        this.images.update((list) => list.filter((i) => i.id !== image.id));
+        if (this.portraitId() === image.id && this.entityId()) {
+          this.portraitChange.emit({ entityId: this.entityId()!, imageId: null, url: null });
+        }
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    this.busyMany.set(false);
+    this.picked.set(new Set());
+    if (removed > 0) {
+      this.toast.add({ severity: 'success', summary: translate('universe.imageGallery.imagensNaLixeira', { p0: removed }), life: 3000 });
+      this.selecting.set(false);
+    }
+    if (lastError) {
+      this.toast.add({ severity: 'error', summary: problemMessage(lastError) });
     }
   }
 
@@ -205,4 +294,17 @@ export class ImageGalleryComponent {
       this.linkGroups.set([]); // a legenda continua editável sem as opções
     }
   }
+}
+
+/** "Lia na noite da fuga" + image/png → "lia-na-noite-da-fuga.png"; sem legenda, "booksmith-<início do id>". */
+export function imageFilename(image: Pick<UniverseImage, 'id' | 'caption'>, contentType: string): string {
+  const ext = contentType.includes('png') ? 'png' : contentType.includes('webp') ? 'webp' : 'jpg';
+  const base = (image.caption ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+  return `${base || 'booksmith-' + image.id.slice(0, 8)}.${ext}`;
 }

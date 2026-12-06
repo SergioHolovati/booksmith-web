@@ -747,6 +747,13 @@ export const universe: Dictionary['universe'] = {
     faltaAlgoNestaFicha: 'Missing something in this profile? Create your own fields, like "Star sign" or "Favorite weapon". They apply to every profile of this type in the universe.',
   },
   imageGallery: {
+    naoFoiPossivelBaixar: "Couldn't download the image.",
+    imagensNaLixeira: '{p0} images in the trash for 30 days',
+    selecionar: 'Select',
+    cancelar: 'Cancel',
+    selecionadas: '{p0} selected',
+    todas: 'All',
+    baixar: 'Download',
     naoFoiPossivelCarregar: "Couldn't load the images.",
     naoFoiPossivelEnviar: "Couldn't upload the image.",
     imagemEnviada: 'Image uploaded',

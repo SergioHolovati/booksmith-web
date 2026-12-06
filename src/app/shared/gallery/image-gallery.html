@@ -1,6 +1,26 @@
 <section class="gallery" [class.glass-card]="card()" [class.as-card]="card()" [attr.aria-label]="'universe.imageGallery.imagens' | t">
-  @if (card()) {
-    <h2 class="title">{{ 'universe.imageGallery.imagens' | t }}</h2>
+  <div class="head">
+    @if (card()) {
+      <h2 class="title">{{ 'universe.imageGallery.imagens' | t }}</h2>
+    }
+    @if (images().length > 0) {
+      <p-button [label]="selecting() ? ('universe.imageGallery.cancelar' | t) : ('universe.imageGallery.selecionar' | t)"
+        [icon]="selecting() ? 'pi pi-times' : 'pi pi-check-square'" size="small" severity="secondary" [text]="true"
+        [disabled]="busyMany()" (onClick)="toggleSelecting()" data-gallery-select />
+    }
+  </div>
+
+  @if (selecting()) {
+    <div class="bulk" role="toolbar" [attr.aria-label]="'universe.imageGallery.selecionadas' | t: { p0: picked().size }" data-gallery-bulk>
+      <span class="small">{{ 'universe.imageGallery.selecionadas' | t: { p0: picked().size } }}</span>
+      <p-button [label]="'universe.imageGallery.todas' | t" size="small" severity="secondary" [text]="true"
+        [disabled]="busyMany()" (onClick)="selectAll()" data-gallery-all />
+      <p-button [label]="'universe.imageGallery.baixar' | t" icon="pi pi-download" size="small" severity="secondary"
+        [outlined]="true" [disabled]="picked().size === 0 || busyMany()" (onClick)="downloadPicked()" data-gallery-download-many />
+      <p-button [label]="'universe.imageGallery.excluir' | t" icon="pi pi-trash" size="small" severity="danger"
+        [outlined]="true" [loading]="busyMany()" [disabled]="picked().size === 0 || busyMany()" (onClick)="removePicked()"
+        data-gallery-delete-many />
+    </div>
   }
 
   <div class="grid">
@@ -17,9 +37,13 @@
     </label>
 
     @for (image of images(); track image.id) {
-      <button type="button" class="thumb" [class.portrait]="portraitId() === image.id" (click)="open(image)"
+      <button type="button" class="thumb" [class.portrait]="portraitId() === image.id" [class.picked]="picked().has(image.id)"
+        [attr.aria-pressed]="selecting() ? picked().has(image.id) : null" (click)="tap(image)" data-gallery-thumb
         [attr.aria-label]="image.caption || ('universe.imageGallery.imagem' | t) + (image.entities.length ? ' de ' + linkNames(image) : '')">
         <img [src]="image.url" alt="" loading="lazy" />
+        @if (selecting()) {
+          <span class="check" aria-hidden="true"><i class="pi" [class.pi-check]="picked().has(image.id)"></i></span>
+        }
         @if (portraitId() === image.id) {
           <span class="badge"><i class="pi pi-star-fill" aria-hidden="true"></i> {{ 'universe.imageGallery.retrato' | t }}</span>
         }
@@ -72,6 +96,8 @@
             [icon]="portraitId() === image.id ? 'pi pi-star' : 'pi pi-star-fill'" severity="secondary"
             [outlined]="true" [disabled]="saving()" (onClick)="makePortrait(image)" />
         }
+        <p-button [label]="'universe.imageGallery.baixar' | t" icon="pi pi-download" severity="secondary" [outlined]="true"
+          [disabled]="saving()" (onClick)="download(image)" data-gallery-download />
         <p-button [label]="'universe.imageGallery.excluir' | t" icon="pi pi-trash" severity="danger" [text]="true" [disabled]="saving()"
           (onClick)="remove(image)" />
       </div>
