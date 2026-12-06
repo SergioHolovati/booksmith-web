@@ -62,6 +62,10 @@
       {{ 'editor.chapterReview.naRevisaoComIa' | t }}
     </p>
   }
+  @if (bookId(); as id) {
+    <p class="muted small saved-note" data-saved-in-notes><i class="pi pi-bookmark" aria-hidden="true"></i>
+          {{ 'books.bookNotes.ficaSalvo' | t }} <a [routerLink]="['/books', id, 'notas']">{{ 'books.bookNotes.verNotas' | t }}</a></p>
+  }
 </p-drawer>
 
 <ng-template #groupList let-groups>

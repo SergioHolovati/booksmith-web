@@ -1,0 +1,83 @@
+<div class="page narrow">
+  <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'books.bookNotes.livro' | t }}</a>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'books.bookNotes.notas' | t }}</h1>
+      <p class="page-subtitle">{{ 'books.bookNotes.explica' | t }}</p>
+    </div>
+  </div>
+
+  <section class="glass-card new-note" [attr.aria-label]="'books.bookNotes.novaNota' | t" data-notes-new>
+    <input pInputText [(ngModel)]="newTitle" maxlength="200" [placeholder]="'books.bookNotes.tituloOpcional' | t"
+      [attr.aria-label]="'books.bookNotes.tituloOpcional' | t" data-notes-new-title />
+    <textarea pTextarea [(ngModel)]="newBody" rows="3" [autoResize]="true" maxlength="20000"
+      [placeholder]="'books.bookNotes.escrevaANota' | t" [attr.aria-label]="'books.bookNotes.escrevaANota' | t"
+      data-notes-new-body></textarea>
+    <p-button [label]="'books.bookNotes.salvarNota' | t" icon="pi pi-plus" size="small" [disabled]="!newBody.trim() || busy() !== null"
+      [loading]="busy() === 'new'" (onClick)="add()" data-notes-add />
+  </section>
+
+  @if (loading()) {
+    <div class="center"><p-progress-spinner strokeWidth="4" /></div>
+  } @else if (error(); as message) {
+    <div class="glass-card empty-state">
+      <p>{{ message }}</p>
+      <p-button [label]="'books.bookNotes.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
+    </div>
+  } @else {
+    <div class="tools">
+      <div class="filters" role="radiogroup" [attr.aria-label]="'books.bookNotes.filtrar' | t">
+        @for (f of ['all', 'author', 'ai']; track f) {
+          <button type="button" class="chip" role="radio" [class.on]="filter() === f" [attr.aria-checked]="filter() === f"
+            (click)="filter.set($any(f))" [attr.data-notes-filter]="f">
+            {{ f === 'all' ? ('books.bookNotes.todas' | t) : f === 'author' ? ('books.bookNotes.minhas' | t) : ('books.bookNotes.daIa' | t) }}
+          </button>
+        }
+      </div>
+      <input pInputText type="search" class="search" [ngModel]="query()" (ngModelChange)="query.set($event)"
+        [placeholder]="'books.bookNotes.buscar' | t" [attr.aria-label]="'books.bookNotes.buscar' | t" data-notes-search />
+    </div>
+
+    @if (shown().length === 0) {
+      <p class="muted small empty">{{ notes().length ? ('books.bookNotes.nadaNoFiltro' | t) : ('books.bookNotes.vazio' | t) }}</p>
+    }
+
+    <ul class="list">
+      @for (note of shown(); track note.id) {
+        <li class="glass-card note" [class.pinned]="note.pinned" [attr.data-note]="note.id">
+          <div class="note-head">
+            <span class="tag" [class.ai]="note.source !== 'author'">{{ sourceLabel(note.source) }}</span>
+            <small class="muted">{{ ago(note) }}</small>
+            @if (note.pinned) { <i class="pi pi-thumbtack pin" [attr.aria-label]="'books.bookNotes.fixada' | t"></i> }
+          </div>
+          @if (editing() === note.id) {
+            <input pInputText [(ngModel)]="editTitle" maxlength="200" [placeholder]="'books.bookNotes.tituloOpcional' | t"
+              [attr.aria-label]="'books.bookNotes.tituloOpcional' | t" />
+            <textarea pTextarea [(ngModel)]="editBody" rows="4" [autoResize]="true" maxlength="20000"
+              [attr.aria-label]="'books.bookNotes.escrevaANota' | t"></textarea>
+            <div class="actions">
+              <p-button [label]="'books.bookNotes.salvar' | t" icon="pi pi-check" size="small" [loading]="busy() === note.id"
+                [disabled]="!editBody.trim()" (onClick)="saveEdit(note)" data-note-save />
+              <p-button [label]="'books.bookNotes.cancelar' | t" size="small" severity="secondary" [text]="true" (onClick)="editing.set(null)" />
+            </div>
+          } @else {
+            @if (note.title) { <strong class="title">{{ note.title }}</strong> }
+            <p class="body">{{ note.body }}</p>
+            <div class="actions">
+              <p-button icon="pi pi-thumbtack" size="small" severity="secondary" [text]="true"
+                [ariaLabel]="note.pinned ? ('books.bookNotes.desafixar' | t) : ('books.bookNotes.fixar' | t)"
+                [disabled]="busy() !== null" (onClick)="togglePin(note)" data-note-pin />
+              <p-button icon="pi pi-copy" size="small" severity="secondary" [text]="true" [ariaLabel]="'books.bookNotes.copiar' | t"
+                (onClick)="copy(note)" data-note-copy />
+              <p-button icon="pi pi-pencil" size="small" severity="secondary" [text]="true" [ariaLabel]="'books.bookNotes.editar' | t"
+                [disabled]="busy() !== null" (onClick)="startEdit(note)" data-note-edit />
+              <p-button icon="pi pi-trash" size="small" severity="danger" [text]="true" [ariaLabel]="'books.bookNotes.excluir' | t"
+                [disabled]="busy() !== null" (onClick)="remove(note)" data-note-delete />
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

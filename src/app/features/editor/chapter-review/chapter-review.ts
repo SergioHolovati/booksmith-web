@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, model, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { Editor } from '@tiptap/core';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -91,7 +92,7 @@ function stopsEverything(error: unknown): boolean {
  */
 @Component({
   selector: 'app-chapter-review',
-  imports: [TPipe, AiWindowPipe, NgTemplateOutlet, ButtonModule, DrawerModule, ProgressBarModule],
+  imports: [TPipe, RouterLink, AiWindowPipe, NgTemplateOutlet, ButtonModule, DrawerModule, ProgressBarModule],
   templateUrl: './chapter-review.html',
   styleUrl: './chapter-review.scss',
 })
