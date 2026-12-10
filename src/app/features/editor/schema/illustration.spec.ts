@@ -40,6 +40,18 @@ describe('ilustração no texto', () => {
     host.remove();
   });
 
+  it('a imagem que nunca chega (apagada) para de ser esperada quando o editor fecha', () => {
+    const urls = new Map<string, string>();
+    const removed = vi.spyOn(window, 'removeEventListener');
+    const editor = new Editor({ element: document.createElement('div'), extensions: manuscriptExtensions('', undefined, () => urls) });
+    editor.commands.setContent({ type: 'doc', content: [{ type: 'illustration', attrs: { imageId: IMAGE, caption: 'Sumiu' } }] });
+
+    editor.destroy();
+
+    expect(removed).toHaveBeenCalledWith(ILLUSTRATIONS_LOADED, expect.any(Function));
+    removed.mockRestore();
+  });
+
   it('o autor escolhe o lugar na página e o lado; o editor mostra o DPI com as medidas do livro', () => {
     const host = document.createElement('div');
     document.body.appendChild(host);

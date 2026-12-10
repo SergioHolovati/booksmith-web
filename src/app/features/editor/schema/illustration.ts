@@ -138,6 +138,8 @@ export function illustrationExtension(source?: IllustrationSource, geometry?: Pr
           return img;
         };
 
+        // Quem espera a lista de imagens chegar; sai quando a imagem aparece ou quando o editor descarta este trecho
+        let waiting: (() => void) | null = null;
         const url = source?.().get(node.attrs['imageId'] as string);
         if (url) {
           figure.appendChild(image(url));
@@ -152,9 +154,11 @@ export function illustrationExtension(source?: IllustrationSource, geometry?: Pr
             if (late && missing.isConnected) {
               missing.replaceWith(image(late));
               window.removeEventListener(ILLUSTRATIONS_LOADED, fill);
+              waiting = null;
             }
           };
           window.addEventListener(ILLUSTRATIONS_LOADED, fill);
+          waiting = fill;
         }
         const caption = document.createElement('figcaption');
         caption.textContent = captionText;
@@ -193,6 +197,12 @@ export function illustrationExtension(source?: IllustrationSource, geometry?: Pr
           // Os seletores são do autor, não do editor de texto
           stopEvent: (event: Event) => tools.contains(event.target as globalThis.Node),
           ignoreMutation: () => true,
+          // Imagem apagada nunca chega: sem isto, o aviso esperava para sempre e segurava o trecho na memória
+          destroy: () => {
+            if (waiting) {
+              window.removeEventListener(ILLUSTRATIONS_LOADED, waiting);
+            }
+          },
         };
       };
     },
