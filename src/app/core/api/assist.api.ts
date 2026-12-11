@@ -86,8 +86,9 @@ export class AssistApi {
   }
 
   /** Abre a revisão com IA do capítulo: gasta um uso da cota. */
-  startReview(bookId: string, chapterId: string): Observable<ReviewStart> {
-    return this.http.post<ReviewStart>(`${this.base}/assist/review/start`, { bookId, chapterId }).pipe(
+  /** `rewrite` abre o "Melhorar o capítulo"; sem `kind`, as cinco revisões com IA. */
+  startReview(bookId: string, chapterId: string, kind: 'rewrite' | null = null): Observable<ReviewStart> {
+    return this.http.post<ReviewStart>(`${this.base}/assist/review/start`, { bookId, chapterId, kind }).pipe(
       tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))),
     );
   }

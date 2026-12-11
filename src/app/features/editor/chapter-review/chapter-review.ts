@@ -15,7 +15,7 @@ import { ReviewCheck, ReviewItem, ReviewResult } from '../../../core/models/api.
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
 import { blockTexts } from '../proofread/proofread';
 import { chunks } from '../proofread/proofreader';
-import { applyFix } from './apply-fix';
+import { applyFix, DiffPart, plainBlock, wordDiff } from './apply-fix';
 import { proofreadItems } from './proofread-items';
 import { findQuote } from './find-quote';
 import { AiWindowPipe } from '../../../shared/assist/ai-window.pipe';
@@ -34,10 +34,17 @@ export const REVIEW_CHECKS: { value: ReviewCheck; label: string; ai: boolean }[]
   { value: 'holes', label: translate('editor.chapterReview.furosDeRoteiro'), ai: true },
   { value: 'continuity', label: translate('editor.chapterReview.continuidade'), ai: true },
   { value: 'improvements', label: translate('editor.chapterReview.melhoriasNoEnredo'), ai: true },
+  { value: 'rewrite', label: translate('editor.chapterReview.paragrafosParaAprovar'), ai: true },
 ];
 
+/** "Melhorar o capítulo": a IA reescreve os parágrafos e o autor aprova. Roda sozinho, com a própria rodada. */
+export const REWRITE: ReviewCheck = 'rewrite';
+
 /** As revisões com IA: rodam juntas e gastam um uso da cota. */
-export const AI_CHECKS = REVIEW_CHECKS.filter((c) => c.ai).map((c) => c.value);
+export const AI_CHECKS = REVIEW_CHECKS.filter((c) => c.ai && c.value !== REWRITE).map((c) => c.value);
+
+/** O tamanho do pedido do autor ("mais enxuto", "mais tensão"), como no servidor. */
+export const MAX_REWRITE_REQUEST = 300;
 /** As revisões sem IA (regras e o corretor do editor): livres e sem limite. */
 export const FREE_CHECKS = REVIEW_CHECKS.filter((c) => !c.ai).map((c) => c.value);
 
@@ -47,6 +54,10 @@ interface ReviewView extends ReviewItem {
   check: ReviewCheck;
   /** Ortografia corrigida ou apontamento dispensado: sai da lista. */
   done: boolean;
+  /** Na reescrita: o antes e o depois, palavra a palavra. */
+  diff?: DiffPart[];
+  /** Na reescrita de parágrafo com menção ou nota de rodapé: o autor copia e ajusta à mão. */
+  manual?: boolean;
 }
 
 /**
@@ -143,7 +154,12 @@ export class ChapterReviewComponent {
     }),
   );
   readonly freeGroups = computed(() => this.groups().filter((g) => !g.ai));
-  readonly aiGroups = computed(() => this.groups().filter((g) => g.ai));
+  readonly aiGroups = computed(() => this.groups().filter((g) => g.ai && g.value !== REWRITE));
+  readonly rewriteGroups = computed(() => this.groups().filter((g) => g.value === REWRITE));
+  readonly rewriteStarted = computed(() => this.states()[REWRITE] !== 'waiting');
+  /** Como o autor quer o texto, opcional ("mais enxuto", "mais tensão"). */
+  readonly rewriteRequest = signal('');
+  readonly maxRewriteRequest = MAX_REWRITE_REQUEST;
   readonly currentLabel = computed(() => {
     const check = this.runningChecks()[this.progress()?.step ?? 0];
     return REVIEW_CHECKS.find((c) => c.value === check)?.label ?? '';
@@ -168,6 +184,13 @@ export class ChapterReviewComponent {
     return this.runChecks(AI_CHECKS, true);
   }
 
+  /** "Melhorar o capítulo": abre a própria rodada (gasta um uso) e traz os parágrafos reescritos, parte por parte. */
+  async runRewrite(): Promise<void> {
+    await this.runChecks([REWRITE], true);
+    // No celular os parágrafos ficam abaixo do botão: leva até eles
+    setTimeout(() => document.querySelector('.review-drawer [data-check="rewrite"]')?.scrollIntoView({ behavior: 'smooth' }));
+  }
+
   private async runChecks(checks: ReviewCheck[], ai: boolean): Promise<void> {
     const bookId = this.bookId();
     if (this.running() || !bookId) {
@@ -184,7 +207,8 @@ export class ChapterReviewComponent {
     this.states.update((all) => ({ ...all, ...Object.fromEntries(checks.map((c) => [c, 'waiting'])) }));
     try {
       await this.flush()();
-      const runId = ai ? (await firstValueFrom(this.api.startReview(bookId, this.chapterId()))).runId : null;
+      const kind = checks.includes(REWRITE) ? 'rewrite' : null;
+      const runId = ai ? (await firstValueFrom(this.api.startReview(bookId, this.chapterId(), kind))).runId : null;
       for (const [step, check] of checks.entries()) {
         if (this.cancelled) {
           this.setState(check, 'stopped');
@@ -225,6 +249,16 @@ export class ChapterReviewComponent {
     }
     this.visible.set(false);
     editor.chain().focus().setTextSelection(range).scrollIntoView().run();
+  }
+
+  /** O texto novo vai para a área de transferência (parágrafo com menção ou nota, para ajustar à mão). */
+  async copySuggestion(item: ReviewView): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(item.suggestion);
+      this.toast.add({ severity: 'success', summary: translate('editor.chapterReview.textoNovoCopiado'), life: 2500 });
+    } catch {
+      this.toast.add({ severity: 'warn', summary: translate('editor.chapterReview.naoDeuParaCopiar'), life: 3000 });
+    }
   }
 
   /** Troca só o trecho apontado pela sugestão (ortografia, frases, formatação; dá para desfazer no editor). */
@@ -306,12 +340,13 @@ export class ChapterReviewComponent {
   private async review(bookId: string, check: ReviewCheck, step: number, runId: string | null): Promise<void> {
     let fromBlock: string | null = null;
     do {
+      const request = check === REWRITE ? this.rewriteRequest().trim().slice(0, MAX_REWRITE_REQUEST) || null : null;
       const result: ReviewResult = await firstValueFrom(
-        this.api.review({ bookId, chapterId: this.chapterId(), check, fromBlock, runId }),
+        this.api.review({ bookId, chapterId: this.chapterId(), check, fromBlock, runId, request }),
       );
       const added = result.findings
-        .filter((f) => !alreadyFixed(this.items(), f))
-        .map((f) => ({ ...f, id: this.nextId++, check, done: false }));
+        .filter((f) => check === REWRITE || !alreadyFixed(this.items(), f))
+        .map((f) => this.view(f, check));
       this.items.update((list) => [...list, ...added]);
       if (check === 'format') {
         this.selected.update((set) => new Set([...set, ...added.filter((i) => i.fix).map((i) => i.id)]));
@@ -319,6 +354,20 @@ export class ChapterReviewComponent {
       fromBlock = result.nextBlock;
       this.progress.set({ step, part: result.part + 1, parts: result.parts });
     } while (fromBlock && !this.cancelled);
+  }
+
+  /**
+   * O apontamento como o painel mostra. Na reescrita, o antes e o depois palavra a palavra; parágrafo com menção ou
+   * nota de rodapé não se troca sozinho (a nota se perderia): fica para copiar.
+   */
+  private view(item: ReviewItem, check: ReviewCheck): ReviewView {
+    const base = { ...item, id: this.nextId++, check, done: false };
+    if (check !== REWRITE || !item.quote) {
+      return base;
+    }
+    const editor = this.editor();
+    const manual = !editor || !plainBlock(editor.state.doc, item.blockId);
+    return { ...base, fix: !manual, manual, diff: wordDiff(item.quote, item.suggestion) };
   }
 
   private setState(check: ReviewCheck, state: CheckState): void {
@@ -334,6 +383,7 @@ export class ChapterReviewComponent {
       holes: state,
       continuity: state,
       improvements: state,
+      rewrite: state,
     };
   }
 }

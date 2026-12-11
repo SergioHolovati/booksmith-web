@@ -57,7 +57,8 @@ export interface SuggestionResult {
 // ===== Revisão do capítulo pela IA (§4.11) =====
 
 /** `proofread` é do app: o corretor sem IA do editor (LanguageTool), sem passar pela revisão do servidor. */
-export type ReviewCheck = 'format' | 'proofread' | 'spelling' | 'style' | 'holes' | 'continuity' | 'improvements';
+export type ReviewCheck = 'format' | 'proofread' | 'spelling' | 'style' | 'holes' | 'continuity' | 'improvements'
+  | 'rewrite';
 
 export interface ReviewRequest {
   bookId: string;
@@ -67,6 +68,8 @@ export interface ReviewRequest {
   fromBlock?: string | null;
   /** A revisão com IA aberta (`startReview`); a formatação não precisa. */
   runId?: string | null;
+  /** Só no "Melhorar o capítulo": como o autor quer o texto ("mais enxuto", "mais tensão"). */
+  request?: string | null;
 }
 
 /** Abrir a revisão com IA gasta um uso da cota; as chamadas seguintes levam o `runId`. */
