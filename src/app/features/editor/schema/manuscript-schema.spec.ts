@@ -141,6 +141,40 @@ describe('recuo de parágrafo (Tab)', () => {
     expect(json).not.toContain('"indent":true');
     expect(editor.getJSON().content![0].content!.length).toBe(1); // "dois" foi para dentro de "um"
   });
+
+  it('alinha parágrafo e título como atributo, e o HTML leva a classe (o sanitizador tira style)', () => {
+    editor.commands.setContent('<h2>Parte dois</h2><p>Fim.</p>');
+    editor.commands.setTextSelection(3);
+    editor.commands.setTextAlign('center');
+    editor.commands.setTextSelection(editor.state.doc.content.size - 2);
+    editor.commands.setTextAlign('right');
+
+    const [heading, paragraph] = editor.getJSON().content!;
+    expect(heading.attrs?.['align']).toBe('center');
+    expect(paragraph.attrs?.['align']).toBe('right');
+    expect(editor.getHTML()).toContain('class="align-right"');
+
+    editor.commands.setTextAlign(null);
+    expect(editor.getJSON().content![1].attrs?.['align']).toBeNull();
+  });
+
+  it('o subcapítulo é um título com o ponto de vista, seguido de um parágrafo para continuar', () => {
+    editor.commands.setContent('<p>Antes.</p>');
+    editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+    editor.commands.insertSubchapter('Pelos olhos de Ana', { id: '0a2b3c4d-1111-4222-8333-444455556666', name: 'Ana' });
+
+    const blocks = editor.getJSON().content!;
+    const heading = blocks.find((b) => b.type === 'heading')!;
+    expect(heading.attrs).toMatchObject({ level: 2, pov: '0a2b3c4d-1111-4222-8333-444455556666', povName: 'Ana' });
+    expect((heading.content![0] as { text?: string }).text).toBe('Pelos olhos de Ana');
+    expect(blocks.at(-1)!.type).toBe('paragraph');
+    expect(editor.getHTML()).toContain('data-pov-name="Ana"');
+
+    // O parágrafo depois do subcapítulo não herda o ponto de vista
+    expect(blocks.at(-1)!.attrs?.['pov']).toBeUndefined();
+    const analysis = analyze(editor.getJSON());
+    expect(analysis.missing).toEqual([]);
+  });
 });
 
 describe('canonicalJson', () => {

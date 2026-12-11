@@ -11,10 +11,11 @@ import { ProofreadOff } from './proofread-off';
 import { IllustrationSource, PrintGeometrySource, illustrationExtension } from './illustration';
 import { Footnote } from './footnote';
 import { Callout } from './callout';
+import { TextAlignment } from './text-align';
 
 /**
  * Esquema do manuscrito. Precisa bater com o validador do backend (ManuscriptDocument.java):
- * blocos paragraph (com recuo opcional), heading (1–3), blockquote, sceneBreak, listas;
+ * blocos paragraph (com recuo e alinhamento opcionais), heading (1–3, com alinhamento e ponto de vista), blockquote, sceneBreak, listas;
  * marcas bold, italic, underline, strike e commentAnchor (nota do autor); menção (@) a personagem, lugar ou ficha do mundo.
  * Um nó ou marca a mais aqui faz o servidor recusar o salvamento (422).
  */
@@ -43,5 +44,6 @@ export function manuscriptExtensions(
     illustrationExtension(illustrations, printGeometry),
     Footnote,
     Callout,
+    TextAlignment,
   ];
 }

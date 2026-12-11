@@ -12,7 +12,7 @@
     <p-button [label]="'editor.chapterEditor.voltarAosLivros' | t" (onClick)="back()" />
   </div>
 } @else {
-  <div class="editor-page" [class.focus-mode]="focusMode()">
+  <div class="editor-page" [class.focus-mode]="focusMode()" [class.notes-floating]="floatOpen()">
     <header class="editor-header">
       <button type="button" class="icon-btn" (click)="back()" [attr.aria-label]="'editor.chapterEditor.voltar' | t">
         <i class="pi pi-arrow-left"></i>
@@ -37,8 +37,8 @@
         </div>
       </div>
 
-      <button type="button" class="icon-btn notes-btn" (click)="openNotesPanel()"
-        [attr.aria-label]="openNotes() ? ('editor.chapterEditor.notasDoCapitulo' | t) + openNotes() + ' abertas)' : ('editor.chapterEditor.notasDoCapitulo2' | t)">
+      <button type="button" class="icon-btn notes-btn" [class.active]="floatOpen()" (click)="openNotesPanel()"
+        [attr.aria-pressed]="floatOpen()" [attr.aria-label]="'editor.chapterEditor.notasDoLivro' | t" data-editor-book-notes>
         <i class="pi pi-comment"></i>
         @if (openNotes()) {
           <span class="badge" aria-hidden="true">{{ openNotes() }}</span>
@@ -74,7 +74,7 @@
       <div class="error-banner">{{ message }}</div>
     }
 
-    <main class="editor-scroll" [class.picture]="pictureBook()">
+    <main class="editor-scroll" [class.picture]="pictureBook()" [style.--pov-prefix]="povPrefix">
       @if (pictureBook() && pageNumber()) {
         <nav class="page-nav" [attr.aria-label]="'editor.chapterEditor.paginasDoLivro' | t" data-page-nav>
           <button type="button" class="page-nav-btn" [disabled]="!previousPageId() || changingPage()"
@@ -130,10 +130,21 @@
         [attr.aria-expanded]="calloutMenu()" data-callout-menu><i class="pi pi-bookmark"></i></button>
       <button type="button" class="tool" [class.active]="toolbar().indent" (mousedown)="$event.preventDefault()"
         (click)="toggleIndent()" [attr.aria-label]="'editor.chapterEditor.recuoDeParagrafo' | t" [title]="'editor.chapterEditor.recuoDeParagrafoTab' | t">⇥</button>
+      <button type="button" class="tool" [class.active]="!!toolbar().align" (mousedown)="$event.preventDefault()"
+        (click)="alignMenu.set(!alignMenu()); calloutMenu.set(false); subchapterMenu.set(false)"
+        [attr.aria-label]="'editor.chapterEditor.alinhamento' | t" [title]="'editor.chapterEditor.alinhamento' | t"
+        [attr.aria-expanded]="alignMenu()" data-align-menu><i [class]="alignIcon()"></i></button>
+      @if (!pictureBook()) {
+        <button type="button" class="tool" [class.active]="subchapterMenu()" (mousedown)="$event.preventDefault()"
+          (click)="openSubchapterMenu()" [attr.aria-label]="'editor.chapterEditor.subcapitulo' | t"
+          [title]="'editor.chapterEditor.subcapitulo' | t" [attr.aria-expanded]="subchapterMenu()" data-subchapter-menu>
+          <span class="tool-text">§</span></button>
+      }
       <button type="button" class="tool" (mousedown)="$event.preventDefault()" (click)="insertSceneBreak()"
         [attr.aria-label]="'editor.chapterEditor.quebraDeCena' | t">✱✱✱</button>
       <button type="button" class="tool" (mousedown)="$event.preventDefault()" (click)="addNote()"
-        [attr.aria-label]="'editor.chapterEditor.notaNoTrechoSelecionado' | t" [title]="'editor.chapterEditor.notaNoTrechoSelecionado' | t"><i class="pi pi-comment"></i></button>
+        [attr.aria-label]="'editor.chapterEditor.notaDoLivroNaBarra' | t" [title]="'editor.chapterEditor.notaDoLivroNaBarra' | t"
+        data-toolbar-note><i class="pi pi-comment"></i></button>
       <button type="button" class="tool" (mousedown)="$event.preventDefault()" (click)="openIllustrationPicker()"
         [attr.aria-label]="'editor.chapterEditor.inserirIlustracao' | t" [title]="'editor.chapterEditor.inserirIlustracao' | t"><i class="pi pi-image"></i></button>
       <button type="button" class="tool" (mousedown)="$event.preventDefault()" (click)="newFootnote()"
@@ -169,6 +180,43 @@
 @if (!loading() && !loadError()) {
   <app-chapter-history [chapterId]="chapterId()" [actions]="historyActions" [(visible)]="historyOpen" />
   <app-chapter-notes [chapterId]="chapterId()" [editor]="editorRef()" [(visible)]="notesOpen" />
+  @if (bookId(); as id) {
+    <app-book-notes-float [bookId]="id" [chapterId]="chapterId()" [anchoredCount]="openNotes()" [(visible)]="floatOpen"
+      (openAnchored)="openAnchoredNotes()" />
+  }
+  @if (alignMenu()) {
+    <section class="callout-menu" role="menu" [attr.aria-label]="'editor.chapterEditor.alinhamento' | t" data-align-options>
+      @for (a of aligns; track a) {
+        <button type="button" role="menuitemradio" class="callout-option" [class.on]="toolbar().align === a"
+          [attr.aria-checked]="toolbar().align === a" (mousedown)="$event.preventDefault()" (click)="setAlign(a)"
+          [attr.data-align]="a"><i [class]="'pi pi-align-' + a" aria-hidden="true"></i>
+          {{ a === 'left' ? ('editor.chapterEditor.alinharEsquerda' | t) : a === 'center' ? ('editor.chapterEditor.alinharCentro' | t) : ('editor.chapterEditor.alinharDireita' | t) }}</button>
+      }
+      <button type="button" role="menuitemradio" class="callout-option" [class.on]="!toolbar().align"
+        [attr.aria-checked]="!toolbar().align" (mousedown)="$event.preventDefault()" (click)="setAlign(null)" data-align="default">
+        <i class="pi pi-align-justify" aria-hidden="true"></i> {{ 'editor.chapterEditor.alinharPadrao' | t }}</button>
+    </section>
+  }
+  @if (subchapterMenu()) {
+    <section class="callout-menu subchapter-menu" [attr.aria-label]="'editor.chapterEditor.subcapitulo' | t" data-subchapter-form>
+      <p class="muted small sub-explain">{{ toolbar().heading ? ('editor.chapterEditor.subcapituloTrocar' | t) : ('editor.chapterEditor.subcapituloExplica' | t) }}</p>
+      @if (!toolbar().heading) {
+        <input class="sub-field" [(ngModel)]="subchapterTitle" maxlength="200" [placeholder]="'editor.chapterEditor.subcapituloTitulo' | t"
+          [attr.aria-label]="'editor.chapterEditor.subcapituloTitulo' | t" (keydown.enter)="applySubchapter()" data-subchapter-title />
+      }
+      <select class="sub-field" [(ngModel)]="subchapterPov" [attr.aria-label]="'editor.chapterEditor.pontoDeVista' | t" data-subchapter-pov>
+        <option value="">{{ 'editor.chapterEditor.semPontoDeVista' | t }}</option>
+        @for (c of characters(); track c.id) {
+          <option [value]="c.id">{{ c.name }}</option>
+        }
+      </select>
+      <div class="sub-actions">
+        <p-button [label]="'editor.chapterEditor.cancelarSub' | t" size="small" severity="secondary" [text]="true" (onClick)="subchapterMenu.set(false)" />
+        <p-button [label]="toolbar().heading ? ('editor.chapterEditor.salvarPontoDeVista' | t) : ('editor.chapterEditor.inserirSubcapitulo' | t)"
+          size="small" (onClick)="applySubchapter()" data-subchapter-apply />
+      </div>
+    </section>
+  }
   @if (bookId() && !pictureBook()) {
     <app-reader-comments [bookId]="bookId()!" [chapterId]="chapterId()" [editor]="editorRef()" [(visible)]="readersOpen" />
   }

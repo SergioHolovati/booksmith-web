@@ -250,6 +250,9 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
     .reader.sans .prose { font-family: var(--bs-font-ui); }
     .prose ::ng-deep p { margin: 0 0 .9em; }
     .prose ::ng-deep p.scene-break { text-align: center; letter-spacing: .3em; margin: 1.5em 0; }
+    .prose ::ng-deep .align-left { text-align: left; }
+    .prose ::ng-deep .align-center { text-align: center; }
+    .prose ::ng-deep .align-right { text-align: right; }
     .prose ::ng-deep h2, .prose ::ng-deep h3 { font-size: 1.15em; margin: 1.4em 0 .6em; }
     .prose ::ng-deep blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid var(--r-line); }
     .prose ::ng-deep .callout { border: 1px solid var(--r-line); border-radius: 10px; padding: .6em .9em; margin: 1em 0; }

@@ -32,6 +32,8 @@ import { MentionTarget, refreshMentionLabels } from '../schema/mention';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { ChapterHistoryComponent, HistoryActions } from '../chapter-history/chapter-history';
 import { ChapterNotesComponent } from '../chapter-notes/chapter-notes';
+import { BookNotesFloatComponent } from '../book-notes-float/book-notes-float';
+import { PointOfView, TEXT_ALIGNS, TextAlign } from '../schema/text-align';
 import { ChapterReviewComponent } from '../chapter-review/chapter-review';
 import { ReaderCommentsComponent } from '../reader-comments/reader-comments';
 import { noteAt } from '../schema/comment-anchor';
@@ -63,6 +65,10 @@ interface ToolbarState {
   /** O tipo do quadro de destaque em que o cursor está (null = fora de um). */
   callout: string | null;
   indent: boolean;
+  /** O alinhamento do bloco do cursor (null = o padrão). */
+  align: TextAlign | null;
+  /** O ponto de vista do subcapítulo, quando o cursor está num título. */
+  povId: string | null;
   proofreadOff: boolean;
   canUndo: boolean;
   canRedo: boolean;
@@ -89,7 +95,7 @@ const LORE_HINT: Record<string, string> = {
 
 @Component({
   selector: 'app-chapter-editor',
-  imports: [TPipe, BookRatingGateComponent, FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
+  imports: [BookNotesFloatComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
   templateUrl: './chapter-editor.html',
   styleUrls: ['./chapter-editor.scss', './page-nav.scss'],
   host: {
@@ -145,7 +151,8 @@ export class ChapterEditorComponent {
   readonly focusMode = signal(false);
   readonly keyboardOffset = signal(0);
   readonly toolbar = signal<ToolbarState>({
-    bold: false, italic: false, underline: false, heading: false, blockquote: false, callout: null, indent: false, proofreadOff: false,
+    bold: false, italic: false, underline: false, heading: false, blockquote: false, callout: null, indent: false, align: null,
+    povId: null, proofreadOff: false,
     canUndo: false, canRedo: false,
   });
 
@@ -262,6 +269,9 @@ export class ChapterEditorComponent {
   /** O editor para o painel de notas (o campo `editor` não é um signal). */
   readonly editorRef = signal<Editor | null>(null);
   private readonly notesPanel = viewChild(ChapterNotesComponent);
+  /** As notas do livro inteiro, flutuando sobre o editor. */
+  private readonly notesFloat = viewChild(BookNotesFloatComponent);
+  readonly floatOpen = signal(false);
   readonly openNotes = computed(() => this.notesPanel()?.openCount() ?? 0);
   private readonly toast = inject(MessageService);
 
@@ -514,6 +524,52 @@ export class ChapterEditorComponent {
     this.calloutMenu.set(false);
   }
 
+  // ===== Alinhamento e subcapítulo =====
+
+  readonly alignMenu = signal(false);
+  readonly aligns = TEXT_ALIGNS;
+  readonly alignIcon = computed(() => `pi pi-align-${this.toolbar().align ?? 'justify'}`);
+
+  setAlign(align: TextAlign | null): void {
+    this.editor?.chain().focus().setTextAlign(align).run();
+    this.alignMenu.set(false);
+  }
+
+  /** Os personagens do universo, para o ponto de vista do subcapítulo. */
+  readonly characters = signal<PointOfView[]>([]);
+  readonly subchapterMenu = signal(false);
+  /** "Ponto de vista: " em cima do título do subcapítulo (string CSS, para o `content` do ::before). */
+  readonly povPrefix = JSON.stringify(translate('editor.chapterEditor.perspectivaDe'));
+  subchapterTitle = '';
+  subchapterPov = '';
+
+  openSubchapterMenu(): void {
+    const open = !this.subchapterMenu();
+    this.subchapterMenu.set(open);
+    if (open) {
+      this.alignMenu.set(false);
+      this.calloutMenu.set(false);
+      this.subchapterTitle = '';
+      this.subchapterPov = this.toolbar().povId ?? '';
+    }
+  }
+
+  /** No título do cursor, troca o ponto de vista; fora dele, insere um subcapítulo novo. */
+  applySubchapter(): void {
+    const editor = this.editor;
+    if (!editor) {
+      return;
+    }
+    const pov = this.characters().find((c) => c.id === this.subchapterPov) ?? null;
+    if (this.toolbar().heading) {
+      editor.chain().focus().setPointOfView(pov).run();
+    } else {
+      const title = this.subchapterTitle.trim() || pov?.name || '';
+      editor.chain().focus().insertSubchapter(title, pov).run();
+    }
+    this.subchapterMenu.set(false);
+  }
+
   /** No celular não há tecla Tab: o recuo também fica na barra. */
   toggleIndent(): void {
     this.editor?.chain().focus().toggleParagraphIndent().run();
@@ -745,22 +801,24 @@ export class ChapterEditorComponent {
     }
   }
 
+  /** O botão do topo abre e fecha as notas do livro (flutuantes). */
   openNotesPanel(): void {
+    this.floatOpen.update((open) => !open);
+  }
+
+  /** As notas antigas, presas a trechos deste capítulo. */
+  openAnchoredNotes(): void {
     this.notesPanel()?.open();
   }
 
-  /** Nota no trecho selecionado. Sem seleção, pede para selecionar (nota sempre fala de um trecho). */
+  /** Nota do livro pela barra: abre as notas flutuantes; com trecho selecionado, ele vai citado na nota. */
   addNote(): void {
     const editor = this.editor;
     if (!editor) {
       return;
     }
     const { from, to, empty } = editor.state.selection;
-    if (empty) {
-      this.toast.add({ severity: 'info', summary: translate('editor.chapterEditor.selecioneOTrechoDa'), life: 3000 });
-      return;
-    }
-    this.notesPanel()?.startNew(from, to, editor.state.doc.textBetween(from, to, ' '));
+    this.notesFloat()?.startNew(empty ? null : editor.state.doc.textBetween(from, to, ' '));
   }
 
   insertSceneBreak(): void {
@@ -873,6 +931,7 @@ export class ChapterEditorComponent {
         firstValueFrom(this.universeApi.listPlaces(universeId)),
         firstValueFrom(this.universeApi.listLore(universeId)),
       ]);
+      this.characters.set(characters.map((c) => ({ id: c.id, name: c.name })));
       this.mentionTargets = [
         ...characters.map((c) => ({ id: c.id, kind: 'character' as const, label: c.name, hint: translate('editor.chapterEditor.personagem'), aliases: c.aliases })),
         ...places.map((p) => ({ id: p.id, kind: 'place' as const, label: p.name, hint: translate('editor.chapterEditor.lugar'), aliases: p.aliases })),
@@ -925,6 +984,8 @@ export class ChapterEditorComponent {
       blockquote: editor.isActive('blockquote'),
       callout: editor.isActive('callout') ? (editor.getAttributes('callout')['kind'] as string) : null,
       indent: editor.isActive('paragraph', { indent: true }),
+      align: (editor.getAttributes(editor.isActive('heading') ? 'heading' : 'paragraph')['align'] as TextAlign | null) ?? null,
+      povId: editor.isActive('heading') ? ((editor.getAttributes('heading')['pov'] as string | null) ?? null) : null,
       proofreadOff: editor.isActive('proofreadOff'),
       canUndo: editor.can().undo(),
       canRedo: editor.can().redo(),

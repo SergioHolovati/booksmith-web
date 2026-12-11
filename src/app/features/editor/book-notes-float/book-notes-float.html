@@ -1,0 +1,91 @@
+@if (visible()) {
+  <section #panel class="float glass-card" role="dialog" aria-modal="false" [attr.aria-label]="'editor.bookNotesFloat.titulo' | t"
+    [style.left.px]="place()?.x" [style.top.px]="place()?.y" [class.placed]="!!place()" data-notes-float>
+    <header class="head" (pointerdown)="startDrag($event)" (pointermove)="moveDrag($event)" (pointerup)="endDrag()"
+      (pointercancel)="endDrag()">
+      <i class="pi pi-bars grip" aria-hidden="true"></i>
+      <strong>{{ 'editor.bookNotesFloat.titulo' | t }}</strong>
+      <a class="all" [routerLink]="['/books', bookId(), 'notas']">{{ 'editor.bookNotesFloat.verTodas' | t }}</a>
+      <button type="button" class="icon" (click)="close()" [attr.aria-label]="'editor.bookNotesFloat.fechar' | t"
+        data-notes-float-close><i class="pi pi-times"></i></button>
+    </header>
+
+    <div class="new">
+      @if (quote(); as cited) {
+        <p class="quote" data-notes-float-quote>
+          <span>“{{ cited }}”</span>
+          <button type="button" class="icon small" (click)="quote.set(null)" [attr.aria-label]="'editor.bookNotesFloat.tirarTrecho' | t">
+            <i class="pi pi-times"></i></button>
+        </p>
+      }
+      <textarea #newField pTextarea [(ngModel)]="newBody" rows="2" [autoResize]="true" maxlength="20000"
+        [placeholder]="'editor.bookNotesFloat.novaNota' | t" [attr.aria-label]="'editor.bookNotesFloat.novaNota' | t"
+        (keydown.control.enter)="add()" (keydown.meta.enter)="add()" data-notes-float-body></textarea>
+      <p-button [label]="'editor.bookNotesFloat.salvar' | t" icon="pi pi-plus" size="small"
+        [disabled]="!newBody.trim() || busy() !== null" [loading]="busy() === 'new'" (onClick)="add()" data-notes-float-add />
+    </div>
+
+    <div class="filters" role="radiogroup" [attr.aria-label]="'editor.bookNotesFloat.mostrar' | t">
+      <button type="button" class="chip" role="radio" [class.on]="filter() === 'book'" [attr.aria-checked]="filter() === 'book'"
+        (click)="filter.set('book')" data-notes-float-filter="book">{{ 'editor.bookNotesFloat.livroTodo' | t }} ({{ notes().length }})</button>
+      @if (chapterId()) {
+        <button type="button" class="chip" role="radio" [class.on]="filter() === 'chapter'" [attr.aria-checked]="filter() === 'chapter'"
+          (click)="filter.set('chapter')" data-notes-float-filter="chapter">{{ 'editor.bookNotesFloat.esteCapitulo' | t }} ({{ chapterCount() }})</button>
+      }
+    </div>
+
+    <div class="body">
+      @if (loading()) {
+        <div class="center"><p-progress-spinner strokeWidth="4" [style]="{ width: '32px', height: '32px' }" /></div>
+      } @else if (error(); as message) {
+        <p class="muted small">{{ message }}</p>
+        <p-button [label]="'books.bookNotes.tentarDeNovo' | t" size="small" severity="secondary" [outlined]="true" (onClick)="reload()" />
+      } @else {
+        @if (shown().length === 0) {
+          <p class="muted small">{{ 'editor.bookNotesFloat.vazio' | t }}</p>
+        }
+        <ul class="list">
+          @for (note of shown(); track note.id) {
+            <li class="note" [class.pinned]="note.pinned" [attr.data-float-note]="note.id">
+              <div class="note-head">
+                <span class="tag" [class.ai]="note.source !== 'author'">{{ sourceLabel(note) }}</span>
+                @if (note.chapterId && note.chapterId === chapterId()) {
+                  <span class="tag here">{{ 'editor.bookNotesFloat.desteCapitulo' | t }}</span>
+                }
+                <small class="muted">{{ ago(note) }}</small>
+                @if (note.pinned) { <i class="pi pi-thumbtack pin" [attr.aria-label]="'books.bookNotes.fixada' | t"></i> }
+              </div>
+              @if (editing() === note.id) {
+                <textarea pTextarea [(ngModel)]="editBody" rows="3" [autoResize]="true" maxlength="20000"
+                  [attr.aria-label]="'books.bookNotes.escrevaANota' | t"></textarea>
+                <div class="actions">
+                  <p-button [label]="'books.bookNotes.salvar' | t" icon="pi pi-check" size="small" [loading]="busy() === note.id"
+                    [disabled]="!editBody.trim()" (onClick)="saveEdit(note)" data-float-note-save />
+                  <p-button [label]="'books.bookNotes.cancelar' | t" size="small" severity="secondary" [text]="true" (onClick)="editing.set(null)" />
+                </div>
+              } @else {
+                @if (note.title) { <strong class="title">{{ note.title }}</strong> }
+                <p class="text">{{ note.body }}</p>
+                <div class="actions">
+                  <p-button icon="pi pi-thumbtack" size="small" severity="secondary" [text]="true"
+                    [ariaLabel]="note.pinned ? ('books.bookNotes.desafixar' | t) : ('books.bookNotes.fixar' | t)"
+                    [disabled]="busy() !== null" (onClick)="togglePin(note)" />
+                  <p-button icon="pi pi-pencil" size="small" severity="secondary" [text]="true" [ariaLabel]="'books.bookNotes.editar' | t"
+                    [disabled]="busy() !== null" (onClick)="startEdit(note)" data-float-note-edit />
+                  <p-button icon="pi pi-trash" size="small" severity="danger" [text]="true" [ariaLabel]="'books.bookNotes.excluir' | t"
+                    [disabled]="busy() !== null" (onClick)="remove(note)" data-float-note-delete />
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    @if (anchoredCount()) {
+      <button type="button" class="anchored" (click)="openAnchored.emit()" data-notes-float-anchored>
+        <i class="pi pi-comment" aria-hidden="true"></i> {{ 'editor.bookNotesFloat.presasNoTexto' | t: { p0: anchoredCount() } }}
+      </button>
+    }
+  </section>
+}

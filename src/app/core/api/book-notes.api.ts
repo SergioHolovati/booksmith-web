@@ -29,8 +29,9 @@ export class BookNotesApi {
     return this.http.get<BookNote[]>(`${this.base}/books/${bookId}/notes`);
   }
 
-  create(bookId: string, title: string | null, body: string): Observable<BookNote> {
-    return this.http.post<BookNote>(`${this.base}/books/${bookId}/notes`, { title, body });
+  /** `chapterId`: o capítulo onde a nota foi escrita (a nota continua sendo do livro). */
+  create(bookId: string, title: string | null, body: string, chapterId: string | null = null): Observable<BookNote> {
+    return this.http.post<BookNote>(`${this.base}/books/${bookId}/notes`, chapterId ? { title, body, chapterId } : { title, body });
   }
 
   /** Campos ausentes ficam como estão. */
