@@ -181,24 +181,6 @@
     text-indent: 1.5em;
   }
 
-  /* Alinhamento escolhido no bloco (centralizado ou à direita não tem recuo, como no livro) */
-  .align-left { text-align: left; }
-  .align-center { text-align: center; text-indent: 0; }
-  .align-right { text-align: right; text-indent: 0; }
-
-  /* Subcapítulo com ponto de vista: o nome do personagem aparece em cima do título (só no editor) */
-  h2[data-pov-name]::before,
-  h3[data-pov-name]::before {
-    content: var(--pov-prefix, '') attr(data-pov-name);
-    display: block;
-    margin-bottom: .2em;
-    font-size: .7rem;
-    font-weight: 500;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    color: var(--bs-sand);
-  }
-
   h1, h2, h3 {
     font-family: var(--bs-font-ui);
     margin: 1.4em 0 .6em;
@@ -413,31 +395,6 @@
 .callout-option.on { border-color: var(--bs-ember); background: rgba(242, 140, 56, .15); }
 .callout-option.remove { color: var(--bs-danger); }
 .callout-option i { margin-right: .3rem; font-size: .8rem; }
-
-.subchapter-menu {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: stretch;
-}
-
-.sub-explain { margin: 0; }
-
-.sub-field {
-  min-height: var(--bs-touch);
-  padding: 0 .7rem;
-  border: 1px solid var(--bs-border);
-  border-radius: var(--bs-radius-sm);
-  background: var(--bs-surface);
-  color: var(--bs-text);
-  font: inherit;
-  font-size: 16px; /* 16px: o iPhone não dá zoom ao focar */
-}
-
-.sub-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: .3rem;
-}
 
 .notes-btn.active { color: var(--bs-ember); }
 

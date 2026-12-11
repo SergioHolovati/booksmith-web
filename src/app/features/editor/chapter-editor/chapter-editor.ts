@@ -97,7 +97,7 @@ const LORE_HINT: Record<string, string> = {
   selector: 'app-chapter-editor',
   imports: [BookNotesFloatComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
   templateUrl: './chapter-editor.html',
-  styleUrls: ['./chapter-editor.scss', './page-nav.scss'],
+  styleUrls: ['./chapter-editor.scss', './page-nav.scss', './align-and-subchapter.scss'],
   host: {
     '[style.--keyboard-offset.px]': 'keyboardOffset()',
     '(window:beforeunload)': 'onBeforeUnload($event)',
