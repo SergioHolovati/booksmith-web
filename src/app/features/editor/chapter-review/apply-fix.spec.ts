@@ -1,7 +1,7 @@
 import { Editor } from '@tiptap/core';
 
 import { manuscriptExtensions } from '../schema/manuscript-extensions';
-import { applyFix, textEdits } from './apply-fix';
+import { applyFix, textEdits, wordDiff } from './apply-fix';
 
 /** Aplica as trocas num texto comum, para conferir o resultado. */
 function apply(before: string, after: string): string {
@@ -68,5 +68,18 @@ describe('trocar só o que mudou', () => {
     });
     expect(applyFix(editor, 'não existe', 'nada', 'b_1')).toBe(false);
     expect(editor.state.doc.textContent).toBe('Outro texto.');
+  });
+});
+
+describe('o antes e o depois da reescrita', () => {
+  it('mostra numa linha só o que sai e o que entra, palavra a palavra', () => {
+    expect(wordDiff('O céu estava muito escuro.', 'O céu estava escuro como breu.')).toEqual([
+      { text: 'O céu estava ', kind: 'same' },
+      { text: 'muito ', kind: 'removed' },
+      { text: 'escuro', kind: 'same' },
+      { text: ' como breu', kind: 'added' },
+      { text: '.', kind: 'same' },
+    ]);
+    expect(wordDiff('Igual.', 'Igual.')).toEqual([{ text: 'Igual.', kind: 'same' }]);
   });
 });

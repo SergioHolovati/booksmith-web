@@ -30,8 +30,8 @@ function setup(answer: (request: ReviewRequest) => Observable<ReviewResult>) {
   const api = {
     status: signal(null),
     ensureStatus: () => Promise.resolve(),
-    startReview: () => {
-      starts.push('start');
+    startReview: (_book: string, _chapter: string, kind: string | null = null) => {
+      starts.push(kind ?? 'start');
       return of({ runId: 'r1', remaining: 2 });
     },
     review: (request: ReviewRequest) => {
@@ -50,7 +50,7 @@ function setup(answer: (request: ReviewRequest) => Observable<ReviewResult>) {
   fixture.componentRef.setInput('chapterId', 'c1');
   fixture.componentRef.setInput('bookId', 'l1');
   fixture.componentRef.setInput('editor', editorWith('Texto do capítulo.'));
-  return { component: fixture.componentInstance, calls, starts };
+  return { component: fixture.componentInstance, fixture, calls, starts };
 }
 
 /** O corretor sem IA (LanguageTool) devolve sem erros, a não ser que o teste diga outra coisa. */
@@ -191,6 +191,54 @@ describe('ChapterReviewComponent', () => {
     // o aviso sem correção continua na lista; os corrigidos saem
     expect(component.groups().find((g) => g.value === 'format')!.items.map((i) => i.kind)).toEqual(['tag']);
     expect(toasts.at(-1)).toContain('2 correções aplicadas');
+  });
+
+  it('melhorar o capítulo roda sozinho, com a própria rodada e o pedido; aceitar troca só as palavras que mudaram', async () => {
+    const { component, fixture, calls, starts } = setup(() => of({
+      ...result('rewrite'),
+      findings: [{ blockId: 'b1', quote: 'Ela olhou e olhou para o mar.', problem: 'Tira a repetição.',
+        suggestion: 'Ela olhou demoradamente para o mar.', fix: true }],
+    }));
+    const editor = editorWith('Ela olhou e olhou para o mar.', 'Choveu.');
+    fixture.componentRef.setInput('editor', editor);
+    component.rewriteRequest.set('  mais enxuto  ');
+
+    await component.runRewrite();
+
+    expect(starts).toEqual(['rewrite']);
+    expect(calls.map((c) => [c.check, c.runId, c.request])).toEqual([['rewrite', 'r1', 'mais enxuto']]);
+    // As cinco revisões não rodam junto, e a reescrita não aparece entre elas
+    expect(component.aiGroups()).toHaveLength(0);
+    const [group] = component.rewriteGroups();
+    const [item] = group.items;
+    expect(item.diff?.filter((d) => d.kind !== 'same').map((d) => `${d.kind}:${d.text}`))
+      .toEqual(['removed:e olhou', 'added:demoradamente']);
+    expect(item.manual).toBe(false);
+
+    component.fix(item);
+    expect(editor.state.doc.child(0).textContent).toBe('Ela olhou demoradamente para o mar.');
+    expect(editor.state.doc.child(1).textContent).toBe('Choveu.');
+    expect(component.rewriteGroups()[0].items).toHaveLength(0);
+  });
+
+  it('parágrafo com nota de rodapé ou menção não se troca sozinho: fica para copiar', async () => {
+    const { component, fixture } = setup(() => of({
+      ...result('rewrite'),
+      findings: [{ blockId: 'b1', quote: 'Lia chegou.', problem: 'Mais vivo.', suggestion: 'Lia chegou correndo.', fix: true }],
+    }));
+    const editor = new Editor({
+      extensions: manuscriptExtensions(''),
+      content: { type: 'doc', content: [{ type: 'paragraph', attrs: { id: 'b1' }, content: [
+        { type: 'text', text: 'Lia chegou.' }, { type: 'hardBreak' }] }] },
+    });
+    fixture.componentRef.setInput('editor', editor);
+
+    await component.runRewrite();
+
+    const [item] = component.rewriteGroups()[0].items;
+    expect(item.manual).toBe(true);
+    expect(item.fix).toBe(false);
+    expect(component.rewriteGroups()[0].fixable).toHaveLength(0);
   });
 });
 

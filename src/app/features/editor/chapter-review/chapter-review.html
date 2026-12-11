@@ -37,6 +37,24 @@
     <ng-container *ngTemplateOutlet="groupList; context: { $implicit: aiGroups() }" />
   </section>
 
+  <section class="action ai rewrite" aria-labelledby="rewrite-title" data-rewrite>
+    <div class="action-head">
+      <h3 id="rewrite-title">{{ 'editor.chapterReview.melhorarOCapitulo' | t }}</h3>
+      <span class="ai-badge">{{ 'editor.chapterReview.ia' | t }}</span>
+    </div>
+    <p class="muted small help">{{ 'editor.chapterReview.melhorarExplica' | t }}</p>
+    @if (aiEnabled()) {
+      <label class="small rewrite-label" for="rewrite-request">{{ 'editor.chapterReview.comoMelhorar' | t }}</label>
+      <input id="rewrite-request" class="rewrite-request" type="text" [attr.maxlength]="maxRewriteRequest"
+        [value]="rewriteRequest()" (input)="rewriteRequest.set($any($event.target).value)"
+        [placeholder]="'editor.chapterReview.comoMelhorarExemplo' | t" [disabled]="running()" data-rewrite-request />
+      <p-button [label]="rewriteStarted() ? ('editor.chapterReview.melhorarDeNovo' | t) : ('editor.chapterReview.melhorarOCapitulo' | t)"
+        icon="pi pi-pen-to-square" (onClick)="runRewrite()" styleClass="run"
+        [disabled]="!bookId() || running() || remaining() === 0" data-rewrite-run />
+    }
+    <ng-container *ngTemplateOutlet="groupList; context: { $implicit: rewriteGroups() }" />
+  </section>
+
   @if (running()) {
     <div class="running" role="status">
       <p-progressbar [value]="percent()" [showValue]="false" styleClass="bar" />
@@ -97,8 +115,9 @@
               (change)="toggleAll(group.items)" />
             {{ 'editor.chapterReview.marcarTodos' | t: { p0: group.fixable.length } }}
           </label>
-          <p-button [label]="('editor.chapterReview.corrigirMarcados' | t) + group.marked.length + ')'" icon="pi pi-check-circle"
-            size="small" [disabled]="!group.marked.length" (onClick)="fixMarked(group.items)" />
+          <p-button [label]="((group.value === 'rewrite' ? 'editor.chapterReview.aceitarMarcados' : 'editor.chapterReview.corrigirMarcados') | t) + group.marked.length + ')'"
+            icon="pi pi-check-circle" size="small" [disabled]="!group.marked.length" (onClick)="fixMarked(group.items)"
+            data-rewrite-accept-marked />
         </div>
       }
 
@@ -113,17 +132,36 @@
                   <span class="muted small">{{ 'editor.chapterReview.marcar' | t }}</span>
                 </label>
               }
-              @if (item.quote) {
+              @if (item.diff) {
+                <button type="button" class="diff" (click)="goTo(item)" [attr.aria-label]="('editor.chapterReview.irAoTrecho' | t) + item.quote"
+                  data-rewrite-diff>
+                  @for (piece of item.diff; track $index) {
+                    @if (piece.kind === 'removed') {
+                      <del>{{ piece.text }}</del>
+                    } @else if (piece.kind === 'added') {
+                      <ins>{{ piece.text }}</ins>
+                    } @else {
+                      <span>{{ piece.text }}</span>
+                    }
+                  }
+                </button>
+                @if (item.problem) {
+                  <p class="problem small">{{ item.problem }}</p>
+                }
+                @if (item.manual) {
+                  <p class="muted small" data-rewrite-manual>{{ 'editor.chapterReview.temNotaOuMencao' | t }}</p>
+                }
+              } @else if (item.quote) {
                 <button type="button" class="quote" (click)="goTo(item)" [attr.aria-label]="('editor.chapterReview.irAoTrecho' | t) + item.quote">
                   {{ item.quote }}
                 </button>
               } @else {
                 <span class="muted small whole">{{ 'editor.chapterReview.oCapituloTodo' | t }}</span>
               }
-              @if (item.problem) {
+              @if (item.problem && !item.diff) {
                 <p class="problem">{{ item.problem }}</p>
               }
-              @if (item.suggestion) {
+              @if (item.suggestion && !item.diff) {
                 <p class="suggestion">
                   @if (item.fix) {
                     <span class="muted small">{{ 'editor.chapterReview.sugestao' | t }} </span><strong>{{ item.suggestion }}</strong>
@@ -134,9 +172,15 @@
               }
               <div class="actions">
                 @if (item.fix && item.quote) {
-                  <p-button [label]="'editor.chapterReview.corrigir' | t" icon="pi pi-check" size="small" (onClick)="fix(item)" />
+                  <p-button [label]="(item.diff ? 'editor.chapterReview.aceitar' : 'editor.chapterReview.corrigir') | t" icon="pi pi-check"
+                    size="small" (onClick)="fix(item)" data-rewrite-accept />
                 }
-                <p-button [label]="'editor.chapterReview.dispensar' | t" severity="secondary" [text]="true" size="small" (onClick)="dismiss(item)" />
+                @if (item.manual) {
+                  <p-button [label]="'editor.chapterReview.copiarTextoNovo' | t" icon="pi pi-copy" size="small" severity="secondary"
+                    (onClick)="copySuggestion(item)" />
+                }
+                <p-button [label]="(item.diff ? 'editor.chapterReview.manterOMeu' : 'editor.chapterReview.dispensar') | t" severity="secondary"
+                  [text]="true" size="small" (onClick)="dismiss(item)" data-rewrite-keep />
               </div>
             </li>
           }
