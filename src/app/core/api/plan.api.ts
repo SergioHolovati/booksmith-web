@@ -31,6 +31,25 @@ export interface MyPlan {
   plans: { plan: PlanName; label: string; limits: PlanLimits }[];
   /** Fundador (anual, preço garantido nas renovações) e mensal. */
   offers: PlanOffer[];
+  /** A assinatura pelo app está ligada: "Assinar" abre a fatura do Asaas e o plano entra sozinho quando pago. */
+  checkout?: boolean;
+  /** A assinatura automática (a aberta, ou a última encerrada); null = nunca assinou pelo app. */
+  recurring?: PlanRecurring | null;
+}
+
+/** Uma assinatura automática. */
+export interface PlanRecurring {
+  offer: string;
+  plan: PlanName;
+  cycle: 'MONTHLY' | 'YEARLY';
+  price: string | null;
+  /** pending = esperando o 1º pagamento; active; canceled. */
+  status: 'pending' | 'active' | 'canceled';
+  /** A fatura do 1º pagamento, enquanto pending. */
+  checkoutUrl: string | null;
+  /** Fim do período pago. */
+  paidUntil: string | null;
+  canceledAt: string | null;
 }
 
 /** Uma oferta à venda. `url` null: o link de pagamento ainda não existe (não mostra o botão). */
@@ -49,5 +68,15 @@ export class PlanApi {
 
   mine(): Observable<MyPlan> {
     return this.http.get<MyPlan>(`${environment.apiBaseUrl}/me/plan`);
+  }
+
+  /** Assina a oferta: devolve a fatura do Asaas onde a pessoa paga. */
+  subscribe(offer: string): Observable<{ url: string }> {
+    return this.http.post<{ url: string }>(`${environment.apiBaseUrl}/me/plan/subscribe`, { offer });
+  }
+
+  /** Cancela a assinatura (o período pago continua valendo). */
+  cancel(): Observable<MyPlan> {
+    return this.http.post<MyPlan>(`${environment.apiBaseUrl}/me/plan/cancel`, {});
   }
 }
