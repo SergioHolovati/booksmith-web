@@ -9,7 +9,7 @@ import { BookNote } from '../../../core/api/book-notes.api';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { since } from '../../../core/util/relative-time';
 import { BookNotesStore } from '../../books/book-notes/book-notes-store';
-import { noteSourceLabel } from '../../books/book-notes/book-notes';
+import { NoteOwner, noteOwner, noteSourceLabel } from '../../books/book-notes/book-notes';
 
 /** Onde o painel ficou e se estava aberto: volta assim no próximo capítulo (ou depois de recarregar). */
 export interface FloatPlace {
@@ -84,12 +84,18 @@ export class BookNotesFloatComponent {
   readonly loading = this.store.loading;
   readonly error = this.store.error;
   readonly busy = this.store.busy;
+  /** Minhas notas ou as da IA, separadas como na página de notas. */
+  readonly owner = signal<NoteOwner>('author');
   readonly filter = signal<FloatFilter>('book');
+  /** As notas da aba aberta, do livro todo. */
+  readonly ofOwner = computed(() => this.notes().filter((n) => noteOwner(n) === this.owner()));
   readonly shown = computed(() => {
     const chapter = this.chapterId();
-    return this.filter() === 'chapter' ? this.notes().filter((n) => n.chapterId === chapter) : this.notes();
+    return this.filter() === 'chapter' ? this.ofOwner().filter((n) => n.chapterId === chapter) : this.ofOwner();
   });
-  readonly chapterCount = computed(() => this.notes().filter((n) => n.chapterId === this.chapterId()).length);
+  readonly chapterCount = computed(() => this.ofOwner().filter((n) => n.chapterId === this.chapterId()).length);
+  readonly mineCount = computed(() => this.notes().filter((n) => noteOwner(n) === 'author').length);
+  readonly aiCount = computed(() => this.notes().length - this.mineCount());
   /** O trecho selecionado quando a nota foi pedida pela barra. */
   readonly quote = signal<string | null>(null);
   readonly editing = signal<string | null>(null);
@@ -123,6 +129,7 @@ export class BookNotesFloatComponent {
   startNew(quote: string | null): void {
     this.quote.set(quote?.trim() || null);
     this.editing.set(null);
+    this.owner.set('author');
     this.visible.set(true);
     setTimeout(() => this.newField()?.nativeElement.focus(), 0);
   }

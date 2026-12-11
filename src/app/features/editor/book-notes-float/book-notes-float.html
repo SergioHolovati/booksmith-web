@@ -10,24 +10,33 @@
         data-notes-float-close><i class="pi pi-times"></i></button>
     </header>
 
-    <div class="new">
-      @if (quote(); as cited) {
-        <p class="quote" data-notes-float-quote>
-          <span>“{{ cited }}”</span>
-          <button type="button" class="icon small" (click)="quote.set(null)" [attr.aria-label]="'editor.bookNotesFloat.tirarTrecho' | t">
-            <i class="pi pi-times"></i></button>
-        </p>
-      }
-      <textarea #newField pTextarea [(ngModel)]="newBody" rows="2" [autoResize]="true" maxlength="20000"
-        [placeholder]="'editor.bookNotesFloat.novaNota' | t" [attr.aria-label]="'editor.bookNotesFloat.novaNota' | t"
-        (keydown.control.enter)="add()" (keydown.meta.enter)="add()" data-notes-float-body></textarea>
-      <p-button [label]="'editor.bookNotesFloat.salvar' | t" icon="pi pi-plus" size="small"
-        [disabled]="!newBody.trim() || busy() !== null" [loading]="busy() === 'new'" (onClick)="add()" data-notes-float-add />
+    <div class="tabs" role="tablist" [attr.aria-label]="'books.bookNotes.separadas' | t">
+      <button type="button" class="tab" role="tab" [class.on]="owner() === 'author'" [attr.aria-selected]="owner() === 'author'"
+        (click)="owner.set('author')" data-notes-float-tab="author">{{ 'books.bookNotes.minhasNotas' | t }} ({{ mineCount() }})</button>
+      <button type="button" class="tab" role="tab" [class.on]="owner() === 'ai'" [attr.aria-selected]="owner() === 'ai'"
+        (click)="owner.set('ai')" data-notes-float-tab="ai">{{ 'books.bookNotes.notasDaIa' | t }} ({{ aiCount() }})</button>
     </div>
+
+    @if (owner() === 'author') {
+      <div class="new">
+        @if (quote(); as cited) {
+          <p class="quote" data-notes-float-quote>
+            <span>“{{ cited }}”</span>
+            <button type="button" class="icon small" (click)="quote.set(null)" [attr.aria-label]="'editor.bookNotesFloat.tirarTrecho' | t">
+              <i class="pi pi-times"></i></button>
+          </p>
+        }
+        <textarea #newField pTextarea [(ngModel)]="newBody" rows="2" [autoResize]="true" maxlength="20000"
+          [placeholder]="'editor.bookNotesFloat.novaNota' | t" [attr.aria-label]="'editor.bookNotesFloat.novaNota' | t"
+          (keydown.control.enter)="add()" (keydown.meta.enter)="add()" data-notes-float-body></textarea>
+        <p-button [label]="'editor.bookNotesFloat.salvar' | t" icon="pi pi-plus" size="small"
+          [disabled]="!newBody.trim() || busy() !== null" [loading]="busy() === 'new'" (onClick)="add()" data-notes-float-add />
+      </div>
+    }
 
     <div class="filters" role="radiogroup" [attr.aria-label]="'editor.bookNotesFloat.mostrar' | t">
       <button type="button" class="chip" role="radio" [class.on]="filter() === 'book'" [attr.aria-checked]="filter() === 'book'"
-        (click)="filter.set('book')" data-notes-float-filter="book">{{ 'editor.bookNotesFloat.livroTodo' | t }} ({{ notes().length }})</button>
+        (click)="filter.set('book')" data-notes-float-filter="book">{{ 'editor.bookNotesFloat.livroTodo' | t }} ({{ ofOwner().length }})</button>
       @if (chapterId()) {
         <button type="button" class="chip" role="radio" [class.on]="filter() === 'chapter'" [attr.aria-checked]="filter() === 'chapter'"
           (click)="filter.set('chapter')" data-notes-float-filter="chapter">{{ 'editor.bookNotesFloat.esteCapitulo' | t }} ({{ chapterCount() }})</button>
@@ -42,13 +51,13 @@
         <p-button [label]="'books.bookNotes.tentarDeNovo' | t" size="small" severity="secondary" [outlined]="true" (onClick)="reload()" />
       } @else {
         @if (shown().length === 0) {
-          <p class="muted small">{{ 'editor.bookNotesFloat.vazio' | t }}</p>
+          <p class="muted small">{{ owner() === 'author' ? ('editor.bookNotesFloat.vazio' | t) : ('editor.bookNotesFloat.vazioIa' | t) }}</p>
         }
         <ul class="list">
           @for (note of shown(); track note.id) {
             <li class="note" [class.pinned]="note.pinned" [attr.data-float-note]="note.id">
               <div class="note-head">
-                <span class="tag" [class.ai]="note.source !== 'author'">{{ sourceLabel(note) }}</span>
+                @if (note.source !== 'author') { <span class="tag ai">{{ sourceLabel(note) }}</span> }
                 @if (note.chapterId && note.chapterId === chapterId()) {
                   <span class="tag here">{{ 'editor.bookNotesFloat.desteCapitulo' | t }}</span>
                 }

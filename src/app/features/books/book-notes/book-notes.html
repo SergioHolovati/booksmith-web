@@ -8,16 +8,6 @@
     </div>
   </div>
 
-  <section class="glass-card new-note" [attr.aria-label]="'books.bookNotes.novaNota' | t" data-notes-new>
-    <input pInputText [(ngModel)]="newTitle" maxlength="200" [placeholder]="'books.bookNotes.tituloOpcional' | t"
-      [attr.aria-label]="'books.bookNotes.tituloOpcional' | t" data-notes-new-title />
-    <textarea pTextarea [(ngModel)]="newBody" rows="3" [autoResize]="true" maxlength="20000"
-      [placeholder]="'books.bookNotes.escrevaANota' | t" [attr.aria-label]="'books.bookNotes.escrevaANota' | t"
-      data-notes-new-body></textarea>
-    <p-button [label]="'books.bookNotes.salvarNota' | t" icon="pi pi-plus" size="small" [disabled]="!newBody.trim() || busy() !== null"
-      [loading]="busy() === 'new'" (onClick)="add()" data-notes-add />
-  </section>
-
   @if (loading()) {
     <div class="center"><p-progress-spinner strokeWidth="4" /></div>
   } @else if (error(); as message) {
@@ -26,28 +16,43 @@
       <p-button [label]="'books.bookNotes.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
     </div>
   } @else {
-    <div class="tools">
-      <div class="filters" role="radiogroup" [attr.aria-label]="'books.bookNotes.filtrar' | t">
-        @for (f of ['all', 'author', 'ai']; track f) {
-          <button type="button" class="chip" role="radio" [class.on]="filter() === f" [attr.aria-checked]="filter() === f"
-            (click)="filter.set($any(f))" [attr.data-notes-filter]="f">
-            {{ f === 'all' ? ('books.bookNotes.todas' | t) : f === 'author' ? ('books.bookNotes.minhas' | t) : ('books.bookNotes.daIa' | t) }}
-          </button>
-        }
-      </div>
-      <input pInputText type="search" class="search" [ngModel]="query()" (ngModelChange)="query.set($event)"
-        [placeholder]="'books.bookNotes.buscar' | t" [attr.aria-label]="'books.bookNotes.buscar' | t" data-notes-search />
+    <div class="tabs" role="tablist" [attr.aria-label]="'books.bookNotes.separadas' | t">
+      <button type="button" class="tab" role="tab" [class.on]="tab() === 'author'" [attr.aria-selected]="tab() === 'author'"
+        (click)="tab.set('author')" data-notes-tab="author">
+        <i class="pi pi-pencil" aria-hidden="true"></i> {{ 'books.bookNotes.minhasNotas' | t }} ({{ mineCount() }})
+      </button>
+      <button type="button" class="tab" role="tab" [class.on]="tab() === 'ai'" [attr.aria-selected]="tab() === 'ai'"
+        (click)="tab.set('ai')" data-notes-tab="ai">
+        <i class="pi pi-sparkles" aria-hidden="true"></i> {{ 'books.bookNotes.notasDaIa' | t }} ({{ aiCount() }})
+      </button>
     </div>
 
+    @if (tab() === 'author') {
+      <section class="glass-card new-note" [attr.aria-label]="'books.bookNotes.novaNota' | t" data-notes-new>
+        <input pInputText [(ngModel)]="newTitle" maxlength="200" [placeholder]="'books.bookNotes.tituloOpcional' | t"
+          [attr.aria-label]="'books.bookNotes.tituloOpcional' | t" data-notes-new-title />
+        <textarea pTextarea [(ngModel)]="newBody" rows="3" [autoResize]="true" maxlength="20000"
+          [placeholder]="'books.bookNotes.escrevaANota' | t" [attr.aria-label]="'books.bookNotes.escrevaANota' | t"
+          data-notes-new-body></textarea>
+        <p-button [label]="'books.bookNotes.salvarNota' | t" icon="pi pi-plus" size="small" [disabled]="!newBody.trim() || busy() !== null"
+          [loading]="busy() === 'new'" (onClick)="add()" data-notes-add />
+      </section>
+    } @else {
+      <p class="muted small ai-explain" data-notes-ai-explain>{{ 'books.bookNotes.iaExplica' | t }}</p>
+    }
+
+    <input pInputText type="search" class="search" [ngModel]="query()" (ngModelChange)="query.set($event)"
+      [placeholder]="'books.bookNotes.buscar' | t" [attr.aria-label]="'books.bookNotes.buscar' | t" data-notes-search />
+
     @if (shown().length === 0) {
-      <p class="muted small empty">{{ notes().length ? ('books.bookNotes.nadaNoFiltro' | t) : ('books.bookNotes.vazio' | t) }}</p>
+      <p class="muted small empty">{{ query().trim() ? ('books.bookNotes.nadaNoFiltro' | t) : tab() === 'author' ? ('books.bookNotes.vazio' | t) : ('books.bookNotes.vazioIa' | t) }}</p>
     }
 
     <ul class="list">
       @for (note of shown(); track note.id) {
         <li class="glass-card note" [class.pinned]="note.pinned" [attr.data-note]="note.id">
           <div class="note-head">
-            <span class="tag" [class.ai]="note.source !== 'author'">{{ sourceLabel(note.source) }}</span>
+            @if (note.source !== 'author') { <span class="tag ai">{{ sourceLabel(note.source) }}</span> }
             <small class="muted">{{ ago(note) }}</small>
             @if (note.pinned) { <i class="pi pi-thumbtack pin" [attr.aria-label]="'books.bookNotes.fixada' | t"></i> }
           </div>

@@ -108,6 +108,7 @@ export const editor = {
     esteCapitulo: 'Este capítulo',
     desteCapitulo: 'Deste capítulo',
     vazio: 'Nenhuma nota aqui ainda.',
+    vazioIa: 'A IA ainda não guardou nada neste livro.',
     presasNoTexto: 'Notas presas no texto deste capítulo ({p0})',
   },
   chapterHistory: {
