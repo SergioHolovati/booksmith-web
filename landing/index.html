@@ -96,6 +96,19 @@ nav .enter{margin-inline-start:auto;min-height:44px;padding:0 16px;font-size:15p
 .anywhere li svg{margin-top:4px;color:var(--acc)}
 @media(min-width:900px){.anywhere{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}}
 
+/* já tem um livro: importar */
+.import{display:grid;gap:28px;align-items:center}
+.import .copy{display:grid;gap:16px}
+.formats{display:flex;flex-wrap:wrap;gap:8px}
+.formats span{font:600 14px var(--sans);padding:6px 12px;border-radius:999px;border:1px solid #3a3a3a;color:var(--ink);background:var(--bg2)}
+.flow{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.flow li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.flow li svg{color:var(--acc)}
+.flow b{display:block;margin-bottom:4px}
+.flow p{color:var(--soft);font-size:15px}
+.import small{color:var(--muted);font-size:14px}
+@media(min-width:900px){.import{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}}
+
 /* recursos: 1, 2 e 3 colunas */
 .feats{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:36px}
 .feat{background:var(--bg2);padding:24px;display:grid;gap:10px;align-content:start}
@@ -177,6 +190,7 @@ footer .wrap span{flex-basis:100%}
     <div class="links">
       <a href="#como">Como funciona</a>
       <a href="#recursos">Recursos</a>
+      <a href="#importar">Importar</a>
       <a href="#planos">Planos</a>
       <a href="#perguntas">Perguntas</a>
     </div>
@@ -221,6 +235,18 @@ footer .wrap span{flex-basis:100%}
       <li><h3>Revise</h3><p>A revisão aponta furos de continuidade, ortografia e trechos confusos. Você decide o que muda.</p></li>
       <li><h3>Publique</h3><p>PDF, ePub e Word prontos, PDF e capa para gráfica e um guia passo a passo para KDP, Clube de Autores e UICLAP.</p></li>
     </ol>
+  </div>
+</section>
+
+<section class="band" id="importar">
+  <div class="wrap import">
+    <div class="copy">
+      <h2>Já tem um livro escrito?</h2>
+      <p class="lead">Não precisa começar do zero. Traga o arquivo que você já tem: o Booksmith separa os capítulos pelos títulos e mostra como ficou antes de importar. Depois é só revisar, organizar o universo e publicar.</p>
+      <div class="formats" aria-label="Formatos aceitos"><span>Word (.docx)</span><span>LibreOffice (.odt)</span><span>Texto (.txt)</span><span>Markdown (.md)</span><span>Livro pronto em PDF</span></div>
+      <small>Escreveu no Google Docs ou no Pages? Baixe como Word (.docx) e importe. No PDF, cada página entra como imagem: dá para escrever por cima, mas não editar o texto original.</small>
+    </div>
+    <ol class="flow" id="flow"></ol>
   </div>
 </section>
 
@@ -329,6 +355,13 @@ footer .wrap span{flex-basis:100%}
     `<div class="feat">${svg(k)}<h3>${t}</h3><p>${d}</p></div>`).join('');
 
   const yes = svg('check', 16);
+  ic.up = '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>';
+  ic.list = '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>';
+  document.getElementById('flow').innerHTML = [
+    ['up','Envie o arquivo','Do celular ou do computador, num livro novo ou num que você já tem.'],
+    ['list','Confira os capítulos','A divisão vem dos títulos do seu arquivo. Se preferir, importe tudo num capítulo só.'],
+    ['check','Continue de onde parou','Revise com IA, monte a bíblia do universo e gere os arquivos para publicar.']
+  ].map(([k,t,d]) => `<li>${svg(k,28)}<div><b>${t}</b><p>${d}</p></div></li>`).join('');
   document.getElementById('anywhere').innerHTML = [
     'Funciona nos navegadores atuais do celular, do iPad e do computador',
     'Dá para instalar na tela inicial, como um app',
@@ -369,6 +402,7 @@ footer .wrap span{flex-basis:100%}
 
   const faq = [
     ['A IA vai escrever o livro por mim?','Não. A IA revisa, aponta furos, responde perguntas sobre o seu universo e dá ideias quando você pede. No "Melhorar o capítulo" ela propõe uma versão de cada parágrafo e nada entra no texto sem você aceitar.'],
+    ['Posso importar um livro que já escrevi?','Pode. O Booksmith importa Word (.docx), LibreOffice (.odt), texto (.txt) e Markdown (.md) e separa os capítulos pelos títulos, mostrando a divisão antes de confirmar. Também aceita o livro pronto em PDF, com cada página como imagem.'],
     ['Os direitos do meu livro são meus?','Sim. O Booksmith não reivindica direitos sobre a sua obra e não é editora nem gráfica: gera os arquivos e você publica onde quiser. Os detalhes estão nos Termos de uso.'],
     ['Meu texto é usado para treinar IA?','Nós não usamos o seu texto para treinar IA. Quando você pede uma revisão, uma ideia ou uma pergunta, o trecho necessário vai para a Anthropic (Claude), que, pelos termos da API, não o usa para treinar modelos. A Política de privacidade explica cada caso.'],
     ['Funciona no celular?','Sim. O Booksmith foi feito primeiro para o celular e roda nos navegadores atuais de celular, tablet e computador. Dá para instalar na tela inicial como um app.'],
