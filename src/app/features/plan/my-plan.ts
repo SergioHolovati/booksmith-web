@@ -17,9 +17,15 @@ export const PRICES: Record<string, string> = {
   AUTOR: translate('account.myPlan.r4990Mes'),
 };
 
-/** Só as ofertas com link de pagamento; fundador primeiro. */
-export function buyable(offers: PlanOffer[] | undefined): PlanOffer[] {
-  return (offers ?? []).filter((o) => !!o.url).sort((a, b) => Number(b.founder) - Number(a.founder));
+/** As ofertas que dá para assinar (com a assinatura pelo app, todas; senão, só as com link); fundador primeiro. */
+export function buyable(offers: PlanOffer[] | undefined, checkout = false): PlanOffer[] {
+  return (offers ?? []).filter((o) => checkout || !!o.url).sort((a, b) => Number(b.founder) - Number(a.founder));
+}
+
+/** Com uma assinatura ativa (ou esperando o 1º pagamento), as ofertas somem: para trocar, cancela primeiro. */
+export function canSubscribe(plan: MyPlan | null): boolean {
+  const status = plan?.recurring?.status;
+  return status !== 'active' && status !== 'pending';
 }
 
 /** As linhas da comparação: o nome e como mostrar o valor de cada plano. */
@@ -93,7 +99,54 @@ export function sourceLabel(plan: MyPlan): string | null {
           }
         </div>
 
-        @if (offers().length > 0) {
+        @if (p.recurring; as r) {
+          <section class="glass-card subscription" data-subscription [attr.data-status]="r.status">
+            @switch (r.status) {
+              @case ('pending') {
+                <strong>{{ 'account.myPlan.esperandoPagamento' | t }}</strong>
+                <span class="small">{{ 'account.myPlan.esperandoPagamentoExplica' | t }}</span>
+                <div class="actions">
+                  @if (r.checkoutUrl) {
+                    <a [href]="r.checkoutUrl" class="subscribe" data-subscription-pay>
+                      <p-button [label]="'account.myPlan.irParaOPagamento' | t" icon="pi pi-external-link" size="small" />
+                    </a>
+                  }
+                  <p-button [label]="'account.myPlan.jaPaguei' | t" icon="pi pi-refresh" size="small" [text]="true"
+                    (onClick)="load()" data-subscription-refresh />
+                </div>
+              }
+              @case ('active') {
+                <strong>{{ 'account.myPlan.assinaturaAtiva' | t: { p0: planName(r.plan), p1: r.price ?? '', p2: period(r.cycle) } }}</strong>
+                @if (r.paidUntil) {
+                  <span class="small">{{ 'account.myPlan.renovaEm' | t: { p0: (r.paidUntil | date: 'dd/MM/yyyy') } }}</span>
+                }
+                @if (confirmingCancel()) {
+                  <p class="small" data-subscription-cancel-explain>{{ 'account.myPlan.cancelarExplica' | t: { p0: (r.paidUntil | date: 'dd/MM/yyyy') } }}</p>
+                  <div class="actions">
+                    <p-button [label]="'account.myPlan.simCancelar' | t" severity="danger" size="small" [loading]="busy() === 'cancel'"
+                      (onClick)="cancel()" data-subscription-cancel-confirm />
+                    <p-button [label]="'account.myPlan.voltar' | t" size="small" [text]="true" (onClick)="confirmingCancel.set(false)" />
+                  </div>
+                } @else {
+                  <p-button [label]="'account.myPlan.cancelarAssinatura' | t" size="small" [text]="true" severity="secondary"
+                    (onClick)="confirmingCancel.set(true)" data-subscription-cancel />
+                }
+              }
+              @case ('canceled') {
+                <strong>{{ 'account.myPlan.assinaturaCancelada' | t }}</strong>
+                @if (p.expiresAt && p.source === 'asaas') {
+                  <span class="small">{{ 'account.myPlan.planoValeAte' | t: { p0: (p.expiresAt | date: 'dd/MM/yyyy') } }}</span>
+                }
+              }
+            }
+          </section>
+        }
+
+        @if (actionError(); as message) {
+          <p class="error small" role="alert" data-plan-error>{{ message }}</p>
+        }
+
+        @if (offers().length > 0 && subscribable()) {
           <h2 class="offers-title">{{ 'account.myPlan.assinar' | t }}</h2>
           <ul class="offers">
             @for (o of offers(); track o.key) {
@@ -106,15 +159,21 @@ export function sourceLabel(plan: MyPlan): string | null {
                 @if (o.founder) {
                   <small class="muted">{{ 'account.myPlan.precoDeFundadorGarantido' | t }}</small>
                 }
-                <a class="subscribe" [href]="o.url" target="_blank" rel="noopener">
+                @if (p.checkout) {
                   <p-button [label]="o.founder ? ('account.myPlan.queroSerFundador' | t) : ('account.myPlan.assinar' | t)" icon="pi pi-star" size="small"
-                    [outlined]="!o.founder" styleClass="full-width" />
-                </a>
+                    [outlined]="!o.founder" styleClass="full-width" [loading]="busy() === o.key" [disabled]="!!busy()"
+                    (onClick)="subscribe(o.key)" data-offer-subscribe />
+                } @else {
+                  <a class="subscribe" [href]="o.url" target="_blank" rel="noopener">
+                    <p-button [label]="o.founder ? ('account.myPlan.queroSerFundador' | t) : ('account.myPlan.assinar' | t)" icon="pi pi-star" size="small"
+                      [outlined]="!o.founder" styleClass="full-width" />
+                  </a>
+                }
               </li>
             }
           </ul>
-          <p class="muted small">{{ 'account.myPlan.oPagamentoEFeito' | t }}</p>
-        } @else {
+          <p class="muted small">{{ (p.checkout ? 'account.myPlan.pagamentoAutomatico' : 'account.myPlan.oPagamentoEFeito') | t }}</p>
+        } @else if (subscribable()) {
           <p class="muted small">{{ 'account.myPlan.aAssinaturaAbreEm' | t }} <a routerLink="/ajuda/contato">{{ 'account.myPlan.faleComOSuporte' | t }}</a>.</p>
         }
       } @else if (error(); as message) {
@@ -143,6 +202,9 @@ export function sourceLabel(plan: MyPlan): string | null {
     .row span:not(.mine) { color: var(--bs-text-soft); }
     .subscribe { display: block; text-decoration: none; }
     .center { display: flex; justify-content: center; }
+    .subscription { display: flex; flex-direction: column; gap: .35rem; padding: 1rem; margin-bottom: 1rem; }
+    .subscription .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .error { color: var(--bs-danger); }
   `,
 })
 export class MyPlanComponent {
@@ -152,7 +214,12 @@ export class MyPlanComponent {
   readonly error = signal<string | null>(null);
   readonly rows = ROWS;
   readonly prices = PRICES;
-  readonly offers = computed(() => buyable(this.plan()?.offers));
+  readonly offers = computed(() => buyable(this.plan()?.offers, this.plan()?.checkout ?? false));
+  readonly subscribable = computed(() => canSubscribe(this.plan()));
+  /** A oferta sendo assinada, ou 'cancel'; null = nada em andamento. */
+  readonly busy = signal<string | null>(null);
+  readonly actionError = signal<string | null>(null);
+  readonly confirmingCancel = signal(false);
   readonly source = computed(() => {
     const p = this.plan();
     return p ? sourceLabel(p) : null;
@@ -164,6 +231,36 @@ export class MyPlanComponent {
 
   planName(plan: string): string {
     return this.plan()?.plans.find((p) => p.plan === plan)?.label ?? plan;
+  }
+
+  period(cycle: string): string {
+    return translate(cycle === 'YEARLY' ? 'account.myPlan.porAno' : 'account.myPlan.porMes');
+  }
+
+  /** Abre a fatura do Asaas nesta aba (o plano entra quando o pagamento é confirmado). */
+  async subscribe(offer: string): Promise<void> {
+    this.busy.set(offer);
+    this.actionError.set(null);
+    try {
+      const { url } = await firstValueFrom(this.api.subscribe(offer));
+      window.location.assign(url);
+    } catch (error) {
+      this.actionError.set(problemMessage(error, translate('account.myPlan.naoDeuParaAssinar')));
+      this.busy.set(null);
+    }
+  }
+
+  async cancel(): Promise<void> {
+    this.busy.set('cancel');
+    this.actionError.set(null);
+    try {
+      this.plan.set(await firstValueFrom(this.api.cancel()));
+      this.confirmingCancel.set(false);
+    } catch (error) {
+      this.actionError.set(problemMessage(error, translate('account.myPlan.naoDeuParaCancelar')));
+    } finally {
+      this.busy.set(null);
+    }
   }
 
   async load(): Promise<void> {

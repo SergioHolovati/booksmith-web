@@ -1,6 +1,6 @@
 import { aiWindow } from '../../shared/assist/ai-window.pipe';
 import { MyPlan } from '../../core/api/plan.api';
-import { ROWS, buyable, count, sourceLabel } from './my-plan';
+import { ROWS, buyable, canSubscribe, count, sourceLabel } from './my-plan';
 
 describe('meu plano', () => {
   const free = {
@@ -39,5 +39,26 @@ describe('meu plano', () => {
     expect(buyable([offer('mensal', false, 'https://a'), offer('fundador', true, 'https://b'), offer('sem-link', false, null)])
       .map((o) => o.key)).toEqual(['fundador', 'mensal']);
     expect(buyable(undefined)).toEqual([]);
+  });
+
+  it('com a assinatura pelo app, toda oferta pode ser assinada (sem precisar de link)', () => {
+    const offer = (key: string, founder: boolean, url: string | null) =>
+      ({ key, plan: 'ESCRITOR' as const, price: 'R$ 1', period: 'por mês', founder, url });
+    expect(buyable([offer('mensal', false, null), offer('fundador', true, null)], true).map((o) => o.key))
+      .toEqual(['fundador', 'mensal']);
+    expect(buyable([offer('mensal', false, null)], false)).toEqual([]);
+  });
+
+  it('com uma assinatura aberta, as ofertas somem (para trocar, cancela primeiro)', () => {
+    const base = { plan: 'ESCRITOR', label: 'Escritor', source: 'asaas', founder: false, expiresAt: null,
+      limits: author, plans: [], offers: [], checkout: true } as MyPlan;
+    const recurring = (status: 'pending' | 'active' | 'canceled') => ({ ...base, recurring: {
+      offer: 'escritor-mensal', plan: 'ESCRITOR' as const, cycle: 'MONTHLY' as const, price: 'R$ 24,90', status,
+      checkoutUrl: null, paidUntil: null, canceledAt: null } });
+    expect(canSubscribe(recurring('active'))).toBe(false);
+    expect(canSubscribe(recurring('pending'))).toBe(false);
+    expect(canSubscribe(recurring('canceled'))).toBe(true);
+    expect(canSubscribe({ ...base, recurring: null })).toBe(true);
+    expect(canSubscribe(null)).toBe(true);
   });
 });
