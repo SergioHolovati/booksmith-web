@@ -13,6 +13,7 @@ import { TPipe } from '../../../core/i18n/t.pipe';
 import { LanguagePickerComponent } from '../../../core/i18n/language-picker';
 import { I18n } from '../../../core/i18n/i18n';
 import type { TranslationKey } from '../../../core/i18n/types';
+import { BrandLogoComponent } from '../../../shared/brand-logo/brand-logo';
 
 /** O ?error= da volta do Google, pela chave do texto. */
 const GOOGLE_ERRORS: Record<string, TranslationKey> = {
@@ -24,7 +25,7 @@ const GOOGLE_ERRORS: Record<string, TranslationKey> = {
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule, TPipe, LanguagePickerComponent],
+  imports: [BrandLogoComponent, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule, TPipe, LanguagePickerComponent],
   templateUrl: './login.html',
   styleUrl: '../auth-page.scss',
 })

@@ -11,16 +11,17 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { PASSWORD_PATTERN, passwordChecks } from '../password-rules';
 import { I18n } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { BrandLogoComponent } from '../../../shared/brand-logo/brand-logo';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
+  imports: [BrandLogoComponent, TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card">
         <div class="brand">
-          <div class="brand-icon">⚒</div>
+          <app-brand-logo class="brand-icon" />
           <h1 class="brand-title">{{ 'auth.reset.title' | t }}</h1>
         </div>
 

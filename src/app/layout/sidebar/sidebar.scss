@@ -12,6 +12,13 @@
 .brand-area h2 {
   color: #ffffff;
   font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.brand-logo {
+  font-size: 1.6em;
 }
 
 .brand-area small {

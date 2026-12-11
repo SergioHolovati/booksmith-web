@@ -11,6 +11,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { MfaChallenge, MfaMethod, ProblemDetail } from '../../../core/models/api.models';
 import { I18n, translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { BrandLogoComponent } from '../../../shared/brand-logo/brand-logo';
 
 /** O que a tela do código recebe do login (ou da volta do Google), pelo estado da navegação. */
 export function mfaState(problem: ProblemDetail): MfaChallenge {
@@ -34,13 +35,13 @@ export function mfaHint(methods: MfaMethod[], recovery: boolean): string {
  */
 @Component({
   selector: 'app-mfa-challenge',
-  imports: [TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
+  imports: [BrandLogoComponent, TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card">
         <div class="brand">
-          <div class="brand-icon">⚒</div>
+          <app-brand-logo class="brand-icon" />
           <h1 class="brand-title">{{ 'auth.mfa.title' | t }}</h1>
           <p class="brand-subtitle" data-mfa-hint>{{ hint() }}</p>
         </div>

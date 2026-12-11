@@ -8,16 +8,17 @@ import { MessageModule } from 'primeng/message';
 import { problemMessage } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { BrandLogoComponent } from '../../../shared/brand-logo/brand-logo';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
+  imports: [BrandLogoComponent, TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card">
         <div class="brand">
-          <div class="brand-icon">⚒</div>
+          <app-brand-logo class="brand-icon" />
           <h1 class="brand-title">{{ 'auth.forgot.title' | t }}</h1>
           <p class="brand-subtitle">{{ 'auth.forgot.subtitle' | t }}</p>
         </div>

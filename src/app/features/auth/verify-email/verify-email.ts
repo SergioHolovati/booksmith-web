@@ -10,6 +10,7 @@ import { problemMessage } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
 import { I18n } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { BrandLogoComponent } from '../../../shared/brand-logo/brand-logo';
 
 /** Espera entre dois pedidos de código (o servidor também espera 60 segundos). */
 export const RESEND_WAIT_SECONDS = 60;
@@ -25,13 +26,13 @@ export function cleanCode(text: string): string {
  */
 @Component({
   selector: 'app-verify-email',
-  imports: [TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
+  imports: [BrandLogoComponent, TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card">
         <div class="brand">
-          <div class="brand-icon">⚒</div>
+          <app-brand-logo class="brand-icon" />
           <h1 class="brand-title">{{ 'auth.verifyEmail.title' | t }}</h1>
           <p class="brand-subtitle">{{ 'auth.verifyEmail.sentTo' | t }}
             <strong data-email>{{ address || ('auth.verifyEmail.yourEmail' | t) }}</strong>. {{ 'auth.verifyEmail.checkSpam' | t }}</p>
