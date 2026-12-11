@@ -150,7 +150,7 @@ export function sourceLabel(plan: MyPlan): string | null {
         }
 
         @if (offers().length > 0 && subscribable()) {
-          <h2 class="offers-title">{{ 'account.myPlan.assinar' | t }}</h2>
+          <h2 class="offers-title">{{ (p.salesOpen === false ? 'account.myPlan.planosPagos' : 'account.myPlan.assinar') | t }}</h2>
           <ul class="offers">
             @for (o of offers(); track o.key) {
               <li class="offer glass-card" [class.founder]="o.founder" [attr.data-offer]="o.key">
