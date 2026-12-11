@@ -1,6 +1,6 @@
 /** O que se repete no app inteiro: botões, menu, erros de rede, unidades. */
 export const common = {
-  brand: 'Booksmith AI',
+  brand: 'Booksmith',
   writerFallback: 'Escritor',
   or: 'OU',
   save: 'Salvar',

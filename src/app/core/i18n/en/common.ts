@@ -1,7 +1,7 @@
 import type { Dictionary } from '../types';
 
 export const common: Dictionary['common'] = {
-  brand: 'Booksmith AI',
+  brand: 'Booksmith',
   writerFallback: 'Writer',
   or: 'OR',
   save: 'Save',
