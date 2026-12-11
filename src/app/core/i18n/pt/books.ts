@@ -90,6 +90,7 @@ export const books = {
     publicar: 'Publicar',
     excluirLivro2: 'Excluir livro',
     universo: 'Universo',
+    serie: 'Série',
     bibliaDoUniverso: 'Bíblia do Universo',
     personagens: 'Personagens',
     fichaEAparenciaDe: 'Ficha e aparência de quem vive na história',

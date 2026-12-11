@@ -8,7 +8,7 @@ export const editor = {
   chapterEditor: {
     notasDoLivro: 'Notas do livro',
     notaDoLivroNaBarra: 'Nota do livro (com o trecho selecionado)',
-    alinhamento: 'Alinhamento',
+    alinhamento: 'Alinhar (centralizar, esquerda, direita)',
     alinharEsquerda: 'Esquerda',
     alinharCentro: 'Centro',
     alinharDireita: 'Direita',

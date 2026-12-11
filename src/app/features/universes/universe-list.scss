@@ -133,3 +133,12 @@ a.universe-name {
 .hint {
   margin-top: 1.5rem;
 }
+
+.series-tag {
+  font-size: .75rem;
+  padding: .1rem .55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--bs-ember) 45%, var(--bs-border));
+  color: var(--bs-ember);
+  white-space: nowrap;
+}

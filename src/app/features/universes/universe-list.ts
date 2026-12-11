@@ -15,6 +15,7 @@ import { BookSummary, Universe } from '../../core/models/api.models';
 import { BookCoverComponent } from '../books/book-cover';
 import { appLocale, translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { seriesGenreLabel } from './series';
 
 /** Tamanho máximo de página da API de livros. */
 const PAGE_SIZE = 50;
@@ -54,6 +55,7 @@ export function deleteUniverseMessage(books: { title: string }[]): string {
   styleUrl: './universe-list.scss',
 })
 export class UniverseListComponent {
+  readonly seriesGenreLabel = seriesGenreLabel;
   private readonly universeApi = inject(UniverseApi);
   private readonly manuscriptApi = inject(ManuscriptApi);
   private readonly toast = inject(MessageService);

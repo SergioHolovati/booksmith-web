@@ -72,6 +72,20 @@ export const TextAlignment = Extension.create({
     ];
   },
 
+  /** Como no Word e no Docs: Ctrl+Shift+E centraliza, L à esquerda, R à direita (de novo volta ao padrão). */
+  addKeyboardShortcuts() {
+    const toggle = (align: TextAlign) => () => {
+      const type = this.editor.isActive('heading') ? 'heading' : 'paragraph';
+      const current = this.editor.getAttributes(type)['align'] as TextAlign | null;
+      return this.editor.commands.setTextAlign(current === align ? null : align);
+    };
+    return {
+      'Mod-Shift-e': toggle('center'),
+      'Mod-Shift-l': toggle('left'),
+      'Mod-Shift-r': toggle('right'),
+    };
+  },
+
   addCommands() {
     return {
       setTextAlign:

@@ -2,6 +2,11 @@ import type { AppearanceField, AppearanceTab, AppearanceValue, AppearanceValues 
 
 /** Universo: o universo do livro, a biblioteca de imagens e a lixeira. */
 
+/** Universo (ficção) ou série (livros que não são ficção: os mesmos dados, outro nome e outras ferramentas). */
+export type UniverseKind = 'universe' | 'series';
+export type SeriesGenre = 'CHRISTIAN' | 'SPIRITUAL' | 'SELF_HELP' | 'EDUCATIONAL' | 'OTHER';
+export const SERIES_GENRES: readonly SeriesGenre[] = ['CHRISTIAN', 'SPIRITUAL', 'SELF_HELP', 'EDUCATIONAL', 'OTHER'];
+
 /** Universo do autor (§4.2 do produto): uma série inteira pode compartilhar um. */
 export interface Universe {
   id: string;
@@ -15,6 +20,8 @@ export interface Universe {
   magicCount: number;
   lawCount: number;
   createdAt: string;
+  kind: UniverseKind;
+  seriesGenre: SeriesGenre | null;
 }
 
 /** Item de uma coleção do construtor (um sistema de magia, uma lei): id estável + valores dos campos. */
@@ -48,6 +55,8 @@ export interface UniverseDetail {
   eventCount: number;
   createdAt: string;
   updatedAt: string;
+  kind: UniverseKind;
+  seriesGenre: SeriesGenre | null;
 }
 
 /** Um passo do construtor de universo (Ideia, Mundo, Mapa, Magia…). */
