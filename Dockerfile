@@ -18,4 +18,7 @@ RUN npx ng build --configuration production
 FROM caddy:2.10-alpine
 COPY deploy/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist/booksmith-web/browser /srv
+# Página comercial (a raiz do site para quem chega de fora): só o index e as imagens
+COPY --from=build /app/landing/index.html /srv-landing/index.html
+COPY --from=build /app/landing/img /srv-landing/img
 COPY --from=admin-build /admin/dist/booksmith-admin/browser /srv-admin

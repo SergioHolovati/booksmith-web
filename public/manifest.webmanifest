@@ -3,7 +3,7 @@
   "short_name": "Booksmith",
   "description": "Escreva sua história, fanfic ou original, sem furos.",
   "lang": "pt-BR",
-  "start_url": "/",
+  "start_url": "/home",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
