@@ -10,6 +10,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { cpfDigits, formatCpf, validCpf } from '../../../core/util/cpf';
 import { I18n } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { BrandLogoComponent } from '../../../shared/brand-logo/brand-logo';
 
 /**
  * Informar o CPF (`/confirmar-cpf`): contas criadas antes de 29/11/2026 e as do Google, depois de completar o
@@ -17,13 +18,13 @@ import { TPipe } from '../../../core/i18n/t.pipe';
  */
 @Component({
   selector: 'app-confirm-cpf',
-  imports: [TPipe, FormsModule, ButtonModule, InputTextModule, MessageModule],
+  imports: [BrandLogoComponent, TPipe, FormsModule, ButtonModule, InputTextModule, MessageModule],
   template: `
     <div class="auth-page">
       <div class="forge-glow"></div>
       <div class="auth-card">
         <div class="brand">
-          <div class="brand-icon">⚒</div>
+          <app-brand-logo class="brand-icon" />
           <h1 class="brand-title">{{ 'auth.confirmCpf.title' | t }}</h1>
           <p class="brand-subtitle">{{ 'auth.confirmCpf.subtitle' | t }}</p>
         </div>

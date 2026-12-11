@@ -4,10 +4,11 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ShelfAccess, visibleItems } from '../../core/api/shelf-access';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { NAV_ITEMS } from '../nav-items';
+import { BrandLogoComponent } from '../../shared/brand-logo/brand-logo';
 
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, TPipe],
+  imports: [BrandLogoComponent, RouterLink, RouterLinkActive, TPipe],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
 })

@@ -20,6 +20,7 @@ import { PASSWORD_PATTERN, passwordChecks } from '../password-rules';
 import { I18n, translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { LanguagePickerComponent } from '../../../core/i18n/language-picker';
+import { BrandLogoComponent } from '../../../shared/brand-logo/brand-logo';
 
 /** CPF com os dígitos verificadores certos (a Receita confere o resto no servidor). */
 function cpfValidator(control: AbstractControl<string>): ValidationErrors | null {
@@ -28,7 +29,7 @@ function cpfValidator(control: AbstractControl<string>): ValidationErrors | null
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule, TPipe, LanguagePickerComponent],
+  imports: [BrandLogoComponent, ReactiveFormsModule, RouterLink, ButtonModule, InputTextModule, MessageModule, TPipe, LanguagePickerComponent],
   templateUrl: './register.html',
   styleUrl: '../auth-page.scss',
 })

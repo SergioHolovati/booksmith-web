@@ -3,15 +3,16 @@ import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { BrandLogoComponent } from '../../shared/brand-logo/brand-logo';
 
 /** Topo das páginas da Estante (abrem sem login): a marca, a biblioteca e o caminho de volta para escrever. */
 @Component({
   selector: 'app-shelf-header',
-  imports: [TPipe, RouterLink],
+  imports: [BrandLogoComponent, TPipe, RouterLink],
   template: `
     <header class="shelf-header">
       <a routerLink="/estante" class="brand" data-shelf-home>
-        <span class="brand-icon" aria-hidden="true">⚒</span> {{ 'shelf.shelfHeader.estante' | t }}
+        <app-brand-logo class="brand-icon" /> {{ 'shelf.shelfHeader.estante' | t }}
       </a>
       <nav class="links" [attr.aria-label]="'shelf.shelfHeader.estante' | t">
         @if (auth.isAuthenticated()) {
@@ -36,7 +37,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
     }
     .brand { display: inline-flex; align-items: center; gap: .4rem; min-height: var(--bs-touch);
       font-weight: 700; font-size: 1.1rem; color: var(--bs-text); }
-    .brand-icon { color: var(--bs-ember); }
+    .brand-icon { font-size: 1.6rem; --logo-gap: var(--bs-bg); }
     .links { display: flex; align-items: center; gap: .9rem; }
     .links a { display: inline-flex; align-items: center; gap: .3rem; min-height: var(--bs-touch);
       color: var(--bs-text-soft); font-size: .9rem; }

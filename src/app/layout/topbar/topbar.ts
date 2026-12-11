@@ -6,10 +6,11 @@ import { Menu, MenuModule } from 'primeng/menu';
 import { AuthService } from '../../core/auth/auth.service';
 import { I18n } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { BrandLogoComponent } from '../../shared/brand-logo/brand-logo';
 
 @Component({
   selector: 'app-topbar',
-  imports: [MenuModule, TPipe],
+  imports: [BrandLogoComponent, MenuModule, TPipe],
   templateUrl: './topbar.html',
   styleUrl: './topbar.scss',
 })
