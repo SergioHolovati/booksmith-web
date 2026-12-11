@@ -126,6 +126,8 @@ www.{$SITE_ADDRESS} {
 		header Content-Type "text/plain; charset=utf-8"
 		respond <<TXT
 			User-agent: *
+			Allow: /$
+			Allow: /landing/
 			Allow: /estante
 			Disallow: /
 			Sitemap: https://{host}/sitemap.xml
@@ -149,6 +151,21 @@ www.{$SITE_ADDRESS} {
 		reverse_proxy api:8080 {
 			header_up X-Forwarded-For {client_ip}
 		}
+	}
+
+	# Página comercial (11/12/2026): a raiz do site para quem chega de fora. Quem já usa o app tem o service worker,
+	# que abre o app direto na raiz; os links da página levam a /login e /register (o app).
+	handle / {
+		root * /srv-landing
+		rewrite * /index.html
+		header Content-Security-Policy "frame-ancestors 'none'"
+		header Cache-Control "no-cache"
+		file_server
+	}
+	handle_path /landing/* {
+		root * /srv-landing
+		header Cache-Control "public, max-age=86400"
+		file_server
 	}
 
 	# O app: arquivos com hash no nome ficam em cache por um ano; o index e o service worker nunca

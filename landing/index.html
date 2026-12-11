@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Página comercial do Booksmith, um estúdio de escrita para quem quer escrever um livro, fanfic ou série. Mostra o editor com a revisão da IA, como funciona em quatro passos, os recursos e os planos Grátis, Escritor e Autor com preços mensal e anual. Fundo escuro com destaque laranja, no estilo de página de apresentação de produto (landing page).">
 <meta name="description" content="Escreva seu livro, fanfic ou série sem furos. Editor, bíblia do universo, revisão com IA que não escreve por você e arquivos prontos para publicar.">
 <meta name="theme-color" content="#090909">
-<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/landing/img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
@@ -34,6 +34,7 @@ p{margin:0}
 .btn.main:hover{background:var(--acc2)}
 .btn.ghost{border-color:#3a3a3a;color:var(--ink)}
 .btn.ghost:hover{border-color:var(--acc)}
+.btn.soon,.btn.soon:hover{border-color:#2a2a2a;color:var(--muted);cursor:default}
 .btn:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
 
 /* topo: no celular só o logo e "Entrar"; os links aparecem a partir de 760px */
@@ -195,7 +196,7 @@ footer .wrap span{flex-basis:100%}
       <a href="#planos">Planos</a>
       <a href="#perguntas">Perguntas</a>
     </div>
-    <a class="btn ghost enter" href="https://booksmith.com.br/login">Entrar</a>
+    <a class="btn ghost enter" href="/login">Entrar</a>
   </nav>
 </header>
 
@@ -206,15 +207,15 @@ footer .wrap span{flex-basis:100%}
       <h1>Escreva sua história do primeiro personagem ao livro pronto.</h1>
       <p class="lead">O Booksmith é o seu estúdio de escrita: editor, bíblia do universo, revisão com IA que aponta furos sem escrever por você e arquivos prontos para publicar ou imprimir. Funciona no celular e no computador.</p>
       <div class="ctas">
-        <a class="btn main" href="https://booksmith.com.br/register">Começar de graça</a>
+        <a class="btn main" href="/register">Começar de graça</a>
         <a class="btn ghost" href="#planos">Ver os planos</a>
       </div>
       <small>Tem plano grátis. Não pede cartão para começar.</small>
     </div>
 
     <figure class="devices" aria-label="O Booksmith no iPad e no iPhone">
-      <div class="ipad"><img src="img/ipad-editor.png" width="1180" height="820" alt="O editor do Booksmith no iPad, com o capítulo A luz no mar"></div>
-      <div class="iphone"><img src="img/iphone-melhorar.png" width="390" height="844" alt="No iPhone, a revisão do capítulo mostra o antes e o depois de cada parágrafo, com Aceitar e Manter o meu"></div>
+      <div class="ipad"><img src="/landing/img/ipad-editor.png" width="1180" height="820" alt="O editor do Booksmith no iPad, com o capítulo A luz no mar"></div>
+      <div class="iphone"><img src="/landing/img/iphone-melhorar.png" width="390" height="844" alt="No iPhone, a revisão do capítulo mostra o antes e o depois de cada parágrafo, com Aceitar e Manter o meu"></div>
       <figcaption>Telas reais do app, com um livro de exemplo.</figcaption>
     </figure>
   </div>
@@ -254,8 +255,8 @@ footer .wrap span{flex-basis:100%}
 <section class="band alt">
   <div class="wrap anywhere">
     <div class="phones">
-      <div class="iphone"><img src="img/iphone-editor.png" width="390" height="844" alt="O editor do Booksmith no iPhone"></div>
-      <div class="iphone"><img src="img/iphone-melhorar.png" width="390" height="844" alt="Melhorar o capítulo no iPhone: cada parágrafo com o antes e o depois"></div>
+      <div class="iphone"><img src="/landing/img/iphone-editor.png" width="390" height="844" alt="O editor do Booksmith no iPhone"></div>
+      <div class="iphone"><img src="/landing/img/iphone-melhorar.png" width="390" height="844" alt="Melhorar o capítulo no iPhone: cada parágrafo com o antes e o depois"></div>
     </div>
     <div class="copy">
       <h2>Escreva onde a ideia aparecer</h2>
@@ -289,7 +290,7 @@ footer .wrap span{flex-basis:100%}
     <div class="plans-head">
       <div>
         <h2>Planos</h2>
-        <p class="lead">Comece de graça. Mude de plano ou cancele pelo próprio app. Ao cancelar, seus livros continuam na sua conta.</p>
+        <p class="lead">Comece de graça. Os planos pagos abrem em breve; quando mudar de plano, seus livros continuam na sua conta.</p>
       </div>
       <div class="toggle" role="group" aria-label="Forma de pagamento">
         <button type="button" id="p-mes" aria-pressed="true">Mensal</button>
@@ -297,7 +298,7 @@ footer .wrap span{flex-basis:100%}
       </div>
     </div>
     <div class="plans" id="plans"></div>
-    <p class="fine">Preços em reais, válidos para novas assinaturas feitas em dezembro de 2026; podem mudar, com aviso prévio a quem já assina. "Usos de IA" contam revisões do capítulo, ideias, perguntas ao livro e "melhorar o capítulo". Os limites dos planos e o uso justo estão nos <a href="https://booksmith.com.br/termos">Termos de uso</a>, que valem sobre esta página. Ao cancelar, a conta volta para o Grátis e seus livros continuam na conta, salvo nos casos de encerramento previstos nos Termos.</p>
+    <p class="fine">Preços previstos, em reais; os planos pagos ainda não estão à venda. "Usos de IA" contam revisões do capítulo, ideias, perguntas ao livro e "melhorar o capítulo". Os limites de cada plano aparecem em Meu plano, dentro do app, e as condições estão nos <a href="/termos">Termos de uso</a>, que valem sobre esta página.</p>
   </div>
 </section>
 
@@ -312,7 +313,7 @@ footer .wrap span{flex-basis:100%}
   <div class="wrap">
     <h2>Sua história merece sair da gaveta.</h2>
     <p class="lead">Crie a conta, escolha um modelo e escreva o primeiro capítulo hoje.</p>
-    <a class="btn main" href="https://booksmith.com.br/register">Começar de graça</a>
+    <a class="btn main" href="/register">Começar de graça</a>
   </div>
 </section>
 </main>
@@ -320,9 +321,9 @@ footer .wrap span{flex-basis:100%}
 <footer>
   <div class="wrap">
     <span>© 2026 Booksmith · BGS SYSTEMS LTDA · CNPJ 69.355.291/0001-37 · Indaiatuba/SP</span>
-    <a href="https://booksmith.com.br/termos">Termos de uso</a>
-    <a href="https://booksmith.com.br/privacidade">Privacidade</a>
-    <a href="https://booksmith.com.br/login">Entrar</a>
+    <a href="/termos">Termos de uso</a>
+    <a href="/privacidade">Privacidade</a>
+    <a href="/login">Entrar</a>
     <a href="mailto:contact@booksmith.com.br">contact@booksmith.com.br</a>
   </div>
 </footer>
@@ -377,11 +378,11 @@ footer .wrap span{flex-basis:100%}
         [1,'1 livro e 1 universo'],[1,'Até 15 personagens'],[1,'Editor e bíblia do universo completos'],
         [1,'3 usos de IA por semana'],[1,'PDF de leitura e Word'],[0,'Ilustrações com IA'],[0,'ePub e arquivo para gráfica']]},
     { name:'Escritor', tag:'Recomendado', mes:'24,90', ano:'199', unitMes:'por mês', unitAno:'por ano', saveAno:'Sai por R$ 16,58 por mês',
-      cta:'Assinar o Escritor', top:true, items:[
+      cta:'Em breve', top:true, items:[
         [1,'Livros e universos para todos os seus projetos'],[1,'Personagens sem o limite do Grátis'],[1,'3 usos de IA por dia'],
         [1,'4 ilustrações com IA por semana'],[1,'PDF de leitura, Word e ePub'],[0,'PDF e capa para gráfica']]},
     { name:'Autor', tag:'', mes:'49,90', ano:'399', unitMes:'por mês', unitAno:'por ano', saveAno:'Sai por R$ 33,25 por mês',
-      cta:'Assinar o Autor', items:[
+      cta:'Em breve', items:[
         [1,'Tudo do Escritor'],[1,'10 usos de IA por dia'],[1,'12 ilustrações com IA por semana'],
         [1,'PDF para gráfica (PDF/X, CMYK)'],[1,'Capa completa para impressão'],[1,'Ideal para livro infantil ilustrado']]}
   ];
@@ -393,7 +394,9 @@ footer .wrap span{flex-basis:100%}
         <h3>${p.name}</h3>
         <div class="price"><b>R$ ${ano ? p.ano : p.mes}</b><span>${ano ? p.unitAno : p.unitMes}</span><em>${ano ? p.saveAno : ''}</em></div>
         <ul>${p.items.map(([ok,t]) => `<li class="${ok ? '' : 'off'}">${ok ? yes : no}<span>${t}</span></li>`).join('')}</ul>
-        <a class="btn ${p.top ? 'main' : 'ghost'}" href="https://booksmith.com.br/register">${p.cta}</a>
+        ${p.cta === 'Em breve'
+          ? `<span class="btn ghost soon" aria-disabled="true">Em breve</span>`
+          : `<a class="btn ${p.top ? 'main' : 'ghost'}" href="/register">${p.cta}</a>`}
       </article>`).join('');
   };
   const bMes = document.getElementById('p-mes'), bAno = document.getElementById('p-ano');
@@ -408,7 +411,7 @@ footer .wrap span{flex-basis:100%}
     ['Os direitos do meu livro são meus?','Sim. O Booksmith não reivindica direitos sobre a sua obra e não é editora nem gráfica: gera os arquivos e você publica onde quiser. Os detalhes estão nos Termos de uso.'],
     ['Meu texto é usado para treinar IA?','Nós não usamos o seu texto para treinar IA. Quando você pede uma revisão, uma ideia ou uma pergunta, o trecho necessário vai para a Anthropic (Claude), que, pelos termos da API, não o usa para treinar modelos. A Política de privacidade explica cada caso.'],
     ['Funciona no celular?','Sim. O Booksmith foi feito primeiro para o celular e roda nos navegadores atuais de celular, tablet e computador. Dá para instalar na tela inicial como um app.'],
-    ['Posso cancelar?','Pode, pelo próprio app. A conta volta para o plano Grátis e seus livros continuam lá para ler e exportar. Prazos de arrependimento e reembolso seguem o Código de Defesa do Consumidor e os Termos de uso.'],
+    ['Posso cancelar?','Pode, quando quiser, pelo suporte. A conta volta para o plano Grátis e seus livros continuam lá para ler e exportar. Prazos de arrependimento e reembolso seguem o Código de Defesa do Consumidor e os Termos de uso.'],
     ['Consigo imprimir o livro numa gráfica?','No plano Autor, o Booksmith gera o PDF de miolo e a capa em PDF/X com cores CMYK, o formato que a maioria das gráficas pede. Confira sempre as exigências da sua gráfica; o guia de publicação explica cada passo.']
   ];
   document.getElementById('faq').innerHTML = faq.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
