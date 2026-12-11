@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booksmith</title>
+<meta name="claude:search" content="Página comercial do Booksmith, um estúdio de escrita para quem quer escrever um livro, fanfic ou série. Mostra o editor com a revisão da IA, como funciona em quatro passos, os recursos e os planos Grátis, Escritor e Autor com preços mensal e anual. Fundo escuro com destaque laranja, no estilo de página de apresentação de produto (landing page).">
+<meta name="description" content="Escreva seu livro, fanfic ou série sem furos. Editor, bíblia do universo, revisão com IA que não escreve por você e arquivos prontos para publicar.">
+<meta name="theme-color" content="#090909">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090909;--bg2:#111;--bg3:#181818;--line:#262626;--ink:#f2f2f2;--soft:#c9c9c9;--muted:#9a9a9a;--acc:#ff7a1a;--acc2:#ffab52;--ok:#22c55e;--bad:#ef4444;--serif:Literata,Georgia,serif;--sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:clip}
+a{color:inherit}
+img{max-width:100%}
+.band{padding-block:clamp(40px,6vw,96px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+h1,h2,h3{line-height:1.08;margin:0}
+h1{font:600 clamp(36px,5.4vw,60px)/1.05 var(--serif);letter-spacing:-.01em}
+h2{font:600 clamp(30px,3.8vw,44px)/1.08 var(--serif)}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--soft);max-width:36em}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:1px solid transparent}
+.btn.main{background:var(--acc);color:#140800}
+.btn.main:hover{background:var(--acc2)}
+.btn.ghost{border-color:#3a3a3a;color:var(--ink)}
+.btn.ghost:hover{border-color:var(--acc)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
+
+/* topo */
+header{position:sticky;top:0;z-index:5;background:rgba(9,9,9,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:20px;max-width:1240px;margin:auto;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px var(--serif);text-decoration:none}
+.logo svg{flex:none}
+nav .links{display:flex;gap:22px;margin-inline-start:auto;font-size:15px;color:var(--soft)}
+nav .links a{text-decoration:none}
+nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+@media(max-width:760px){nav .links{display:none}nav .enter{margin-inline-start:auto}}
+
+/* abertura */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:center;background:radial-gradient(70% 90% at 85% 30%,rgba(255,122,26,.16),transparent 70%)}
+.hero .copy{display:grid;gap:22px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.hero small{color:var(--muted);font-size:14px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+
+/* a imagem: o editor com a revisão */
+.shot{position:relative;border-radius:22px;background:linear-gradient(160deg,#1c1c1c,#0f0f0f);border:1px solid #2c2c2c;box-shadow:0 40px 80px -30px rgba(255,122,26,.25),0 20px 50px rgba(0,0,0,.6);overflow:hidden}
+.shot .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.shot .bar b{color:var(--ink);font-weight:600}
+.shot .dots{display:flex;gap:6px}
+.shot .dots i{width:10px;height:10px;border-radius:50%;background:#333}
+.shot .body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.page{padding:22px 24px;font:16px/1.7 var(--serif);color:#e8e2d8;border-inline-end:1px solid var(--line)}
+.page h4{margin:0 0 10px;font:600 20px var(--serif);color:var(--ink)}
+.page p+p{margin-top:12px}
+.page .hl{background:rgba(255,122,26,.18);border-bottom:2px solid var(--acc);border-radius:3px}
+.side{padding:16px;display:grid;gap:12px;align-content:start;background:#0d0d0d}
+.side .t{font-size:13px;font-weight:700;color:var(--soft)}
+.card{background:var(--bg3);border:1px solid #2a2a2a;border-radius:12px;padding:12px;font-size:13.5px;line-height:1.5}
+.card .k{display:inline-block;font-size:12px;font-weight:700;color:#140800;background:var(--acc2);border-radius:6px;padding:1px 7px;margin-bottom:6px}
+.card .k.c{background:#8fb8ff;color:#06132b}
+.card del{color:#ff9b9b;background:rgba(239,68,68,.16);text-decoration:line-through}
+.card ins{color:#9ff0b9;background:rgba(34,197,94,.16);text-decoration:none}
+.card .row{display:flex;gap:6px;margin-top:10px}
+.card .row span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid #3a3a3a}
+.card .row span.y{background:var(--acc);color:#140800;border-color:var(--acc)}
+.card .why{color:var(--muted);font-size:12.5px;margin-top:6px}
+.shot .note{position:absolute;left:14px;bottom:12px;font-size:12px;color:#6f6f6f}
+@media(max-width:560px){.shot .body{grid-template-columns:minmax(0,1fr)}.page{border-inline-end:0;border-bottom:1px solid var(--line)}}
+
+/* faixa de princípio */
+.promise{background:var(--acc);color:#140800}
+.promise .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,60px);align-items:center}
+.promise h2{color:#140800}
+.promise p{font-size:18px;line-height:1.55}
+@media(max-width:800px){.promise .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* passos */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:40px;border-top:2px solid var(--acc)}
+.steps li{list-style:none;padding:22px 22px 0 0;position:relative}
+.steps li::before{content:"";position:absolute;top:-9px;left:0;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+.steps h3{margin:8px 0 8px}
+.steps p{color:var(--soft);font-size:15.5px}
+.steps ol{margin:0;padding:0}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr);border-top:0;border-inline-start:2px solid var(--acc);margin-inline-start:8px}.steps li{padding:0 0 28px 26px}.steps li::before{top:4px;left:-9px}.steps h3{margin-top:0}}
+
+/* recursos */
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:40px}
+.feat{background:var(--bg2);padding:26px;display:grid;gap:10px;align-content:start}
+.feat svg{color:var(--acc)}
+.feat p{color:var(--soft);font-size:15.5px}
+@media(max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.feats{grid-template-columns:minmax(0,1fr)}}
+
+/* para quem */
+.who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:36px}
+.who div{border:1px solid var(--line);border-radius:16px;padding:20px;background:linear-gradient(180deg,#141414,#0d0d0d)}
+.who b{display:block;font:600 21px var(--serif);margin-bottom:6px}
+.who p{color:var(--soft);font-size:15px}
+@media(max-width:900px){.who{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.who{grid-template-columns:minmax(0,1fr)}}
+
+/* planos */
+.plans-head{display:flex;flex-wrap:wrap;gap:20px;align-items:end;justify-content:space-between}
+.toggle{display:inline-flex;border:1px solid #333;border-radius:999px;padding:4px;background:var(--bg2)}
+.toggle button{font:600 15px var(--sans);min-height:40px;padding:0 18px;border-radius:999px;border:0;background:none;color:var(--soft);cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--ink);color:#111}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px;align-items:stretch}
+.plan{border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:14px;background:var(--bg2)}
+.plan.top{border:2px solid var(--acc);background:linear-gradient(180deg,rgba(255,122,26,.10),var(--bg2) 40%)}
+.plan .tag{justify-self:start;font-size:13px;font-weight:700;color:#140800;background:var(--acc);border-radius:999px;padding:3px 10px}
+.plan .tag.no{visibility:hidden}
+.plan h3{font:600 26px var(--serif)}
+.price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.price b{font:800 40px/1 var(--sans);letter-spacing:-.02em}
+.price span{color:var(--muted);font-size:15px}
+.price em{flex-basis:100%;font-style:normal;color:var(--acc2);font-size:14px;font-weight:600;min-height:1.4em}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;align-content:start}
+.plan li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:15.5px;color:var(--soft)}
+.plan li svg{margin-top:4px;color:var(--acc)}
+.plan li.off{color:#6d6d6d}
+.plan li.off svg{color:#4a4a4a}
+.plan .btn{width:100%}
+.fine{margin-top:18px;color:var(--muted);font-size:14px;max-width:60em}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}.plan .tag.no{display:none}}
+
+/* perguntas */
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(24px,5vw,72px)}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:52px;font-weight:600;font-size:17px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;color:var(--acc);flex:none}
+details[open] summary::after{content:"–"}
+details p{color:var(--soft);padding-bottom:16px;max-width:42em}
+@media(max-width:800px){.faq{grid-template-columns:minmax(0,1fr)}}
+
+/* chamada final e rodapé */
+.final{text-align:center;background:radial-gradient(60% 120% at 50% 100%,rgba(255,122,26,.22),transparent 70%);border-top:1px solid var(--line)}
+.final .wrap{display:grid;gap:20px;justify-items:center}
+.final .lead{margin-inline:auto}
+footer{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+footer .wrap a{text-decoration:none}
+footer .wrap a:hover{color:var(--ink)}
+footer .wrap span{margin-inline-end:auto}
+</style>
+</head>
+<body>
+
+<header>
+  <nav aria-label="Principal">
+    <a class="logo" href="#topo" aria-label="Booksmith, início">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ff7a1a"/><path d="M9 8h9a5 5 0 0 1 0 10H9zM9 18h10a5 5 0 0 1 0 10H9z" fill="none" stroke="#140800" stroke-width="2.6" stroke-linejoin="round"/></svg>
+      Booksmith
+    </a>
+    <div class="links">
+      <a href="#como">Como funciona</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#planos">Planos</a>
+      <a href="#perguntas">Perguntas</a>
+    </div>
+    <a class="btn ghost enter" href="https://booksmith.com.br/login">Entrar</a>
+  </nav>
+</header>
+
+<main id="topo">
+<section class="band">
+  <div class="wrap hero">
+    <div class="copy">
+      <h1>Escreva sua história do primeiro personagem ao livro pronto.</h1>
+      <p class="lead">O Booksmith é o seu estúdio de escrita: editor, bíblia do universo, revisão com IA que aponta furos sem escrever por você e arquivos prontos para publicar ou imprimir. Funciona no celular e no computador.</p>
+      <div class="ctas">
+        <a class="btn main" href="https://booksmith.com.br/register">Começar de graça</a>
+        <a class="btn ghost" href="#planos">Ver os planos</a>
+      </div>
+      <small>Plano grátis para sempre. Sem cartão para começar.</small>
+    </div>
+
+    <figure class="shot" aria-label="Exemplo do editor do Booksmith com a revisão da IA ao lado" style="margin:0">
+      <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><b>A guardiã do farol</b> · Capítulo 3</div>
+      <div class="body">
+        <div class="page">
+          <h4>3. A carta molhada</h4>
+          <p>Lia subiu os degraus do farol contando cada um, como o avô ensinara. Lá em cima, o vento entrava pelas <span class="hl">janelas quebradas</span> e espalhava as folhas do diário pelo chão.</p>
+          <p>Foi ali que ela encontrou a carta, ainda úmida, presa debaixo da lamparina de <span class="hl">olhos verdes</span> do velho Tomás.</p>
+        </div>
+        <div class="side">
+          <div class="t">Revisão do capítulo</div>
+          <div class="card">
+            <span class="k c">Continuidade</span>
+            <div>No capítulo 1, os olhos de Tomás são castanhos.</div>
+            <div class="why">Ficha do personagem: Tomás</div>
+          </div>
+          <div class="card">
+            <span class="k">Melhorar o capítulo</span>
+            <div>o vento entrava pelas janelas quebradas e <del>espalhava as folhas do diário pelo chão</del><ins>espalhava pelo chão as folhas do diário</ins>.</div>
+            <div class="row"><span class="y">Aceitar</span><span>Manter o meu</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="note">Exemplo ilustrativo</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band promise">
+  <div class="wrap">
+    <h2>A IA ajuda. Quem escreve é você.</h2>
+    <p>A IA do Booksmith trabalha como uma boa revisora: encontra contradições, erros e repetições, responde perguntas sobre o seu próprio universo e sugere ideias quando você pede. Ela não inventa a sua história. Quando você pede para melhorar um capítulo, cada parágrafo aparece com o antes e o depois, e só entra no texto o que você aprovar.</p>
+  </div>
+</section>
+
+<section class="band" id="como">
+  <div class="wrap">
+    <h2>Como funciona</h2>
+    <ol class="steps">
+      <li><h3>Escreva</h3><p>Um editor feito para livros: capítulos, notas, metas diárias e o texto salvo enquanto você digita, no celular ou no computador.</p></li>
+      <li><h3>Organize o universo</h3><p>Personagens, lugares, linha do tempo e regras do mundo numa bíblia que o livro inteiro consulta.</p></li>
+      <li><h3>Revise</h3><p>A revisão aponta furos de continuidade, ortografia e trechos confusos. Você decide o que muda.</p></li>
+      <li><h3>Publique</h3><p>PDF, ePub e Word prontos, PDF e capa para gráfica e um guia passo a passo para KDP, Clube de Autores e UICLAP.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="recursos" style="background:#0d0d0d;border-block:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Tudo o que um livro precisa, num lugar só</h2>
+    <div class="feats" id="feats"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Para quem escreve qualquer tipo de livro</h2>
+    <div class="who">
+      <div><b>Fanfic e fantasia</b><p>Universos grandes, muitos personagens e uma linha do tempo que não pode se contradizer.</p></div>
+      <div><b>Romance</b><p>Do primeiro rascunho ao livro diagramado, com a sua voz preservada.</p></div>
+      <div><b>Série e não ficção</b><p>Livros religiosos, de autoajuda ou educativos que formam uma série com o mesmo tema.</p></div>
+      <div><b>Livro infantil</b><p>Ilustração por página e arquivo para impressão, no formato de livro ilustrado.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="planos" style="background:#0d0d0d;border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="plans-head">
+      <div style="display:grid;gap:12px">
+        <h2>Planos</h2>
+        <p class="lead">Comece de graça. Mude ou cancele quando quiser: seus livros nunca somem.</p>
+      </div>
+      <div class="toggle" role="group" aria-label="Forma de pagamento">
+        <button type="button" id="p-mes" aria-pressed="true">Mensal</button>
+        <button type="button" id="p-ano" aria-pressed="false">Anual (economize 33%)</button>
+      </div>
+    </div>
+    <div class="plans" id="plans"></div>
+    <p class="fine">Preços em reais. Pagamento por Pix ou cartão. "Usos de IA" contam revisões do capítulo, ideias e perguntas ao livro. Ao cancelar, a conta volta para o Grátis e nada do que você escreveu é apagado.</p>
+  </div>
+</section>
+
+<section class="band" id="perguntas">
+  <div class="wrap faq">
+    <h2>Perguntas frequentes</h2>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<section class="band final">
+  <div class="wrap">
+    <h2>Sua história merece sair da gaveta.</h2>
+    <p class="lead">Crie a conta, escolha um modelo e escreva o primeiro capítulo hoje.</p>
+    <a class="btn main" href="https://booksmith.com.br/register">Começar de graça</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Booksmith</span>
+    <a href="https://booksmith.com.br/termos">Termos de uso</a>
+    <a href="https://booksmith.com.br/privacidade">Privacidade</a>
+    <a href="https://booksmith.com.br/login">Entrar</a>
+  </div>
+</footer>
+
+<script>
+{
+  const ic = {
+    pen:'<path d="M4 20l4-1 11-11-3-3L5 16z M14 6l3 3"/>',
+    globe:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',
+    check:'<path d="M5 12l4 4 10-10"/>',
+    spark:'<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
+    chat:'<path d="M5 5h14v10H10l-5 4z"/>',
+    image:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.5"/>',
+    book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10"/>',
+    map:'<path d="M9 5l6 2 5-2v14l-5 2-6-2-5 2V7z M9 5v14 M15 7v14"/>',
+    phone:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>'
+  };
+  const svg = (k, s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+
+  const feats = [
+    ['pen','Editor de livro','Capítulos e subcapítulos, notas de rodapé, comentários, alinhamento, metas de palavras e histórico. Salva sozinho.'],
+    ['globe','Bíblia do universo','Fichas de personagens, lugares, linha do tempo, relações entre personagens e regras do mundo. Vários livros no mesmo universo.'],
+    ['check','Revisão com IA','Aponta contradições com as fichas e capítulos anteriores, ortografia, repetições e trechos confusos, com a correção ao lado.'],
+    ['spark','Melhorar o capítulo','Peça "mais enxuto" ou "mais tensão" e veja cada parágrafo com o antes e o depois. Aceite um por um ou vários de uma vez.'],
+    ['chat','Pergunte ao livro','"Qual a cor dos olhos da Lia?" "Em que capítulo o farol pegou fogo?" A resposta vem do que você escreveu.'],
+    ['image','Ilustrações e capa','Retratos de personagens, cenas e capa por capítulo com IA, além das suas próprias imagens. Tudo moderado.'],
+    ['book','Pronto para publicar','PDF de leitura, Word e ePub. No plano Autor, PDF e capa para gráfica (PDF/X, CMYK).'],
+    ['map','Guia de publicação','Passo a passo de ISBN, ficha catalográfica, KDP, Clube de Autores e UICLAP, com conferência automática do seu arquivo.'],
+    ['phone','No celular de verdade','Feito primeiro para o celular. Escreva no ônibus e termine no computador, no mesmo lugar.']
+  ];
+  document.getElementById('feats').innerHTML = feats.map(([k,t,d]) =>
+    `<div class="feat">${svg(k)}<h3>${t}</h3><p>${d}</p></div>`).join('');
+
+  const yes = svg('check', 16);
+  const no = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>';
+  const plans = [
+    { name:'Grátis', tag:'', mes:'0', ano:'0', unitMes:'para sempre', unitAno:'para sempre', saveAno:'',
+      cta:'Começar de graça', items:[
+        [1,'1 livro e 1 universo'],[1,'Até 15 personagens'],[1,'Editor e bíblia do universo completos'],
+        [1,'3 usos de IA por semana'],[1,'PDF de leitura e Word'],[0,'Ilustrações com IA'],[0,'ePub e arquivo para gráfica']]},
+    { name:'Escritor', tag:'Mais escolhido', mes:'24,90', ano:'199', unitMes:'por mês', unitAno:'por ano', saveAno:'Sai por R$ 16,58 por mês',
+      cta:'Assinar o Escritor', top:true, items:[
+        [1,'Livros e universos ilimitados'],[1,'Personagens ilimitados'],[1,'3 usos de IA por dia'],
+        [1,'4 ilustrações com IA por semana'],[1,'PDF de leitura, Word e ePub'],[0,'PDF e capa para gráfica']]},
+    { name:'Autor', tag:'', mes:'49,90', ano:'399', unitMes:'por mês', unitAno:'por ano', saveAno:'Sai por R$ 33,25 por mês',
+      cta:'Assinar o Autor', items:[
+        [1,'Tudo do Escritor'],[1,'10 usos de IA por dia'],[1,'12 ilustrações com IA por semana'],
+        [1,'PDF para gráfica (PDF/X, CMYK)'],[1,'Capa completa para impressão'],[1,'Ideal para livro infantil ilustrado']]}
+  ];
+  const el = document.getElementById('plans');
+  const draw = (ano) => {
+    el.innerHTML = plans.map(p => `
+      <article class="plan${p.top ? ' top' : ''}">
+        <span class="tag${p.tag ? '' : ' no'}">${p.tag || '·'}</span>
+        <h3>${p.name}</h3>
+        <div class="price"><b>R$ ${ano ? p.ano : p.mes}</b><span>${ano ? p.unitAno : p.unitMes}</span><em>${ano ? p.saveAno : ''}</em></div>
+        <ul>${p.items.map(([ok,t]) => `<li class="${ok ? '' : 'off'}">${ok ? yes : no}<span>${t}</span></li>`).join('')}</ul>
+        <a class="btn ${p.top ? 'main' : 'ghost'}" href="https://booksmith.com.br/register">${p.cta}</a>
+      </article>`).join('');
+  };
+  const bMes = document.getElementById('p-mes'), bAno = document.getElementById('p-ano');
+  const pick = (ano) => { bMes.setAttribute('aria-pressed', String(!ano)); bAno.setAttribute('aria-pressed', String(ano)); draw(ano); };
+  bMes.addEventListener('click', () => pick(false));
+  bAno.addEventListener('click', () => pick(true));
+  draw(false);
+
+  const faq = [
+    ['A IA vai escrever o livro por mim?','Não. A IA revisa, aponta furos, responde perguntas sobre o seu universo e dá ideias quando você pede. No "Melhorar o capítulo" ela propõe uma versão de cada parágrafo e nada entra no texto sem você aceitar.'],
+    ['Os direitos do meu livro são meus?','Sim, 100%. O Booksmith não é editora nem gráfica: gera os arquivos e você publica onde quiser.'],
+    ['Meu texto é usado para treinar IA?','Não. O seu texto só é enviado à IA quando você pede uma revisão, uma ideia ou uma pergunta, e não é usado para treinar modelos.'],
+    ['Funciona no celular?','Sim. O Booksmith foi feito primeiro para o celular e roda no navegador de qualquer aparelho. Dá para instalar na tela inicial como um app.'],
+    ['Posso cancelar quando quiser?','Pode. A conta volta para o plano Grátis e nada do que você escreveu é apagado. Você continua lendo e exportando tudo.'],
+    ['Consigo imprimir o livro numa gráfica?','No plano Autor, o Booksmith gera o PDF de miolo e a capa no padrão das gráficas (PDF/X, CMYK), e o guia de publicação explica cada passo.']
+  ];
+  document.getElementById('faq').innerHTML = faq.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+}
+</script>
+</body>
+</html>
