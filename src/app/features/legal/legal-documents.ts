@@ -6,7 +6,7 @@ import { LEGAL_TEXTS_EN } from './legal-documents.en';
  * template monta títulos, parágrafos e listas sem `innerHTML`. A versão em vigor vem do servidor
  * (`GET /auth/config`); mudou o texto aqui, mude a versão lá (`TERMS_VERSION`): todo mundo aceita de novo.
  *
- * MINUTA: texto de partida para a revisão do advogado. Os trechos entre colchetes são para preencher.
+ * MINUTA: texto de partida para a revisão do advogado (dados da empresa preenchidos em 11/12/2026).
  */
 export type LegalDocument = 'terms' | 'privacy';
 
@@ -34,8 +34,8 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'O Booksmith é um aplicativo para escrever, organizar e preparar livros (originais e fanfics) para publicação, ' +
             'com ferramentas de universo, revisão e exportação.',
-          'Ele é oferecido por [razão social da empresa], CNPJ [número], com sede em [cidade/UF], chamada aqui de "nós". ' +
-            'Contato: [e-mail de contato].',
+          'Ele é oferecido por BGS SYSTEMS LTDA, CNPJ 69.355.291/0001-37, com sede em Indaiatuba/SP, chamada aqui de "nós". ' +
+            'Contato: contact@booksmith.com.br.',
         ],
       },
       {
@@ -84,7 +84,7 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'Algumas ferramentas (revisão, ideias, "pergunte ao livro") usam um modelo de inteligência artificial de um fornecedor ' +
             'externo (Anthropic, pela API do Claude). O trecho necessário é enviado só quando você usa a ferramenta, e o fornecedor, ' +
-            'pelos termos da API, não usa o texto para treinar modelos. [Advogado: confirmar a redação sobre o fornecedor.]',
+            'pelos termos da API, não usa o texto para treinar modelos.',
           'As sugestões da IA são sugestões: você decide o que entra no livro e responde pelo resultado. Há um limite diário de usos por pessoa.',
         ],
       },
@@ -120,7 +120,7 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
       },
       {
         title: '11. Lei e foro',
-        paragraphs: ['Valem as leis do Brasil. Fica eleito o foro de [cidade/UF], salvo o direito do consumidor de usar o foro do seu domicílio.'],
+        paragraphs: ['Valem as leis do Brasil. Fica eleito o foro da comarca de Indaiatuba/SP, salvo o direito do consumidor de usar o foro do seu domicílio.'],
       },
     ],
   },
@@ -156,7 +156,7 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         title: '3. Com quem compartilhamos',
         paragraphs: ['Com fornecedores que operam o serviço em nosso nome (operadores), apenas no necessário:'],
         items: [
-          'Hospedagem: [fornecedor da hospedagem], servidores em [país].',
+          'Hospedagem: Hostinger, servidores no Brasil (São Paulo).',
           'Armazenamento de imagens e cópias de segurança: Cloudflare (R2).',
           'Envio de e-mails: Resend.',
           'Inteligência artificial: Anthropic (API do Claude), só o trecho da ferramenta que você usou.',
@@ -177,8 +177,8 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'Você pode confirmar quais dados temos, acessá-los, corrigi-los, pedir a exclusão, pedir a portabilidade (o "Baixar tudo" já entrega ' +
             'o seu conteúdo em formatos abertos), revogar consentimentos e saber com quem compartilhamos.',
-          'Para pedir, use o suporte dentro do aplicativo com o assunto "Privacidade e dados" ou escreva para [e-mail do encarregado]. ' +
-            'Respondemos em até 15 dias. Encarregado pelo tratamento de dados (DPO): [nome].',
+          'Para pedir, use o suporte dentro do aplicativo com o assunto "Privacidade e dados" ou escreva para contact@booksmith.com.br. ' +
+            'Respondemos em até 15 dias. Encarregado pelo tratamento de dados (DPO): Sérgio Henrique Freire Holovati.',
         ],
       },
       {

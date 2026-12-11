@@ -17,8 +17,8 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'Booksmith is an app for writing, organizing and preparing books (originals and fanfics) for publication, ' +
             'with universe, review and export tools.',
-          'It is offered by [company legal name], registration number [number], based in [city/state], referred to here as "we". ' +
-            'Contact: [contact email].',
+          'It is offered by BGS SYSTEMS LTDA, Brazilian company registration (CNPJ) 69.355.291/0001-37, based in Indaiatuba/SP, Brazil, referred to here as "we". ' +
+            'Contact: contact@booksmith.com.br.',
         ],
       },
       {
@@ -67,7 +67,7 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'Some tools (review, ideas, "ask your book") use an artificial intelligence model from an external provider ' +
             '(Anthropic, through the Claude API). The necessary passage is sent only when you use the tool, and the provider, ' +
-            'under the API terms, doesn\'t use the text to train models. [Lawyer: confirm the wording about the provider.]',
+            'under the API terms, doesn\'t use the text to train models.',
           'The AI\'s suggestions are suggestions: you decide what goes into the book and are responsible for the result. There is a daily usage limit per person.',
         ],
       },
@@ -103,7 +103,7 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
       },
       {
         title: '11. Governing law and jurisdiction',
-        paragraphs: ['The laws of Brazil apply. The courts of [city/state] are chosen, without prejudice to the consumer\'s right to use the courts of their own domicile.'],
+        paragraphs: ['The laws of Brazil apply. The courts of Indaiatuba/SP, Brazil, are chosen, without prejudice to the consumer\'s right to use the courts of their own domicile.'],
       },
     ],
   },
@@ -140,7 +140,7 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         title: '3. Who we share it with',
         paragraphs: ['With providers that operate the service on our behalf (processors), only as necessary:'],
         items: [
-          'Hosting: [hosting provider], servers in [country].',
+          'Hosting: Hostinger, servers in Brazil (São Paulo).',
           'Image storage and backups: Cloudflare (R2).',
           'Sending emails: Resend.',
           'Artificial intelligence: Anthropic (Claude API), only the passage of the tool you used.',
@@ -161,8 +161,8 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'You can confirm which data we have, access it, correct it, ask for deletion, ask for portability ("Download everything" already delivers ' +
             'your content in open formats), withdraw consent and find out who we share it with.',
-          'To ask, use support inside the app with the topic "Privacy and data" or write to [data protection officer email]. ' +
-            'We reply within 15 days. Data protection officer (DPO): [name].',
+          'To ask, use support inside the app with the topic "Privacy and data" or write to contact@booksmith.com.br. ' +
+            'We reply within 15 days. Data protection officer (DPO): Sérgio Henrique Freire Holovati.',
         ],
       },
       {
