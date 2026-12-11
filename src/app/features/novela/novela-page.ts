@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -8,7 +8,7 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
 import { CAST_FACES, CastMember, Novela, NovelaApi, NovelaStyle } from '../../core/api/novela.api';
-import { problemMessage } from '../../core/api/problem';
+import { problemMessage, problemOf } from '../../core/api/problem';
 import { compressImage } from '../../core/util/image';
 import { GALLERY_MAX_DIMENSION } from '../../shared/gallery/image-gallery';
 import { ChangeDialogComponent } from '../../shared/change-dialog/change-dialog';
@@ -18,6 +18,28 @@ import { NovelaWorldComponent } from './novela-world';
 import { NovelaImageJobs } from './novela-jobs';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
+
+/** Com o teto de imagens na fila cheio, o "gerar tudo" tenta de novo a cada tanto (uma imagem leva ~20 s a 1 min). */
+export const BUSY_RETRY_MS = 10_000;
+
+/**
+ * Pede; se a fila da pessoa está cheia ({@code novela_images_busy}), espera e pede de novo até caber ou a tela fechar.
+ * Qualquer outro erro sobe na hora.
+ */
+export async function startWhenThereIsRoom(start: () => Promise<unknown>, wait: () => Promise<void>,
+  closed: () => boolean): Promise<void> {
+  for (;;) {
+    try {
+      await start();
+      return;
+    } catch (error) {
+      if (problemOf(error)?.code !== 'novela_images_busy' || closed()) {
+        throw error;
+      }
+      await wait();
+    }
+  }
+}
 
 export const NOVELA_STYLES: { value: NovelaStyle; label: string; hint: string }[] = [
   { value: 'anime', label: translate('ai.novelaPage.anime'), hint: translate('ai.novelaPage.tracoJaponesOlhosExpressivos') },
@@ -287,6 +309,8 @@ export function pendingSheets(novela: Novela): CastMember[] {
   `,
 })
 export class NovelaPageComponent {
+  /** A tela fechou: o "gerar tudo" para de esperar vaga na fila. */
+  private closed = false;
   private readonly api = inject(NovelaApi);
   private readonly confirm = inject(ConfirmationService);
   readonly jobs = inject(NovelaImageJobs);
@@ -315,6 +339,7 @@ export class NovelaPageComponent {
   readonly ready = computed(() => !!this.novela()?.style);
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => (this.closed = true));
     queueMicrotask(() => {
       this.jobs.watch(this.bookId());
       void this.load();
@@ -410,11 +435,18 @@ export class NovelaPageComponent {
     });
   }
 
-  /** Põe todas na fila (saem duas por vez); para no primeiro pedido recusado (cota da semana, ficha): o que já foi fica. */
+  /**
+   * Põe todas na fila. Cada pessoa tem um teto de imagens na fila ao mesmo tempo: chegando nele, espera uma sair e
+   * continua. Para no primeiro pedido recusado por outro motivo (cota da semana, ficha): o que já foi fica.
+   */
   async generateAll(pending: CastMember[]): Promise<void> {
     await this.run('all', async () => {
       for (const member of pending) {
-        await this.jobs.start(this.bookId(), this.api.generateSheet(this.bookId(), member.characterId, null));
+        await startWhenThereIsRoom(
+          () => this.jobs.start(this.bookId(), this.api.generateSheet(this.bookId(), member.characterId, null)),
+          () => new Promise((resolve) => setTimeout(resolve, BUSY_RETRY_MS)),
+          () => this.closed,
+        );
       }
     });
   }
