@@ -12,6 +12,8 @@ const universe = (id: string, name: string): Universe => ({
   magicCount: 0,
   lawCount: 0,
   createdAt: '2026-11-09T00:00:00Z',
+  kind: 'universe',
+  seriesGenre: null,
 });
 const book = (id: string, universeId: string): BookSummary =>
   ({ id, title: id, universeId }) as BookSummary;

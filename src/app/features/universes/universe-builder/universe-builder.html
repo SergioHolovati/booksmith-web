@@ -1,5 +1,5 @@
 <div class="page narrow">
-  <a routerLink="/universes" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'universe.universeBuilder.universos' | t }}</a>
+  <a routerLink="/universes" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'universe.series.universosESeries' | t }}</a>
 
   @if (loading()) {
     <div class="center"><p-progress-spinner strokeWidth="4" /></div>
@@ -14,12 +14,43 @@
       <label for="universe-name" class="visually-hidden">{{ 'universe.universeBuilder.nomeDoUniverso' | t }}</label>
       <input id="universe-name" class="name-input" [ngModel]="draft().name" (ngModelChange)="setName($event)"
         maxlength="120" [placeholder]="'universe.universeBuilder.nomeDoUniverso' | t" autocomplete="off" />
-      <p class="muted small">
-        {{ universe.characterCount }} {{ universe.characterCount === 1 ? 'personagem' : 'personagens' }} ·
-        {{ universe.placeCount }} {{ universe.placeCount === 1 ? 'lugar' : 'lugares' }} ·
-        {{ universe.eventCount }} {{ universe.eventCount === 1 ? 'evento' : 'eventos' }}
-      </p>
+      @if (!isSeries()) {
+        <p class="muted small">
+          {{ universe.characterCount }} {{ universe.characterCount === 1 ? 'personagem' : 'personagens' }} ·
+          {{ universe.placeCount }} {{ universe.placeCount === 1 ? 'lugar' : 'lugares' }} ·
+          {{ universe.eventCount }} {{ universe.eventCount === 1 ? 'evento' : 'eventos' }}
+        </p>
+      }
     </div>
+
+    <section class="glass-card kind" [attr.aria-label]="'universe.series.tipo' | t" data-universe-kind>
+      <div class="kind-options" role="radiogroup" [attr.aria-label]="'universe.series.tipo' | t">
+        <button type="button" class="kind-option" role="radio" [class.on]="!isSeries()" [attr.aria-checked]="!isSeries()"
+          [disabled]="kindBusy()" (click)="setKind('universe', null)" data-kind="universe">
+          <i class="pi pi-globe" aria-hidden="true"></i>
+          <span><strong>{{ 'universe.series.universo' | t }}</strong>
+            <small class="muted">{{ 'universe.series.universoExplica' | t }}</small></span>
+        </button>
+        <button type="button" class="kind-option" role="radio" [class.on]="isSeries()" [attr.aria-checked]="isSeries()"
+          [disabled]="kindBusy()" (click)="setKind('series', universe.seriesGenre ?? 'CHRISTIAN')" data-kind="series">
+          <i class="pi pi-book" aria-hidden="true"></i>
+          <span><strong>{{ 'universe.series.serie' | t }}</strong>
+            <small class="muted">{{ 'universe.series.serieExplica' | t }}</small></span>
+        </button>
+      </div>
+      @if (isSeries()) {
+        <label class="genre-label" for="series-genre">{{ 'universe.series.generoDaSerie' | t }}</label>
+        <select id="series-genre" class="genre-select" [ngModel]="universe.seriesGenre" [disabled]="kindBusy()"
+          (ngModelChange)="setKind('series', $event)" data-series-genre>
+          @for (g of seriesGenres; track g) {
+            <option [value]="g">{{ seriesGenreLabel(g) }}</option>
+          }
+        </select>
+        @if (universe.characterCount || universe.placeCount || universe.eventCount) {
+          <p class="muted small">{{ 'universe.series.dadosGuardados' | t }}</p>
+        }
+      }
+    </section>
 
     @if (conflict()) {
       <p-message severity="warn" styleClass="block-message">
@@ -28,6 +59,13 @@
       </p-message>
     }
 
+    @if (isSeries()) {
+      @if (premiseField(); as field) {
+        <section class="glass-card about" [attr.aria-label]="'universe.series.sobreASerie' | t" data-series-about>
+          <app-builder-field [field]="aboutField(field)" [value]="value(field)" (valueChange)="setValue(field, $event)" />
+        </section>
+      }
+    } @else {
     <section class="glass-card portrait" [attr.aria-label]="'universe.universeBuilder.seuUniverso' | t">
       <div class="portrait-head">
         <span class="portrait-title">{{ 'universe.universeBuilder.seuUniverso' | t }}</span>
@@ -202,6 +240,8 @@
           </button>
         }
       </section>
+    }
+
     }
 
     @if (dirty()) {

@@ -91,6 +91,7 @@ export const books: Dictionary['books'] = {
     publicar: 'Publish',
     excluirLivro2: 'Delete book',
     universo: 'Universe',
+    serie: 'Series',
     bibliaDoUniverso: 'Universe Bible',
     personagens: 'Characters',
     fichaEAparenciaDe: 'Profiles and looks of everyone in the story',

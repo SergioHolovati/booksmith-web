@@ -158,6 +158,24 @@ describe('recuo de parágrafo (Tab)', () => {
     expect(editor.getJSON().content![1].attrs?.['align']).toBeNull();
   });
 
+  it('centraliza um bloco de vários parágrafos selecionados de uma vez, e o atalho alterna', () => {
+    editor.commands.setContent('<p>Um.</p><p>Dois.</p><p>Três.</p><p>Fora.</p>');
+    let fim = 0;
+    editor.state.doc.descendants((node, pos) => {
+      if (node.isText && node.text === 'Três.') {
+        fim = pos + 3;
+      }
+    });
+    editor.commands.setTextSelection({ from: 2, to: fim });
+    editor.commands.setTextAlign('center');
+    expect(editor.getJSON().content!.map((p) => p.attrs?.['align'])).toEqual(['center', 'center', 'center', null]);
+
+    editor.commands.keyboardShortcut('Mod-Shift-e');
+    expect(editor.getJSON().content!.map((p) => p.attrs?.['align'])).toEqual([null, null, null, null]);
+    editor.commands.keyboardShortcut('Mod-Shift-r');
+    expect(editor.getJSON().content![0].attrs?.['align']).toBe('right');
+  });
+
   it('o subcapítulo é um título com o ponto de vista, seguido de um parágrafo para continuar', () => {
     editor.commands.setContent('<p>Antes.</p>');
     editor.commands.setTextSelection(editor.state.doc.content.size - 1);

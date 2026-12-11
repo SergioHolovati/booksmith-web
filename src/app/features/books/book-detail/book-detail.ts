@@ -126,6 +126,8 @@ export class BookDetailComponent {
   readonly continuityOverview = signal<ContinuityOverview | null>(null);
   /** Nome do universo do livro (uma série pode compartilhar um); null enquanto carrega. */
   readonly universeName = signal<string | null>(null);
+  /** O universo do livro é uma série (livro que não é ficção): o link diz "Série". */
+  readonly universeIsSeries = signal(false);
   /** Comentários de leitores na Estante que o autor ainda não viu (selo do botão "Na Estante"). */
   readonly newComments = signal(0);
   readonly placePreview = computed(() =>
@@ -190,7 +192,11 @@ export class BookDetailComponent {
     this.places.set(places.status === 'fulfilled' ? places.value : null);
     this.timeline.set(timeline.status === 'fulfilled' ? timeline.value : null);
     firstValueFrom(this.universe.listUniverses()).then(
-      (universes) => this.universeName.set(universes.find((u) => u.id === universeId)?.name ?? null),
+      (universes) => {
+        const found = universes.find((u) => u.id === universeId);
+        this.universeName.set(found?.name ?? null);
+        this.universeIsSeries.set(found?.kind === 'series');
+      },
       () => this.universeName.set(null),
     );
   }

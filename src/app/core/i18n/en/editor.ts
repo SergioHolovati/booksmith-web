@@ -9,7 +9,7 @@ export const editor: Dictionary['editor'] = {
   chapterEditor: {
     notasDoLivro: 'Book notes',
     notaDoLivroNaBarra: 'Book note (with the selected passage)',
-    alinhamento: 'Alignment',
+    alinhamento: 'Align (center, left, right)',
     alinharEsquerda: 'Left',
     alinharCentro: 'Center',
     alinharDireita: 'Right',
