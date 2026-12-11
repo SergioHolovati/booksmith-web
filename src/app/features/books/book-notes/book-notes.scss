@@ -10,37 +10,39 @@
   align-self: flex-end;
 }
 
-.tools {
+/* Minhas notas e notas da IA: duas abas, nunca misturadas */
+.tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
-  align-items: center;
-  margin-bottom: .75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--bs-border);
 }
 
-.filters {
-  display: flex;
-  gap: .35rem;
-}
-
-.chip {
+.tab {
+  flex: 1 1 0;
   min-height: var(--bs-touch);
-  padding: .3rem .9rem;
-  border-radius: 999px;
-  border: 1px solid var(--bs-border);
+  padding: .5rem .6rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
   background: none;
-  color: inherit;
+  color: var(--bs-muted);
+  font: inherit;
   cursor: pointer;
 }
 
-.chip.on {
-  border-color: var(--bs-ember);
-  background: color-mix(in srgb, var(--bs-ember) 14%, transparent);
+.tab.on {
+  border-bottom-color: var(--bs-ember);
+  color: var(--bs-text);
+  font-weight: 600;
+}
+
+.ai-explain {
+  margin: 0 0 .75rem;
 }
 
 .search {
-  flex: 1 1 10rem;
-  min-width: 0;
+  width: 100%;
+  margin-bottom: .75rem;
 }
 
 .list {

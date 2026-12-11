@@ -88,6 +88,33 @@
   overflow: hidden;
 }
 
+/* Minhas notas e notas da IA, separadas */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--bs-border);
+  margin-bottom: .4rem;
+}
+
+.tab {
+  flex: 1 1 0;
+  min-height: 40px;
+  padding: .3rem .5rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--bs-muted);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+
+.tab.on {
+  border-bottom-color: var(--bs-ember);
+  color: var(--bs-text);
+  font-weight: 600;
+}
+
 .filters {
   display: flex;
   gap: .3rem;

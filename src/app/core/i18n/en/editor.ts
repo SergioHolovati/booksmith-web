@@ -109,6 +109,7 @@ export const editor: Dictionary['editor'] = {
     esteCapitulo: 'This chapter',
     desteCapitulo: 'This chapter',
     vazio: 'No notes here yet.',
+    vazioIa: 'The AI has not saved anything in this book yet.',
     presasNoTexto: 'Notes pinned in this chapter\'s text ({p0})',
   },
   chapterHistory: {

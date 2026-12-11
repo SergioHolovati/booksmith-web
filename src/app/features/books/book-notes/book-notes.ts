@@ -12,12 +12,17 @@ import { translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { BookNotesStore } from './book-notes-store';
 
-export type NoteFilter = 'all' | 'author' | 'ai';
+/** De quem é a nota: as que o autor escreve ficam separadas das respostas guardadas da IA. */
+export type NoteOwner = 'author' | 'ai';
 
-/** As notas que o filtro mostra (as fixadas e mais novas já vêm primeiro da API). */
-export function filterNotes(notes: BookNote[], filter: NoteFilter, query: string): BookNote[] {
+export function noteOwner(note: BookNote): NoteOwner {
+  return note.source === 'author' ? 'author' : 'ai';
+}
+
+/** As notas de um dono que casam com a busca (as fixadas e mais novas já vêm primeiro da API). */
+export function filterNotes(notes: BookNote[], owner: NoteOwner, query: string): BookNote[] {
   const q = query.trim().toLowerCase();
-  return notes.filter((n) => (filter === 'all' || (filter === 'author') === (n.source === 'author'))
+  return notes.filter((n) => noteOwner(n) === owner
     && (!q || `${n.title ?? ''} ${n.body}`.toLowerCase().includes(q)));
 }
 
@@ -32,8 +37,8 @@ export function noteSourceLabel(source: BookNoteSource): string {
 }
 
 /**
- * Notas do livro: o que o autor anota e cada resposta da IA sobre o texto (pergunta ao livro, revisão, ideias),
- * guardada na hora para não se perder.
+ * Notas do livro, em duas abas separadas: as que o autor escreve e as respostas da IA sobre o texto (pergunta ao
+ * livro, revisão, ideias), guardadas na hora para não se perder.
  */
 @Component({
   selector: 'app-book-notes',
@@ -51,10 +56,13 @@ export class BookNotesComponent {
   readonly loading = this.store.loading;
   readonly error = this.store.error;
   readonly busy = this.store.busy;
-  readonly filter = signal<NoteFilter>('all');
+  /** Minhas notas ou as da IA: nunca misturadas. */
+  readonly tab = signal<NoteOwner>('author');
   readonly query = signal('');
   readonly editing = signal<string | null>(null);
-  readonly shown = computed(() => filterNotes(this.notes(), this.filter(), this.query()));
+  readonly shown = computed(() => filterNotes(this.notes(), this.tab(), this.query()));
+  readonly mineCount = computed(() => this.notes().filter((n) => noteOwner(n) === 'author').length);
+  readonly aiCount = computed(() => this.notes().length - this.mineCount());
 
   newTitle = '';
   newBody = '';
