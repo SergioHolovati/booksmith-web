@@ -26,7 +26,7 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'To create an account you must be at least 13 years old and give your real date of birth. ' +
             'Those between 13 and 17 declare that a parent or legal guardian has authorized the use. Accounts with a false age may be closed.',
-          'During the closed beta, only people with an invite can create an account. The invite is personal: don\'t publish it.',
+          'Paid plans can only be purchased by people aged 18 or over.',
           'The account is yours and can\'t be lent or sold. You are responsible for what is done with it.',
         ],
       },
@@ -68,7 +68,7 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
           'Some tools (review, ideas, "ask your book") use an artificial intelligence model from an external provider ' +
             '(Anthropic, through the Claude API). The necessary passage is sent only when you use the tool, and the provider, ' +
             'under the API terms, doesn\'t use the text to train models.',
-          'The AI\'s suggestions are suggestions: you decide what goes into the book and are responsible for the result. There is a daily usage limit per person.',
+          'The AI\'s suggestions are suggestions: you decide what goes into the book and are responsible for the result. Each plan has a number of AI uses per period, shown in My plan.',
         ],
       },
       {
@@ -79,11 +79,16 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         ],
       },
       {
-        title: '8. Beta: what to expect',
+        title: '8. Plans, payment and cancellation',
         paragraphs: [
-          'Booksmith is being tested with a small group. Features may change, appear or disappear, and there may be interruptions. ' +
-            'We make backups, but we recommend you also export your book from time to time ("Download everything" and the Drive backup).',
-          'For now the service is free. If paid plans ever exist, we\'ll let you know in advance and you choose whether to continue.',
+          'Booksmith has a Free plan and paid plans. What each plan includes and the current price are in My plan. ' +
+            'Payment is handled by Asaas, a partner payment institution; we don\'t store your card details.',
+          'If you change your mind within 7 days of purchase, we refund what you paid: ask support. Cancellation is also through ' +
+            'support, with no fee, and the plan stays active until the end of the period you already paid for.',
+          'When a paid plan ends, the account goes back to Free and nothing you created is deleted: you just can\'t create new ' +
+            'things beyond the Free limits.',
+          'Features may change over time and there may be interruptions for maintenance. We make backups, but we recommend you ' +
+            'also export your book from time to time ("Download everything" and the Drive backup).',
         ],
       },
       {

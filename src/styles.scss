@@ -54,7 +54,8 @@
   --bs-gutter: 16px;
   --bs-topbar-h: 56px;
   --bs-bottom-nav-h: 64px;
-  --bs-safe-top: env(safe-area-inset-top, 0px);
+  /* Celular: 10px de folga abaixo da barra de status, para o topo não ficar colado na borda (difícil de tocar) */
+  --bs-safe-top: calc(env(safe-area-inset-top, 0px) + 10px);
   --bs-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -62,6 +63,7 @@
   :root {
     --bs-gutter: 32px;
     --bs-topbar-h: 72px;
+    --bs-safe-top: env(safe-area-inset-top, 0px);
   }
 }
 

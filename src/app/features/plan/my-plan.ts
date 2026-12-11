@@ -17,9 +17,12 @@ export const PRICES: Record<string, string> = {
   AUTOR: translate('account.myPlan.r4990Mes'),
 };
 
-/** As ofertas que dá para assinar (com a assinatura pelo app, todas; senão, só as com link); fundador primeiro. */
-export function buyable(offers: PlanOffer[] | undefined, checkout = false): PlanOffer[] {
-  return (offers ?? []).filter((o) => checkout || !!o.url).sort((a, b) => Number(b.founder) - Number(a.founder));
+/**
+ * As ofertas exibidas: com a assinatura pelo app, todas; senão, só as com link; com a venda fechada, todas (para
+ * mostrar como indisponíveis). Fundador primeiro.
+ */
+export function buyable(offers: PlanOffer[] | undefined, checkout = false, salesOpen = true): PlanOffer[] {
+  return (offers ?? []).filter((o) => !salesOpen || checkout || !!o.url).sort((a, b) => Number(b.founder) - Number(a.founder));
 }
 
 /** Com uma assinatura ativa (ou esperando o 1º pagamento), as ofertas somem: para trocar, cancela primeiro. */
@@ -159,7 +162,10 @@ export function sourceLabel(plan: MyPlan): string | null {
                 @if (o.founder) {
                   <small class="muted">{{ 'account.myPlan.precoDeFundadorGarantido' | t }}</small>
                 }
-                @if (p.checkout) {
+                @if (p.salesOpen === false) {
+                  <p-button [label]="'account.myPlan.indisponivel' | t" icon="pi pi-lock" size="small" [outlined]="true"
+                    styleClass="full-width" [disabled]="true" data-offer-unavailable />
+                } @else if (p.checkout) {
                   <p-button [label]="o.founder ? ('account.myPlan.queroSerFundador' | t) : ('account.myPlan.assinar' | t)" icon="pi pi-star" size="small"
                     [outlined]="!o.founder" styleClass="full-width" [loading]="busy() === o.key" [disabled]="!!busy()"
                     (onClick)="subscribe(o.key)" data-offer-subscribe />
@@ -172,7 +178,11 @@ export function sourceLabel(plan: MyPlan): string | null {
               </li>
             }
           </ul>
-          <p class="muted small">{{ (p.checkout ? 'account.myPlan.pagamentoAutomatico' : 'account.myPlan.oPagamentoEFeito') | t }}</p>
+          @if (p.salesOpen === false) {
+            <p class="muted small" data-sales-closed>{{ 'account.myPlan.vendaFechada' | t }}</p>
+          } @else {
+            <p class="muted small">{{ (p.checkout ? 'account.myPlan.pagamentoAutomatico' : 'account.myPlan.oPagamentoEFeito') | t }}</p>
+          }
         } @else if (subscribable()) {
           <p class="muted small">{{ 'account.myPlan.aAssinaturaAbreEm' | t }} <a routerLink="/ajuda/contato">{{ 'account.myPlan.faleComOSuporte' | t }}</a>.</p>
         }
@@ -214,7 +224,7 @@ export class MyPlanComponent {
   readonly error = signal<string | null>(null);
   readonly rows = ROWS;
   readonly prices = PRICES;
-  readonly offers = computed(() => buyable(this.plan()?.offers, this.plan()?.checkout ?? false));
+  readonly offers = computed(() => buyable(this.plan()?.offers, this.plan()?.checkout ?? false, this.plan()?.salesOpen ?? true));
   readonly subscribable = computed(() => canSubscribe(this.plan()));
   /** A oferta sendo assinada, ou 'cancel'; null = nada em andamento. */
   readonly busy = signal<string | null>(null);

@@ -43,7 +43,7 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'Para criar uma conta você precisa ter pelo menos 13 anos e informar a data de nascimento verdadeira. ' +
             'Quem tem entre 13 e 17 anos declara que um responsável legal autorizou o uso. Contas com idade falsa podem ser encerradas.',
-          'Durante o beta fechado, só cria conta quem recebeu um convite. O convite é pessoal: não o publique.',
+          'Planos pagos só podem ser contratados por maiores de 18 anos.',
           'A conta é sua e não pode ser emprestada nem vendida. Você responde pelo que é feito com ela.',
         ],
       },
@@ -85,7 +85,7 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
           'Algumas ferramentas (revisão, ideias, "pergunte ao livro") usam um modelo de inteligência artificial de um fornecedor ' +
             'externo (Anthropic, pela API do Claude). O trecho necessário é enviado só quando você usa a ferramenta, e o fornecedor, ' +
             'pelos termos da API, não usa o texto para treinar modelos.',
-          'As sugestões da IA são sugestões: você decide o que entra no livro e responde pelo resultado. Há um limite diário de usos por pessoa.',
+          'As sugestões da IA são sugestões: você decide o que entra no livro e responde pelo resultado. Cada plano tem um número de usos de IA por período, mostrado em Meu plano.',
         ],
       },
       {
@@ -96,11 +96,16 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         ],
       },
       {
-        title: '8. Beta: o que esperar',
+        title: '8. Planos, pagamento e cancelamento',
         paragraphs: [
-          'O Booksmith está em teste com um grupo pequeno. Funções podem mudar, aparecer ou sair, e pode haver interrupções. ' +
-            'Fazemos cópias de segurança, mas recomendamos que você também exporte o seu livro de vez em quando ("Baixar tudo" e o backup no Drive).',
-          'Por enquanto o serviço é gratuito. Se um dia houver planos pagos, avisaremos com antecedência e você escolhe se continua.',
+          'O Booksmith tem um plano Grátis e planos pagos. O que cada plano inclui e o preço em vigor estão em Meu plano. ' +
+            'O pagamento é feito pelo Asaas, instituição de pagamento parceira; não guardamos os dados do seu cartão.',
+          'Se você se arrepender em até 7 dias da contratação, devolvemos o valor pago: peça pelo suporte. O cancelamento também é ' +
+            'pelo suporte, sem multa, e o plano continua até o fim do período que você já pagou.',
+          'Quando um plano pago termina, a conta volta ao Grátis e nada do que você criou é apagado: você só não cria coisas novas ' +
+            'acima do limite do Grátis.',
+          'Funções podem mudar com o tempo e pode haver interrupções para manutenção. Fazemos cópias de segurança, mas recomendamos ' +
+            'que você também exporte o seu livro de vez em quando ("Baixar tudo" e o backup no Drive).',
         ],
       },
       {

@@ -218,6 +218,8 @@ export const account: Dictionary['account'] = {
     precoDeFundadorGarantido: 'Founder price guaranteed on renewals, as long as the subscription continues.',
     queroSerFundador: 'I want to be a founder',
     oPagamentoEFeito: 'Payment is made through Asaas (Pix or card). The plan is unlocked on your account within 1 business day. You can cancel within 7 days and get your money back.',
+    indisponivel: 'Unavailable for now',
+    vendaFechada: 'Paid plans are not on sale yet. For now, every account uses the Free plan.',
     aAssinaturaAbreEm: 'Subscriptions open soon. Questions?',
     esperandoPagamento: 'Waiting for payment',
     esperandoPagamentoExplica: 'Your subscription starts as soon as Asaas confirms the payment. With Pix, it takes a few minutes.',

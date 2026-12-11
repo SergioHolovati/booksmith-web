@@ -217,6 +217,8 @@ export const account = {
     precoDeFundadorGarantido: 'Preço de fundador garantido nas renovações, enquanto a assinatura continuar.',
     queroSerFundador: 'Quero ser fundador',
     oPagamentoEFeito: 'O pagamento é feito no Asaas (Pix ou cartão). O plano é liberado na sua conta em até 1 dia útil. Você pode desistir em até 7 dias e receber o valor de volta.',
+    indisponivel: 'Indisponível no momento',
+    vendaFechada: 'Os planos pagos ainda não estão à venda. Por enquanto, todas as contas usam o plano Grátis.',
     aAssinaturaAbreEm: 'A assinatura abre em breve. Dúvidas?',
     esperandoPagamento: 'Esperando o pagamento',
     esperandoPagamentoExplica: 'A assinatura começa assim que o Asaas confirmar o pagamento. No Pix, leva poucos minutos.',
