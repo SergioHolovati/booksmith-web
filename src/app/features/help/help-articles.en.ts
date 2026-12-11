@@ -490,18 +490,6 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     ],
   },
   {
-    slug: 'convite-beta',
-    title: 'Beta invite',
-    summary: 'Booksmith is in closed beta: to create an account, use the code you received.',
-    topic: 'conta',
-    keywords: ['invite', 'beta', 'code', 'create account', 'sign up', 'closed beta'],
-    body: [
-      { p: 'For now, Booksmith is in **closed beta**: only people with an invite can create an account. Open the invite link (the code is already filled in) or enter the code in **Create account**.' },
-      { p: 'You can create the account with email and password or by tapping **Create account with Google**, on the same screen. The code can be typed in lowercase and without the hyphens.' },
-      { p: 'Already have an account? Sign in as usual: the invite is only needed to create the account.' },
-    ],
-  },
-  {
     slug: 'verificacao-em-duas-etapas',
     title: 'Two-step verification',
     summary: 'Besides the password, a code from your phone or email to sign in.',
@@ -673,7 +661,7 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
       { p: 'See your plan and the comparison of the three in **Profile › My plan**.' },
       { p: '**Free:** 1 book, 15 characters per universe, 3 AI uses per week, reading PDF and Word. **Writer:** unlimited books and characters, 3 AI uses per day, AI illustrations and ePub. **Author:** everything in Writer, 10 AI uses per day, more illustrations and the PDF and cover for printing.' },
       { p: 'If you reach a limit, the app tells you which plan unlocks more. **Nothing you\'ve already written disappears** if the plan changes: whatever goes over the limit stays there to read, edit and export.' },
-      { p: 'During the beta, all testers use the Author plan.' },
+      { p: 'To subscribe, pick an offer in **My plan**. Questions about billing, cancellation or refunds: contact support.' },
     ],
   },
   {

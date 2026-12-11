@@ -506,18 +506,6 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     ],
   },
   {
-    slug: 'convite-beta',
-    title: 'Convite para o beta',
-    summary: 'O Booksmith está em beta fechado: para criar conta, use o código que você recebeu.',
-    topic: 'conta',
-    keywords: ['convite', 'beta', 'código', 'criar conta', 'cadastro', 'beta fechado'],
-    body: [
-      { p: 'Por enquanto, o Booksmith está em **beta fechado**: só cria conta quem recebeu um convite. Abra o link do convite (o código já vem preenchido) ou digite o código em **Criar conta**.' },
-      { p: 'Dá para criar a conta com e-mail e senha ou tocando em **Criar conta com Google**, na mesma tela. O código pode ser digitado em minúsculas e sem os hífens.' },
-      { p: 'Já tem conta? Entre normalmente: o convite só é pedido para criar a conta.' },
-    ],
-  },
-  {
     slug: 'verificacao-em-duas-etapas',
     title: 'Verificação em duas etapas',
     summary: 'Além da senha, um código do celular ou do e-mail para entrar.',
@@ -689,7 +677,7 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
       { p: 'Veja o seu plano e a comparação dos três em **Perfil › Meu plano**.' },
       { p: '**Grátis:** 1 livro, 15 personagens por universo, 3 usos de IA por semana, PDF de leitura e Word. **Escritor:** livros e personagens sem limite, 3 usos de IA por dia, ilustrações com IA e ePub. **Autor:** tudo do Escritor, 10 usos de IA por dia, mais ilustrações e o PDF e a capa para gráfica.' },
       { p: 'Se você chegar a um limite, o app avisa qual é o plano e o que libera mais. **Nada do que você já escreveu some** se o plano mudar: o que passa do limite continua lá para ler, editar e exportar.' },
-      { p: 'Durante o beta, todos os testadores usam o plano Autor.' },
+      { p: 'Para assinar, escolha a oferta em **Meu plano**. Dúvidas sobre cobrança, cancelamento ou reembolso: fale com o suporte.' },
     ],
   },
   {

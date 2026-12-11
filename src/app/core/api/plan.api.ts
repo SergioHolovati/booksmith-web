@@ -33,6 +33,8 @@ export interface MyPlan {
   offers: PlanOffer[];
   /** A assinatura pelo app está ligada: "Assinar" abre a fatura do Asaas e o plano entra sozinho quando pago. */
   checkout?: boolean;
+  /** false: os planos pagos aparecem, mas indisponíveis (a venda ainda não abriu). */
+  salesOpen?: boolean;
   /** A assinatura automática (a aberta, ou a última encerrada); null = nunca assinou pelo app. */
   recurring?: PlanRecurring | null;
 }

@@ -47,6 +47,9 @@ describe('meu plano', () => {
     expect(buyable([offer('mensal', false, null), offer('fundador', true, null)], true).map((o) => o.key))
       .toEqual(['fundador', 'mensal']);
     expect(buyable([offer('mensal', false, null)], false)).toEqual([]);
+    // venda fechada: todas aparecem (indisponíveis), mesmo sem link
+    expect(buyable([offer('mensal', false, null), offer('fundador', true, null)], false, false).map((o) => o.key))
+      .toEqual(['fundador', 'mensal']);
   });
 
   it('com uma assinatura aberta, as ofertas somem (para trocar, cancela primeiro)', () => {
