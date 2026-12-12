@@ -441,6 +441,32 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
       },
       { p: 'Tap the highlighted passage to go to it in the text. When there\'s **Fix** (formatting, spelling, sentences), it replaces only that passage, and you can undo. To fix several at once, check the boxes (or **Select all**) and tap **Fix selected**. In formatting, everything comes already selected: a whole chapter in quotes becomes dashes in one tap. In the others, the AI only points things out; you change the text. **Dismiss** removes the finding from the list.' },
       { p: 'Findings appear as each review finishes, and you see the progress. **Stop** interrupts the rest. A complete AI review counts as 1 use, however long the chapter. When your plan\'s uses run out, only the AI actions are blocked; formatting keeps working. Anything unsaved is saved first. The AI sometimes gets it wrong, especially with continuity and plot holes: check before changing.' },
+      { p: 'On the **Writer** and **Author** plans, plot holes and continuity use a more precise AI (Claude Sonnet) in a few reviews per week (3 on Writer, 6 on Author); the panel shows how many are left. After that, and on Free, the review keeps using the everyday AI.' },
+    ],
+  },
+  {
+    slug: 'reescrever-capitulo',
+    title: 'Rewrite the whole chapter',
+    summary: 'Say the tone and what to add: the AI rewrites the whole chapter and you compare before deciding.',
+    topic: 'texto',
+    keywords: ['rewrite', 'whole chapter', 'tone', 'add', 'ai', 'sonnet', 'compare', 'version'],
+    body: [
+      { p: 'In **Chapter review**, the **Rewrite the whole chapter** card is part of the **Writer** (5 per week) and **Author** (10 per week) plans. Each one also uses 1 of your AI uses.' },
+      { p: 'Say the **tone** (darker, lighter), **what to add and where** (an argument right after arriving at the port) and, if you like, other directions. The more precise AI (Claude Sonnet) rewrites the whole chapter, keeping what you did not ask to change and the universe profiles.' },
+      { p: 'The new text appears next to yours (on a phone, one at a time). **Use the new text** keeps yours in the version history before replacing it, and Ctrl+Z undoes it; **Keep mine** discards it. The new text is also kept in the book notes.' },
+      { p: 'To unlock it, the chapter needs **1000 words written by you**. Pasted text or text accepted from the AI does not count (what was already written before 12/12/2026 counts). Images, mentions and footnotes are not in the new text; they stay in the previous version.' },
+    ],
+  },
+  {
+    slug: 'ditar-texto',
+    title: 'Dictate your text',
+    summary: 'Speak and the editor writes, with spoken punctuation.',
+    topic: 'texto',
+    keywords: ['dictate', 'dictation', 'voice', 'speak', 'microphone', 'transcribe', 'punctuation'],
+    body: [
+      { p: 'In the editor, tap the **microphone** in the toolbar and speak: the text goes in at the cursor. Tap again to stop. The microphone blinks while it listens.' },
+      { p: 'Say the punctuation: "comma", "period", "question mark", "exclamation mark", "colon", "dash", "ellipsis" and "new paragraph". The capital letter after a period is automatic.' },
+      { p: 'Speech recognition is your browser\'s own (Chrome, Edge and Safari have it; where it\'s missing, the microphone does not show) and does not use AI uses. Dictated text counts as written by you.' },
     ],
   },
   {

@@ -457,6 +457,32 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
       },
       { p: 'Toque no trecho destacado para ir até ele no texto. Quando há **Corrigir** (formatação, ortografia, frases), ele troca só aquele trecho, e dá para desfazer. Para corrigir vários de uma vez, marque as caixinhas (ou **Marcar todos**) e toque em **Corrigir marcados**. Na formatação, tudo já vem marcado: um capítulo inteiro com aspas vira travessão em um toque. Nos outros, a IA só aponta; quem muda o texto é você. **Dispensar** tira o apontamento da lista.' },
       { p: 'Os apontamentos aparecem conforme cada revisão termina, e você vê o andamento. **Parar** interrompe o resto. A revisão com IA completa conta como 1 uso, por maior que seja o capítulo. Quando os usos do seu plano acabam, só as ações de IA ficam bloqueadas; a formatação continua. O que estiver por salvar é salvo antes. A IA erra às vezes, principalmente em continuidade e furos: confira antes de mudar.' },
+      { p: 'Nos planos **Escritor** e **Autor**, furos de roteiro e continuidade usam uma IA mais precisa (Claude Sonnet) em algumas revisões por semana (3 no Escritor, 6 no Autor); a gaveta mostra quantas restam. Depois, e no Grátis, a revisão continua com a IA do dia a dia.' },
+    ],
+  },
+  {
+    slug: 'reescrever-capitulo',
+    title: 'Reescrever o capítulo inteiro',
+    summary: 'Diga o tom e o que acrescentar: a IA reescreve o capítulo todo e você compara antes de decidir.',
+    topic: 'texto',
+    keywords: ['reescrever', 'reescrita', 'capítulo inteiro', 'tom', 'acrescentar', 'ia', 'sonnet', 'comparar', 'versão'],
+    body: [
+      { p: 'Na **Revisão do capítulo**, o cartão **Reescrever o capítulo inteiro** é dos planos **Escritor** (5 por semana) e **Autor** (10 por semana). Cada uma também usa 1 dos seus usos de IA.' },
+      { p: 'Diga o **tom** (mais sombrio, mais leve), **o que acrescentar e onde** (uma discussão logo depois da chegada ao porto) e, se quiser, outras orientações. A IA mais precisa (Claude Sonnet) reescreve o capítulo todo, mantendo o que você não pediu para mudar e as fichas do universo.' },
+      { p: 'O texto novo aparece ao lado do seu (no celular, um de cada vez). **Usar o texto novo** guarda o seu no histórico de versões antes de trocar, e Ctrl+Z desfaz; **Manter o meu** descarta. O texto novo também fica nas notas do livro.' },
+      { p: 'Para liberar, o capítulo precisa ter **1000 palavras escritas por você**. Texto colado ou aceito da IA não conta (o que já estava escrito antes de 12/12/2026 conta). Imagens, menções e notas de rodapé não entram no texto novo; elas ficam na versão anterior.' },
+    ],
+  },
+  {
+    slug: 'ditar-texto',
+    title: 'Ditar o texto',
+    summary: 'Fale e o editor escreve, com a pontuação falada.',
+    topic: 'texto',
+    keywords: ['ditar', 'ditado', 'voz', 'falar', 'microfone', 'transcrever', 'pontuação'],
+    body: [
+      { p: 'No editor, toque no **microfone** na barra de ferramentas e fale: o texto entra onde está o cursor. Toque de novo para parar. O microfone pisca enquanto ouve.' },
+      { p: 'Diga a pontuação: "vírgula", "ponto final", "ponto de interrogação", "ponto de exclamação", "dois pontos", "travessão", "reticências" e "novo parágrafo". A maiúscula depois do ponto é automática.' },
+      { p: 'O reconhecimento de voz é o do próprio navegador (Chrome, Edge e Safari têm; onde não tem, o microfone não aparece) e não gasta usos de IA. O texto ditado conta como escrito por você.' },
     ],
   },
   {

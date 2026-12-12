@@ -31,6 +31,15 @@
           {{ 'editor.chapterReview.voceJaUsouOs' | t: { p0: (status()?.dailyLimit), p1: (status()?.windowHours | aiWindow: 'das') } }}
         }
       </p>
+      @if (allowance(); as a) {
+        @if (a.preciseLimit === 0) {
+          <p class="muted small precise-note" data-precise-free>{{ 'editor.chapterReview.precisaNosPagos' | t }}</p>
+        } @else if (preciseLimited()) {
+          <p class="small precise-note" data-precise-left>
+            {{ 'editor.chapterReview.precisaRestam' | t: { p0: a.preciseRemaining, p1: a.preciseLimit } }}
+          </p>
+        }
+      }
       <p-button [label]="aiStarted() ? ('editor.chapterReview.revisarComIaDe' | t) : ('editor.chapterReview.revisaoComIa' | t)" icon="pi pi-sparkles"
         (onClick)="runAi()" styleClass="run" [disabled]="!bookId() || running() || remaining() === 0" />
     }
@@ -54,6 +63,9 @@
     }
     <ng-container *ngTemplateOutlet="groupList; context: { $implicit: rewriteGroups() }" />
   </section>
+
+  <app-chapter-rewrite [chapterId]="chapterId()" [bookId]="bookId()" [editor]="editor()" [flush]="flush()"
+    [allowance]="allowance()" [aiRemaining]="remaining()" [busy]="running()" (used)="loadAllowance()" />
 
   @if (running()) {
     <div class="running" role="status">

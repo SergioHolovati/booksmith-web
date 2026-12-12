@@ -184,10 +184,10 @@ export class ManuscriptApi {
   }
 
   /** Autosave com controle de versão: 409 se outro dispositivo salvou antes. */
-  saveChapterContent(chapterId: string, version: number, content: JSONContent): Observable<SaveResult> {
+  saveChapterContent(chapterId: string, version: number, content: JSONContent, foreignWords = 0): Observable<SaveResult> {
     return this.http.put<SaveResult>(
       `${this.base}/chapters/${chapterId}/content`,
-      { content },
+      foreignWords > 0 ? { content, foreignWords } : { content },
       { headers: new HttpHeaders({ 'If-Match': `"${version}"` }) },
     );
   }

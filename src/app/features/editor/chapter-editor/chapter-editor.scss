@@ -503,3 +503,21 @@
     padding-bottom: calc(var(--toolbar-h) + var(--bs-safe-bottom) + 60vh);
   }
 }
+
+/* Ditado ligado: o microfone pulsa para o autor saber que está gravando */
+.tool.recording {
+  color: var(--bs-danger);
+  animation: dictation-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes dictation-pulse {
+  50% {
+    opacity: .45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool.recording {
+    animation: none;
+  }
+}

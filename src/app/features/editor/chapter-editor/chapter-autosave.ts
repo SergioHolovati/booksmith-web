@@ -7,6 +7,7 @@ import { isNetworkError, problemMessage, problemOf } from '../../../core/api/pro
 import { Chapter, ChapterVersionSummary, PageDesign } from '../../../core/models/api.models';
 import { DraftStore } from '../../../core/util/draft-store';
 import { translate } from '../../../core/i18n/i18n';
+import { addForeignWords, takeForeignWords } from './foreign-words';
 
 export type SaveStatus = 'saved' | 'pending' | 'saving' | 'offline' | 'conflict' | 'error';
 
@@ -172,8 +173,11 @@ export class ChapterAutosave {
     await this.writeDraft(content);
     this.status.set('saving');
 
+    const foreign = takeForeignWords(this.chapterId);
     try {
-      const result = await firstValueFrom(this.api.saveChapterContent(this.chapterId, this.version(), content));
+      const result = await firstValueFrom(
+        this.api.saveChapterContent(this.chapterId, this.version(), content, foreign),
+      );
       this.version.set(result.version);
       this.savedSeq = seq;
       this.retryDelay = 5000;
@@ -189,6 +193,7 @@ export class ChapterAutosave {
         this.saveTimer = setTimeout(() => void this.flush(), SAVE_DEBOUNCE_MS);
       }
     } catch (error) {
+      addForeignWords(this.chapterId, foreign);
       this.handleSaveError(error);
     }
   }

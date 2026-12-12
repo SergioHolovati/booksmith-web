@@ -27,6 +27,8 @@ import { Chapter, WritingStats } from '../../../core/models/api.models';
 import { DraftStore } from '../../../core/util/draft-store';
 import { countWords, formatCount } from '../../../core/util/word-count';
 import { canonicalJson } from '../schema/canonical-json';
+import { Dictation, dictationPieces, dictationSupported } from './dictation';
+import { addForeignWords } from './foreign-words';
 import { manuscriptExtensions } from '../schema/manuscript-extensions';
 import { MentionTarget, refreshMentionLabels } from '../schema/mention';
 import { UniverseApi } from '../../../core/api/universe.api';
@@ -53,7 +55,7 @@ import { NodeSelection } from '@tiptap/pm/state';
 import { UniverseImage } from '../../../core/models/api.models';
 import { ChapterAutosave, SaveStatus } from './chapter-autosave';
 import { MessageService } from 'primeng/api';
-import { translate } from '../../../core/i18n/i18n';
+import { appLocale, translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
 
 interface ToolbarState {
@@ -333,6 +335,7 @@ export class ChapterEditorComponent {
       viewport?.removeEventListener('scroll', updateKeyboard);
       void this.autosave?.flush().finally(() => this.autosave?.dispose());
       this.proofreader?.destroy();
+      this.dictation?.stop();
       this.editor?.destroy();
     });
 
@@ -410,6 +413,11 @@ export class ChapterEditorComponent {
           lang: this.language(),
           autocapitalize: 'sentences',
           'aria-label': translate('editor.chapterEditor.textoDoCapitulo'),
+        },
+        // Texto colado não conta como escrito pelo autor (libera a reescrita inteira só com 1000 palavras dele)
+        handlePaste: (_view, event) => {
+          addForeignWords(chapterId, countWords(event.clipboardData?.getData('text/plain') ?? ''));
+          return false;
         },
         // Tocar num trecho com nota abre a nota (o cursor continua indo para onde a pessoa tocou)
         handleClick: (view, pos) => {
@@ -586,6 +594,54 @@ export class ChapterEditorComponent {
       proofreadOffParagraph(this.editor, issue.from);
     }
     this.issue.set(null);
+  }
+
+  /** Ditado: o navegador tem reconhecimento de voz (senão o botão nem aparece). */
+  readonly canDictate = dictationSupported();
+  readonly dictating = signal(false);
+  private dictation: Dictation | null = null;
+
+  /** Liga ou desliga o ditado: o que o autor fala entra onde está o cursor, com a pontuação falada. */
+  toggleDictation(): void {
+    if (this.dictation) {
+      this.dictation.stop();
+      return;
+    }
+    const lang = appLocale().startsWith('en') ? 'en' : 'pt';
+    const dictation = new Dictation(lang, (spoken) => this.insertDictated(spoken, lang), (error) => {
+      this.dictation = null;
+      this.dictating.set(false);
+      if (error && error !== 'no-speech' && error !== 'aborted') {
+        this.toast.add({
+          severity: 'warn',
+          summary: translate(error === 'not-allowed' || error === 'service-not-allowed'
+            ? 'editor.chapterEditor.ditadoSemPermissao' : 'editor.chapterEditor.ditadoFalhou'),
+          life: 5000,
+        });
+      }
+    });
+    if (dictation.start()) {
+      this.dictation = dictation;
+      this.dictating.set(true);
+      this.editor?.commands.focus();
+    }
+  }
+
+  private insertDictated(spoken: string, lang: 'pt' | 'en'): void {
+    const editor = this.editor;
+    if (!editor) {
+      return;
+    }
+    const { from } = editor.state.selection;
+    const before = editor.state.doc.textBetween(Math.max(0, from - 200), from, '\n');
+    const paragraphStart = before.lastIndexOf('\n');
+    for (const piece of dictationPieces(spoken, lang, paragraphStart >= 0 ? before.slice(paragraphStart + 1) : before)) {
+      if (piece.kind === 'paragraph') {
+        editor.chain().focus().splitBlock().run();
+      } else {
+        editor.chain().focus().insertContent(piece.text).run();
+      }
+    }
   }
 
   toggleProofreadOff(): void {

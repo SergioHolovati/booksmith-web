@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -11,7 +12,7 @@ import { ReviewCheck, ReviewItem, ReviewRequest, ReviewResult } from '../../../c
 import { manuscriptExtensions } from '../schema/manuscript-extensions';
 import { alreadyFixed, ChapterReviewComponent } from './chapter-review';
 
-function result(check: ReviewCheck, nextBlock: string | null = null, part = 1, parts = 1): ReviewResult {
+function result(check: ReviewCheck | 'chapter', nextBlock: string | null = null, part = 1, parts = 1): ReviewResult {
   return {
     findings: [{ blockId: 'b1', quote: `trecho ${check} ${part}`, problem: 'p', suggestion: 's', fix: false }],
     nextBlock,
@@ -32,8 +33,10 @@ function setup(answer: (request: ReviewRequest) => Observable<ReviewResult>) {
     ensureStatus: () => Promise.resolve(),
     startReview: (_book: string, _chapter: string, kind: string | null = null) => {
       starts.push(kind ?? 'start');
-      return of({ runId: 'r1', remaining: 2 });
+      return of({ runId: 'r1', remaining: 2, precise: kind === null, preciseRemaining: 2 });
     },
+    reviewAllowance: () => of({ preciseRemaining: 3, preciseLimit: 3, chapterRemaining: 5, chapterLimit: 5,
+      ownWords: 1200, minOwnWords: 1000 }),
     review: (request: ReviewRequest) => {
       calls.push(request);
       return answer(request);
@@ -41,6 +44,7 @@ function setup(answer: (request: ReviewRequest) => Observable<ReviewResult>) {
   };
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       { provide: AssistApi, useValue: api },
       { provide: ManuscriptApi, useValue: noIssues },
       { provide: MessageService, useValue: { add: () => undefined } },
@@ -266,3 +270,20 @@ function setupWithEditor(answer: (request: ReviewRequest) => Observable<ReviewRe
   fixture.componentRef.setInput('editor', editor);
   return { component: fixture.componentInstance, toasts };
 }
+
+describe('ChapterReviewComponent: IA mais precisa', () => {
+  it('ao abrir, mostra a IA mais precisa da semana; a revisão com IA desconta uma', async () => {
+    const { component, fixture } = setup(() => of(result('spelling')));
+    fixture.componentRef.setInput('visible', true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await component.loadAllowance();
+    expect(component.allowance()?.preciseRemaining).toBe(3);
+    expect(component.preciseLimited()).toBe(true);
+
+    await component.runAi();
+
+    expect(component.preciseRun()).toBe(true);
+    expect(component.allowance()?.preciseRemaining).toBe(2);
+  });
+});

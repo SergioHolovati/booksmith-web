@@ -63,19 +63,40 @@ export type ReviewCheck = 'format' | 'proofread' | 'spelling' | 'style' | 'holes
 export interface ReviewRequest {
   bookId: string;
   chapterId: string;
-  check: ReviewCheck;
+  /** `chapter`: "Reescrever o capítulo inteiro" (planos pagos, IA mais precisa). */
+  check: ReviewCheck | 'chapter';
   /** Onde começa a parte pedida (`nextBlock` da resposta anterior); vazio = a primeira. */
   fromBlock?: string | null;
   /** A revisão com IA aberta (`startReview`); a formatação não precisa. */
   runId?: string | null;
   /** Só no "Melhorar o capítulo": como o autor quer o texto ("mais enxuto", "mais tensão"). */
   request?: string | null;
+  /** Só no "Reescrever o capítulo inteiro": o tom, o que acrescentar e onde, e outras orientações. */
+  tone?: string | null;
+  additions?: string | null;
+  notes?: string | null;
+}
+
+/**
+ * Antes de abrir: as revisões com a IA mais precisa e as reescritas inteiras que restam nos últimos 7 dias (limite 0 =
+ * o plano não tem; 999 = sem limite) e as palavras escritas pelo autor no capítulo.
+ */
+export interface ReviewAllowance {
+  preciseRemaining: number;
+  preciseLimit: number;
+  chapterRemaining: number;
+  chapterLimit: number;
+  ownWords: number;
+  minOwnWords: number;
 }
 
 /** Abrir a revisão com IA gasta um uso da cota; as chamadas seguintes levam o `runId`. */
 export interface ReviewStart {
   runId: string;
   remaining: number;
+  /** Furos e continuidade (ou a reescrita inteira) com a IA mais precisa. */
+  precise?: boolean;
+  preciseRemaining?: number;
 }
 
 /** Um apontamento: o trecho (se houver), o problema e a sugestão. */
@@ -99,6 +120,10 @@ export interface ReviewResult {
   provider: string;
   model: string;
   local: boolean;
+  /** Na reescrita inteira: o capítulo novo, um parágrafo por item. */
+  paragraphs?: string[];
+  /** Na reescrita inteira: o que mudou. */
+  summary?: string | null;
 }
 
 /** "Pergunte ao seu livro" (§4.5). */

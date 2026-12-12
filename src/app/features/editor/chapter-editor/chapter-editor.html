@@ -152,6 +152,13 @@
       <button type="button" class="tool" [class.active]="toolbar().proofreadOff" (mousedown)="$event.preventDefault()"
         (click)="toggleProofreadOff()" [attr.aria-label]="'editor.chapterEditor.naoRevisarEsteTrecho' | t" [attr.aria-pressed]="toolbar().proofreadOff"
         [title]="'editor.chapterEditor.naoRevisarEsteTrecho2' | t"><i class="pi pi-eye-slash"></i></button>
+      @if (canDictate) {
+        <button type="button" class="tool" [class.active]="dictating()" [class.recording]="dictating()"
+          (mousedown)="$event.preventDefault()" (click)="toggleDictation()" [attr.aria-pressed]="dictating()"
+          [attr.aria-label]="(dictating() ? 'editor.chapterEditor.pararDitado' : 'editor.chapterEditor.ditar') | t"
+          [title]="(dictating() ? 'editor.chapterEditor.pararDitado' : 'editor.chapterEditor.ditarDica') | t"
+          data-dictation><i class="pi pi-microphone"></i></button>
+      }
       <span class="tool-spacer"></span>
       <button type="button" class="tool" [disabled]="!toolbar().canUndo" (mousedown)="$event.preventDefault()"
         (click)="undo()" [attr.aria-label]="'editor.chapterEditor.desfazer' | t">↶</button>

@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, model, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, model, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Editor } from '@tiptap/core';
 import { MessageService } from 'primeng/api';
@@ -11,7 +11,9 @@ import { firstValueFrom } from 'rxjs';
 
 import { AssistApi } from '../../../core/api/assist.api';
 import { problemMessage } from '../../../core/api/problem';
-import { ReviewCheck, ReviewItem, ReviewResult } from '../../../core/models/api.models';
+import { ReviewAllowance, ReviewCheck, ReviewItem, ReviewResult } from '../../../core/models/api.models';
+import { addForeignWords, grownWords } from '../chapter-editor/foreign-words';
+import { ChapterRewriteComponent } from '../chapter-rewrite/chapter-rewrite';
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
 import { blockTexts } from '../proofread/proofread';
 import { chunks } from '../proofread/proofreader';
@@ -103,7 +105,8 @@ function stopsEverything(error: unknown): boolean {
  */
 @Component({
   selector: 'app-chapter-review',
-  imports: [TPipe, RouterLink, AiWindowPipe, NgTemplateOutlet, ButtonModule, DrawerModule, ProgressBarModule],
+  imports: [TPipe, RouterLink, AiWindowPipe, NgTemplateOutlet, ButtonModule, DrawerModule, ProgressBarModule,
+    ChapterRewriteComponent],
   templateUrl: './chapter-review.html',
   styleUrl: './chapter-review.scss',
 })
@@ -170,8 +173,36 @@ export class ChapterReviewComponent {
     return p ? Math.round((100 * (p.step + (p.part - 1) / p.parts)) / total) : 0;
   });
 
+  /** A IA mais precisa e a reescrita inteira: o que resta na semana e as palavras do autor no capítulo. */
+  readonly allowance = signal<ReviewAllowance | null>(null);
+  /** Furos e continuidade com a IA mais precisa nesta rodada (plano pago, dentro do limite). */
+  readonly preciseRun = signal(false);
+  readonly preciseLimited = computed(() => {
+    const limit = this.allowance()?.preciseLimit ?? 0;
+    return limit > 0 && limit < 999;
+  });
+
   constructor() {
     void this.api.ensureStatus();
+    // Ao abrir a gaveta: o que resta da IA mais precisa e as palavras do autor (mudam enquanto ele escreve)
+    effect(() => {
+      if (this.visible()) {
+        void this.loadAllowance();
+      }
+    });
+  }
+
+  async loadAllowance(): Promise<void> {
+    const bookId = this.bookId();
+    if (!bookId) {
+      return;
+    }
+    try {
+      await this.flush()();
+      this.allowance.set(await firstValueFrom(this.api.reviewAllowance(bookId, this.chapterId())));
+    } catch {
+      this.allowance.set(null);
+    }
   }
 
   /** Sem IA: formatação (regras) e ortografia (o corretor do editor). Livre e sem limite. */
@@ -208,7 +239,7 @@ export class ChapterReviewComponent {
     try {
       await this.flush()();
       const kind = checks.includes(REWRITE) ? 'rewrite' : null;
-      const runId = ai ? (await firstValueFrom(this.api.startReview(bookId, this.chapterId(), kind))).runId : null;
+      const runId = ai ? await this.startRun(bookId, kind) : null;
       for (const [step, check] of checks.entries()) {
         if (this.cancelled) {
           this.setState(check, 'stopped');
@@ -233,6 +264,17 @@ export class ChapterReviewComponent {
       this.running.set(false);
       this.progress.set(null);
     }
+  }
+
+  /** Abre a rodada (gasta um uso); nas cinco revisões, guarda se furos e continuidade vão com a IA mais precisa. */
+  private async startRun(bookId: string, kind: 'rewrite' | null): Promise<string> {
+    const start = await firstValueFrom(this.api.startReview(bookId, this.chapterId(), kind));
+    if (!kind) {
+      this.preciseRun.set(!!start.precise);
+      this.allowance.update((a) => (a && start.preciseRemaining !== undefined
+        ? { ...a, preciseRemaining: start.preciseRemaining } : a));
+    }
+    return start.runId;
   }
 
   stop(): void {
@@ -315,7 +357,12 @@ export class ChapterReviewComponent {
 
   private applyOne(item: ReviewView): boolean {
     const editor = this.editor();
-    return !!editor && !!item.quote && applyFix(editor, item.quote, item.suggestion, item.blockId);
+    const applied = !!editor && !!item.quote && applyFix(editor, item.quote, item.suggestion, item.blockId);
+    if (applied && item.check === REWRITE) {
+      // O que a IA acrescentou não conta como escrito pelo autor
+      addForeignWords(this.chapterId(), grownWords(item.quote ?? '', item.suggestion));
+    }
+    return applied;
   }
 
   /** Ortografia sem IA: o corretor do editor (LanguageTool) no capítulo inteiro, em lotes. */

@@ -1,0 +1,83 @@
+<section class="action ai chapter-rewrite" aria-labelledby="chapter-rewrite-title" data-chapter-rewrite>
+  <div class="action-head">
+    <h3 id="chapter-rewrite-title">{{ 'editor.chapterRewrite.titulo' | t }}</h3>
+    <span class="ai-badge">{{ 'editor.chapterRewrite.iaPrecisa' | t }}</span>
+  </div>
+  <p class="muted small help">{{ 'editor.chapterRewrite.explica' | t }}</p>
+
+  @if (allowance(); as a) {
+    @if (!paid()) {
+      <p class="small locked" data-chapter-rewrite-locked>
+        {{ 'editor.chapterRewrite.soPagos' | t }} <a routerLink="/plano">{{ 'editor.chapterRewrite.verPlanos' | t }}</a>
+      </p>
+    } @else {
+      @if (!unlimited()) {
+        <p class="usage small" [class.out]="a.chapterRemaining === 0" data-chapter-rewrite-left>
+          {{ 'editor.chapterRewrite.restam' | t: { p0: a.chapterRemaining, p1: a.chapterLimit } }}
+        </p>
+      }
+      @if (missingWords() > 0) {
+        <p class="small words" data-chapter-rewrite-words>
+          {{ 'editor.chapterRewrite.faltamPalavras' | t: { p0: a.minOwnWords, p1: a.ownWords, p2: missingWords() } }}
+        </p>
+      }
+      <label class="small field-label" for="rewrite-tone">{{ 'editor.chapterRewrite.tom' | t }}</label>
+      <input id="rewrite-tone" class="field" type="text" [attr.maxlength]="maxTone" [value]="tone()"
+        (input)="tone.set($any($event.target).value)" [placeholder]="'editor.chapterRewrite.tomExemplo' | t"
+        [disabled]="running()" data-chapter-rewrite-tone />
+      <label class="small field-label" for="rewrite-additions">{{ 'editor.chapterRewrite.acrescentar' | t }}</label>
+      <textarea id="rewrite-additions" class="field" rows="3" [attr.maxlength]="maxWish" [value]="additions()"
+        (input)="additions.set($any($event.target).value)" [placeholder]="'editor.chapterRewrite.acrescentarExemplo' | t"
+        [disabled]="running()" data-chapter-rewrite-additions></textarea>
+      <label class="small field-label" for="rewrite-notes">{{ 'editor.chapterRewrite.livre' | t }}</label>
+      <textarea id="rewrite-notes" class="field" rows="2" [attr.maxlength]="maxWish" [value]="notes()"
+        (input)="notes.set($any($event.target).value)" [placeholder]="'editor.chapterRewrite.livreExemplo' | t"
+        [disabled]="running()" data-chapter-rewrite-notes></textarea>
+      <p-button [label]="(running() ? 'editor.chapterRewrite.reescrevendo' : 'editor.chapterRewrite.reescrever') | t"
+        icon="pi pi-file-edit" styleClass="run" [loading]="running()" [disabled]="!canRun()" (onClick)="run()"
+        data-chapter-rewrite-run />
+    }
+  }
+  @if (error(); as message) {
+    <p class="error small" role="alert">{{ message }}</p>
+  }
+</section>
+
+<p-dialog [visible]="!!draft()" (visibleChange)="$event || keepMine()" [modal]="true" [closable]="true"
+  [header]="'editor.chapterRewrite.compararTitulo' | t" styleClass="rewrite-compare"
+  [style]="{ width: 'min(1100px, 100vw)', height: 'min(900px, 100dvh)' }" [draggable]="false" appendTo="body">
+  @if (draft(); as d) {
+    @if (d.summary) {
+      <p class="summary small" data-chapter-rewrite-summary>{{ d.summary }}</p>
+    }
+    @if (richContent()) {
+      <p class="muted small" data-chapter-rewrite-rich>{{ 'editor.chapterRewrite.semImagens' | t }}</p>
+    }
+    <div class="switch" role="tablist">
+      <button type="button" role="tab" [attr.aria-selected]="showing() === 'new'" [class.on]="showing() === 'new'"
+        (click)="showing.set('new')">{{ 'editor.chapterRewrite.textoNovo' | t }}</button>
+      <button type="button" role="tab" [attr.aria-selected]="showing() === 'mine'" [class.on]="showing() === 'mine'"
+        (click)="showing.set('mine')">{{ 'editor.chapterRewrite.seuTexto' | t }}</button>
+    </div>
+    <div class="columns" [attr.data-showing]="showing()">
+      <article class="column mine" [attr.aria-label]="'editor.chapterRewrite.seuTexto' | t">
+        <h4>{{ 'editor.chapterRewrite.seuTexto' | t }}</h4>
+        @for (p of d.original; track $index) {
+          <p>{{ p }}</p>
+        }
+      </article>
+      <article class="column new" [attr.aria-label]="'editor.chapterRewrite.textoNovo' | t" data-chapter-rewrite-new>
+        <h4>{{ 'editor.chapterRewrite.textoNovo' | t }}</h4>
+        @for (p of d.paragraphs; track $index) {
+          <p>{{ p }}</p>
+        }
+      </article>
+    </div>
+  }
+  <ng-template #footer>
+    <p-button [label]="'editor.chapterRewrite.manterOMeu' | t" severity="secondary" [text]="true" (onClick)="keepMine()"
+      data-chapter-rewrite-keep />
+    <p-button [label]="'editor.chapterRewrite.usarTextoNovo' | t" icon="pi pi-check" (onClick)="accept()"
+      data-chapter-rewrite-accept />
+  </ng-template>
+</p-dialog>
