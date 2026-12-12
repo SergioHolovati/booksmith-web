@@ -637,7 +637,7 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     title: 'Publish and read on the Shelf',
     summary: 'Publish the whole book or chapter by chapter for readers for free. Readers don\'t need an account.',
     topic: 'livros',
-    keywords: ['shelf', 'publish', 'readers', 'read', 'comment', 'like', 'follow', 'library', 'rating', 'report', 'fanfic', 'glossary', 'spoiler', 'plagiarism'],
+    keywords: ['shelf', 'publish', 'readers', 'read', 'comment', 'like', 'follow', 'library', 'rating', 'report', 'fanfic', 'glossary', 'spoiler', 'plagiarism', 'sell', 'buy', 'price', 'refund', 'epub'],
     body: [
       { p: '**Publish:** on the book page, tap **On the Shelf**. Choose the age rating (from All ages to 18+), the content warnings, whether you used AI in the text, the status and the chapters. Publish everything at once or one at a time, to release the story in chapters. The text\'s illustrations appear when reading.' },
       { p: '**Rating and age:** each work only opens for those who are old enough for its rating. Without an account, you can read up to 12+; with an account, up to your age range (by your date of birth, checked against your CPF). **18+** works (violence and adult themes) are only for those over 18 with a confirmed age, for reading and publishing. When publishing, an automatic review reads the chapters and suggests the minimum rating: if yours is lower, you publish with the suggested one or, if you disagree, publish with it and ask for a team review.' },
@@ -653,6 +653,8 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
       { p: '**Report:** saw plagiarism, a wrong rating or something offensive? Use **Report** on the work or the comment. The team reviews it and, if needed, takes it down; the author sees the reason.' },
       { p: '**Spoiler-free glossary:** if the book has a universe, the **people** button at the top of the reader shows the characters and places that have appeared up to the chapter you are on, with the sentence where each first showed up. Anyone who only appears later stays hidden. The author can remove from the glossary anyone who would give the story away, in **On the Shelf**, on the book page.' },
       { p: '**Copied text:** when you publish, each chapter is compared with other authors\' works on the Shelf. If it has many passages identical to another work, publishing is refused and the app shows which one; if it has a few, it is published and the team checks it.' },
+      { p: '**Selling your book (coming soon):** if you are 18 or older, in **On the Shelf**, paste your Asaas wallet ID and price the whole book and/or single chapters, with how many chapters stay free at the start. You receive your full price; readers pay your price + the Booksmith commission (30% on Free, 20% on Writer, 12% on Author) + a R$ 1.99 fee. With **early access**, each new chapter is paid for a few days and then opens to everyone.' },
+      { p: '**Buying (coming soon):** paid chapters show a lock. Tap **Buy**, pay by Pix, boleto or card, and reading opens once the payment is confirmed. Your purchases are in your **Library**, with the ePub of the book you bought. Refunds are automatic within 7 days if you read up to 20% of what you bought; after that, ask support.' },
     ],
   },
   {

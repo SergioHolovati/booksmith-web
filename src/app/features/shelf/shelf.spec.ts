@@ -4,6 +4,7 @@ import { changedSince, parseTags } from './publication';
 import { DEFAULT_PREFS, blockOf, countByBlock, groupGlossary, readPrefs, scrollProgress, shortQuote } from './reader-page';
 import { RANKED_SORTS, parseHiddenTags, toFilter } from './shelf-home';
 import { readingMinutes, wordsLabel } from './shelf-labels';
+import { centsToText, parseCents, readerPays } from './sale-setup';
 
 describe('Estante', () => {
   it('lê as tags separadas por vírgula, sem # e sem repetir', () => {
@@ -82,5 +83,19 @@ describe('Estante', () => {
     expect(groups[0].entries.map((e) => e.name)).toEqual(['Ana', 'Bruno']);
     expect(groupGlossary([entry('Vila', 'place')]).map((g) => g.label)).toEqual(['shelf.readerPage.lugares']);
     expect(groupGlossary([])).toEqual([]);
+  });
+
+  it('lê o preço em reais do autor e mostra o que o leitor paga', () => {
+    expect(parseCents('12,90')).toBe(1290);
+    expect(parseCents('R$ 1.234,50')).toBe(123450);
+    expect(parseCents('12.5')).toBe(1250);
+    expect(parseCents('5')).toBe(500);
+    expect(parseCents('')).toBeNull();
+    expect(parseCents('doze')).toBeNaN();
+    expect(parseCents('1,234')).toBeNaN();
+    expect(centsToText(1290)).toBe('12,90');
+    expect(centsToText(null)).toBe('');
+    // R$ 20,00 do autor no Autor (12%) + taxa de R$ 1,99
+    expect(readerPays(2000, 12, 199)).toBe(2439);
   });
 });

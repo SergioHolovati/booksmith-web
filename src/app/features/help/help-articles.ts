@@ -653,7 +653,7 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     title: 'Publicar e ler na Estante',
     summary: 'Publique o livro inteiro ou capítulo a capítulo para leitores de graça. Quem lê não precisa de conta.',
     topic: 'livros',
-    keywords: ['estante', 'publicar', 'leitores', 'ler', 'comentário', 'curtir', 'seguir', 'biblioteca', 'classificação', 'denunciar', 'fanfic', 'glossário', 'spoiler', 'plágio'],
+    keywords: ['estante', 'publicar', 'leitores', 'ler', 'comentário', 'curtir', 'seguir', 'biblioteca', 'classificação', 'denunciar', 'fanfic', 'glossário', 'spoiler', 'plágio', 'vender', 'comprar', 'preço', 'reembolso', 'epub'],
     body: [
       { p: '**Publicar:** na página do livro, toque em **Na Estante**. Escolha a classificação indicativa (de Livre a 18 anos), os avisos de conteúdo, se usou IA no texto, a situação e os capítulos. Publique tudo de uma vez ou de um em um, para lançar a história em capítulos. As ilustrações do texto aparecem na leitura.' },
       { p: '**Classificação e idade:** cada obra só abre para quem tem a idade da classificação. Sem conta, você lê até 12 anos; com conta, até a faixa da sua idade (pela data de nascimento, conferida com o CPF na Receita). Obras **18 anos** (violência e temas adultos) só para maiores de 18 com a idade confirmada, para ler e para publicar. Ao publicar, uma revisão automática lê os capítulos e indica a classificação mínima: se a sua estiver abaixo, você publica com a indicada ou, se discordar, publica com ela e pede a revisão da equipe.' },
@@ -669,6 +669,8 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
       { p: '**Denunciar:** viu plágio, classificação errada ou algo que ofende? Use **Denunciar** na obra ou no comentário. A equipe analisa e, se for o caso, tira do ar; o autor vê o motivo.' },
       { p: '**Glossário sem spoilers:** se o livro tem um universo, o botão de **pessoas** no topo do leitor mostra os personagens e lugares que já apareceram até o capítulo em que você está, com a frase em que cada um surgiu. Quem só aparece mais adiante fica escondido. O autor pode tirar do glossário quem entregaria a história, em **Na Estante**, no livro.' },
       { p: '**Texto copiado:** ao publicar, cada capítulo é comparado com as obras de outros autores na Estante. Se tiver muitos trechos iguais a outra obra, a publicação é recusada e o app mostra qual; se tiver alguns, publica e a equipe confere.' },
+      { p: '**Vender o livro (em breve):** a partir dos 18 anos, em **Na Estante**, cole o ID da sua carteira do Asaas e dê preço ao livro inteiro e/ou ao capítulo avulso, com quantos capítulos ficam grátis no começo. Você recebe o seu preço inteiro; o leitor paga o seu preço + a comissão do Booksmith (30% no Grátis, 20% no Escritor, 12% no Autor) + uma taxa de R$ 1,99. No **acesso antecipado**, cada capítulo novo é pago por alguns dias e depois abre para todos.' },
+      { p: '**Comprar (em breve):** capítulos pagos mostram um cadeado. Toque em **Comprar**, pague por Pix, boleto ou cartão e a leitura abre quando o pagamento é confirmado. Suas compras ficam na **Biblioteca**, com o ePub do livro comprado. O reembolso é automático em até 7 dias se você leu até 20% do que comprou; depois disso, peça pelo suporte.' },
     ],
   },
   {

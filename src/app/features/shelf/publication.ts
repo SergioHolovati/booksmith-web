@@ -12,6 +12,7 @@ import { problemMessage, problemOf } from '../../core/api/problem';
 import { AiUse, AuthorGlossaryEntry, Publication, Rating, RatingSuggestion, ReaderComment, ShelfApi, Visibility, WorkStatus } from '../../core/api/shelf.api';
 import { BookDetail, ChapterSummary } from '../../core/models/api.models';
 import { BookRatingGateComponent } from '../books/book-rating-gate/book-rating-gate';
+import { SaleSetupComponent } from './sale-setup';
 import { AI_USE_LABEL, RATINGS, RATING_LABEL, STATUS_LABEL, WARNINGS, WARNING_LABEL } from './shelf-labels';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
@@ -41,7 +42,7 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
  */
 @Component({
   selector: 'app-publication',
-  imports: [TPipe, BookRatingGateComponent, DatePipe, FormsModule, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
+  imports: [TPipe, SaleSetupComponent, BookRatingGateComponent, DatePipe, FormsModule, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
   template: `
     <div class="page narrow">
       <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'shelf.publication.livro' | t }}</a>
@@ -205,6 +206,10 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
               }
             </ul>
           </section>
+        }
+
+        @if (publication() && !publication()?.removedAt) {
+          <app-sale-setup [bookId]="b.id" />
         }
 
         @if (publication(); as p) {

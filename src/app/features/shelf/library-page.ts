@@ -7,13 +7,14 @@ import { problemMessage } from '../../core/api/problem';
 import { ShelfApi, WorkCard } from '../../core/api/shelf.api';
 import { ShelfHeaderComponent } from './shelf-header';
 import { WorkCardsComponent } from './work-cards';
+import { MyPurchasesComponent } from './my-purchases';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Biblioteca (`/estante/biblioteca`, com login): as obras guardadas e as lidas, da mais recente para a mais antiga. */
 @Component({
   selector: 'app-library-page',
-  imports: [TPipe, RouterLink, ProgressSpinnerModule, ShelfHeaderComponent, WorkCardsComponent],
+  imports: [TPipe, MyPurchasesComponent, RouterLink, ProgressSpinnerModule, ShelfHeaderComponent, WorkCardsComponent],
   template: `
     <app-shelf-header />
     <main class="shelf">
@@ -25,6 +26,7 @@ import { TPipe } from '../../core/i18n/t.pipe';
           <span class="small">{{ 'shelf.libraryPage.receberEMailQuando' | t }}</span>
         </label>
       }
+      <app-my-purchases />
       @if (works(); as list) {
         @if (list.length === 0) {
           <p class="muted empty" data-library-empty>{{ 'shelf.libraryPage.nadaPorAquiAinda' | t }} <a routerLink="/estante">{{ 'shelf.libraryPage.exploreAEstante' | t }}</a>.</p>

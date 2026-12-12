@@ -10,6 +10,8 @@ import { firstValueFrom } from 'rxjs';
 import { problemMessage, problemOf } from '../../core/api/problem';
 import { ChapterView, GlossaryEntry, ShelfApi, ShelfComment } from '../../core/api/shelf.api';
 import { AuthService } from '../../core/auth/auth.service';
+import { PurchaseRequired } from '../../core/api/shelf-sales.api';
+import { BuyPanelComponent } from './buy-panel';
 import { ReportFormComponent } from './report-form';
 import { RATING_LABEL, readingMinutes } from './shelf-labels';
 import { translate } from '../../core/i18n/i18n';
@@ -107,7 +109,7 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
 @Component({
   selector: 'app-reader-page',
   imports: [TPipe, DatePipe, FormsModule, RouterLink, ButtonModule, ProgressSpinnerModule, ReportFormComponent,
-    PageOrnamentsComponent],
+    PageOrnamentsComponent, BuyPanelComponent],
   template: `
     <div class="reader" [attr.data-theme]="prefs().theme" [class.sans]="prefs().font === 'sans'"
       [style.--reader-size.rem]="prefs().size">
@@ -252,6 +254,11 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
               }
             </ul>
           </section>
+        } @else if (purchase(); as pr) {
+          <h1>{{ 'shelf.sales.capituloN' | t: { p0: pr.chapter } }}</h1>
+          <app-buy-panel [slug]="slug()" [chapter]="pr.chapter" [bookTotalCents]="pr.bookTotalCents"
+            [chapterTotalCents]="pr.chapterTotalCents" [early]="pr.early" (paid)="load(slug(), pr.chapter)" />
+          <p class="small"><a [routerLink]="['/estante/obra', slug()]">{{ 'shelf.sales.voltarAObra' | t }}</a></p>
         } @else if (error(); as text) {
           <p class="muted" data-reader-error>{{ text }}
           @if (ageLogin()) { <a routerLink="/login" data-age-login>{{ 'shelf.readerPage.entrar' | t }}</a> · }
@@ -361,6 +368,8 @@ export class ReaderPageComponent implements OnDestroy {
   readonly ornament = computed(() => shelfOrnament(this.chapter()?.ornament));
   readonly comments = signal<ShelfComment[]>([]);
   readonly error = signal<string | null>(null);
+  /** 402: o capítulo é pago e a pessoa ainda não comprou. */
+  readonly purchase = signal<PurchaseRequired | null>(null);
   /** A obra é acima de 12 e a pessoa não entrou: mostra o "Entrar" junto da mensagem. */
   readonly ageLogin = signal(false);
   readonly prefs = signal<ReaderPrefs>(DEFAULT_PREFS);
@@ -486,6 +495,7 @@ export class ReaderPageComponent implements OnDestroy {
 
   async load(slug: string, number: number): Promise<void> {
     this.error.set(null);
+    this.purchase.set(null);
     this.selectedBlock.set(null);
     this.chapter.set(null);
     this.comments.set([]);
@@ -501,6 +511,10 @@ export class ReaderPageComponent implements OnDestroy {
       }
     } catch (error) {
       const problem = problemOf(error) as { code?: string; signedIn?: boolean } | null;
+      if (problem?.code === 'shelf_purchase_required') {
+        this.purchase.set(problem as unknown as PurchaseRequired);
+        return;
+      }
       this.ageLogin.set(problem?.code === 'shelf_age_restricted' && !problem.signedIn);
       this.error.set(problemMessage(error, translate('shelf.readerPage.naoFoiPossivelAbrir')));
     }

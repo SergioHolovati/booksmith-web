@@ -16,6 +16,8 @@ import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { genreLabel } from '../../shared/literary-genres';
 import { PageOrnamentsComponent, shelfOrnament } from '../../shared/page-ornaments/page-ornaments';
+import { SaleOffer, ShelfSalesApi } from '../../core/api/shelf-sales.api';
+import { BuyPanelComponent } from './buy-panel';
 
 /**
  * Ficha da obra (`/estante/obra/:slug`): capa, autor, classificação, avisos de conteúdo (antes de começar), uso de
@@ -23,7 +25,7 @@ import { PageOrnamentsComponent, shelfOrnament } from '../../shared/page-ornamen
  */
 @Component({
   selector: 'app-work-page',
-  imports: [TPipe, DatePipe, RouterLink, ButtonModule, ProgressSpinnerModule, ShelfHeaderComponent, ReportFormComponent,
+  imports: [TPipe, BuyPanelComponent, DatePipe, RouterLink, ButtonModule, ProgressSpinnerModule, ShelfHeaderComponent, ReportFormComponent,
     PageOrnamentsComponent],
   template: `
     <app-shelf-header />
@@ -88,6 +90,16 @@ import { PageOrnamentsComponent, shelfOrnament } from '../../shared/page-ornamen
             }
           </div>
 
+          @if (offer(); as o) {
+            @if (o.ownsBook && !d.reader?.mine) {
+              <p class="small" data-work-owned><i class="pi pi-check-circle" aria-hidden="true"></i> {{ 'shelf.sales.voceTemOLivro' | t }}
+                <p-button size="small" [text]="true" icon="pi pi-download" [label]="'shelf.sales.baixarEpub' | t"
+                  [loading]="downloading()" (onClick)="downloadEpub()" data-work-epub /></p>
+            } @else if (!d.reader?.mine && o.bookTotalCents) {
+              <app-buy-panel [slug]="d.work.slug" [bookTotalCents]="o.bookTotalCents" (paid)="loadOffer()" />
+            }
+          }
+
           @if (d.work.synopsis) {
             <div class="sheet" data-work-sheet>
               <app-page-ornaments [ornament]="ornament()" />
@@ -110,7 +122,14 @@ import { PageOrnamentsComponent, shelfOrnament } from '../../shared/page-ornamen
                 <li>
                   <a [routerLink]="['/estante/obra', d.work.slug, c.number]" class="chapter-link"
                     [class.read]="(d.reader?.lastChapter ?? 0) >= c.number">
-                    <span>{{ c.number }}. {{ c.title }}</span>
+                    <span>{{ c.number }}. {{ c.title }}
+                      @if (offer()?.locked?.includes(c.number)) {
+                        <i class="pi pi-lock lock" [attr.aria-label]="'shelf.sales.pago' | t" data-chapter-locked></i>
+                      }
+                      @if (offer()?.early?.includes(c.number)) {
+                        <span class="badge early" data-chapter-early>{{ 'shelf.sales.antecipadoTag' | t }}</span>
+                      }
+                    </span>
                     <small class="muted">{{ words(c.words) }} · {{ c.updatedAt | date: 'dd/MM/yyyy' }}</small>
                   </a>
                 </li>
@@ -140,6 +159,8 @@ import { PageOrnamentsComponent, shelfOrnament } from '../../shared/page-ornamen
   styleUrl: './shelf.scss',
   styles: `
     .work { display: flex; flex-direction: column; gap: 1rem; padding-top: 1rem; }
+    .lock { font-size: 0.75rem; margin-left: 0.35rem; opacity: 0.7; }
+    .badge.early { font-size: 0.65rem; margin-left: 0.35rem; }
     .head { display: flex; gap: 1rem; align-items: flex-start; }
     .book-cover { position: relative; flex: none; width: 120px; border-radius: 3px 8px 8px 3px; overflow: hidden;
       box-shadow: 0 10px 24px rgba(0, 0, 0, .45), 0 2px 4px rgba(0, 0, 0, .3); }
@@ -175,6 +196,7 @@ import { PageOrnamentsComponent, shelfOrnament } from '../../shared/page-ornamen
 })
 export class WorkPageComponent {
   private readonly api = inject(ShelfApi);
+  private readonly sales = inject(ShelfSalesApi);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
@@ -182,6 +204,9 @@ export class WorkPageComponent {
   readonly slug = input.required<string>();
 
   readonly detail = signal<WorkDetail | null>(null);
+  /** O que está à venda (null: nada; a obra é toda grátis). */
+  readonly offer = signal<SaleOffer | null>(null);
+  readonly downloading = signal(false);
   readonly error = signal<string | null>(null);
   /** A obra é acima de 12 e a pessoa não entrou: mostra o "Entrar" junto da mensagem. */
   readonly ageLogin = signal(false);
@@ -212,10 +237,35 @@ export class WorkPageComponent {
       const detail = await firstValueFrom(this.api.work(this.slug()));
       this.detail.set(detail);
       this.title.setTitle(translate('shelf.workPage.estanteBooksmith', { p0: detail.work.title }));
+      await this.loadOffer();
     } catch (error) {
       const problem = problemOf(error) as { code?: string; signedIn?: boolean } | null;
       this.ageLogin.set(problem?.code === 'shelf_age_restricted' && !problem.signedIn);
       this.error.set(problemMessage(error, translate('shelf.workPage.naoFoiPossivelAbrir')));
+    }
+  }
+
+  async loadOffer(): Promise<void> {
+    try {
+      this.offer.set(await firstValueFrom(this.sales.offer(this.slug())));
+    } catch {
+      this.offer.set(null);
+    }
+  }
+
+  /** O ePub do livro comprado, com a marca de quem comprou. */
+  async downloadEpub(): Promise<void> {
+    this.downloading.set(true);
+    try {
+      const blob = await firstValueFrom(this.sales.epub(this.slug()));
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${this.slug()}.epub`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } finally {
+      this.downloading.set(false);
     }
   }
 
