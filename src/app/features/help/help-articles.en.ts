@@ -661,7 +661,20 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
       { p: 'See your plan and the comparison of the three in **Profile › My plan**.' },
       { p: '**Free:** 1 book, 15 characters per universe, 3 AI uses per week, reading PDF and Word. **Writer:** unlimited books and characters, 3 AI uses per day, AI illustrations and ePub. **Author:** everything in Writer, 10 AI uses per day, more illustrations and the PDF and cover for printing.' },
       { p: 'If you reach a limit, the app tells you which plan unlocks more. **Nothing you\'ve already written disappears** if the plan changes: whatever goes over the limit stays there to read, edit and export.' },
-      { p: 'To subscribe, pick an offer in **My plan**. Questions about billing, cancellation or refunds: contact support.' },
+      { p: 'To subscribe, pick an offer in **My plan**. The subscription renews on its own until you cancel; see **How to cancel and get a refund**.' },
+    ],
+  },
+  {
+    slug: 'cancelar-e-reembolso',
+    title: 'How to cancel and get a refund',
+    summary: 'The subscription renews on its own until you cancel. Within 7 days of payment, we refund everything.',
+    topic: 'conta',
+    keywords: ['cancel', 'cancellation', 'refund', 'chargeback', 'renewal', 'subscription', 'billing'],
+    body: [
+      { p: '**The subscription renews on its own** at the end of each period (month or year), and the next charge shows in **Profile › My plan**. It only stops when you cancel.' },
+      { p: '**To cancel:** in **My plan**, tap **Cancel subscription** and confirm. There is no fee. The plan stays until the end of the period already paid, and then the account goes back to Free.' },
+      { p: '**Refund:** if you change your mind within **7 days** of payment, we refund the full amount. Ask in **Help › Contact support**, subject Billing.' },
+      { p: '**Nothing you wrote disappears** when you cancel: books, universes and images stay there to read, edit and export within the Free limits.' },
     ],
   },
   {
