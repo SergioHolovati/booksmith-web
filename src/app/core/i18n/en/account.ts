@@ -215,8 +215,6 @@ export const account: Dictionary['account'] = {
     valeAte: 'Valid until {p0}',
     comparacaoDosPlanos: 'Plan comparison',
     assinar: 'Subscribe',
-    precoDeFundadorGarantido: 'Founder price guaranteed on renewals, as long as the subscription continues.',
-    queroSerFundador: 'I want to be a founder',
     oPagamentoEFeito: 'Payment is made through Asaas (Pix or card). The plan is unlocked on your account within 1 business day. You can cancel within 7 days and get your money back.',
     indisponivel: 'Coming soon',
     planosPagos: 'Paid plans',

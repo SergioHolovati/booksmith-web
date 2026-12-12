@@ -656,7 +656,7 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     title: 'Plans: Free, Writer and Author',
     summary: 'What each plan unlocks, where to see yours and what happens if the plan changes.',
     topic: 'conta',
-    keywords: ['plan', 'plans', 'subscription', 'price', 'free', 'writer', 'author', 'founder', 'limit', 'pay'],
+    keywords: ['plan', 'plans', 'subscription', 'price', 'free', 'writer', 'author', 'annual', 'limit', 'pay'],
     body: [
       { p: 'See your plan and the comparison of the three in **Profile › My plan**.' },
       { p: '**Free:** 1 book, 15 characters per universe, 3 AI uses per week, reading PDF and Word. **Writer:** unlimited books and characters, 3 AI uses per day, AI illustrations and ePub. **Author:** everything in Writer, 10 AI uses per day, more illustrations and the PDF and cover for printing.' },

@@ -672,7 +672,7 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     title: 'Planos: Grátis, Escritor e Autor',
     summary: 'O que cada plano libera, onde ver o seu e o que acontece se o plano mudar.',
     topic: 'conta',
-    keywords: ['plano', 'planos', 'assinatura', 'preço', 'grátis', 'escritor', 'autor', 'fundador', 'limite', 'pagar'],
+    keywords: ['plano', 'planos', 'assinatura', 'preço', 'grátis', 'escritor', 'autor', 'anual', 'limite', 'pagar'],
     body: [
       { p: 'Veja o seu plano e a comparação dos três em **Perfil › Meu plano**.' },
       { p: '**Grátis:** 1 livro, 15 personagens por universo, 3 usos de IA por semana, PDF de leitura e Word. **Escritor:** livros e personagens sem limite, 3 usos de IA por dia, ilustrações com IA e ePub. **Autor:** tudo do Escritor, 10 usos de IA por dia, mais ilustrações e o PDF e a capa para gráfica.' },

@@ -33,23 +33,23 @@ describe('meu plano', () => {
     expect(aiWindow(undefined, 'das')).toBe('das últimas 24 horas');
   });
 
-  it('mostra só as ofertas com link, fundador primeiro', () => {
-    const offer = (key: string, founder: boolean, url: string | null) =>
-      ({ key, plan: 'ESCRITOR' as const, price: 'R$ 1', period: 'por mês', founder, url });
-    expect(buyable([offer('mensal', false, 'https://a'), offer('fundador', true, 'https://b'), offer('sem-link', false, null)])
-      .map((o) => o.key)).toEqual(['fundador', 'mensal']);
+  it('mostra só as ofertas com link, na ordem da API', () => {
+    const offer = (key: string, _anual: boolean, url: string | null) =>
+      ({ key, plan: 'ESCRITOR' as const, price: 'R$ 1', period: 'por mês', url });
+    expect(buyable([offer('mensal', false, 'https://a'), offer('anual', true, 'https://b'), offer('sem-link', false, null)])
+      .map((o) => o.key)).toEqual(['mensal', 'anual']);
     expect(buyable(undefined)).toEqual([]);
   });
 
   it('com a assinatura pelo app, toda oferta pode ser assinada (sem precisar de link)', () => {
-    const offer = (key: string, founder: boolean, url: string | null) =>
-      ({ key, plan: 'ESCRITOR' as const, price: 'R$ 1', period: 'por mês', founder, url });
-    expect(buyable([offer('mensal', false, null), offer('fundador', true, null)], true).map((o) => o.key))
-      .toEqual(['fundador', 'mensal']);
+    const offer = (key: string, _anual: boolean, url: string | null) =>
+      ({ key, plan: 'ESCRITOR' as const, price: 'R$ 1', period: 'por mês', url });
+    expect(buyable([offer('mensal', false, null), offer('anual', true, null)], true).map((o) => o.key))
+      .toEqual(['mensal', 'anual']);
     expect(buyable([offer('mensal', false, null)], false)).toEqual([]);
     // venda fechada: todas aparecem (indisponíveis), mesmo sem link
-    expect(buyable([offer('mensal', false, null), offer('fundador', true, null)], false, false).map((o) => o.key))
-      .toEqual(['fundador', 'mensal']);
+    expect(buyable([offer('mensal', false, null), offer('anual', true, null)], false, false).map((o) => o.key))
+      .toEqual(['mensal', 'anual']);
   });
 
   it('com uma assinatura aberta, as ofertas somem (para trocar, cancela primeiro)', () => {

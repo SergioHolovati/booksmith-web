@@ -214,8 +214,6 @@ export const account = {
     valeAte: 'Vale até {p0}',
     comparacaoDosPlanos: 'Comparação dos planos',
     assinar: 'Assinar',
-    precoDeFundadorGarantido: 'Preço de fundador garantido nas renovações, enquanto a assinatura continuar.',
-    queroSerFundador: 'Quero ser fundador',
     oPagamentoEFeito: 'O pagamento é feito no Asaas (Pix ou cartão). O plano é liberado na sua conta em até 1 dia útil. Você pode desistir em até 7 dias e receber o valor de volta.',
     indisponivel: 'Em breve',
     planosPagos: 'Planos pagos',

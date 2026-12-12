@@ -29,7 +29,7 @@ export interface MyPlan {
   expiresAt: string | null;
   limits: PlanLimits;
   plans: { plan: PlanName; label: string; limits: PlanLimits }[];
-  /** Fundador (anual, preço garantido nas renovações) e mensal. */
+  /** Mensais e anuais (a oferta de fundador saiu em 12/12/2026). */
   offers: PlanOffer[];
   /** A assinatura pelo app está ligada: "Assinar" abre a fatura do Asaas e o plano entra sozinho quando pago. */
   checkout?: boolean;
@@ -60,7 +60,6 @@ export interface PlanOffer {
   plan: PlanName;
   price: string;
   period: string;
-  founder: boolean;
   url: string | null;
 }
 

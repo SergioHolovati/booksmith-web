@@ -19,10 +19,10 @@ export const PRICES: Record<string, string> = {
 
 /**
  * As ofertas exibidas: com a assinatura pelo app, todas; senão, só as com link; com a venda fechada, todas (para
- * mostrar como indisponíveis). Fundador primeiro.
+ * mostrar como indisponíveis). Na ordem da API: mensais e depois anuais.
  */
 export function buyable(offers: PlanOffer[] | undefined, checkout = false, salesOpen = true): PlanOffer[] {
-  return (offers ?? []).filter((o) => !salesOpen || checkout || !!o.url).sort((a, b) => Number(b.founder) - Number(a.founder));
+  return (offers ?? []).filter((o) => !salesOpen || checkout || !!o.url);
 }
 
 /** Com uma assinatura ativa (ou esperando o 1º pagamento), as ofertas somem: para trocar, cancela primeiro. */
@@ -153,26 +153,22 @@ export function sourceLabel(plan: MyPlan): string | null {
           <h2 class="offers-title">{{ (p.salesOpen === false ? 'account.myPlan.planosPagos' : 'account.myPlan.assinar') | t }}</h2>
           <ul class="offers">
             @for (o of offers(); track o.key) {
-              <li class="offer glass-card" [class.founder]="o.founder" [attr.data-offer]="o.key">
+              <li class="offer glass-card" [attr.data-offer]="o.key">
                 <span class="offer-head">
                   <strong>{{ planName(o.plan) }}</strong>
-                  @if (o.founder) { <span class="badge">{{ 'account.myPlan.fundador' | t }}</span> }
                 </span>
                 <span class="offer-price"><strong>{{ o.price }}</strong> {{ o.period }}</span>
-                @if (o.founder) {
-                  <small class="muted">{{ 'account.myPlan.precoDeFundadorGarantido' | t }}</small>
-                }
                 @if (p.salesOpen === false) {
                   <p-button [label]="'account.myPlan.indisponivel' | t" icon="pi pi-lock" size="small" [outlined]="true"
                     styleClass="full-width" [disabled]="true" data-offer-unavailable />
                 } @else if (p.checkout) {
-                  <p-button [label]="o.founder ? ('account.myPlan.queroSerFundador' | t) : ('account.myPlan.assinar' | t)" icon="pi pi-star" size="small"
-                    [outlined]="!o.founder" styleClass="full-width" [loading]="busy() === o.key" [disabled]="!!busy()"
+                  <p-button [label]="'account.myPlan.assinar' | t" icon="pi pi-star" size="small"
+                    styleClass="full-width" [loading]="busy() === o.key" [disabled]="!!busy()"
                     (onClick)="subscribe(o.key)" data-offer-subscribe />
                 } @else {
                   <a class="subscribe" [href]="o.url" target="_blank" rel="noopener">
-                    <p-button [label]="o.founder ? ('account.myPlan.queroSerFundador' | t) : ('account.myPlan.assinar' | t)" icon="pi pi-star" size="small"
-                      [outlined]="!o.founder" styleClass="full-width" />
+                    <p-button [label]="'account.myPlan.assinar' | t" icon="pi pi-star" size="small"
+                      styleClass="full-width" />
                   </a>
                 }
               </li>
@@ -206,7 +202,6 @@ export function sourceLabel(plan: MyPlan): string | null {
     .offers { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; gap: .6rem; }
     @media (min-width: 640px) { .offers { grid-template-columns: 1fr 1fr; } }
     .offer { display: flex; flex-direction: column; gap: .35rem; padding: .9rem; }
-    .offer.founder { border-color: var(--bs-accent); }
     .offer-head { display: flex; align-items: center; gap: .5rem; }
     .offer-price strong { font-size: 1.3rem; }
     .mine { color: var(--bs-text); font-weight: 600; }
