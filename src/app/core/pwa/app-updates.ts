@@ -1,4 +1,5 @@
 import { Injectable, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { MessageService } from 'primeng/api';
 import { filter } from 'rxjs';
@@ -33,7 +34,7 @@ export class AppUpdates {
       return;
     }
     this.updates.versionUpdates
-      .pipe(filter((event): event is VersionReadyEvent => event.type === 'VERSION_READY'))
+      .pipe(filter((event): event is VersionReadyEvent => event.type === 'VERSION_READY'), takeUntilDestroyed())
       .subscribe(() => {
         if (applyNow(this.startedAt, Date.now(), document.hidden)) {
           void this.apply();
@@ -47,7 +48,7 @@ export class AppUpdates {
           });
         }
       });
-    this.updates.unrecoverable.subscribe(() => document.location.reload());
+    this.updates.unrecoverable.pipe(takeUntilDestroyed()).subscribe(() => document.location.reload());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.pending) {
         void this.apply();

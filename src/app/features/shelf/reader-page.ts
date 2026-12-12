@@ -372,7 +372,7 @@ export class ReaderPageComponent implements OnDestroy {
   private glossaryFor = 0;
 
   /** Abre o glossário até o capítulo atual (recarrega se a pessoa mudou de capítulo). */
-  toggleGlossary(): void {
+  async toggleGlossary(): Promise<void> {
     const open = !this.showGlossary();
     this.showGlossary.set(open);
     const upTo = this.chapterNumber();
@@ -381,10 +381,11 @@ export class ReaderPageComponent implements OnDestroy {
     }
     this.glossary.set(null);
     this.glossaryFor = upTo;
-    this.api.glossary(this.slug(), upTo).subscribe({
-      next: (entries) => this.glossary.set(entries),
-      error: () => this.glossary.set([]),
-    });
+    try {
+      this.glossary.set(await firstValueFrom(this.api.glossary(this.slug(), upTo)));
+    } catch {
+      this.glossary.set([]);
+    }
   }
   readonly sending = signal(false);
   readonly commentError = signal<string | null>(null);

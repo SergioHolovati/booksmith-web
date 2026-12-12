@@ -1,6 +1,7 @@
 import { HttpClient, HttpInterceptorFn } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { PrimeNG } from 'primeng/config';
+import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { en } from './en';
@@ -89,9 +90,7 @@ export class I18n {
   }
 
   private saveAccount(locale: string): Promise<unknown> {
-    return new Promise((resolve, reject) =>
-      this.http.put(`${environment.apiBaseUrl}/profile/locale`, { locale }).subscribe({ next: resolve, error: reject }),
-    );
+    return firstValueFrom(this.http.put(`${environment.apiBaseUrl}/profile/locale`, { locale }));
   }
 }
 

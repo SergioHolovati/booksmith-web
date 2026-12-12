@@ -1,5 +1,6 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { catchError, filter, throwError } from 'rxjs';
 
@@ -20,7 +21,7 @@ export class ErrorTrail {
 
   constructor() {
     inject(Router)
-      .events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd), takeUntilDestroyed())
       .subscribe((e) => {
         if (!e.urlAfterRedirects.startsWith('/ajuda')) {
           this.lastRoute = e.urlAfterRedirects;
