@@ -1,7 +1,7 @@
 import { ChapterSummary } from '../../core/models/api.models';
-import { Publication } from '../../core/api/shelf.api';
+import { GlossaryEntry, Publication } from '../../core/api/shelf.api';
 import { changedSince, parseTags } from './publication';
-import { DEFAULT_PREFS, blockOf, countByBlock, readPrefs, scrollProgress, shortQuote } from './reader-page';
+import { DEFAULT_PREFS, blockOf, countByBlock, groupGlossary, readPrefs, scrollProgress, shortQuote } from './reader-page';
 import { RANKED_SORTS, parseHiddenTags, toFilter } from './shelf-home';
 import { readingMinutes, wordsLabel } from './shelf-labels';
 
@@ -73,5 +73,14 @@ describe('Estante', () => {
     p.className = 'indent blk blk-b_x1';
     expect(blockOf(p)).toBe('b_x1');
     expect(blockOf(document.createElement('p'))).toBeNull();
+  });
+
+  it('separa o glossário em personagens e lugares, sem grupo vazio', () => {
+    const entry = (name: string, kind: GlossaryEntry['kind']): GlossaryEntry => ({ id: name, kind, name, chapter: 1, chapterTitle: 'Um', excerpt: name });
+    const groups = groupGlossary([entry('Ana', 'character'), entry('Vila', 'place'), entry('Bruno', 'character')]);
+    expect(groups.map((g) => g.kind)).toEqual(['character', 'place']);
+    expect(groups[0].entries.map((e) => e.name)).toEqual(['Ana', 'Bruno']);
+    expect(groupGlossary([entry('Vila', 'place')]).map((g) => g.label)).toEqual(['shelf.readerPage.lugares']);
+    expect(groupGlossary([])).toEqual([]);
   });
 });

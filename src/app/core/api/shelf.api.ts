@@ -206,6 +206,21 @@ export class ShelfApi {
     return this.http.get<WorkDetail>(`${this.base}/works/${encodeURIComponent(slug)}`);
   }
 
+  /** Glossário sem spoilers: personagens e lugares que já apareceram até o capítulo {@code upTo}. */
+  glossary(slug: string, upTo: number): Observable<GlossaryEntry[]> {
+    return this.http.get<GlossaryEntry[]>(`${this.base}/works/${encodeURIComponent(slug)}/glossary`, { params: { upTo } });
+  }
+
+  /** O glossário da obra no painel do autor, com as entradas escondidas. */
+  authorGlossary(bookId: string): Observable<AuthorGlossaryEntry[]> {
+    return this.http.get<AuthorGlossaryEntry[]>(`${environment.apiBaseUrl}/books/${bookId}/publication/glossary`);
+  }
+
+  setGlossaryHidden(bookId: string, entityId: string, hidden: boolean): Observable<AuthorGlossaryEntry[]> {
+    return this.http.put<AuthorGlossaryEntry[]>(
+      `${environment.apiBaseUrl}/books/${bookId}/publication/glossary/${entityId}`, { hidden });
+  }
+
   chapter(slug: string, number: number): Observable<ChapterView> {
     return this.http.get<ChapterView>(`${this.base}/works/${encodeURIComponent(slug)}/chapters/${number}`);
   }
@@ -300,4 +315,23 @@ export class ShelfApi {
   unpublishChapter(bookId: string, chapterId: string): Observable<void> {
     return this.http.delete<void>(`${environment.apiBaseUrl}/books/${bookId}/publication/chapters/${chapterId}`);
   }
+}
+
+/** Uma entrada do glossário sem spoilers: o capítulo e a frase da primeira aparição. */
+export interface GlossaryEntry {
+  id: string;
+  kind: 'character' | 'place';
+  name: string;
+  chapter: number;
+  chapterTitle: string;
+  excerpt: string;
+}
+
+export interface AuthorGlossaryEntry {
+  id: string;
+  kind: 'character' | 'place';
+  name: string;
+  chapter: number;
+  excerpt: string;
+  hidden: boolean;
 }

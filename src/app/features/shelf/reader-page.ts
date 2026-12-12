@@ -8,11 +8,12 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
 import { problemMessage, problemOf } from '../../core/api/problem';
-import { ChapterView, ShelfApi, ShelfComment } from '../../core/api/shelf.api';
+import { ChapterView, GlossaryEntry, ShelfApi, ShelfComment } from '../../core/api/shelf.api';
 import { AuthService } from '../../core/auth/auth.service';
 import { ReportFormComponent } from './report-form';
 import { RATING_LABEL, readingMinutes } from './shelf-labels';
 import { translate } from '../../core/i18n/i18n';
+import { TranslationKey } from '../../core/i18n/types';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { PageOrnamentsComponent, shelfOrnament } from '../../shared/page-ornaments/page-ornaments';
 
@@ -82,6 +83,17 @@ function decorate(element: HTMLElement, counts: Map<string, number>, selected: s
   });
 }
 
+/** Separa o glossário em personagens e lugares, sem grupos vazios. */
+export function groupGlossary(entries: GlossaryEntry[]): { kind: string; label: TranslationKey; entries: GlossaryEntry[] }[] {
+  return (['character', 'place'] as const)
+    .map((kind) => ({
+      kind,
+      label: (kind === 'character' ? 'shelf.readerPage.personagens' : 'shelf.readerPage.lugares') as TranslationKey,
+      entries: entries.filter((e) => e.kind === kind),
+    }))
+    .filter((g) => g.entries.length);
+}
+
 /** Quanto do capítulo já passou pela tela, de 0 a 1. */
 export function scrollProgress(scrollTop: number, scrollHeight: number, viewport: number): number {
   const room = scrollHeight - viewport;
@@ -104,6 +116,10 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
           <i class="pi pi-arrow-left" aria-hidden="true"></i>
           <span class="bar-title">{{ chapter()?.workTitle ?? ('shelf.readerPage.estante' | t) }}</span>
         </a>
+        <button type="button" class="icon-button" (click)="toggleGlossary()" [attr.aria-expanded]="showGlossary()"
+          [attr.aria-label]="'shelf.readerPage.glossario' | t" [title]="'shelf.readerPage.glossario' | t" data-reader-glossary>
+          <i class="pi pi-users" aria-hidden="true"></i>
+        </button>
         <button type="button" class="icon-button" (click)="showSettings.set(!showSettings())"
           [attr.aria-expanded]="showSettings()" [attr.aria-label]="'shelf.readerPage.ajustesDeLeitura' | t" data-reader-settings>
           <span aria-hidden="true">{{ 'shelf.readerPage.aa' | t }}</span>
@@ -126,6 +142,30 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
             <button type="button" class="pick" [class.on]="prefs().font === 'sans'" (click)="set({ font: 'sans' })">{{ 'shelf.readerPage.semSerifa' | t }}</button>
           </div>
         </div>
+      }
+
+      @if (showGlossary()) {
+        <section class="glossary" [attr.aria-label]="'shelf.readerPage.glossario' | t" data-reader-glossary-panel>
+          <p class="small muted">{{ 'shelf.readerPage.glossarioExplica' | t: { p0: chapterNumber() } }}</p>
+          @if (glossary(); as entries) {
+            @if (!entries.length) {
+              <p class="small muted" data-reader-glossary-empty>{{ 'shelf.readerPage.glossarioVazio' | t }}</p>
+            }
+            @for (group of glossaryGroups(); track group.kind) {
+              <h2 class="glossary-title">{{ group.label | t }}</h2>
+              <dl>
+                @for (e of group.entries; track e.id) {
+                  <div class="glossary-entry" data-reader-glossary-entry>
+                    <dt>{{ e.name }} <span class="small muted">{{ 'shelf.readerPage.desdeOCapitulo' | t: { p0: e.chapter } }}</span></dt>
+                    <dd>“{{ e.excerpt }}”</dd>
+                  </div>
+                }
+              </dl>
+            }
+          } @else {
+            <p class="small muted">{{ 'shelf.readerPage.carregando' | t }}</p>
+          }
+        </section>
       }
 
       <main class="page-text">
@@ -236,6 +276,12 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
     .bar-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
     .icon-button { min-width: var(--bs-touch); min-height: var(--bs-touch); background: none; border: 0;
       color: var(--r-text); font: inherit; font-weight: 600; cursor: pointer; }
+    .glossary { max-height: 60vh; overflow-y: auto; padding: .6rem var(--bs-gutter); border-bottom: 1px solid var(--r-line); }
+    .glossary-title { margin: .8rem 0 .3rem; font-size: .95rem; }
+    .glossary dl { margin: 0; }
+    .glossary-entry { padding: .4rem 0; border-top: 1px solid var(--r-line); }
+    .glossary dt { font-weight: 600; }
+    .glossary dd { margin: .2rem 0 0; font-style: italic; color: var(--r-muted); }
     .settings { display: flex; flex-direction: column; gap: .5rem; padding: .6rem var(--bs-gutter);
       border-bottom: 1px solid var(--r-line); }
     .row-set { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -319,6 +365,27 @@ export class ReaderPageComponent implements OnDestroy {
   readonly ageLogin = signal(false);
   readonly prefs = signal<ReaderPrefs>(DEFAULT_PREFS);
   readonly showSettings = signal(false);
+  /** Glossário sem spoilers: só quem já apareceu até este capítulo. */
+  readonly showGlossary = signal(false);
+  readonly glossary = signal<GlossaryEntry[] | null>(null);
+  readonly glossaryGroups = computed(() => groupGlossary(this.glossary() ?? []));
+  private glossaryFor = 0;
+
+  /** Abre o glossário até o capítulo atual (recarrega se a pessoa mudou de capítulo). */
+  toggleGlossary(): void {
+    const open = !this.showGlossary();
+    this.showGlossary.set(open);
+    const upTo = this.chapterNumber();
+    if (!open || (this.glossary() && this.glossaryFor === upTo)) {
+      return;
+    }
+    this.glossary.set(null);
+    this.glossaryFor = upTo;
+    this.api.glossary(this.slug(), upTo).subscribe({
+      next: (entries) => this.glossary.set(entries),
+      error: () => this.glossary.set([]),
+    });
+  }
   readonly sending = signal(false);
   readonly commentError = signal<string | null>(null);
   readonly reportingComment = signal<string | null>(null);
