@@ -317,6 +317,8 @@ export interface BookLayout {
   pagesColor: string;
   /** Livro ilustrado: o PDF com as páginas lado a lado (o livro aberto numa folha), como muitas gráficas pedem. */
   spreadSheets: boolean;
+  /** Ornamento nos quatro cantos das páginas dos capítulos (PDF do livro de texto). */
+  ornament: 'none' | 'classic' | 'floral' | 'deco' | 'leaves';
 }
 
 /** O resultado da importação do livro pronto em PDF. */

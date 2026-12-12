@@ -37,6 +37,7 @@ export const DEFAULT_LAYOUT: BookLayout = {
   pagesImageId: null,
   pagesColor: '#ffffff',
   spreadSheets: false,
+  ornament: 'none',
 };
 
 /** Escolhas que só existem no livro ilustrado (infantil). */
@@ -174,6 +175,17 @@ export const CHOICES = [
       { value: 'space', label: translate('books.bookLayout.soEspaco') },
     ],
   } as Choice<'sceneBreak'>,
+  {
+    key: 'ornament',
+    label: translate('books.bookLayout.ornamentoNosCantos'),
+    options: [
+      { value: 'none', label: translate('books.bookLayout.semOrnamento') },
+      { value: 'classic', label: translate('books.bookLayout.ornamentoClassico') },
+      { value: 'floral', label: translate('books.bookLayout.ornamentoFloral') },
+      { value: 'deco', label: translate('books.bookLayout.ornamentoDeco') },
+      { value: 'leaves', label: translate('books.bookLayout.ornamentoFolhas') },
+    ],
+  } as Choice<'ornament'>,
   {
     key: 'bleed',
     label: translate('books.bookLayout.sangriaImagensAteA'),
