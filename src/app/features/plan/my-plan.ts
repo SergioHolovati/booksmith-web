@@ -248,7 +248,7 @@ export class MyPlanComponent {
     this.busy.set(offer);
     this.actionError.set(null);
     try {
-      const { url } = await firstValueFrom(this.api.subscribe(offer));
+      const { url } = await firstValueFrom(this.api.startSubscription(offer));
       window.location.assign(url);
     } catch (error) {
       this.actionError.set(problemMessage(error, translate('account.myPlan.naoDeuParaAssinar')));

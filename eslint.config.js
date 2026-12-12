@@ -42,6 +42,11 @@ module.exports = defineConfig([
           selector: "MemberExpression[property.name=/^bypassSecurityTrust/]",
           message: 'bypassSecurityTrust* desliga a proteção contra XSS. Monte o conteúdo sem HTML cru.',
         },
+        {
+          // Vazamento de memória: assinatura que não termina sozinha segura o componente depois de fechado
+          selector: "CallExpression[callee.property.name='subscribe']:not(:has(CallExpression[callee.name='takeUntilDestroyed']))",
+          message: 'Use firstValueFrom (uma resposta) ou toSignal; assinatura que continua precisa de .pipe(takeUntilDestroyed(...)).',
+        },
       ],
     },
   },
@@ -62,6 +67,14 @@ module.exports = defineConfig([
     rules: {
       'max-lines-per-function': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
+      // Nos testes, assinar direto é normal (o teste termina); a proteção contra XSS continua
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[property.name=/^bypassSecurityTrust/]",
+          message: 'bypassSecurityTrust* desliga a proteção contra XSS. Monte o conteúdo sem HTML cru.',
+        },
+      ],
     },
   },
   {

@@ -157,7 +157,7 @@ export class BookDetailComponent {
   constructor() {
     queueMicrotask(() => {
       void this.load();
-      this.novelaApi.access().subscribe({ next: (a) => this.novelaOpen.set(a.enabled), error: () => this.novelaOpen.set(false) });
+      firstValueFrom(this.novelaApi.access()).then((a) => this.novelaOpen.set(a.enabled), () => this.novelaOpen.set(false));
     });
   }
 

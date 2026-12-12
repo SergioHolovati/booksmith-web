@@ -347,19 +347,21 @@ export class PublicationComponent {
     }
   }
 
-  private loadGlossary(): void {
-    this.shelf.authorGlossary(this.bookId()).subscribe({
-      next: (entries) => this.glossary.set(entries),
-      error: () => this.glossary.set([]),
-    });
+  private async loadGlossary(): Promise<void> {
+    try {
+      this.glossary.set(await firstValueFrom(this.shelf.authorGlossary(this.bookId())));
+    } catch {
+      this.glossary.set([]);
+    }
   }
 
   /** Mostra ou esconde a entrada para os leitores. */
-  toggleGlossary(entityId: string, hidden: boolean): void {
-    this.shelf.setGlossaryHidden(this.bookId(), entityId, hidden).subscribe({
-      next: (entries) => this.glossary.set(entries),
-      error: () => this.loadGlossary(),
-    });
+  async toggleGlossary(entityId: string, hidden: boolean): Promise<void> {
+    try {
+      this.glossary.set(await firstValueFrom(this.shelf.setGlossaryHidden(this.bookId(), entityId, hidden)));
+    } catch {
+      await this.loadGlossary();
+    }
   }
 
   async toggleCommentEmails(): Promise<void> {
@@ -381,7 +383,7 @@ export class PublicationComponent {
   private show(p: Publication | null, book: BookDetail): void {
     this.publication.set(p);
     if (p) {
-      this.loadGlossary();
+      void this.loadGlossary();
       this.rating = p.rating;
       this.aiUse = p.aiUse;
       this.status = p.status;

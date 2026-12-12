@@ -72,7 +72,7 @@ export class PlanApi {
   }
 
   /** Assina a oferta: devolve a fatura do Asaas onde a pessoa paga. */
-  subscribe(offer: string): Observable<{ url: string }> {
+  startSubscription(offer: string): Observable<{ url: string }> {
     return this.http.post<{ url: string }>(`${environment.apiBaseUrl}/me/plan/subscribe`, { offer });
   }
 
