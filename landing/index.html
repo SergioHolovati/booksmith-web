@@ -417,5 +417,13 @@ footer .wrap span{flex-basis:100%}
   document.getElementById('faq').innerHTML = faq.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 }
 </script>
+<script>
+  // Quem já está logado vê "Abrir o app" no lugar de "Entrar" (só um aviso local, sem nada secreto).
+  try {
+    if (localStorage.getItem('booksmith.session') === '1') {
+      document.querySelectorAll('a[href="/login"]').forEach((a) => { a.href = '/home'; a.textContent = 'Abrir o app'; });
+    }
+  } catch (e) { /* sem armazenamento: mantém "Entrar" */ }
+</script>
 </body>
 </html>
