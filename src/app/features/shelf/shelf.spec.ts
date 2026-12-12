@@ -2,7 +2,7 @@ import { ChapterSummary } from '../../core/models/api.models';
 import { Publication } from '../../core/api/shelf.api';
 import { changedSince, parseTags } from './publication';
 import { DEFAULT_PREFS, blockOf, countByBlock, readPrefs, scrollProgress, shortQuote } from './reader-page';
-import { parseHiddenTags, toFilter } from './shelf-home';
+import { RANKED_SORTS, parseHiddenTags, toFilter } from './shelf-home';
 import { readingMinutes, wordsLabel } from './shelf-labels';
 
 describe('Estante', () => {
@@ -42,6 +42,12 @@ describe('Estante', () => {
       .toEqual(expect.objectContaining({ fanfic: true, fandom: 'Harry Potter', literaryGenre: 'fantasy' }));
     expect(toFilter({ query: '', kind: 'all', maxRating: null, status: 'complete', tag: 'magia', hiddenTags: ['morte'], sort: 'popular' }))
       .toEqual({ q: undefined, fanfic: undefined, maxRating: undefined, status: 'complete', tag: 'magia', excludeTags: ['morte'], sort: 'popular' });
+    // Rankings vão para a API; "recentes" é o padrão (sem parâmetro)
+    for (const sort of ['read', 'liked', 'new'] as const) {
+      expect(toFilter({ query: '', kind: 'all', maxRating: null, status: null, sort }).sort).toBe(sort);
+    }
+    expect(toFilter({ query: '', kind: 'all', maxRating: null, status: null, sort: 'recent' }).sort).toBeUndefined();
+    expect(RANKED_SORTS).toEqual(['popular', 'read', 'liked']);
   });
 
   it('lê as tags para esconder', () => {

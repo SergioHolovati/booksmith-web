@@ -12,9 +12,10 @@ import { TPipe } from '../../core/i18n/t.pipe';
   imports: [TPipe, RouterLink],
   template: `
     <ul class="cards">
-      @for (w of works(); track w.id) {
+      @for (w of works(); track w.id; let i = $index) {
         <li>
           <a class="card glass-card" [routerLink]="['/estante/obra', w.slug]" [attr.data-work]="w.slug">
+            @if (ranked()) { <span class="rank" data-rank>{{ 'shelf.workCards.posicao' | t: { p0: i + 1 } }}</span> }
             @if (w.coverUrl) {
               <img class="cover" [src]="w.coverUrl" alt="" loading="lazy" />
             } @else {
@@ -43,6 +44,8 @@ import { TPipe } from '../../core/i18n/t.pipe';
 })
 export class WorkCardsComponent {
   readonly works = input.required<WorkCard[]>();
+  /** Ranking: cada obra mostra a posição (1º, 2º…). */
+  readonly ranked = input(false);
   readonly ratingLabel = RATING_LABEL;
   readonly statusLabel = STATUS_LABEL;
   readonly genreLabel = genreLabel;
