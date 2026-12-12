@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -14,10 +14,22 @@ import { ShelfHeaderComponent } from './shelf-header';
 import { RATINGS, RATING_LABEL, STATUS_LABEL } from './shelf-labels';
 import { WorkCardsComponent } from './work-cards';
 import { translate } from '../../core/i18n/i18n';
+import { TranslationKey } from '../../core/i18n/types';
 import { TPipe } from '../../core/i18n/t.pipe';
 
 type Kind = 'all' | 'original' | 'fanfic';
-type Sort = 'recent' | 'popular';
+type Sort = 'recent' | 'popular' | 'read' | 'liked' | 'new';
+
+/** Rankings: a lista sai numerada (1º, 2º…). */
+export const RANKED_SORTS: readonly Sort[] = ['popular', 'read', 'liked'];
+
+const SORT_TITLE: Record<Sort, TranslationKey> = {
+  recent: 'shelf.shelfHome.atualizadasRecentemente',
+  popular: 'shelf.shelfHome.emAltaNestaSemana',
+  read: 'shelf.shelfHome.maisLidosDoMes',
+  liked: 'shelf.shelfHome.maisCurtidosDoMes',
+  new: 'shelf.shelfHome.estreiasNaEstante',
+};
 
 const HIDDEN_TAGS_KEY = 'booksmith.shelf.hiddenTags';
 
@@ -42,7 +54,7 @@ export function toFilter(c: BrowseChoices): BrowseFilter {
     status: c.status ?? undefined,
     tag: c.tag || undefined,
     excludeTags: c.hiddenTags?.length ? c.hiddenTags : undefined,
-    sort: c.sort === 'popular' ? 'popular' : undefined,
+    sort: c.sort && c.sort !== 'recent' ? c.sort : undefined,
     fandom: c.fandom?.trim() || undefined,
     literaryGenre: c.literaryGenre || undefined,
   };
@@ -72,10 +84,13 @@ export function parseHiddenTags(text: string): string[] {
       </form>
 
       <div class="filters">
-        <div class="chips" role="group" [attr.aria-label]="'shelf.shelfHome.ordem' | t">
-          <button type="button" class="chip" [class.on]="sort() === 'recent'" (click)="setSort('recent')" data-sort="recent">{{ 'shelf.shelfHome.recentes' | t }}</button>
-          <button type="button" class="chip" [class.on]="sort() === 'popular'" (click)="setSort('popular')" data-sort="popular">
-            <i class="pi pi-bolt" aria-hidden="true"></i> {{ 'shelf.shelfHome.emAlta' | t }}</button>
+        <div class="chips scroll" role="group" [attr.aria-label]="'shelf.shelfHome.ordem' | t">
+          @for (s of sorts; track s.value) {
+            <button type="button" class="chip" [class.on]="sort() === s.value" [attr.aria-pressed]="sort() === s.value"
+              (click)="setSort(s.value)" [attr.data-sort]="s.value">
+              @if (s.icon) { <i class="pi" [class]="s.icon" aria-hidden="true"></i> }
+              {{ s.label | t }}</button>
+          }
         </div>
         @if (activeTag(); as t) {
           <div class="chips">
@@ -141,15 +156,15 @@ export function parseHiddenTags(text: string): string[] {
       }
 
       <section class="block">
-        <h2>{{ sort() === 'popular' ? ('shelf.shelfHome.emAltaNestaSemana' | t) : ('shelf.shelfHome.atualizadasRecentemente' | t) }}</h2>
+        <h2>{{ sortTitle() | t }}</h2>
         @if (error(); as text) {
           <p class="muted">{{ text }}</p>
         } @else if (loading() && works().length === 0) {
           <div class="center"><p-progress-spinner strokeWidth="4" /></div>
         } @else if (works().length === 0) {
-          <p class="muted empty" data-shelf-empty>{{ 'shelf.shelfHome.nenhumaObraEncontradaCom' | t }}</p>
+          <p class="muted empty" data-shelf-empty>{{ (ranked() ? 'shelf.shelfHome.rankingVazio' : 'shelf.shelfHome.nenhumaObraEncontradaCom') | t }}</p>
         } @else {
-          <app-work-cards [works]="works()" data-shelf-works />
+          <app-work-cards [works]="works()" [ranked]="ranked()" data-shelf-works />
         }
       </section>
     </main>
@@ -186,6 +201,13 @@ export class ShelfHomeComponent {
     { value: 'original', label: translate('shelf.shelfHome.originais') },
     { value: 'fanfic', label: translate('shelf.shelfHome.fanfics') },
   ];
+  readonly sorts: { value: Sort; label: TranslationKey; icon?: string }[] = [
+    { value: 'recent', label: 'shelf.shelfHome.recentes' },
+    { value: 'popular', label: 'shelf.shelfHome.emAlta', icon: 'pi-bolt' },
+    { value: 'read', label: 'shelf.shelfHome.maisLidos', icon: 'pi-eye' },
+    { value: 'liked', label: 'shelf.shelfHome.maisCurtidos', icon: 'pi-heart' },
+    { value: 'new', label: 'shelf.shelfHome.estreias', icon: 'pi-sparkles' },
+  ];
   readonly ratings = RATINGS.filter((r) => r !== '18');
   readonly statuses: WorkStatus[] = ['complete', 'ongoing'];
   readonly ratingLabel = RATING_LABEL;
@@ -197,6 +219,8 @@ export class ShelfHomeComponent {
   readonly maxRating = signal<Rating | null>(null);
   readonly status = signal<WorkStatus | null>(null);
   readonly sort = signal<Sort>('recent');
+  readonly ranked = computed(() => RANKED_SORTS.includes(this.sort()));
+  readonly sortTitle = computed(() => SORT_TITLE[this.sort()]);
   readonly activeTag = signal<string | null>(null);
   readonly activeFandom = signal<string | null>(null);
   readonly literaryGenre = signal<string | null>(null);

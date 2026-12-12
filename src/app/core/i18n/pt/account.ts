@@ -194,8 +194,8 @@ export const account = {
     naoFoiPossivelRecarregar: 'Não foi possível gerar o Pix.',
   },
   myPlan: {
-    r2490Mes: 'R$ 24,90/mês',
-    r4990Mes: 'R$ 49,90/mês',
+    r2490Mes: 'R$ 29,90/mês',
+    r4990Mes: 'R$ 59,90/mês',
     livros: 'Livros',
     universos: 'Universos',
     personagensPorUniverso: 'Personagens por universo',
@@ -227,6 +227,7 @@ export const account = {
     jaPaguei: 'Já paguei, atualizar',
     assinaturaAtiva: 'Você assina o {p0}: {p1} {p2}',
     renovaEm: 'Próxima cobrança em {p0}.',
+    renovacaoAutomatica: 'A assinatura renova sozinha no fim de cada período (mês ou ano) até você cancelar. Cancele quando quiser aqui em Meu plano, sem multa; em até 7 dias do pagamento, devolvemos o valor inteiro.',
     cancelarAssinatura: 'Cancelar assinatura',
     cancelarExplica: 'As próximas cobranças deixam de existir. O plano continua até {p0} e, depois, a conta volta ao Grátis, sem perder nada do que você criou. Se assinou há menos de 7 dias, peça o reembolso pelo suporte.',
     simCancelar: 'Sim, cancelar',

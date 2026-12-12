@@ -110,7 +110,8 @@ export interface BrowseFilter {
   /** Esconde obras com qualquer uma destas tags. */
   excludeTags?: string[];
   /** recent (padrão) ou popular (mais curtidas na semana). */
-  sort?: 'recent' | 'popular';
+  /** popular: curtidas da semana; read/liked: rankings dos últimos 30 dias; new: estreias. */
+  sort?: 'recent' | 'popular' | 'read' | 'liked' | 'new';
   /** Só deste fandom (sem diferença de maiúsculas). */
   fandom?: string;
   /** Só deste gênero literário. */

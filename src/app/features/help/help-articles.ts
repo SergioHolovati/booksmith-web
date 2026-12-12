@@ -677,7 +677,20 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
       { p: 'Veja o seu plano e a comparação dos três em **Perfil › Meu plano**.' },
       { p: '**Grátis:** 1 livro, 15 personagens por universo, 3 usos de IA por semana, PDF de leitura e Word. **Escritor:** livros e personagens sem limite, 3 usos de IA por dia, ilustrações com IA e ePub. **Autor:** tudo do Escritor, 10 usos de IA por dia, mais ilustrações e o PDF e a capa para gráfica.' },
       { p: 'Se você chegar a um limite, o app avisa qual é o plano e o que libera mais. **Nada do que você já escreveu some** se o plano mudar: o que passa do limite continua lá para ler, editar e exportar.' },
-      { p: 'Para assinar, escolha a oferta em **Meu plano**. Dúvidas sobre cobrança, cancelamento ou reembolso: fale com o suporte.' },
+      { p: 'Para assinar, escolha a oferta em **Meu plano**. A assinatura renova sozinha até você cancelar; veja **Como cancelar e pedir reembolso**.' },
+    ],
+  },
+  {
+    slug: 'cancelar-e-reembolso',
+    title: 'Como cancelar e pedir reembolso',
+    summary: 'A assinatura renova sozinha até você cancelar. Em até 7 dias do pagamento, devolvemos tudo.',
+    topic: 'conta',
+    keywords: ['cancelar', 'cancelamento', 'reembolso', 'devolução', 'estorno', 'arrependimento', 'renovação', 'assinatura', 'cobrança'],
+    body: [
+      { p: '**A assinatura renova sozinha** no fim de cada período (mês ou ano) e a próxima cobrança aparece em **Perfil › Meu plano**. Ela só para quando você cancela.' },
+      { p: '**Para cancelar:** em **Meu plano**, toque em **Cancelar assinatura** e confirme. Não há multa. O plano continua até o fim do período já pago e depois a conta volta para o Grátis.' },
+      { p: '**Reembolso:** se você se arrepender em até **7 dias** do pagamento, devolvemos o valor inteiro (Código de Defesa do Consumidor, art. 49). Peça em **Ajuda › Falar com o suporte**, assunto Cobrança.' },
+      { p: '**Nada do que você escreveu some** ao cancelar: livros, universos e imagens continuam lá para ler, editar e exportar dentro dos limites do Grátis.' },
     ],
   },
   {

@@ -56,7 +56,7 @@ describe('meu plano', () => {
     const base = { plan: 'ESCRITOR', label: 'Escritor', source: 'asaas', founder: false, expiresAt: null,
       limits: author, plans: [], offers: [], checkout: true } as MyPlan;
     const recurring = (status: 'pending' | 'active' | 'canceled') => ({ ...base, recurring: {
-      offer: 'escritor-mensal', plan: 'ESCRITOR' as const, cycle: 'MONTHLY' as const, price: 'R$ 24,90', status,
+      offer: 'escritor-mensal', plan: 'ESCRITOR' as const, cycle: 'MONTHLY' as const, price: 'R$ 29,90', status,
       checkoutUrl: null, paidUntil: null, canceledAt: null } });
     expect(canSubscribe(recurring('active'))).toBe(false);
     expect(canSubscribe(recurring('pending'))).toBe(false);

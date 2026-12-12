@@ -178,6 +178,7 @@ export function sourceLabel(plan: MyPlan): string | null {
               </li>
             }
           </ul>
+          <p class="small muted renewal" data-renewal-notice>{{ 'account.myPlan.renovacaoAutomatica' | t }}</p>
           @if (p.salesOpen === false) {
             <p class="muted small" data-sales-closed>{{ 'account.myPlan.vendaFechada' | t }}</p>
           } @else {

@@ -195,8 +195,8 @@ export const account: Dictionary['account'] = {
     naoFoiPossivelRecarregar: 'Could not create the Pix.',
   },
   myPlan: {
-    r2490Mes: 'R$ 24.90/month',
-    r4990Mes: 'R$ 49.90/month',
+    r2490Mes: 'R$ 29.90/month',
+    r4990Mes: 'R$ 59.90/month',
     livros: 'Books',
     universos: 'Universes',
     personagensPorUniverso: 'Characters per universe',
@@ -228,6 +228,7 @@ export const account: Dictionary['account'] = {
     jaPaguei: 'I have paid, refresh',
     assinaturaAtiva: 'You subscribe to {p0}: {p1} {p2}',
     renovaEm: 'Next charge on {p0}.',
+    renovacaoAutomatica: 'The subscription renews on its own at the end of each period (month or year) until you cancel. Cancel anytime here in My plan, with no fee; within 7 days of payment, we refund the full amount.',
     cancelarAssinatura: 'Cancel subscription',
     cancelarExplica: 'No more charges will be made. The plan stays active until {p0}; after that, your account goes back to Free, and nothing you created is lost. If you subscribed less than 7 days ago, ask support for a refund.',
     simCancelar: 'Yes, cancel',
