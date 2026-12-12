@@ -9,7 +9,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ManuscriptApi } from '../../core/api/manuscript.api';
 import { problemMessage, problemOf } from '../../core/api/problem';
-import { AiUse, Publication, Rating, RatingSuggestion, ReaderComment, ShelfApi, Visibility, WorkStatus } from '../../core/api/shelf.api';
+import { AiUse, AuthorGlossaryEntry, Publication, Rating, RatingSuggestion, ReaderComment, ShelfApi, Visibility, WorkStatus } from '../../core/api/shelf.api';
 import { BookDetail, ChapterSummary } from '../../core/models/api.models';
 import { BookRatingGateComponent } from '../books/book-rating-gate/book-rating-gate';
 import { AI_USE_LABEL, RATINGS, RATING_LABEL, STATUS_LABEL, WARNINGS, WARNING_LABEL } from './shelf-labels';
@@ -187,6 +187,26 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
           </div>
         </form>
 
+        @if (publication() && glossary().length) {
+          <section class="feedback" aria-labelledby="glossary-title" data-author-glossary>
+            <h2 id="glossary-title">{{ 'shelf.publication.glossarioSemSpoilers' | t }}</h2>
+            <p class="small muted">{{ 'shelf.publication.glossarioExplica' | t }}</p>
+            <ul class="feedback-list">
+              @for (e of glossary(); track e.id) {
+                <li class="glass-card feedback-item" [attr.data-glossary-entry]="e.name">
+                  <label class="check small glossary-check">
+                    <input type="checkbox" [checked]="!e.hidden" (change)="toggleGlossary(e.id, !e.hidden)"
+                      [attr.aria-label]="('shelf.publication.mostrarNoGlossario' | t) + ' ' + e.name" data-glossary-show />
+                    <strong>{{ e.name }}</strong>
+                    <span class="muted">{{ 'shelf.publication.desdeOCapitulo' | t: { p0: e.chapter } }}</span>
+                  </label>
+                  <p class="feedback-quote small">“{{ e.excerpt }}”</p>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
         @if (publication(); as p) {
           <section class="feedback" aria-labelledby="feedback-title" data-reader-feedback>
             <h2 id="feedback-title">{{ 'shelf.publication.oQueOsLeitores' | t }}</h2>
@@ -254,6 +274,7 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
     .fresh-tag { align-self: flex-start; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
       color: var(--bs-ember); }
     .check { display: flex; align-items: center; gap: .5rem; margin: 0 0 .8rem; }
+    .glossary-check { flex-wrap: wrap; margin: 0; }
     .feedback-item { display: flex; flex-direction: column; gap: .3rem; padding: .8rem; overflow-wrap: anywhere; }
     .feedback-quote { margin: 0; padding-left: .6rem; border-left: 3px solid var(--bs-ember); color: var(--bs-text-soft);
       font-style: italic; }
@@ -276,6 +297,8 @@ export class PublicationComponent {
   /** A revisão automática pediu uma classificação maior: o autor aceita ou contesta. */
   readonly suggestion = signal<RatingSuggestion | null>(null);
   readonly commentEmails = signal<boolean | null>(null);
+  /** Glossário sem spoilers da obra: o autor esconde o que entregaria a história. */
+  readonly glossary = signal<AuthorGlossaryEntry[]>([]);
 
   readonly ratings = RATINGS;
   readonly ratingLabel = RATING_LABEL;
@@ -324,6 +347,21 @@ export class PublicationComponent {
     }
   }
 
+  private loadGlossary(): void {
+    this.shelf.authorGlossary(this.bookId()).subscribe({
+      next: (entries) => this.glossary.set(entries),
+      error: () => this.glossary.set([]),
+    });
+  }
+
+  /** Mostra ou esconde a entrada para os leitores. */
+  toggleGlossary(entityId: string, hidden: boolean): void {
+    this.shelf.setGlossaryHidden(this.bookId(), entityId, hidden).subscribe({
+      next: (entries) => this.glossary.set(entries),
+      error: () => this.loadGlossary(),
+    });
+  }
+
   async toggleCommentEmails(): Promise<void> {
     const next = !this.commentEmails();
     this.commentEmails.set(next);
@@ -343,6 +381,7 @@ export class PublicationComponent {
   private show(p: Publication | null, book: BookDetail): void {
     this.publication.set(p);
     if (p) {
+      this.loadGlossary();
       this.rating = p.rating;
       this.aiUse = p.aiUse;
       this.status = p.status;
