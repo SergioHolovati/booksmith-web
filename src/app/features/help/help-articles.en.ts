@@ -92,11 +92,12 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     title: 'Notes beside the text',
     summary: 'Reminders on a passage of the chapter, that only you see.',
     topic: 'texto',
-    keywords: ['note', 'notes', 'comment', 'reminder', 'annotation', 'review later'],
+    keywords: ['note', 'notes', 'AI notes', 'clear', 'comment', 'reminder', 'annotation', 'review later'],
     body: [
       { steps: ['In the editor, select the passage.', 'Tap **Note** (the speech bubble) in the bottom bar.', 'Write and tap **Save note**.'] },
       { p: 'The passage gets a dotted underline. Tapping it opens the note. The **Notes** button, at the top, shows how many are open and opens the panel with all of them, in text order.' },
       { p: 'In the panel you can edit, **resolve** (the underline fades) or delete. Notes only appear to you and don\'t go into the downloaded book.' },
+      { p: '**AI notes:** the AI\'s answers (questions to the book, reviews, ideas) are kept in the **AI notes** tab, apart from yours, on the book\'s notes page and in the editor\'s notes panel. Delete one with its trash button, or all at once with **Clear AI notes** (pinned ones too; your own notes stay).' },
     ],
   },
   {

@@ -56,6 +56,7 @@ export class BookNotesComponent {
   readonly loading = this.store.loading;
   readonly error = this.store.error;
   readonly busy = this.store.busy;
+  readonly confirmingClear = this.store.confirmingClear;
   /** Minhas notas ou as da IA: nunca misturadas. */
   readonly tab = signal<NoteOwner>('author');
   readonly query = signal('');
@@ -98,6 +99,10 @@ export class BookNotesComponent {
 
   togglePin(note: BookNote): Promise<boolean> {
     return this.store.togglePin(note);
+  }
+
+  clearAi(): Promise<boolean> {
+    return this.store.clearAi();
   }
 
   remove(note: BookNote): Promise<boolean> {

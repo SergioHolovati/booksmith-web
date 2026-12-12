@@ -1101,6 +1101,10 @@ export const books = {
     restaurar2: 'Restaurar ',
   },
   bookNotes: {
+    limparIa: 'Limpar notas da IA',
+    apagarTodasIa: 'Apagar todas as notas da IA deste livro ({p0}), inclusive as fixadas? As suas notas ficam.',
+    apagarTodas: 'Apagar todas',
+    notasIaApagadas: 'Notas da IA apagadas.',
     ficaSalvo: 'Fica salvo nas Notas do livro, para não se perder.',
     verNotas: 'Ver notas',
     livro: 'Livro',

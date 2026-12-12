@@ -103,3 +103,9 @@
 .empty {
   margin: .5rem 0;
 }
+
+.clear-ai {
+  margin: 0 0 .75rem;
+  p { margin: 0 0 .4rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+}
