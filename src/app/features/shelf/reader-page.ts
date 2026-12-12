@@ -14,6 +14,7 @@ import { ReportFormComponent } from './report-form';
 import { RATING_LABEL, readingMinutes } from './shelf-labels';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { PageOrnamentsComponent, shelfOrnament } from '../../shared/page-ornaments/page-ornaments';
 
 export type ReaderTheme = 'dark' | 'light' | 'sepia';
 export type ReaderFont = 'serif' | 'sans';
@@ -93,7 +94,8 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
  */
 @Component({
   selector: 'app-reader-page',
-  imports: [TPipe, DatePipe, FormsModule, RouterLink, ButtonModule, ProgressSpinnerModule, ReportFormComponent],
+  imports: [TPipe, DatePipe, FormsModule, RouterLink, ButtonModule, ProgressSpinnerModule, ReportFormComponent,
+    PageOrnamentsComponent],
   template: `
     <div class="reader" [attr.data-theme]="prefs().theme" [class.sans]="prefs().font === 'sans'"
       [style.--reader-size.rem]="prefs().size">
@@ -128,7 +130,8 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
 
       <main class="page-text">
         @if (chapter(); as c) {
-          <article data-reader-chapter [attr.data-number]="c.number">
+          <article class="leaf" data-reader-chapter [attr.data-number]="c.number">
+            <app-page-ornaments [ornament]="ornament()" />
             <p class="kicker">{{ 'shelf.readerPage.capituloDeMin' | t: { p0: c.number, p1: c.total, p2: minutes(c.words), p3: ratingLabel[c.rating] } }}</p>
             <h1>{{ c.title }}</h1>
             <a class="author" [routerLink]="['/estante/autor', c.authorId]">{{ c.authorName }}</a>
@@ -241,7 +244,11 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
     .pick.on { border-color: var(--bs-ember); }
     .page-text { max-width: 40rem; margin: 0 auto; padding: 1rem var(--bs-gutter) calc(3rem + var(--bs-safe-bottom));
       overflow-wrap: anywhere; }
-    .kicker { color: var(--r-muted); font-size: .8rem; margin: 0; }
+    .leaf { position: relative; padding: 2.6rem 0 2.8rem; --orn-color: var(--r-muted); --orn-size: 34px;
+      --orn-inset: 0; --orn-opacity: .9; }
+    @media (min-width: 768px) { .leaf { padding: 3rem 1.5rem 3.2rem; --orn-size: 44px; } }
+    .kicker { color: var(--r-muted); font-size: .8rem; margin: 0; text-align: center; }
+    .leaf > h1, .leaf > .author { display: block; text-align: center; }
     h1, h2 { color: var(--r-text); }
     h1 { font-family: var(--bs-font-prose); font-size: 1.6rem; margin: .3rem 0 .2rem; line-height: 1.25; }
     .author { color: var(--bs-ember); font-size: .9rem; }
@@ -304,6 +311,8 @@ export class ReaderPageComponent implements OnDestroy {
   readonly number = input.required<string>();
 
   readonly chapter = signal<ChapterView | null>(null);
+  /** O ornamento da diagramação do livro nos cantos do capítulo (sem escolha, o clássico). */
+  readonly ornament = computed(() => shelfOrnament(this.chapter()?.ornament));
   readonly comments = signal<ShelfComment[]>([]);
   readonly error = signal<string | null>(null);
   /** A obra é acima de 12 e a pessoa não entrou: mostra o "Entrar" junto da mensagem. */

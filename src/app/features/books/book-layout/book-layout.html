@@ -151,6 +151,7 @@
     }
 
     @for (choice of choices; track choice.key) {
+      @if (choice.key !== 'ornament' || (!book.pictureBook && !layout().fixedLayout)) {
       <div class="choice" [attr.data-choice]="choice.key">
         <span class="choice-label" [id]="'choice-' + choice.key">{{ choice.label }}</span>
         <div class="chips" role="radiogroup" [attr.aria-labelledby]="'choice-' + choice.key">
@@ -162,6 +163,7 @@
           }
         </div>
       </div>
+      }
     }
 
     <p class="muted small hint"><i class="pi pi-info-circle" aria-hidden="true"></i> {{ 'books.bookLayout.valeParaOPdf' | t }}</p>

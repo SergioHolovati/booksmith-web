@@ -15,6 +15,7 @@ import { AI_USE_LABEL, RATING_LABEL, STATUS_LABEL, WARNING_LABEL, readingMinutes
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 import { genreLabel } from '../../shared/literary-genres';
+import { PageOrnamentsComponent, shelfOrnament } from '../../shared/page-ornaments/page-ornaments';
 
 /**
  * Ficha da obra (`/estante/obra/:slug`): capa, autor, classificação, avisos de conteúdo (antes de começar), uso de
@@ -22,7 +23,8 @@ import { genreLabel } from '../../shared/literary-genres';
  */
 @Component({
   selector: 'app-work-page',
-  imports: [TPipe, DatePipe, RouterLink, ButtonModule, ProgressSpinnerModule, ShelfHeaderComponent, ReportFormComponent],
+  imports: [TPipe, DatePipe, RouterLink, ButtonModule, ProgressSpinnerModule, ShelfHeaderComponent, ReportFormComponent,
+    PageOrnamentsComponent],
   template: `
     <app-shelf-header />
     <main class="shelf">
@@ -30,7 +32,9 @@ import { genreLabel } from '../../shared/literary-genres';
         <article class="work" data-work-page [attr.data-slug]="d.work.slug">
           <div class="head">
             @if (d.work.coverUrl) {
-              <img class="big-cover" [src]="d.work.coverUrl" [alt]="'shelf.workPage.capaDe' | t: { p0: d.work.title }" />
+              <div class="book-cover">
+                <img class="big-cover" [src]="d.work.coverUrl" [alt]="'shelf.workPage.capaDe' | t: { p0: d.work.title }" />
+              </div>
             }
             <div class="head-text">
               <h1>{{ d.work.title }}</h1>
@@ -85,7 +89,10 @@ import { genreLabel } from '../../shared/literary-genres';
           </div>
 
           @if (d.work.synopsis) {
-            <p class="synopsis-full" data-work-synopsis>{{ d.work.synopsis }}</p>
+            <div class="sheet" data-work-sheet>
+              <app-page-ornaments [ornament]="ornament()" />
+              <p class="synopsis-full" data-work-synopsis>{{ d.work.synopsis }}</p>
+            </div>
           }
           @if (d.work.tags.length > 0) {
             <div class="meta tags">
@@ -95,7 +102,8 @@ import { genreLabel } from '../../shared/literary-genres';
             </div>
           }
 
-          <section aria-labelledby="chapters-title">
+          <section class="sheet contents" aria-labelledby="chapters-title">
+            <app-page-ornaments [ornament]="ornament()" />
             <h2 id="chapters-title" class="section-title">{{ 'shelf.workPage.capitulos2' | t }}</h2>
             <ol class="chapters" data-work-chapters>
               @for (c of d.chapters; track c.number) {
@@ -133,7 +141,20 @@ import { genreLabel } from '../../shared/literary-genres';
   styles: `
     .work { display: flex; flex-direction: column; gap: 1rem; padding-top: 1rem; }
     .head { display: flex; gap: 1rem; align-items: flex-start; }
-    .big-cover { width: 110px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; flex: none; }
+    .book-cover { position: relative; flex: none; width: 120px; border-radius: 3px 8px 8px 3px; overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .45), 0 2px 4px rgba(0, 0, 0, .3); }
+    .book-cover::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, rgba(0,0,0,.35) 0, rgba(255,255,255,.18) 3%, rgba(0,0,0,.12) 6%, transparent 10%); }
+    .big-cover { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
+    @media (min-width: 768px) { .book-cover { width: 170px; } h1 { font-size: 2rem; } }
+    h1 { font-family: var(--bs-font-prose); }
+    .sheet { position: relative; padding: 2.4rem 1.6rem; border-radius: 6px; border: 1px solid var(--bs-border);
+      background: linear-gradient(180deg, rgba(255, 244, 225, .045), rgba(255, 244, 225, .02));
+      --orn-color: var(--bs-ember); --orn-size: 40px; --orn-opacity: .7; }
+    .sheet .synopsis-full { font-family: var(--bs-font-prose); font-size: 1.05rem; text-align: center; }
+    .contents .section-title { font-family: var(--bs-font-prose); text-align: center; font-size: 1.15rem; margin: 0 0 1rem;
+      color: var(--bs-text); }
+    .contents .chapter-link span { font-family: var(--bs-font-prose); }
     .head-text { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
     h1 { font-size: 1.5rem; margin: 0; line-height: 1.2; }
     .author { color: var(--bs-ember); min-height: 32px; display: inline-flex; align-items: center; }
@@ -172,6 +193,8 @@ export class WorkPageComponent {
   readonly words = wordsLabel;
   readonly minutes = readingMinutes;
 
+  /** O ornamento da diagramação do livro (sem escolha, o clássico). */
+  readonly ornament = computed(() => shelfOrnament(this.detail()?.ornament));
   readonly warningList = computed(() =>
     (this.detail()?.work.warnings ?? []).map((w) => WARNING_LABEL[w] ?? w).join(' · '));
   readonly continueAt = computed(() => Math.max(1, this.detail()?.reader?.lastChapter ?? 1));

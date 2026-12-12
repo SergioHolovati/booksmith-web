@@ -54,6 +54,8 @@ export interface WorkDetail {
   chapters: { number: number; title: string; words: number; updatedAt: string }[];
   /** null quando não há login. */
   reader: ReaderState | null;
+  /** O ornamento de canto da diagramação do livro; null na obra publicada antes dele. */
+  ornament?: string | null;
 }
 
 export interface ChapterView {
@@ -73,6 +75,8 @@ export interface ChapterView {
   likes: number;
   liked: boolean;
   comments: number;
+  /** O ornamento de canto da diagramação do livro; null na obra publicada antes dele. */
+  ornament?: string | null;
 }
 
 export interface ShelfComment {
