@@ -7,7 +7,7 @@ import { MessageModule } from 'primeng/message';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
-import { CAST_FACES, CastMember, Novela, NovelaApi, NovelaStyle } from '../../core/api/novela.api';
+import { CAST_FACES, CastMember, Novela, NovelaApi, NovelaLimits, NovelaStyle } from '../../core/api/novela.api';
 import { problemMessage, problemOf } from '../../core/api/problem';
 import { compressImage } from '../../core/util/image';
 import { GALLERY_MAX_DIMENSION } from '../../shared/gallery/image-gallery';
@@ -78,8 +78,15 @@ export function pendingSheets(novela: Novela): CastMember[] {
         </div>
       </div>
 
+      @if (!images()) {
+        <p class="glass-card plan-note small" data-novela-plan-free>
+          {{ 'ai.novelaPlan.gratis' | t: { p0: limits()?.maxSceneSeconds ?? 5 } }}
+            <a routerLink="/plano" data-novela-plan-link>{{ 'ai.novelaPlan.verPlanos' | t }}</a>
+        </p>
+      }
+
       <nav class="steps" [attr.aria-label]="'ai.novelaPage.etapasDaNovela' | t">
-        @for (s of steps; track s.key; let i = $index) {
+        @for (s of visibleSteps(); track s.key; let i = $index) {
           <button type="button" class="step" [class.on]="step() === s.key" [attr.aria-current]="step() === s.key ? 'step' : null"
             (click)="step.set(s.key)" [attr.data-novela-step]="s.key">{{ i + 1 }}. {{ s.label }}</button>
         }
@@ -93,7 +100,8 @@ export function pendingSheets(novela: Novela): CastMember[] {
         } @else if (step() !== 'cast') {
           @if (step() === 'videos') { <app-novela-video-key (changed)="keyVersion.update((v) => v + 1)" /> }
           @for (v of [keyVersion()]; track v) {
-            <app-novela-script [bookId]="bookId()" [mode]="step() === 'script' ? 'script' : 'videos'" [cast]="n.cast" />
+            <app-novela-script [bookId]="bookId()" [mode]="step() === 'script' ? 'script' : 'videos'" [cast]="n.cast"
+              [images]="images()" [maxSeconds]="limits()?.maxSceneSeconds ?? 15" />
           }
         } @else {
         <section class="block" aria-labelledby="style-title">
@@ -125,7 +133,7 @@ export function pendingSheets(novela: Novela): CastMember[] {
           @if (n.cast.length === 0) {
             <p class="muted">{{ 'ai.novelaPage.oUniversoDoLivro' | t }}</p>
           }
-          @if (toDraw(n).length > 0 || busy() === 'all' || jobs.runningOf('sheet') > 0) {
+          @if (images() && (toDraw(n).length > 0 || busy() === 'all' || jobs.runningOf('sheet') > 0)) {
             <div class="actions all">
               @if (toDraw(n).length > 0 || busy() === 'all') {
                 <p-button [label]="'ai.novelaCast.gerarTudo' | t: { p0: toDraw(n).length }" icon="pi pi-sparkles" size="small"
@@ -141,14 +149,22 @@ export function pendingSheets(novela: Novela): CastMember[] {
               <li class="glass-card member" [attr.data-cast]="m.characterId">
                 <div class="member-head">
                   <strong>{{ m.name }}</strong>
-                  @if (m.approved) { <span class="tag ok" data-cast-approved>{{ 'ai.novelaPage.aprovada' | t }}</span> }
+                  @if (m.approved) { <span class="tag ok" data-cast-approved>{{ (images() ? 'ai.novelaPage.aprovada' : 'ai.novelaPlan.aprovado') | t }}</span> }
                   @else if (m.sheetUrl) { <span class="tag">{{ 'ai.novelaPage.esperandoAprovacao' | t }}</span> }
                 </div>
                 @if (m.missing.length) {
                   <p class="small muted" data-cast-hint>{{ 'ai.novelaPage.faltaNaFicha' | t: { p0: m.missing.join(', ') } }}
                     <a [routerLink]="['/books', bookId(), 'characters', m.characterId]">{{ 'ai.novelaPage.completarAFicha' | t }}</a></p>
                 }
-                @if (n.style) {
+                @if (n.style && !images()) {
+                  <p class="small muted" data-cast-text-only>{{ 'ai.novelaPlan.personagemPelaFicha' | t }}</p>
+                  <div class="actions">
+                    <p-button [label]="m.approved ? ('ai.novelaPage.desaprovar' | t) : ('ai.novelaPlan.aprovarPersonagem' | t)" size="small"
+                      [severity]="m.approved ? 'secondary' : 'success'" [text]="m.approved"
+                      [disabled]="busy() !== null" (onClick)="approve(m, !m.approved)" data-cast-approve />
+                  </div>
+                }
+                @if (n.style && images()) {
                   <div class="faces-block" data-cast-faces>
                     <p class="small"><strong>{{ 'ai.novelaCast.rostos' | t }}</strong>
                       <span class="muted">{{ m.faces.length ? ('ai.novelaCast.escolhaUm' | t) : ('ai.novelaCast.explica' | t: { p0: faceCount }) }}</span></p>
@@ -188,6 +204,7 @@ export function pendingSheets(novela: Novela): CastMember[] {
                     }
                   </div>
                 }
+                @if (images()) {
                 <details class="example-wrap" [open]="!!m.exampleUrl && !chosenFace(m)">
                 <summary class="small">{{ 'ai.novelaPage.usarImagemMinha' | t }} <span class="muted">{{ 'ai.novelaPage.opcional' | t }}</span></summary>
                 <div class="example" data-cast-example>
@@ -233,6 +250,7 @@ export function pendingSheets(novela: Novela): CastMember[] {
                       [disabled]="busy() !== null" (onClick)="approve(m, !m.approved)" data-cast-approve />
                   }
                 </div>
+                }
                 @if (jobs.running('sheet', m.characterId)) {
                   <p class="small muted" aria-live="polite" data-cast-sheet-running>{{ 'ai.novelaJobs.gerando' | t }}</p>
                 }
@@ -242,7 +260,7 @@ export function pendingSheets(novela: Novela): CastMember[] {
               </li>
             }
           </ul>
-          <p class="small muted">{{ 'ai.novelaPage.cadaFolhaGeradaConta' | t }}</p>
+          @if (images()) { <p class="small muted">{{ 'ai.novelaPage.cadaFolhaGeradaConta' | t }}</p> }
           @if (approvedOf(n) > 0) {
             <p-button [label]="'ai.novelaPage.proximoRoteiro' | t" icon="pi pi-arrow-right" iconPos="right" size="small"
               (onClick)="step.set('script')" data-novela-next />
@@ -276,6 +294,7 @@ export function pendingSheets(novela: Novela): CastMember[] {
     .member p { margin: 0; }
     .tag { font-size: .72rem; padding: .1rem .5rem; border: 1px solid var(--bs-border); border-radius: 999px; }
     .tag.ok { border-color: var(--bs-success, #3fb37f); color: var(--bs-success, #3fb37f); }
+    .plan-note { margin: 0 0 .8rem; padding: .7rem .9rem; border-left: 3px solid var(--bs-accent, #e8a33d); }
     .sheet { width: 100%; height: auto; border-radius: 10px; background: #fff; }
     .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
     .example { display: flex; gap: .7rem; align-items: flex-start; padding: .6rem; border: 1px dashed var(--bs-border);
@@ -333,6 +352,12 @@ export class NovelaPageComponent {
     { key: 'videos', label: translate('ai.novelaPage.videos') },
   ] as const;
   readonly step = signal<'cast' | 'script' | 'world' | 'videos'>('cast');
+  /** O que o plano libera na novela (null até carregar: mostra como nos planos pagos). */
+  readonly limits = signal<NovelaLimits | null>(null);
+  /** Imagens de referência (rostos, folhas, cenários e quadros); sem (Grátis), o vídeo sai direto do texto. */
+  readonly images = computed(() => this.limits()?.images ?? true);
+  /** Sem imagens não há a etapa de cenários (cada cenário é uma folha). */
+  readonly visibleSteps = computed(() => this.steps.filter((s) => s.key !== 'world' || this.images()));
   /** Muda quando a chave da fal.ai muda: o roteiro recarrega (os botões de vídeo dependem dela). */
   readonly keyVersion = signal(0);
   readonly approvedOf = (n: Novela): number => approvedCount(n.cast);
@@ -356,6 +381,9 @@ export class NovelaPageComponent {
   }
 
   async load(): Promise<void> {
+    if (!this.limits()) {
+      firstValueFrom(this.api.plan()).then((l) => this.limits.set(l), () => undefined);
+    }
     try {
       this.novela.set(await firstValueFrom(this.api.get(this.bookId())));
     } catch (error) {

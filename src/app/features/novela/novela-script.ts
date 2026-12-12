@@ -142,11 +142,12 @@ export interface EpisodePlan {
   allReady: boolean;
 }
 
-export function episodePlan(episode: NovelaEpisode): EpisodePlan {
+/** {@code images}: o plano tem imagens de referência; sem (Grátis), o vídeo sai direto do texto e não há quadro. */
+export function episodePlan(episode: NovelaEpisode, images = true): EpisodePlan {
   const toVideo = episode.scenes.filter((s) => s.videoState !== 'ready' && s.videoState !== 'queued');
   return {
-    noFrame: toVideo.filter((s) => !s.frameUrl),
-    unapproved: toVideo.filter((s) => !!s.frameUrl && !s.frameApproved),
+    noFrame: images ? toVideo.filter((s) => !s.frameUrl) : [],
+    unapproved: images ? toVideo.filter((s) => !!s.frameUrl && !s.frameApproved) : [],
     toVideo,
     allReady: episode.scenes.length > 0 && episode.scenes.every((s) => s.videoState === 'ready'),
   };
@@ -329,7 +330,7 @@ export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove'
                     (onClick)="openRedoEpisode(ep)" data-episode-redo />
                 </div>
               } @else if (plan.toVideo.length) {
-                <p class="small muted">{{ 'ai.novelaScript.episodioInteiroExplica' | t }}</p>
+                <p class="small muted">{{ (images() ? 'ai.novelaScript.episodioInteiroExplica' : 'ai.novelaScript.episodioInteiroExplicaTexto') | t }}</p>
                 <div class="actions">
                   @if (plan.noFrame.length) {
                     <p-button [label]="'ai.novelaScript.gerarQuadrosQueFaltam' | t: { p0: plan.noFrame.length }" icon="pi pi-images"
@@ -515,7 +516,7 @@ export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove'
                     <select [id]="'secs-' + sc.id" class="bs-input secs" [ngModel]="sc.seconds ?? 0" [disabled]="busy() !== null"
                       (ngModelChange)="direct(sc, { seconds: +$event ? $any(+$event) : null })" data-scene-seconds>
                       <option [ngValue]="0">{{ 'ai.novelaScreenplay.padrao' | t: { p0: script()?.sceneSeconds ?? 5 } }}</option>
-                      @for (n of secondsOptions; track n) { <option [ngValue]="n">{{ n }} s</option> }
+                      @for (n of secondsOptions(); track n) { <option [ngValue]="n">{{ n }} s</option> }
                     </select>
                     <label class="small" [for]="'light-' + sc.id">{{ 'ai.novelaDirection.luz' | t }}</label>
                     <input #light [id]="'light-' + sc.id" class="bs-input" maxlength="120" [value]="sc.lighting ?? ''"
@@ -567,6 +568,7 @@ export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove'
                     <p class="small muted" aria-live="polite"><i class="pi pi-spin pi-spinner"></i> {{ 'ai.novelaScript.fazendoOVideoLeva' | t }}</p>
                   }
                   @if (sc.videoError && sc.videoState !== 'queued') { <p class="small error-text">{{ sc.videoError }}</p> }
+                  @if (images()) {
                   <div class="ref" role="group" [attr.aria-label]="('ai.novelaScript.referenciaDoQuadroDa' | t) + sc.position">
                     <span class="small muted">{{ 'ai.novelaScript.rostos' | t }}</span>
                     @for (r of references; track r.value) {
@@ -575,7 +577,9 @@ export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove'
                         [attr.data-frame-reference]="r.value">{{ r.label }}</button>
                     }
                   </div>
+                  }
                   <div class="actions">
+                    @if (images()) {
                     <p-button [label]="sc.frameUrl ? ('ai.novelaScript.refazerQuadro' | t) : ('ai.novelaScript.gerarQuadro' | t)" icon="pi pi-image" size="small"
                       severity="secondary" [outlined]="true" [loading]="busy() === sc.id + ':frame' || jobs.running('frame', sc.id)"
                       [disabled]="busy() !== null || sc.videoState === 'queued' || jobs.running('frame', sc.id)" (onClick)="askFrame(sc)" data-scene-frame-generate />
@@ -584,7 +588,8 @@ export function directionOf(scene: Pick<NovelaScene, 'cameraShot' | 'cameraMove'
                         [severity]="sc.frameApproved ? 'secondary' : 'success'" [text]="sc.frameApproved"
                         [disabled]="busy() !== null" (onClick)="approve(sc, !sc.frameApproved)" data-scene-frame-approve />
                     }
-                    @if (sc.frameApproved && s.videoEnabled) {
+                    }
+                    @if ((sc.frameApproved || !images()) && s.videoEnabled) {
                       <p-button [label]="sc.videoState === 'ready' ? ('ai.novelaScript.refazerVideo' | t) : ('ai.novelaScript.gerarVideo' | t) + sceneSeconds(sc) + ' s)'"
                         icon="pi pi-video" size="small" [loading]="busy() === sc.id + ':video'"
                         [disabled]="busy() !== null || sc.videoState === 'queued' || s.videoPaused || s.videoCredit === 'missing'" (onClick)="askVideo(sc)" data-scene-video-generate />
@@ -793,6 +798,10 @@ export class NovelaScriptComponent {
   /** 'script' edita o roteiro; 'videos' faz quadros e vídeos. */
   readonly mode = input.required<'script' | 'videos'>();
   readonly cast = input.required<CastMember[]>();
+  /** O plano tem imagens de referência (sem: nada de quadro; o vídeo sai direto do texto). */
+  readonly images = input(true);
+  /** A duração máxima de uma cena no plano (Grátis: 5 s). */
+  readonly maxSeconds = input(15);
 
   readonly script = signal<NovelaScript | null>(null);
   /** Os cenários e objetos da novela, para marcar em cada cena (no roteiro). */
@@ -840,7 +849,7 @@ export class NovelaScriptComponent {
   /** O rascunho em 480p aparece para quem usa créditos, quando ele está à venda. */
   readonly draftOn = (s: NovelaScript): boolean =>
     s.videoCredit === 'wallet' && (s.draftCreditsPerSecond ?? 0) > 0;
-  readonly planOf = episodePlan;
+  readonly planOf = (episode: NovelaEpisode): EpisodePlan => episodePlan(episode, this.images());
   readonly jobs = inject(NovelaImageJobs);
   /** Quantos quadros do episódio estão sendo gerados em segundo plano. */
   readonly framesRunning = (ep: NovelaEpisode): number => ep.scenes.filter((sc) => this.jobs.running('frame', sc.id)).length;
@@ -892,7 +901,7 @@ export class NovelaScriptComponent {
   }
 
   readonly maxScreenplay = MAX_SCREENPLAY;
-  readonly secondsOptions = SCENE_SECONDS;
+  readonly secondsOptions = computed(() => SCENE_SECONDS.filter((n) => n <= this.maxSeconds()));
   /** O que o autor está escrevendo no roteiro de cada episódio, antes de salvar. */
   readonly screenplayDrafts = signal<Record<string, string>>({});
 

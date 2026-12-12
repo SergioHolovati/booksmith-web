@@ -222,6 +222,18 @@ export interface NovelaScript {
 /** A qualidade do vídeo: a final ou o rascunho em 480p (mais barato, para testar a cena). */
 export type VideoQuality = 'final' | 'draft';
 
+/**
+ * O que o plano da conta libera na novela. Grátis: roteiro com Haiku, sem imagem de referência (vídeo direto do texto),
+ * 1 versão por cena, 720p e cenas de até 5 s. Escritor e Autor: Sonnet, imagens, 2 versões, 1080p e até 15 s.
+ */
+export interface NovelaLimits {
+  preciseScript: boolean;
+  images: boolean;
+  versionsPerScene: number;
+  resolution: string;
+  maxSceneSeconds: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class NovelaApi {
   private readonly http = inject(HttpClient);
@@ -241,6 +253,10 @@ export class NovelaApi {
 
   removeVideoKey(): Observable<VideoKeyStatus> {
     return this.http.delete<VideoKeyStatus>(`${environment.apiBaseUrl}/novela/video-key`);
+  }
+
+  plan(): Observable<NovelaLimits> {
+    return this.http.get<NovelaLimits>(`${environment.apiBaseUrl}/novela/plan`);
   }
 
   access(): Observable<{ enabled: boolean }> {

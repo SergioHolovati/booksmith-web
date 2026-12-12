@@ -139,6 +139,13 @@ describe('episódio inteiro', () => {
     expect(episodePlan(ep([])).allReady).toBe(false);
   });
 
+  it('no plano sem imagens (Grátis) não há quadro a gerar nem a aprovar: o vídeo sai do texto', () => {
+    const plan = episodePlan(ep([scene(1, null), withFrame(scene(2, null), false), scene(3, 'ready', '/v')]), false);
+    expect(plan.noFrame).toEqual([]);
+    expect(plan.unapproved).toEqual([]);
+    expect(plan.toVideo.map((s) => s.position)).toEqual([1, 2]);
+  });
+
   it('estima o custo pelas cenas, segundos e preço por segundo', () => {
     expect(episodeCost(6, 5, 0.48)).toBe(14.4);
     expect(episodeCost(3, 5, 0)).toBe(0);

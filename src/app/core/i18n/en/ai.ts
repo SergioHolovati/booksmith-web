@@ -34,6 +34,13 @@ export const ai: Dictionary['ai'] = {
     gerandoRostos: 'Drawing {p0} faces in the background… we will let you know when they are ready.',
     naFila: '{p0} image(s) being generated in the background.',
   },
+  novelaPlan: {
+    gratis: 'On Free the series is made straight from the text: script by Haiku, characters from their profile (no images), 720p and scenes of up to {p0} s. Writer and Author: script by Sonnet, reference images, 1080p and scenes of up to 15 s.',
+    verPlanos: 'See plans',
+    aprovado: 'In the cast',
+    personagemPelaFicha: 'Goes into the video by the description on their profile. The more complete the profile, the more alike they look in every scene.',
+    aprovarPersonagem: 'Add to the cast',
+  },
   novelaPage: {
     novelaInfantil: "Children's series",
     novelaInfantilExplica: 'For kids: the script has no romance, violence or scares, and images and videos go through the strictest filter, with any character.',
@@ -327,6 +334,7 @@ export const ai: Dictionary['ai'] = {
     gerarVideo2: 'Create video',
     rascunho480: 'Draft 480p',
     episodioInteiro: 'Whole episode',
+    episodioInteiroExplicaTexto: 'Make the videos of every scene at once, straight from the text. The episode film is assembled on its own when the last scene is ready.',
     episodioInteiroExplica: 'Do it all at once: the missing frames, the approval and the videos. The episode film is assembled on its own when the last scene is ready.',
     gerarQuadrosQueFaltam: 'Create missing frames ({p0})',
     gerandoQuadro: 'Making frame {p0} of {p1}…',

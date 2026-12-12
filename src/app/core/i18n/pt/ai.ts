@@ -33,6 +33,13 @@ export const ai = {
     gerandoRostos: 'Desenhando {p0} rostos em segundo plano… avisamos quando ficarem prontos.',
     naFila: '{p0} imagem(ns) sendo gerada(s) em segundo plano.',
   },
+  novelaPlan: {
+    gratis: 'No Grátis a novela sai direto do texto: roteiro com o Haiku, personagens pela ficha (sem imagens), 720p e cenas de até {p0} s. Escritor e Autor: roteiro com o Sonnet, imagens de referência, 1080p e cenas de até 15 s.',
+    verPlanos: 'Ver planos',
+    aprovado: 'No elenco',
+    personagemPelaFicha: 'Vai para o vídeo pela descrição da ficha. Quanto mais completa a ficha, mais parecido ele sai em cada cena.',
+    aprovarPersonagem: 'Pôr no elenco',
+  },
   novelaPage: {
     novelaInfantil: 'Novela infantil',
     novelaInfantilExplica: 'Para crianças: o roteiro sai sem romance, violência ou susto, e as imagens e os vídeos passam pelo filtro mais rígido, com qualquer personagem.',
@@ -326,6 +333,7 @@ export const ai = {
     gerarVideo2: 'Gerar vídeo',
     rascunho480: 'Rascunho 480p',
     episodioInteiro: 'Episódio inteiro',
+    episodioInteiroExplicaTexto: 'Faça os vídeos de todas as cenas de uma vez, direto do texto. O filme do episódio sai sozinho quando a última cena ficar pronta.',
     episodioInteiroExplica: 'Faça tudo de uma vez: os quadros que faltam, a aprovação e os vídeos. O filme do episódio sai sozinho quando a última cena ficar pronta.',
     gerarQuadrosQueFaltam: 'Gerar quadros que faltam ({p0})',
     gerandoQuadro: 'Fazendo o quadro {p0} de {p1}…',
