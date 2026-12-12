@@ -108,11 +108,12 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     title: 'Notas ao lado do texto',
     summary: 'Lembretes num trecho do capítulo, que só você vê.',
     topic: 'texto',
-    keywords: ['nota', 'notas', 'comentário', 'lembrete', 'anotação', 'revisar depois'],
+    keywords: ['nota', 'notas', 'comentário', 'lembrete', 'anotação', 'revisar depois', 'notas da IA', 'limpar', 'apagar'],
     body: [
       { steps: ['No editor, selecione o trecho.', 'Toque em **Nota** (o balão) na barra de baixo.', 'Escreva e toque em **Salvar nota**.'] },
       { p: 'O trecho fica com um sublinhado pontilhado. Tocar nele abre a nota. O botão **Notas**, no topo, mostra quantas estão abertas e abre o painel com todas, na ordem do texto.' },
       { p: 'No painel dá para editar, **resolver** (o sublinhado fica mais apagado) ou excluir. As notas só aparecem para você e não saem no livro baixado.' },
+      { p: '**Notas da IA:** as respostas da IA (perguntas ao livro, revisões, ideias) ficam guardadas na aba **Notas da IA**, separadas das suas, na página de notas do livro e no painel de notas do editor. Apague uma pela lixeira dela ou todas de uma vez em **Limpar notas da IA** (as fixadas também; as suas notas ficam).' },
     ],
   },
   {

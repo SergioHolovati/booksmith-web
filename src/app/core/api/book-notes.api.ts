@@ -39,6 +39,11 @@ export class BookNotesApi {
     return this.http.patch<BookNote>(`${this.base}/book-notes/${id}`, change);
   }
 
+  /** Apaga todas as notas da IA do livro (as do autor ficam). */
+  deleteAi(bookId: string): Observable<{ deleted: number }> {
+    return this.http.delete<{ deleted: number }>(`${this.base}/books/${bookId}/notes/ai`);
+  }
+
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/book-notes/${id}`);
   }

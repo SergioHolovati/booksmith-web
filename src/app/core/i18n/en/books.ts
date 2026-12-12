@@ -1102,6 +1102,10 @@ export const books: Dictionary['books'] = {
     restaurar2: 'Restore',
   },
   bookNotes: {
+    limparIa: 'Clear AI notes',
+    apagarTodasIa: 'Delete all AI notes in this book ({p0}), pinned ones included? Your own notes stay.',
+    apagarTodas: 'Delete all',
+    notasIaApagadas: 'AI notes deleted.',
     ficaSalvo: "It's kept in the book's Notes, so nothing gets lost.",
     verNotas: 'See notes',
     livro: 'Book',

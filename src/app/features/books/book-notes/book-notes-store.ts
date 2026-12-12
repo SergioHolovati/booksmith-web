@@ -80,6 +80,20 @@ export class BookNotesStore {
     });
   }
 
+  /** Primeiro toque em "Limpar notas da IA" pede confirmação na própria tela. */
+  readonly confirmingClear = signal(false);
+
+  /** Apaga de uma vez as notas da IA (fixadas também); as do autor ficam. */
+  async clearAi(): Promise<boolean> {
+    const done = await this.run('clear-ai', async () => {
+      await firstValueFrom(this.api.deleteAi(this.bookId));
+      this.notes.update((list) => list.filter((n) => n.source === 'author'));
+      this.toast.add({ severity: 'success', summary: translate('books.bookNotes.notasIaApagadas'), life: 2500 });
+    });
+    this.confirmingClear.set(false);
+    return done;
+  }
+
   async copy(note: BookNote): Promise<void> {
     try {
       await navigator.clipboard.writeText(note.title ? `${note.title}\n\n${note.body}` : note.body);

@@ -84,6 +84,7 @@ export class BookNotesFloatComponent {
   readonly loading = this.store.loading;
   readonly error = this.store.error;
   readonly busy = this.store.busy;
+  readonly confirmingClear = this.store.confirmingClear;
   /** Minhas notas ou as da IA, separadas como na página de notas. */
   readonly owner = signal<NoteOwner>('author');
   readonly filter = signal<FloatFilter>('book');
@@ -162,6 +163,10 @@ export class BookNotesFloatComponent {
 
   togglePin(note: BookNote): Promise<boolean> {
     return this.store.togglePin(note);
+  }
+
+  clearAi(): Promise<boolean> {
+    return this.store.clearAi();
   }
 
   remove(note: BookNote): Promise<boolean> {
