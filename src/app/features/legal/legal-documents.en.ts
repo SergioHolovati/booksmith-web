@@ -147,6 +147,7 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         items: [
           'Hosting: Hostinger, servers in Brazil (São Paulo).',
           'Image storage and backups: Cloudflare (R2).',
+          'Site visit counts: Cloudflare Web Analytics, with no cookie and no data that identifies you.',
           'Sending emails: Resend.',
           'Artificial intelligence: Anthropic (Claude API), only the passage of the tool you used.',
           'Google: sign-in and Google Drive, if you link them.',
@@ -175,7 +176,9 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'We use a single session cookie, which keeps you signed in and which no script can read. On the device, the app stores ' +
             'preferences (theme, font size, language) and the draft of what you are writing, so the text isn\'t lost without internet. ' +
-            'There are no advertising cookies or third-party trackers.',
+            'To know how many people visit the site and which pages they open most, we use Cloudflare Web Analytics: it counts visits ' +
+            'in aggregate, with no cookie, without storing your IP address and without following you on other sites. ' +
+            'There are no advertising cookies or ad trackers.',
         ],
       },
       {

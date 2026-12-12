@@ -163,6 +163,7 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         items: [
           'Hospedagem: Hostinger, servidores no Brasil (São Paulo).',
           'Armazenamento de imagens e cópias de segurança: Cloudflare (R2).',
+          'Contagem de visitas ao site: Cloudflare Web Analytics, sem cookie e sem dados que identifiquem você.',
           'Envio de e-mails: Resend.',
           'Inteligência artificial: Anthropic (API do Claude), só o trecho da ferramenta que você usou.',
           'Google: login e Google Drive, se você ligar.',
@@ -191,7 +192,9 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'Usamos um único cookie, de sessão, que mantém você conectado e que nenhum script consegue ler. No aparelho, o aplicativo guarda ' +
             'preferências (tema, tamanho da letra) e o rascunho do que você está escrevendo, para o texto não se perder sem internet. ' +
-            'Não há cookies de publicidade nem rastreadores de terceiros.',
+            'Para saber quantas pessoas visitam o site e quais páginas mais abrem, usamos o Cloudflare Web Analytics: ele conta as visitas ' +
+            'de forma agregada, sem cookie, sem guardar o seu endereço IP e sem acompanhar você em outros sites. ' +
+            'Não há cookies de publicidade nem rastreadores de anúncios.',
         ],
       },
       {
