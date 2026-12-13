@@ -4,6 +4,8 @@ export const auth: Dictionary['auth'] = {
   login: {
     subtitle: 'Forge your stories, from the first character to the finished book',
     forgot: 'Forgot your password?',
+    saiuPorInatividade: 'You were signed out after 30 minutes without using the app, to protect your data. Sign in again; what you wrote on this device is still here.',
+    sessaoTerminou: 'Your session has ended. Sign in again to continue.',
     submit: 'Sign in',
     google: 'Continue with Google',
     firstTime: 'New here?',
@@ -35,7 +37,7 @@ export const auth: Dictionary['auth'] = {
     birthDateError: 'Enter your date of birth.',
     cpf: 'CPF (Brazilian taxpayer ID)',
     cpfHint:
-      'We check it with the Brazilian tax authority against your date of birth, only to confirm your age. No one sees your CPF.',
+      'We ask for your CPF only to confirm your age. No one sees your CPF.',
     cpfError: "Check the CPF: these digits don't form a valid CPF.",
     confirmPassword: 'Confirm password',
     passwordMismatch: "The passwords don't match.",
@@ -117,7 +119,7 @@ export const auth: Dictionary['auth'] = {
   confirmCpf: {
     title: 'Confirm your CPF',
     subtitle: 'We now ask every account for a CPF, to confirm the age of those who write and read on the Shelf.',
-    hint: 'We check it with the Brazilian tax authority against the date of birth on your account. No one sees your CPF.',
+    hint: 'We ask for your CPF only to confirm your age. No one sees your CPF.',
     wrongBirthDate: 'If the date of birth on your account is wrong, contact support at',
     failed: "Couldn't confirm the CPF.",
   },

@@ -35,6 +35,11 @@ export class ProfileApi {
     return this.http.delete<void>(this.googleUrl);
   }
 
+  /** Troca a senha (pede a atual); os outros aparelhos saem da conta. */
+  changePassword(currentPassword: string, newPassword: string): Observable<{ endedSessions: number }> {
+    return this.http.post<{ endedSessions: number }>(`${this.base}/password`, { currentPassword, newPassword });
+  }
+
   sessions(): Observable<DeviceSession[]> {
     return this.http.get<DeviceSession[]>(this.sessionsUrl);
   }

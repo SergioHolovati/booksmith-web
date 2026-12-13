@@ -21,6 +21,7 @@ import { routes } from './app.routes';
 import { EditorReuseStrategy } from './core/router/editor-reuse';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
+import { IdleWatch } from './core/auth/idle-watch';
 import { AppUpdates } from './core/pwa/app-updates';
 import { ErrorTrail, errorTrailInterceptor } from './core/support/error-trail';
 import { timeZoneInterceptor } from './core/api/writing.api';
@@ -70,6 +71,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => void inject(ErrorTrail)),
     // Antes da primeira tela: retoma a sessão pelo cookie HttpOnly (o token de acesso não fica salvo no aparelho)
     provideAppInitializer(() => inject(AuthService).restore()),
+    provideAppInitializer(() => void inject(IdleWatch)),
     MessageService,
     // PWA: instalável e com o app disponível offline (o texto offline fica no IndexedDB, ver DraftStore)
     provideServiceWorker('ngsw-worker.js', {

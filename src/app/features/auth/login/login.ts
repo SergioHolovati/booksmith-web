@@ -38,6 +38,8 @@ export class LoginComponent implements OnDestroy {
   readonly error = input<string>();
   /** ?email= vindo da confirmação do e-mail */
   readonly email = input<string>();
+  /** ?motivo= quando o app saiu sozinho: 30 min sem uso (inatividade) ou sessão vencida (sessao) */
+  readonly motivo = input<string>();
 
   address = '';
   password = '';
@@ -53,6 +55,14 @@ export class LoginComponent implements OnDestroy {
     queueMicrotask(() => {
       this.address = this.email() ?? '';
     });
+  }
+
+  endedNotice(): string | null {
+    const reason = this.motivo();
+    if (reason === 'inatividade') {
+      return this.i18n.t('auth.login.saiuPorInatividade');
+    }
+    return reason === 'sessao' ? this.i18n.t('auth.login.sessaoTerminou') : null;
   }
 
   googleError(): string | null {

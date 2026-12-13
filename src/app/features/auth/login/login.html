@@ -8,6 +8,9 @@
       <p class="brand-subtitle">{{ 'auth.login.subtitle' | t }}</p>
     </div>
 
+    @if (endedNotice(); as text) {
+      <p class="ended-notice" role="status" data-login-ended>{{ text }}</p>
+    }
     @if (googleError(); as text) {
       <p-message severity="error" [text]="text" styleClass="mb-3" />
     }

@@ -218,6 +218,16 @@ a:hover {
   color: var(--bs-muted);
 }
 
+/* Aviso do login quando o app saiu sozinho (30 min sem uso ou sessão vencida) */
+.ended-notice {
+  margin: 0 0 1rem;
+  padding: .75rem .9rem;
+  border-left: 3px solid var(--bs-accent, #e8a33d);
+  border-radius: 8px;
+  background: rgba(232, 163, 61, .1);
+  line-height: 1.4;
+}
+
 .error-text {
   color: var(--bs-danger);
   font-size: .85rem;

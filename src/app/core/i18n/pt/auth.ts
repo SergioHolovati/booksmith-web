@@ -3,6 +3,8 @@ export const auth = {
   login: {
     subtitle: 'Forje suas histórias, do primeiro personagem ao livro pronto',
     forgot: 'Esqueceu a senha?',
+    saiuPorInatividade: 'Você saiu da conta depois de 30 minutos sem usar o app, para proteger seus dados. Entre de novo; o que estava escrito no aparelho continua aqui.',
+    sessaoTerminou: 'Sua sessão terminou. Entre de novo para continuar.',
     submit: 'Entrar',
     google: 'Continuar com Google',
     firstTime: 'Primeira vez aqui?',
@@ -33,7 +35,7 @@ export const auth = {
     emailError: 'Informe um e-mail válido.',
     birthDateError: 'Informe sua data de nascimento.',
     cpf: 'CPF',
-    cpfHint: 'Conferimos na Receita Federal com a data de nascimento, só para confirmar a idade. Ninguém vê o seu CPF.',
+    cpfHint: 'Pedimos o CPF só para confirmar a idade. Ninguém vê o seu CPF.',
     cpfError: 'Confira o CPF: os números não formam um CPF válido.',
     confirmPassword: 'Confirmar senha',
     passwordMismatch: 'As senhas não conferem.',
@@ -115,7 +117,7 @@ export const auth = {
   confirmCpf: {
     title: 'Confirme seu CPF',
     subtitle: 'Agora pedimos o CPF de todas as contas, para confirmar a idade de quem escreve e lê na Estante.',
-    hint: 'Conferimos na Receita Federal com a data de nascimento da sua conta. Ninguém vê o seu CPF.',
+    hint: 'Pedimos o CPF só para confirmar a idade. Ninguém vê o seu CPF.',
     wrongBirthDate: 'Se a data de nascimento da sua conta estiver errada, fale com o suporte pelo e-mail',
     failed: 'Não foi possível confirmar o CPF.',
   },

@@ -195,7 +195,7 @@ export class AuthService {
    * compartilhado); se houver texto que ainda não chegou ao servidor, pergunta antes. Quando a sessão expira sozinha
    * (`keepDrafts`), o rascunho fica: a pessoa entra de novo e o editor envia o que faltava.
    */
-  async logout(options: { keepDrafts?: boolean } = {}): Promise<void> {
+  async logout(options: { keepDrafts?: boolean; reason?: 'inatividade' | 'sessao' } = {}): Promise<void> {
     if (!options.keepDrafts && (await this.drafts.pendingCount()) > 0 && !confirm(this.i18n.t('common.unsyncedSignOut'))) {
       return;
     }
@@ -206,7 +206,7 @@ export class AuthService {
       // sessão já inválida no servidor: basta limpar localmente
     } finally {
       this.clearSession();
-      await this.router.navigate(['/login']);
+      await this.router.navigate(['/login'], options.reason ? { queryParams: { motivo: options.reason } } : {});
       if (!options.keepDrafts) {
         await this.drafts.clear();
       }

@@ -130,6 +130,7 @@
         </form>
       }
 
+      <app-personal-data [user]="profile.user" />
       <app-mfa-settings [email]="profile.user.email" [hasPassword]="profile.user.hasPassword" />
       <app-google-account [user]="profile.user" [outcome]="google()" (changed)="load()" />
       <app-drive-backup [outcome]="drive()" />

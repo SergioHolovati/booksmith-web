@@ -1,0 +1,67 @@
+<section class="glass-card personal" data-personal-data>
+  <div class="head">
+    <i class="pi pi-id-card" aria-hidden="true"></i>
+    <div>
+      <h3>{{ 'account.personalData.titulo' | t }}</h3>
+      <p class="muted small">{{ 'account.personalData.soVoceVe' | t }}</p>
+    </div>
+  </div>
+
+  <dl class="data">
+    <div>
+      <dt>{{ 'account.personalData.nome' | t }}</dt>
+      <dd data-personal-name>{{ user().firstName }} {{ user().lastName }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'account.personalData.email' | t }}</dt>
+      <dd data-personal-email>{{ user().email }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'account.personalData.nascimento' | t }}</dt>
+      <dd data-personal-birth>{{ birthDateLabel(user().birthDate) }}</dd>
+    </div>
+    <div>
+      <dt>CPF</dt>
+      <dd data-personal-cpf>{{ user().documentMasked ?? ('account.personalData.semCpf' | t) }}</dd>
+    </div>
+  </dl>
+  <p class="muted small">{{ 'account.personalData.trocarPeloSuporte' | t }}</p>
+
+  @if (user().hasPassword) {
+    @if (changing()) {
+      <form class="password" (ngSubmit)="save()" data-password-form>
+        <label class="field">
+          <span>{{ 'account.personalData.senhaAtual' | t }}</span>
+          <input pInputText type="password" name="current" autocomplete="current-password" [(ngModel)]="current"
+                 data-password-current />
+        </label>
+        <label class="field">
+          <span>{{ 'account.personalData.senhaNova' | t }}</span>
+          <input pInputText type="password" name="next" autocomplete="new-password" [(ngModel)]="next"
+                 data-password-new />
+          <small class="muted">{{ 'account.personalData.regraDaSenha' | t }}</small>
+        </label>
+        <label class="field">
+          <span>{{ 'account.personalData.repitaASenha' | t }}</span>
+          <input pInputText type="password" name="repeat" autocomplete="new-password" [(ngModel)]="repeat"
+                 data-password-repeat />
+        </label>
+        @if (error(); as text) {
+          <p class="password-error" role="alert" data-password-error>{{ text }}</p>
+        }
+        <p class="muted small">{{ 'account.personalData.outrosSaem' | t }}</p>
+        <div class="actions">
+          <p-button type="submit" [label]="'account.personalData.salvarSenha' | t" [loading]="saving()"
+                    data-password-save />
+          <p-button type="button" severity="secondary" [text]="true" [label]="'account.personalData.cancelar' | t"
+                    (onClick)="cancel()" />
+        </div>
+      </form>
+    } @else {
+      <p-button severity="secondary" [outlined]="true" icon="pi pi-key" [label]="'account.personalData.trocarSenha' | t"
+                (onClick)="open()" data-password-open />
+    }
+  } @else {
+    <p class="muted small" data-password-google>{{ 'account.personalData.semSenha' | t }}</p>
+  }
+</section>

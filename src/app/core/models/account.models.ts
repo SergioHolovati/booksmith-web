@@ -93,6 +93,8 @@ export interface Profile {
     /** Sem senha, a conta só entra pelo Google e não dá para desligar. */
     hasPassword: boolean;
     locale: string | null;
+    /** O CPF com o meio escondido ("123.***.***-09"); o número inteiro nunca sai da API. */
+    documentMasked: string | null;
   };
   author: AuthorProfile | null;
 }

@@ -1,0 +1,74 @@
+.personal {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.head {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+
+  .pi {
+    font-size: 1.3rem;
+    margin-top: .2rem;
+    color: var(--bs-ember);
+  }
+}
+
+h3,
+p {
+  margin: 0;
+}
+
+.data {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .6rem;
+  margin: 0;
+
+  dt {
+    font-size: .8rem;
+    opacity: .7;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.password {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+
+  input {
+    width: 100%;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.password-error {
+  padding: .6rem .8rem;
+  border-left: 3px solid #e5484d;
+  border-radius: 8px;
+  background: rgba(229, 72, 77, .12);
+}

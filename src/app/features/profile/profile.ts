@@ -18,6 +18,7 @@ import { Profile } from '../../core/models/api.models';
 import { GoogleAccountComponent } from './google-account/google-account';
 import { MfaSettingsComponent } from './mfa-settings/mfa-settings';
 import { DriveBackupComponent } from './drive-backup/drive-backup';
+import { PersonalDataComponent } from './personal-data/personal-data';
 import { compressImage } from '../../core/util/image';
 import { LanguagePickerComponent } from '../../core/i18n/language-picker';
 import { TPipe } from '../../core/i18n/t.pipe';
@@ -30,6 +31,7 @@ import { translate } from '../../core/i18n/i18n';
     GoogleAccountComponent,
     MfaSettingsComponent,
     DriveBackupComponent,
+    PersonalDataComponent,
     ReactiveFormsModule,
     RouterLink,
     AutoCompleteModule,
