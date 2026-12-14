@@ -7,7 +7,7 @@ import { isNetworkError, problemMessage, problemOf } from '../../../core/api/pro
 import { Chapter, ChapterVersionSummary, PageDesign } from '../../../core/models/api.models';
 import { DraftStore } from '../../../core/util/draft-store';
 import { translate } from '../../../core/i18n/i18n';
-import { addForeignWords, takeForeignWords } from './foreign-words';
+import { addForeignWords, takeForeignWords } from '../../../core/util/foreign-words';
 
 export type SaveStatus = 'saved' | 'pending' | 'saving' | 'offline' | 'conflict' | 'error';
 
@@ -45,6 +45,8 @@ export class ChapterAutosave {
     private readonly api: ManuscriptApi,
     private readonly drafts: DraftStore,
     private readonly getContent: () => JSONContent,
+    /** Antes de cada envio: o capítulo criado sem internet precisa existir no servidor (OfflineChapters). */
+    private readonly beforeSave: () => Promise<void> = () => Promise.resolve(),
   ) {
     this.version.set(initialVersion);
     window.addEventListener('online', this.onOnline);
@@ -175,6 +177,7 @@ export class ChapterAutosave {
 
     const foreign = takeForeignWords(this.chapterId);
     try {
+      await this.beforeSave();
       const result = await firstValueFrom(
         this.api.saveChapterContent(this.chapterId, this.version(), content, foreign),
       );

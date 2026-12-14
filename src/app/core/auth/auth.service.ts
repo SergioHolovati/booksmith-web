@@ -7,6 +7,9 @@ import { environment } from '../../../environments/environment';
 import { RegisterRequest, SessionResponse } from '../models/api.models';
 import { I18n, translate } from '../i18n/i18n';
 import { DraftStore } from '../util/draft-store';
+import { isNetworkError } from '../api/problem';
+import { insideAndroidApp, newAppChallenge, openInPhoneBrowser, takeAppVerifier } from '../offline/native-app';
+import { OfflineStore } from '../offline/offline-store';
 import { sessionHint } from './session-hint';
 
 /** Marca requisições que não devem disparar a renovação automática do token. */
@@ -31,6 +34,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly drafts = inject(DraftStore);
+  private readonly offlineStore = inject(OfflineStore);
   private readonly i18n = inject(I18n);
   private readonly base = `${environment.apiBaseUrl}/auth`;
   private readonly noRefresh = () => new HttpContext().set(SKIP_AUTH_REFRESH, true);
@@ -38,14 +42,24 @@ export class AuthService {
   /** Só na memória: uma falha de XSS não acha o token salvo no aparelho. A sessão continua pelo cookie HttpOnly. */
   private readonly token = signal<string | null>(null);
   private refreshInFlight: Observable<string> | null = null;
+  /**
+   * Modo offline: abriu o app sem internet com uma sessão aberta neste aparelho. Sem token (nada vai ao servidor),
+   * o app mostra o que está guardado aqui (OfflineStore, rascunhos) e renova a sessão quando a rede volta.
+   */
+  private readonly offlineUser = signal<SessionUser | null>(null);
 
   readonly accessToken = this.token.asReadonly();
-  readonly isAuthenticated = computed(() => this.token() !== null);
-  readonly user = computed<SessionUser | null>(() => decodeUser(this.token()));
+  readonly offline = computed(() => this.token() === null && this.offlineUser() !== null);
+  readonly isAuthenticated = computed(() => this.token() !== null || this.offlineUser() !== null);
+  readonly user = computed<SessionUser | null>(() => decodeUser(this.token()) ?? this.offlineUser());
+
+  constructor() {
+    window.addEventListener('online', () => void this.leaveOffline());
+  }
 
   /**
    * Ao abrir o app: retoma a sessão pelo cookie HttpOnly (renovando o token de acesso). Sem sessão, segue como
-   * visitante.
+   * visitante. Sem internet, com uma sessão aberta neste aparelho: entra no modo offline.
    */
   async restore(): Promise<void> {
     if (!sessionHint.present()) {
@@ -53,8 +67,27 @@ export class AuthService {
     }
     try {
       await firstValueFrom(this.refresh());
-    } catch {
-      this.setToken(null);
+    } catch (error) {
+      const remembered = isNetworkError(error) ? lastUser.read() : null;
+      if (remembered) {
+        this.offlineUser.set(remembered);
+      } else {
+        this.setToken(null);
+      }
+    }
+  }
+
+  /** A rede voltou no modo offline: renova a sessão; se ela acabou enquanto isso, volta ao login (rascunhos ficam). */
+  private async leaveOffline(): Promise<void> {
+    if (!this.offlineUser()) {
+      return;
+    }
+    try {
+      await firstValueFrom(this.refresh());
+    } catch (error) {
+      if (!isNetworkError(error)) {
+        await this.logout({ keepDrafts: true, reason: 'sessao' });
+      }
     }
   }
 
@@ -116,10 +149,15 @@ export class AuthService {
     );
   }
 
-  /** Troca o código de uso único do login com Google pela sessão. */
+  /**
+   * Troca o código de uso único do login com Google pela sessão. No app Android, junto vai o segredo guardado ao
+   * começar o login (sem ele, o servidor não aceita o código que voltou pelo endereço do app).
+   */
   async exchangeGoogleCode(code: string): Promise<void> {
+    const verifier = takeAppVerifier();
+    const body = verifier ? { code, verifier } : { code };
     const session = await firstValueFrom(
-      this.http.post<SessionResponse>(`${this.base}/google/exchange`, { code }, { context: this.noRefresh() }),
+      this.http.post<SessionResponse>(`${this.base}/google/exchange`, body, { context: this.noRefresh() }),
     );
     this.open(session);
   }
@@ -153,8 +191,11 @@ export class AuthService {
 
   /** Com {@code invite}, cria a conta pelo Google (beta fechado); sem, entra numa conta que já existe. */
   loginWithGoogle(invite?: string): void {
-    const query = invite ? `?invite=${encodeURIComponent(invite)}` : '';
-    window.location.href = `${environment.authBaseUrl}/oauth2/authorization/google${query}`;
+    const query = new URLSearchParams();
+    if (invite) {
+      query.set('invite', invite);
+    }
+    void startGoogle(query);
   }
 
   /** Se o beta está fechado (cadastro só com convite) e a versão em vigor dos termos. */
@@ -209,17 +250,23 @@ export class AuthService {
       await this.router.navigate(['/login'], options.reason ? { queryParams: { motivo: options.reason } } : {});
       if (!options.keepDrafts) {
         await this.drafts.clear();
+        // O que ficou guardado para o modo offline (livros, capítulos criados sem rede) sai junto
+        await this.offlineStore.clear();
       }
     }
   }
 
   clearSession(): void {
     this.setToken(null);
+    this.offlineUser.set(null);
+    lastUser.clear();
   }
 
   /** Sessão aberta ou renovada: o token e o idioma da conta. */
   private open(session: SessionResponse): void {
     this.setToken(session.accessToken);
+    this.offlineUser.set(null);
+    lastUser.write(this.user());
     this.i18n.adoptAccount(session.user?.locale);
   }
 
@@ -228,6 +275,58 @@ export class AuthService {
     this.token.set(token);
   }
 }
+
+/**
+ * Começa o login com Google. No app Android, abre no navegador do celular com a prova do aparelho
+ * (`app_challenge`); a volta vem pelo endereço do app. No navegador, segue na mesma aba.
+ */
+export async function startGoogle(query: URLSearchParams): Promise<void> {
+  const base = environment.authBaseUrl || window.location.origin;
+  if (insideAndroidApp()) {
+    query.set('app_challenge', await newAppChallenge());
+    await openInPhoneBrowser(`${base}/oauth2/authorization/google?${query}`);
+    return;
+  }
+  const search = query.toString();
+  window.location.href = `${base}/oauth2/authorization/google${search ? `?${search}` : ''}`;
+}
+
+/**
+ * A conta da última sessão neste aparelho (id e nome, sem token), para o modo offline. Só conta sem nada pendente
+ * (cadastro, CPF, termos, verificação): essas telas precisam do servidor. Apagada ao sair da conta.
+ */
+const LAST_USER_KEY = 'booksmith.lastUser';
+const lastUser = {
+  read(): SessionUser | null {
+    try {
+      const raw = localStorage.getItem(LAST_USER_KEY);
+      return raw ? (JSON.parse(raw) as SessionUser) : null;
+    } catch {
+      return null;
+    }
+  },
+  write(user: SessionUser | null): void {
+    try {
+      const ready = user && !user.profilePending && !user.documentPending && !user.termsPending && !user.mfaPending;
+      if (ready) {
+        const { id, username, displayName } = user;
+        localStorage.setItem(LAST_USER_KEY, JSON.stringify({ id, username, displayName, profilePending: false,
+          documentPending: false, termsPending: false, mfaPending: false }));
+      } else {
+        localStorage.removeItem(LAST_USER_KEY);
+      }
+    } catch {
+      // modo privado: só não abre offline
+    }
+  },
+  clear(): void {
+    try {
+      localStorage.removeItem(LAST_USER_KEY);
+    } catch {
+      // idem
+    }
+  },
+};
 
 function decodeUser(token: string | null): SessionUser | null {
   if (!token) {

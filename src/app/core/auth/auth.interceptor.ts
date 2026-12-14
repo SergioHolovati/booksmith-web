@@ -17,10 +17,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(withToken(req, auth.accessToken())).pipe(
     catchError((error: unknown) => {
+      // No modo offline não há token; quando a rede volta, o primeiro 401 renova a sessão
       const canRefresh =
         error instanceof HttpErrorResponse &&
         error.status === 401 &&
-        auth.accessToken() !== null &&
+        (auth.accessToken() !== null || auth.offline()) &&
         !req.context.get(SKIP_AUTH_REFRESH);
 
       if (!canRefresh) {

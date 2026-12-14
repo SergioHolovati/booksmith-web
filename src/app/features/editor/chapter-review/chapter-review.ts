@@ -12,7 +12,7 @@ import { firstValueFrom } from 'rxjs';
 import { AssistApi } from '../../../core/api/assist.api';
 import { problemMessage } from '../../../core/api/problem';
 import { ReviewAllowance, ReviewCheck, ReviewItem, ReviewResult } from '../../../core/models/api.models';
-import { addForeignWords, grownWords } from '../chapter-editor/foreign-words';
+import { addForeignWords, grownWords } from '../../../core/util/foreign-words';
 import { ChapterRewriteComponent } from '../chapter-rewrite/chapter-rewrite';
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
 import { blockTexts } from '../proofread/proofread';

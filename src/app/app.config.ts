@@ -22,6 +22,8 @@ import { EditorReuseStrategy } from './core/router/editor-reuse';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
 import { IdleWatch } from './core/auth/idle-watch';
+import { offlineCacheInterceptor } from './core/offline/offline-cache.interceptor';
+import { OfflineChapters } from './core/offline/offline-chapters';
 import { AppUpdates } from './core/pwa/app-updates';
 import { ErrorTrail, errorTrailInterceptor } from './core/support/error-trail';
 import { timeZoneInterceptor } from './core/api/writing.api';
@@ -64,7 +66,8 @@ export const appConfig: ApplicationConfig = {
     // Próxima página do livro ilustrado: outro capítulo no editor é outra tela
     { provide: RouteReuseStrategy, useClass: EditorReuseStrategy },
     provideAnimationsAsync(),
-    provideHttpClient(withInterceptors([authInterceptor, languageInterceptor, timeZoneInterceptor, uploadBypassInterceptor, errorTrailInterceptor])),
+    // offlineCacheInterceptor por fora: vê o resultado final (já com a renovação da sessão) e, sem rede, responde do aparelho
+    provideHttpClient(withInterceptors([offlineCacheInterceptor, authInterceptor, languageInterceptor, timeZoneInterceptor, uploadBypassInterceptor, errorTrailInterceptor])),
     // Antes de tudo: o dicionário do idioma (o inglês é baixado só por quem usa)
     provideAppInitializer(() => inject(I18n).init()),
     // Desde o início, para o pedido de suporte saber a tela de onde a pessoa veio
@@ -72,6 +75,8 @@ export const appConfig: ApplicationConfig = {
     // Antes da primeira tela: retoma a sessão pelo cookie HttpOnly (o token de acesso não fica salvo no aparelho)
     provideAppInitializer(() => inject(AuthService).restore()),
     provideAppInitializer(() => void inject(IdleWatch)),
+    // Escrever sem internet: envia capítulos novos e texto guardado no aparelho quando a rede volta
+    provideAppInitializer(() => void inject(OfflineChapters)),
     MessageService,
     // PWA: instalável e com o app disponível offline (o texto offline fica no IndexedDB, ver DraftStore)
     provideServiceWorker('ngsw-worker.js', {

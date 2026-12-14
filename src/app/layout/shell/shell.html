@@ -8,6 +8,13 @@
       <app-topbar />
     </header>
 
+    @if (offline()) {
+      <p class="offline-banner" role="status">
+        <i class="pi pi-wifi" aria-hidden="true"></i>
+        {{ 'common.offlineMode.banner' | t }}
+      </p>
+    }
+
     <main class="content">
       <router-outlet />
     </main>

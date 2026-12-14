@@ -27,6 +27,13 @@ export const common = {
     generic: 'Algo deu errado. Tente novamente.',
     offline: 'Sem conexão com o servidor. Verifique sua internet.',
   },
+  offlineMode: {
+    banner: 'Sem internet: mostrando o que está neste aparelho. O que você escrever sobe quando a conexão voltar.',
+    chapterTitle: 'Capítulo {n}',
+    pageTitle: 'Página {n}',
+    chapterSaved: 'Capítulo criado neste aparelho. Ele vai para o servidor quando a conexão voltar.',
+    notAvailable: 'Sem internet, só dá para abrir o que já foi aberto neste aparelho.',
+  },
   nav: {
     label: 'Navegação principal',
     home: 'Início',

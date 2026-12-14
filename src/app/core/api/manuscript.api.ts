@@ -123,8 +123,13 @@ export class ManuscriptApi {
     return this.http.delete<void>(`${this.base}/books/${bookId}`);
   }
 
-  createChapter(bookId: string, title?: string): Observable<Chapter> {
-    return this.http.post<Chapter>(`${this.base}/books/${bookId}/chapters`, { title: title ?? null });
+  /**
+   * `id`: o id gerado no aparelho (capítulo criado sem internet, ou um envio repetido); o servidor usa esse id e,
+   * se o capítulo já existe, devolve o mesmo sem criar outro.
+   */
+  createChapter(bookId: string, title?: string, id?: string): Observable<Chapter> {
+    const body = id ? { title: title ?? null, id } : { title: title ?? null };
+    return this.http.post<Chapter>(`${this.base}/books/${bookId}/chapters`, body);
   }
 
   /** Livro ilustrado: as páginas com o desenho e o texto (as miniaturas da tela de organizar). */
