@@ -91,7 +91,7 @@ export const auth = {
   mfa: {
     title: 'Verificação em duas etapas',
     hintRecovery: 'Digite um dos códigos de recuperação que você guardou (ex.: ABCD-2345). Cada um vale uma vez.',
-    hintTotp: 'Abra o app autenticador e digite o código de 6 números do Booksmith.',
+    hintTotp: 'Abra o app autenticador e digite o código de 6 números do Booksmith, ou peça o código por e-mail.',
     hintEmail: 'Toque em "Enviar código por e-mail" e digite o código de 6 números que chegar.',
     recoveryCode: 'Código de recuperação',
     submit: 'Entrar',
