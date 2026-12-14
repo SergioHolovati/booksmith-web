@@ -21,6 +21,7 @@ import { firstValueFrom } from 'rxjs';
 import { BookRatingGateComponent } from '../../books/book-rating-gate/book-rating-gate';
 
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
+import { OfflineChapters } from '../../../core/offline/offline-chapters';
 import { WritingApi, streakAfterToday } from '../../../core/api/writing.api';
 import { isNetworkError, problemMessage } from '../../../core/api/problem';
 import { Chapter, WritingStats } from '../../../core/models/api.models';
@@ -28,7 +29,7 @@ import { DraftStore } from '../../../core/util/draft-store';
 import { countWords, formatCount } from '../../../core/util/word-count';
 import { canonicalJson } from '../schema/canonical-json';
 import { Dictation, dictationPieces, dictationSupported } from './dictation';
-import { addForeignWords } from './foreign-words';
+import { addForeignWords } from '../../../core/util/foreign-words';
 import { manuscriptExtensions } from '../schema/manuscript-extensions';
 import { MentionTarget, refreshMentionLabels } from '../schema/mention';
 import { UniverseApi } from '../../../core/api/universe.api';
@@ -108,6 +109,7 @@ const LORE_HINT: Record<string, string> = {
 })
 export class ChapterEditorComponent {
   private readonly api = inject(ManuscriptApi);
+  private readonly offlineChapters = inject(OfflineChapters);
   private readonly drafts = inject(DraftStore);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
@@ -217,7 +219,7 @@ export class ChapterEditorComponent {
     this.changingPage.set(true);
     try {
       await this.flushSave();
-      const chapter = await firstValueFrom(this.api.createChapter(bookId));
+      const chapter = await this.offlineChapters.create(bookId);
       await this.router.navigate(['/write', chapter.id]);
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error, translate('editor.chapterEditor.naoFoiPossivelCriar')), life: 5000 });
@@ -333,7 +335,12 @@ export class ChapterEditorComponent {
     destroyRef.onDestroy(() => {
       viewport?.removeEventListener('resize', updateKeyboard);
       viewport?.removeEventListener('scroll', updateKeyboard);
-      void this.autosave?.flush().finally(() => this.autosave?.dispose());
+      const closing = this.chapterId();
+      // Só depois do último envio do editor o capítulo passa ao envio em segundo plano (sem mandar o texto duas vezes)
+      void (this.autosave?.flush() ?? Promise.resolve()).finally(() => {
+        this.autosave?.dispose();
+        this.offlineChapters.editorClosed(closing);
+      });
       this.proofreader?.destroy();
       this.dictation?.stop();
       this.editor?.destroy();
@@ -344,6 +351,8 @@ export class ChapterEditorComponent {
 
   private async load(): Promise<void> {
     const chapterId = this.chapterId();
+    // Capítulo criado sem internet e a rede já voltou: primeiro ele vai ao servidor, senão a leitura daria 404
+    await this.offlineChapters.ensureCreated(chapterId);
     const draft = await this.drafts.get(chapterId);
 
     let chapter: Chapter | null = null;
@@ -454,7 +463,10 @@ export class ChapterEditorComponent {
       this.editor?.view.dom.setAttribute('spellcheck', available ? 'false' : 'true'),
     );
     this.proofreader.schedule(300);
-    const autosave = new ChapterAutosave(chapterId, baseVersion, this.api, this.drafts, () => this.editor!.getJSON());
+    // Capítulo criado sem internet: antes de salvar, ele precisa existir no servidor
+    const autosave = new ChapterAutosave(chapterId, baseVersion, this.api, this.drafts, () => this.editor!.getJSON(),
+      () => this.offlineChapters.ensureCreated(chapterId));
+    this.offlineChapters.editorOpened(chapterId);
     this.autosaveRef.set(autosave);
 
     if (state === 'unsynced' || state === 'offline') {

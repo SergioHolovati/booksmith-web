@@ -12,7 +12,7 @@ import { problemMessage } from '../../../core/api/problem';
 import { translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { ReviewAllowance } from '../../../core/models/api.models';
-import { addForeignWords, grownWords } from '../chapter-editor/foreign-words';
+import { addForeignWords, grownWords } from '../../../core/util/foreign-words';
 
 /** O tamanho de cada campo do pedido, como no servidor. */
 export const MAX_TONE = 200;

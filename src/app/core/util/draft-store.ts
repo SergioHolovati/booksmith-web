@@ -41,6 +41,11 @@ export class DraftStore {
     await this.request(DRAFTS, 'readwrite', (store) => store.delete(chapterId));
   }
 
+  /** Todos os rascunhos que ainda não chegaram ao servidor (o envio quando a rede volta). */
+  async all(): Promise<ChapterDraft[]> {
+    return (await this.request<ChapterDraft[]>(DRAFTS, 'readonly', (store) => store.getAll())) ?? [];
+  }
+
   /** Quantos capítulos têm texto deste aparelho que ainda não chegou ao servidor. */
   async pendingCount(): Promise<number> {
     return (await this.request<number>(DRAFTS, 'readonly', (store) => store.count())) ?? 0;

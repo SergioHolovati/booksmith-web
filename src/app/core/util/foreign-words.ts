@@ -1,4 +1,4 @@
-import { countWords } from '../../../core/util/word-count';
+import { countWords } from './word-count';
 
 /**
  * Palavras que entram no capítulo sem o autor escrever: coladas ou aceitas da IA. Vão no próximo salvamento e não

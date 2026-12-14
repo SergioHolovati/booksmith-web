@@ -28,6 +28,13 @@ export const common: Dictionary['common'] = {
     generic: 'Something went wrong. Try again.',
     offline: "Can't reach the server. Check your internet connection.",
   },
+  offlineMode: {
+    banner: "You're offline: showing what's on this device. What you write goes up when you're back online.",
+    chapterTitle: 'Chapter {n}',
+    pageTitle: 'Page {n}',
+    chapterSaved: 'Chapter created on this device. It goes to the server when you are back online.',
+    notAvailable: 'Offline, you can only open what was already opened on this device.',
+  },
   nav: {
     label: 'Main navigation',
     home: 'Home',

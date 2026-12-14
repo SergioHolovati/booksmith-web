@@ -11,6 +11,7 @@ import { ContinuityApi } from '../../../core/api/continuity.api';
 import { ShelfApi } from '../../../core/api/shelf.api';
 import { ShelfAccess } from '../../../core/api/shelf-access';
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
+import { OfflineChapters } from '../../../core/offline/offline-chapters';
 import { NovelaApi } from '../../../core/api/novela.api';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { problemMessage } from '../../../core/api/problem';
@@ -71,6 +72,7 @@ export function printedPages(chapters: { page?: { spread?: boolean } | null }[])
 })
 export class BookDetailComponent {
   private readonly api = inject(ManuscriptApi);
+  private readonly offlineChapters = inject(OfflineChapters);
   private readonly router = inject(Router);
   private readonly toast = inject(MessageService);
   private readonly confirm = inject(ConfirmationService);
@@ -204,7 +206,8 @@ export class BookDetailComponent {
   async newChapter(): Promise<void> {
     this.creatingChapter.set(true);
     try {
-      const chapter = await firstValueFrom(this.api.createChapter(this.bookId()));
+      // Sem internet, nasce neste aparelho e sobe quando a rede voltar
+      const chapter = await this.offlineChapters.create(this.bookId());
       await this.router.navigate(['/write', chapter.id]);
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.bookDetail.naoFoiPossivelCriar')) });

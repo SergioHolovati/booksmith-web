@@ -7,11 +7,10 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 
-import { environment } from '../../../../environments/environment';
 import { MfaApi } from '../../../core/api/mfa.api';
 import { ProfileApi } from '../../../core/api/profile.api';
 import { problemMessage, problemOf } from '../../../core/api/problem';
-import { AuthService } from '../../../core/auth/auth.service';
+import { AuthService, startGoogle } from '../../../core/auth/auth.service';
 import { Profile } from '../../../core/models/api.models';
 import { translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -127,7 +126,10 @@ export class GoogleAccountComponent {
     try {
       const code = this.askCode() ? this.code.trim() : null;
       const { ticket } = await firstValueFrom(this.api.startGoogleLink(code));
-      window.location.href = `${environment.authBaseUrl}/oauth2/authorization/google?link=${encodeURIComponent(ticket)}`;
+      // No app Android, abre no navegador do celular e volta ao app (startGoogle)
+      await startGoogle(new URLSearchParams({ link: ticket }));
+      this.busy.set(false); // no app, a página fica (o Google abriu no navegador do celular)
+      this.busy.set(false); // no app, a página fica (o Google abriu no navegador)
     } catch (error) {
       if (problemOf(error)?.code === 'mfa_code_invalid' && !this.askCode()) {
         this.askCode.set(true);
