@@ -93,7 +93,7 @@ export const auth: Dictionary['auth'] = {
   mfa: {
     title: 'Two-step verification',
     hintRecovery: 'Enter one of the recovery codes you saved (e.g. ABCD-2345). Each one works once.',
-    hintTotp: 'Open your authenticator app and enter the 6-digit Booksmith code.',
+    hintTotp: 'Open your authenticator app and enter the 6-digit Booksmith code, or get the code by email.',
     hintEmail: 'Tap "Send code by email" and enter the 6-digit code you receive.',
     recoveryCode: 'Recovery code',
     submit: 'Sign in',
