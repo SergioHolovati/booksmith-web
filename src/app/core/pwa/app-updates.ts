@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { MessageService } from 'primeng/api';
 import { filter } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
 import { translate } from '../i18n/i18n';
 
 /** Até quanto tempo depois de abrir o app a versão nova entra na hora (a pessoa ainda não começou nada). */
@@ -26,6 +27,7 @@ export function applyNow(startedAt: number, now: number, hidden: boolean): boole
 export class AppUpdates {
   private readonly updates = inject(SwUpdate);
   private readonly toast = inject(MessageService);
+  private readonly auth = inject(AuthService);
   private readonly startedAt = Date.now();
   private pending = false;
 
@@ -40,6 +42,10 @@ export class AppUpdates {
           void this.apply();
         } else {
           this.pending = true;
+          // Só quem está logado vê o aviso; na tela de entrada a versão nova entra calada ao sair do app
+          if (!this.auth.isAuthenticated()) {
+            return;
+          }
           this.toast.add({
             severity: 'info',
             summary: translate('account.appUpdates.novaVersaoDoBooksmith'),
