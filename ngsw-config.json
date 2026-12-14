@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@angular/service-worker/config/schema.json",
   "index": "/index.html",
-  "navigationUrls": ["/**", "!/", "!/landing/**", "!/**/*.*", "!/**/*__*", "!/**/*__*/**"],
+  "navigationUrls": ["/**", "!/", "!/oauth2/**", "!/login/oauth2/**", "!/api/**", "!/landing/**", "!/**/*.*", "!/**/*__*", "!/**/*__*/**"],
   "assetGroups": [
     {
       "name": "app",
