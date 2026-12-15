@@ -60,6 +60,10 @@
         <i class="pi pi-check-square"></i>
       </button>
 
+      <button type="button" class="icon-btn" (click)="findOpen.set(true)" [attr.aria-label]="'books.findReplace.title' | t" data-find-replace>
+        <i class="pi pi-search"></i>
+      </button>
+
       <button type="button" class="icon-btn" (click)="historyOpen.set(true)" [attr.aria-label]="'editor.chapterEditor.historicoDeVersoes' | t">
         <i class="pi pi-history"></i>
       </button>
@@ -186,6 +190,10 @@
 
 @if (!loading() && !loadError()) {
   <app-chapter-history [chapterId]="chapterId()" [actions]="historyActions" [(visible)]="historyOpen" />
+  @if (bookId(); as b) {
+    <app-find-replace [bookId]="b" [chapterId]="chapterId()" [beforeReplace]="flushSave" [(visible)]="findOpen"
+      (replaced)="afterReplace($event)" />
+  }
   <app-chapter-notes [chapterId]="chapterId()" [editor]="editorRef()" [(visible)]="notesOpen" />
   @if (bookId(); as id) {
     <app-book-notes-float [bookId]="id" [chapterId]="chapterId()" [anchoredCount]="openNotes()" [(visible)]="floatOpen"

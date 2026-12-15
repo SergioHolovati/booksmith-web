@@ -33,6 +33,7 @@ import { AskBookComponent } from '../ask-book/ask-book';
 import { BookRatingGateComponent } from '../book-rating-gate/book-rating-gate';
 import { BookTextsComponent } from '../book-texts/book-texts';
 import { PlotIdeasComponent } from '../plot-ideas/plot-ideas';
+import { FindReplaceComponent } from '../find-replace/find-replace';
 import { bookPagesSummary } from '../page-organizer/organizer-items';
 import { translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -64,7 +65,7 @@ export function printedPages(chapters: { page?: { spread?: boolean } | null }[])
 
 @Component({
   selector: 'app-book-detail',
-  imports: [TPipe, BookRatingGateComponent, RouterLink, ButtonModule, ConfirmDialogModule, DialogModule, ProgressSpinnerModule, BookCoverComponent, AskBookComponent, BookTextsComponent,
+  imports: [TPipe, FindReplaceComponent, BookRatingGateComponent, RouterLink, ButtonModule, ConfirmDialogModule, DialogModule, ProgressSpinnerModule, BookCoverComponent, AskBookComponent, BookTextsComponent,
     PlotIdeasComponent],
   providers: [ConfirmationService],
   templateUrl: './book-detail.html',
@@ -86,6 +87,8 @@ export class BookDetailComponent {
   readonly bookId = input.required<string>();
 
   readonly book = signal<BookDetail | null>(null);
+  /** Janela de buscar e trocar. */
+  readonly findOpen = signal(false);
   /** A novela só aparece para as contas liberadas (enquanto o vídeo é testado). */
   readonly novelaOpen = signal(false);
   private readonly novelaApi = inject(NovelaApi);

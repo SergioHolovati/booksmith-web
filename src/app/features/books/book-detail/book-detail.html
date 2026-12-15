@@ -61,6 +61,8 @@
           <p-button [label]="'books.bookDetail.paginas2' | t" icon="pi pi-bookmark" severity="secondary" [outlined]="true"
             [routerLink]="['/books', book.id, 'paginas']" />
           @if (book.chapters.length > 0) {
+            <p-button [label]="'books.findReplace.abrir' | t" icon="pi pi-search" severity="secondary" [outlined]="true"
+              (onClick)="findOpen.set(true)" data-find-replace />
             <p-button [label]="'books.bookDetail.baixar' | t" icon="pi pi-download" severity="secondary" [outlined]="true"
               [routerLink]="['/books', book.id, 'export']" />
             @if (!pictureBook() && shelfOpen()) {
@@ -303,6 +305,10 @@
 </div>
 
 <p-confirmdialog [style]="{ width: 'min(420px, calc(100vw - 32px))' }" />
+
+@if (book(); as b) {
+  <app-find-replace [bookId]="b.id" [(visible)]="findOpen" (replaced)="load()" />
+}
 
 <p-dialog [visible]="!!titleChapter()" (visibleChange)="!$event && titleChapter.set(null)" [modal]="true"
   [header]="'books.bookDetail.nomeDoCapitulo' | t" [style]="{ width: 'min(420px, calc(100vw - 32px))' }">

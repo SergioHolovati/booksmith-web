@@ -132,6 +132,16 @@ export class ManuscriptApi {
     return this.http.post<Chapter>(`${this.base}/books/${bookId}/chapters`, body);
   }
 
+  /** Buscar no livro: por capítulo, quantas vezes e alguns trechos. Sem `chapterIds`, o livro todo. */
+  searchBook(bookId: string, query: BookSearchQuery): Observable<BookSearchHit[]> {
+    return this.http.post<BookSearchHit[]>(`${this.base}/books/${bookId}/search`, query);
+  }
+
+  /** Trocar no livro; cada capítulo mudado ganha antes uma versão no histórico (para desfazer). */
+  replaceInBook(bookId: string, query: BookSearchQuery, replacement: string): Observable<BookReplaced[]> {
+    return this.http.post<BookReplaced[]>(`${this.base}/books/${bookId}/replace`, { ...query, replacement });
+  }
+
   /** Livro ilustrado: as páginas com o desenho e o texto (as miniaturas da tela de organizar). */
   pagePreviews(bookId: string): Observable<PagePreview[]> {
     return this.http.get<PagePreview[]>(`${this.base}/books/${bookId}/page-previews`);
@@ -294,4 +304,29 @@ export class ManuscriptApi {
       params: { mode, dryRun },
     });
   }
+}
+
+/** O que buscar no livro. */
+export interface BookSearchQuery {
+  text: string;
+  matchCase: boolean;
+  wholeWord: boolean;
+  chapterIds?: string[];
+}
+
+/** Um capítulo com ocorrências; `mentions`: em menções "@" (não são trocadas: o nome vem da ficha). */
+export interface BookSearchHit {
+  chapterId: string;
+  title: string;
+  position: number;
+  count: number;
+  mentions: number;
+  snippets: string[];
+}
+
+export interface BookReplaced {
+  chapterId: string;
+  title: string;
+  count: number;
+  version: number;
 }

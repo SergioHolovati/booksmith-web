@@ -34,6 +34,8 @@ import { manuscriptExtensions } from '../schema/manuscript-extensions';
 import { MentionTarget, refreshMentionLabels } from '../schema/mention';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { ChapterHistoryComponent, HistoryActions } from '../chapter-history/chapter-history';
+import { FindReplaceComponent } from '../../books/find-replace/find-replace';
+import type { BookReplaced } from '../../../core/api/manuscript.api';
 import { ChapterNotesComponent } from '../chapter-notes/chapter-notes';
 import { BookNotesFloatComponent } from '../book-notes-float/book-notes-float';
 import { PointOfView, TEXT_ALIGNS, TextAlign } from '../schema/text-align';
@@ -98,7 +100,7 @@ const LORE_HINT: Record<string, string> = {
 
 @Component({
   selector: 'app-chapter-editor',
-  imports: [BookNotesFloatComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
+  imports: [BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
   templateUrl: './chapter-editor.html',
   styleUrls: ['./chapter-editor.scss', './page-nav.scss', './align-and-subchapter.scss'],
   host: {
@@ -163,6 +165,8 @@ export class ChapterEditorComponent {
   readonly conflictServer = signal<Chapter | null>(null);
   readonly resolving = signal(false);
   readonly historyOpen = signal(false);
+  /** Buscar e trocar (começa só neste capítulo). */
+  readonly findOpen = signal(false);
   readonly notesOpen = signal(false);
   readonly reviewOpen = signal(false);
   /** A revisão lê o texto do servidor: salva o que estiver pendente antes. */
@@ -280,6 +284,16 @@ export class ChapterEditorComponent {
   private readonly toast = inject(MessageService);
 
   /** O histórico passa pela fila do autosave: o texto pendente é enviado antes de salvar ou restaurar versões. */
+  /** Depois do "Buscar e trocar": se este capítulo mudou, o editor mostra o texto novo (e a versão de lá). */
+  async afterReplace(done: BookReplaced[]): Promise<void> {
+    if (!done.some((r) => r.chapterId === this.chapterId()) || !this.autosave || !this.editor) {
+      return;
+    }
+    const chapter = await this.autosave.adoptServerChange();
+    this.editor.commands.setContent(chapter.content, { emitUpdate: false });
+    this.updateWords();
+  }
+
   readonly historyActions: HistoryActions = {
     saveVersion: async (label) => {
       await this.requireAutosave().saveNamedVersion(label);

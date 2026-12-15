@@ -145,6 +145,22 @@ export class ChapterAutosave {
     });
   }
 
+  /**
+   * O capítulo mudou no servidor por uma ação do próprio autor (o "Buscar e trocar"): lê de novo e adota o texto e
+   * a versão de lá. Chamado logo depois de {@link flush}, com nada pendente na tela.
+   */
+  adoptServerChange(): Promise<Chapter> {
+    return this.enqueue(async () => {
+      const chapter = await firstValueFrom(this.api.getChapter(this.chapterId));
+      this.version.set(chapter.version);
+      this.savedSeq = this.editSeq;
+      await this.drafts.delete(this.chapterId);
+      this.lastSavedAt.set(new Date());
+      this.status.set('saved');
+      return chapter;
+    });
+  }
+
   /** Abriu o capítulo com um rascunho local mais novo que o servidor: agenda o envio. */
   resumeUnsyncedDraft(): void {
     this.savedSeq = -1;
