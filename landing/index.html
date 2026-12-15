@@ -235,7 +235,7 @@ footer .wrap span{flex-basis:100%}
     <h2>Como funciona</h2>
     <ol class="steps">
       <li><h3>Escreva</h3><p>Um editor feito para livros: capítulos, notas, metas diárias e salvamento automático enquanto você escreve, no celular ou no computador.</p></li>
-      <li><h3>Organize o universo</h3><p>Personagens, lugares, linha do tempo e regras do mundo numa bíblia que o livro inteiro consulta.</p></li>
+      <li><h3>Organize o universo</h3><p>Personagens, lugares, linha do tempo (a IA monta a partir do que você escreveu) e regras do mundo numa bíblia que o livro inteiro consulta.</p></li>
       <li><h3>Revise</h3><p>A revisão aponta furos de continuidade, ortografia e trechos confusos. Você decide o que muda.</p></li>
       <li><h3>Publique</h3><p>PDF, ePub e Word prontos, PDF e capa para gráfica e um guia passo a passo para KDP, Clube de Autores e UICLAP.</p></li>
     </ol>
@@ -346,8 +346,8 @@ footer .wrap span{flex-basis:100%}
   const svg = (k, s = 26) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
 
   const feats = [
-    ['pen','Editor de livro','Capítulos e subcapítulos, notas de rodapé, comentários, alinhamento, metas de palavras e histórico. Salva sozinho.'],
-    ['globe','Bíblia do universo','Fichas de personagens, lugares, linha do tempo, relações entre personagens e regras do mundo. Vários livros no mesmo universo.'],
+    ['pen','Editor de livro','Capítulos e subcapítulos, notas de rodapé, comentários, alinhamento, metas de palavras e histórico. Buscar e trocar no livro todo: mude o nome de um personagem em todos os capítulos de uma vez, com como desfazer.'],
+    ['globe','Bíblia do universo','Fichas de personagens, lugares, linha do tempo, relações entre personagens e regras do mundo. A IA lê o livro e sugere a linha do tempo, inteira ou de um personagem. Vários livros no mesmo universo.'],
     ['check','Revisão com IA','Aponta contradições com as fichas e capítulos anteriores, ortografia, repetições e trechos confusos, com a correção ao lado.'],
     ['spark','Melhorar o capítulo','Peça "mais enxuto" ou "mais tensão" e veja cada parágrafo com o antes e o depois. Aceite um por um ou vários de uma vez.'],
     ['chat','Pergunte ao livro','"Qual a cor dos olhos da Lia?" "Em que capítulo o farol pegou fogo?" A resposta vem do que você escreveu.'],
@@ -371,6 +371,7 @@ footer .wrap span{flex-basis:100%}
     'Funciona nos navegadores atuais do celular, do iPad e do computador',
     'Dá para instalar na tela inicial, como um app',
     'Salvamento automático enquanto você escreve',
+    'Dite pelo microfone e a IA coloca a pontuação, sem mudar suas palavras',
     'Botões grandes e barra de ferramentas que cabe na mão'
   ].map(t => `<li>${yes}<span>${t}</span></li>`).join('');
   const no = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>';
