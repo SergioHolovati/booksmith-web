@@ -39,13 +39,13 @@ export function selectedTotals(hits: BookSearchHit[], chosen: ReadonlySet<string
         <input id="fr-with" name="with" pInputText maxlength="100" [ngModel]="replacement()" (ngModelChange)="replacement.set($event)"
           [placeholder]="'books.findReplace.trocarPorDica' | t" autocomplete="off" />
         <div class="fr-options">
-          <label><p-checkbox name="case" [binary]="true" [ngModel]="matchCase()" (ngModelChange)="matchCase.set($event); hits.set(null)" />
-            {{ 'books.findReplace.diferenciarMaiusculas' | t }}</label>
-          <label><p-checkbox name="word" [binary]="true" [ngModel]="wholeWord()" (ngModelChange)="wholeWord.set($event); hits.set(null)" />
-            {{ 'books.findReplace.palavraInteira' | t }}</label>
+          <span class="fr-check"><p-checkbox inputId="fr-case" name="case" [binary]="true" [ngModel]="matchCase()" (ngModelChange)="matchCase.set($event); hits.set(null)" />
+            <label for="fr-case">{{ 'books.findReplace.diferenciarMaiusculas' | t }}</label></span>
+          <span class="fr-check"><p-checkbox inputId="fr-word" name="word" [binary]="true" [ngModel]="wholeWord()" (ngModelChange)="wholeWord.set($event); hits.set(null)" />
+            <label for="fr-word">{{ 'books.findReplace.palavraInteira' | t }}</label></span>
           @if (chapterId()) {
-            <label><p-checkbox name="scope" [binary]="true" [ngModel]="onlyThisChapter()" (ngModelChange)="onlyThisChapter.set($event); hits.set(null)" />
-              {{ 'books.findReplace.esteCapitulo' | t }}</label>
+            <span class="fr-check"><p-checkbox inputId="fr-scope" name="scope" [binary]="true" [ngModel]="onlyThisChapter()" (ngModelChange)="onlyThisChapter.set($event); hits.set(null)" />
+              <label for="fr-scope">{{ 'books.findReplace.esteCapitulo' | t }}</label></span>
           }
         </div>
         <p-button type="submit" [label]="'books.findReplace.procurar' | t" icon="pi pi-search" severity="secondary"
@@ -60,12 +60,12 @@ export function selectedTotals(hits: BookSearchHit[], chosen: ReadonlySet<string
           <ul class="fr-hits">
             @for (hit of list; track hit.chapterId) {
               <li>
-                <label class="fr-hit-head">
-                  <p-checkbox [binary]="true" [ngModel]="chosen().has(hit.chapterId)" (ngModelChange)="toggle(hit.chapterId, $event)"
-                    [disabled]="hit.count === 0" />
-                  <strong>{{ hit.title || '—' }}</strong>
+                <div class="fr-hit-head">
+                  <p-checkbox [inputId]="'fr-' + hit.chapterId" [binary]="true" [ngModel]="chosen().has(hit.chapterId)"
+                    (ngModelChange)="toggle(hit.chapterId, $event)" [disabled]="hit.count === 0" />
+                  <label [for]="'fr-' + hit.chapterId"><strong>{{ hit.title || '—' }}</strong></label>
                   <span class="fr-count">{{ 'books.findReplace.vezes' | t: { n: hit.count } }}</span>
-                </label>
+                </div>
                 @for (s of hit.snippets; track $index) {
                   <p class="fr-snippet">{{ s }}</p>
                 }
@@ -89,7 +89,8 @@ export function selectedTotals(hits: BookSearchHit[], chosen: ReadonlySet<string
     .fr-form { display: grid; gap: .4rem; }
     .fr-form input { width: 100%; }
     .fr-options { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .25rem 0 .5rem; }
-    .fr-options label, .fr-hit-head { display: flex; align-items: center; gap: .4rem; cursor: pointer; }
+    .fr-check, .fr-hit-head { display: flex; align-items: center; gap: .4rem; }
+    .fr-check label, .fr-hit-head label { cursor: pointer; }
     .fr-total, .fr-empty { margin: .75rem 0 .25rem; color: var(--p-text-muted-color); }
     .fr-hits { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; max-height: 45vh; overflow-y: auto; }
     .fr-count { margin-left: auto; color: var(--p-text-muted-color); font-size: .9em; white-space: nowrap; }
