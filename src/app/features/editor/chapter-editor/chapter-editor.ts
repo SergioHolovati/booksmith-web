@@ -29,6 +29,8 @@ import { DraftStore } from '../../../core/util/draft-store';
 import { countWords, formatCount } from '../../../core/util/word-count';
 import { canonicalJson } from '../schema/canonical-json';
 import { Dictation, dictationPieces, dictationSupported } from './dictation';
+import { MIN_DICTATED_WORDS, PunctuationFix, applyPunctuation, dictatedParagraphs, wordCount } from './dictation-punctuation';
+import { AssistApi } from '../../../core/api/assist.api';
 import { addForeignWords } from '../../../core/util/foreign-words';
 import { manuscriptExtensions } from '../schema/manuscript-extensions';
 import { MentionTarget, refreshMentionLabels } from '../schema/mention';
@@ -98,11 +100,12 @@ const LORE_HINT: Record<string, string> = {
   term: translate('editor.chapterEditor.termo'),
 };
 
+import { CheckboxModule } from 'primeng/checkbox';
 @Component({
   selector: 'app-chapter-editor',
-  imports: [BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
+  imports: [BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
   templateUrl: './chapter-editor.html',
-  styleUrls: ['./chapter-editor.scss', './page-nav.scss', './align-and-subchapter.scss'],
+  styleUrls: ['./chapter-editor.scss', './page-nav.scss', './align-and-subchapter.scss', './dictation-punctuation.scss'],
   host: {
     '[style.--keyboard-offset.px]': 'keyboardOffset()',
     '(window:beforeunload)': 'onBeforeUnload($event)',
@@ -626,6 +629,13 @@ export class ChapterEditorComponent {
   readonly canDictate = dictationSupported();
   readonly dictating = signal(false);
   private dictation: Dictation | null = null;
+  /** Os parágrafos (ids dos blocos) que receberam texto do ditado nesta sessão. */
+  private dictatedIds = new Set<string>();
+  private readonly assistApi = inject(AssistApi);
+  /** Ao parar o ditado, a IA pontua o trecho: o antes e o depois para aceitar. */
+  readonly punctuation = signal<PunctuationFix[] | null>(null);
+  readonly punctuationChosen = signal<ReadonlySet<string>>(new Set());
+  readonly punctuating = signal(false);
 
   /** Liga ou desliga o ditado: o que o autor fala entra onde está o cursor, com a pontuação falada. */
   toggleDictation(): void {
@@ -634,9 +644,12 @@ export class ChapterEditorComponent {
       return;
     }
     const lang = appLocale().startsWith('en') ? 'en' : 'pt';
+    this.dictatedIds = new Set();
+    void this.assistApi.ensureStatus();
     const dictation = new Dictation(lang, (spoken) => this.insertDictated(spoken, lang), (error) => {
       this.dictation = null;
       this.dictating.set(false);
+      void this.offerPunctuation();
       if (error && error !== 'no-speech' && error !== 'aborted') {
         this.toast.add({
           severity: 'warn',
@@ -667,6 +680,65 @@ export class ChapterEditorComponent {
       } else {
         editor.chain().focus().insertContent(piece.text).run();
       }
+      const id = editor.state.selection.$from.parent.attrs['id'] as string | undefined;
+      if (id) {
+        this.dictatedIds.add(id);
+      }
+    }
+  }
+
+  /**
+   * Ao parar o ditado: com a IA ligada e um trecho de pelo menos {@link MIN_DICTATED_WORDS} palavras, a IA pontua
+   * os parágrafos ditados (um uso de IA) e o autor vê o antes e o depois para aceitar.
+   */
+  private async offerPunctuation(): Promise<void> {
+    const editor = this.editor;
+    const ids = this.dictatedIds;
+    this.dictatedIds = new Set();
+    const status = this.assistApi.status();
+    if (!editor || ids.size === 0 || !status?.enabled || status.remaining === 0) {
+      return;
+    }
+    const paragraphs = dictatedParagraphs(editor.state.doc, ids);
+    if (wordCount(paragraphs) < MIN_DICTATED_WORDS) {
+      return;
+    }
+    this.punctuating.set(true);
+    try {
+      const result = await firstValueFrom(this.assistApi.punctuate(paragraphs.map((p) => p.text)));
+      const fixes = result.paragraphs
+        .filter((f) => paragraphs[f.index])
+        .map((f) => ({ id: paragraphs[f.index].id, before: paragraphs[f.index].text, after: f.text }));
+      if (fixes.length === 0) {
+        this.toast.add({ severity: 'info', summary: translate('editor.chapterEditor.ditadoJaPontuado'), life: 3000 });
+        return;
+      }
+      this.punctuationChosen.set(new Set(fixes.map((f) => f.id)));
+      this.punctuation.set(fixes);
+    } catch (error) {
+      this.toast.add({ severity: 'warn', summary: problemMessage(error, translate('editor.chapterEditor.pontuarFalhou')), life: 5000 });
+    } finally {
+      this.punctuating.set(false);
+    }
+  }
+
+  togglePunctuation(id: string, on: boolean): void {
+    const next = new Set(this.punctuationChosen());
+    if (on) {
+      next.add(id);
+    } else {
+      next.delete(id);
+    }
+    this.punctuationChosen.set(next);
+  }
+
+  acceptPunctuation(): void {
+    const editor = this.editor;
+    const fixes = (this.punctuation() ?? []).filter((f) => this.punctuationChosen().has(f.id));
+    this.punctuation.set(null);
+    if (editor && fixes.length > 0) {
+      const changed = applyPunctuation(editor, fixes);
+      this.toast.add({ severity: 'success', summary: translate('editor.chapterEditor.ditadoPontuado', { n: changed }), life: 3000 });
     }
   }
 

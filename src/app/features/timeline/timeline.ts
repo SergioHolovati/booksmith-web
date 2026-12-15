@@ -37,9 +37,12 @@ type Draft = Omit<TimelineEventUpdate, 'version' | 'date'> & { date: DateDraft }
  * (religiões, governos, organizações). Com o nascimento de um personagem, cada evento datado mostra a idade
  * dele. Abre pelo livro (`/books/:bookId/timeline`) ou pelo universo (`/universes/:universeId/timeline`).
  */
+import { AssistApi } from '../../core/api/assist.api';
+import { BookOption, TimelineSuggestionsComponent } from './timeline-suggestions';
+
 @Component({
   selector: 'app-timeline',
-  imports: [TPipe, 
+  imports: [TPipe, TimelineSuggestionsComponent, 
     RouterLink,
     FormsModule,
     ButtonModule,
@@ -60,6 +63,16 @@ export class TimelineComponent {
   private readonly universe = inject(UniverseApi);
   private readonly toast = inject(MessageService);
   private readonly confirm = inject(ConfirmationService);
+  private readonly assist = inject(AssistApi);
+
+  /** Linha do tempo com IA: aparece com a IA ligada; lê um dos livros do universo. */
+  readonly aiEnabled = computed(() => this.assist.status()?.enabled === true);
+  readonly aiOpen = signal(false);
+  readonly universeBooks = signal<BookOption[]>([]);
+  readonly aiBooks = computed<BookOption[]>(() => {
+    const book = this.book();
+    return book ? [{ id: book.id, title: book.title }] : this.universeBooks();
+  });
 
   readonly bookId = input<string>();
   readonly universeId = input<string>();
@@ -139,11 +152,29 @@ export class TimelineComponent {
       this.places.set(places);
       this.calendar.set(calendar);
       this.lore.set(lore.filter((l) => l.type !== 'language'));
+      void this.assist.ensureStatus();
+      if (!bookId) {
+        void this.loadUniverseBooks(universeId);
+      }
     } catch (error) {
       this.error.set(problemMessage(error, translate('universe.timeline.naoFoiPossivelAbrir')));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** Os livros do universo, para a IA saber qual ler (aberto pelo universo). */
+  private async loadUniverseBooks(universeId: string): Promise<void> {
+    try {
+      const page = await firstValueFrom(this.manuscript.listBooks(0, 50));
+      this.universeBooks.set(page.content.filter((b) => b.universeId === universeId).map((b) => ({ id: b.id, title: b.title })));
+    } catch {
+      this.universeBooks.set([]);
+    }
+  }
+
+  async reloadAfterAi(): Promise<void> {
+    await this.reloadEvents();
   }
 
   private async reloadEvents(): Promise<void> {

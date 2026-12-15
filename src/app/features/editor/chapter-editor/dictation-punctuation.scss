@@ -1,0 +1,6 @@
+// Pontuação do ditado pela IA: o antes (riscado de leve) e o depois de cada parágrafo
+.punctuating { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.punct-list { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .9rem; max-height: 55vh; overflow-y: auto; }
+.punct-head { display: flex; align-items: center; gap: .5rem; }
+.punct-before { margin: .3rem 0 0; color: var(--p-text-muted-color); text-decoration: line-through; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.punct-after { margin: .2rem 0 0; overflow-wrap: anywhere; }

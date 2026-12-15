@@ -7,6 +7,8 @@ import {
   AskRequest,
   AskResult,
   CharacterSuggestions,
+  Punctuation,
+  TimelineSuggestions,
   CoverIdeas,
   AssistStatus,
   BookTextFix,
@@ -58,6 +60,20 @@ export class AssistApi {
   /** Temas de capa tirados de um capítulo (um uso de IA): o autor escolhe um no Estúdio. */
   coverIdeas(bookId: string, chapterId: string): Observable<CoverIdeas> {
     return this.http.post<CoverIdeas>(`${this.base}/assist/cover-ideas`, { bookId, chapterId }).pipe(
+      tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))),
+    );
+  }
+
+  /** Linha do tempo pela IA: o livro todo ou só um personagem (um uso de IA; nenhum se o personagem não aparece). */
+  suggestTimeline(bookId: string, characterId: string | null = null): Observable<TimelineSuggestions> {
+    return this.http.post<TimelineSuggestions>(`${this.base}/assist/timeline`, { bookId, characterId }).pipe(
+      tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))),
+    );
+  }
+
+  /** Pontuar o trecho ditado: só pontuação e maiúsculas (um uso de IA). */
+  punctuate(paragraphs: string[]): Observable<Punctuation> {
+    return this.http.post<Punctuation>(`${this.base}/assist/punctuate`, { paragraphs }).pipe(
       tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))),
     );
   }

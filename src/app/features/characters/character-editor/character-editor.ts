@@ -63,6 +63,9 @@ interface Draft {
  * as duas últimas montadas a partir da definição que vem da API. Nada é obrigatório; o retrato em texto
  * mostra ao vivo o que já foi definido. Salva tudo de uma vez; sair com alterações pendentes pede confirmação.
  */
+import { AssistApi } from '../../../core/api/assist.api';
+import { TimelineSuggestionsComponent } from '../../timeline/timeline-suggestions';
+
 @Component({
   selector: 'app-character-editor',
   imports: [TPipe, 
@@ -84,6 +87,7 @@ interface Draft {
     MentionedInComponent,
     CustomFieldsComponent,
     AiSuggestComponent,
+    TimelineSuggestionsComponent,
   ],
   providers: [ConfirmationService],
   templateUrl: './character-editor.html',
@@ -96,6 +100,10 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
   private readonly confirm = inject(ConfirmationService);
 
   readonly bookId = input.required<string>();
+  private readonly assist = inject(AssistApi);
+  /** Linha do tempo deste personagem com IA (aparece com a IA ligada). */
+  readonly aiEnabled = computed(() => this.assist.status()?.enabled === true);
+  readonly timelineOpen = signal(false);
   readonly characterId = input.required<string>();
 
   readonly character = signal<Character | null>(null);
@@ -173,6 +181,7 @@ export class CharacterEditorComponent implements HasUnsavedChanges {
   readonly sheetFields = SHEET_FIELDS;
 
   constructor() {
+    void this.assist.ensureStatus();
     // Recarrega quando o personagem da rota muda: indo de uma ficha para outra (pelo link de uma relação), o
     // Angular reaproveita este componente e só troca o id
     effect(() => {

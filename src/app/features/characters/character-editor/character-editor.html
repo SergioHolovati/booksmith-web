@@ -82,10 +82,18 @@
       <div class="studio-entry">
         <p-button [label]="'universe.characterEditor.gerarRetratoComIa' | t" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
           [disabled]="dirty()" (onClick)="studioOpen.set(true)" data-studio-open />
+        @if (aiEnabled()) {
+          <p-button [label]="'universe.timelineAi.abrir' | t" icon="pi pi-history" severity="secondary" [outlined]="true"
+            [disabled]="dirty()" (onClick)="timelineOpen.set(true)" data-character-timeline-ai />
+        }
         @if (dirty()) {
           <small class="muted">{{ 'universe.characterEditor.salveAFichaAntes' | t }}</small>
         }
       </div>
+      @if (aiEnabled()) {
+        <app-timeline-suggestions [universeId]="character.universeId" [books]="[{ id: bookId(), title: '' }]"
+          [characterId]="character.id" [characterName]="character.name" [(visible)]="timelineOpen" />
+      }
       <app-image-gallery [universeId]="character.universeId" [entityId]="character.id"
         [portraitId]="character.portraitId" [card]="true" (portraitChange)="onPortrait($event)" />
       <app-illustration-studio kind="portrait" [universeId]="character.universeId" [characterId]="character.id"

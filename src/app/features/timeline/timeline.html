@@ -13,12 +13,18 @@
   @if (currentUniverseId(); as universeId) {
     <div class="tools">
       <a class="tool" [routerLink]="['/universes', universeId, 'calendario']"><i class="pi pi-calendar"></i> {{ 'universe.timeline.calendario' | t }}</a>
+      @if (aiEnabled()) {
+        <button type="button" class="tool" (click)="aiOpen.set(true)" data-timeline-ai>
+          <i class="pi pi-sparkles"></i> {{ 'universe.timelineAi.abrir' | t }}
+        </button>
+      }
       @if (datedCount() > 1) {
         <button type="button" class="tool" [disabled]="busy()" (click)="sortByDate()">
           <i class="pi pi-sort-numeric-down"></i> {{ 'universe.timeline.ordenarPelasDatas' | t }}
         </button>
       }
     </div>
+    <app-timeline-suggestions [universeId]="universeId" [books]="aiBooks()" [(visible)]="aiOpen" (added)="reloadAfterAi()" />
   }
 
   @if (loading()) {

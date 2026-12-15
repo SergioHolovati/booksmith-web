@@ -162,6 +162,9 @@
           [attr.aria-label]="(dictating() ? 'editor.chapterEditor.pararDitado' : 'editor.chapterEditor.ditar') | t"
           [title]="(dictating() ? 'editor.chapterEditor.pararDitado' : 'editor.chapterEditor.ditarDica') | t"
           data-dictation><i class="pi pi-microphone"></i></button>
+        @if (punctuating()) {
+          <span class="punctuating small muted" data-punctuating><i class="pi pi-spin pi-spinner"></i> {{ 'editor.chapterEditor.pontuando' | t }}</span>
+        }
       }
       <span class="tool-spacer"></span>
       <button type="button" class="tool" [disabled]="!toolbar().canUndo" (mousedown)="$event.preventDefault()"
@@ -189,6 +192,29 @@
 </p-dialog>
 
 @if (!loading() && !loadError()) {
+  <p-dialog [visible]="!!punctuation()" (visibleChange)="!$event && punctuation.set(null)" [modal]="true"
+    [header]="'editor.chapterEditor.pontuarTitulo' | t" [style]="{ width: 'min(620px, calc(100vw - 24px))' }">
+    <p class="small muted">{{ 'editor.chapterEditor.pontuarExplica' | t }}</p>
+    <ul class="punct-list">
+      @for (fix of punctuation() ?? []; track fix.id) {
+        <li>
+          <div class="punct-head">
+            <p-checkbox [inputId]="'punct-' + fix.id" [binary]="true" [ngModel]="punctuationChosen().has(fix.id)"
+              (ngModelChange)="togglePunctuation(fix.id, $event)" />
+            <label [for]="'punct-' + fix.id">{{ 'editor.chapterEditor.pontuarUsar' | t }}</label>
+          </div>
+          <p class="punct-before">{{ fix.before }}</p>
+          <p class="punct-after">{{ fix.after }}</p>
+        </li>
+      }
+    </ul>
+    <ng-template #footer>
+      <p-button [label]="'editor.chapterEditor.pontuarManter' | t" severity="secondary" [text]="true" (onClick)="punctuation.set(null)" />
+      <p-button [label]="'editor.chapterEditor.pontuarAceitar' | t: { n: punctuationChosen().size }" icon="pi pi-check"
+        [disabled]="punctuationChosen().size === 0" (onClick)="acceptPunctuation()" data-punctuation-accept />
+    </ng-template>
+  </p-dialog>
+
   <app-chapter-history [chapterId]="chapterId()" [actions]="historyActions" [(visible)]="historyOpen" />
   @if (bookId(); as b) {
     <app-find-replace [bookId]="b" [chapterId]="chapterId()" [beforeReplace]="flushSave" [(visible)]="findOpen"

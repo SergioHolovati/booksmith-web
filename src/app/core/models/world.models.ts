@@ -66,6 +66,41 @@ export interface CharacterSuggestion {
   mentions: number;
 }
 
+/** Acontecimento proposto pela IA para a linha do tempo, com os ids das fichas já resolvidos. */
+export interface TimelineSuggestion {
+  title: string;
+  whenLabel: string;
+  description: string;
+  chapterId: string | null;
+  chapter: number;
+  chapterTitle: string;
+  characterIds: string[];
+  characterNames: string[];
+  placeId: string | null;
+  placeName: string;
+}
+
+export interface TimelineSuggestions {
+  universeId: string;
+  suggestions: TimelineSuggestion[];
+  /** Capítulos lidos (0: o personagem não aparece no livro, e a IA nem foi chamada). */
+  analyzedChapters: number;
+  /** O livro passou do limite e só o começo foi lido. */
+  partial: boolean;
+  remaining: number;
+}
+
+/** Parágrafo do ditado pontuado pela IA (`index` na ordem enviada). */
+export interface PunctuatedParagraph {
+  index: number;
+  text: string;
+}
+
+export interface Punctuation {
+  paragraphs: PunctuatedParagraph[];
+  remaining: number;
+}
+
 export interface CharacterSuggestions {
   suggestions: CharacterSuggestion[];
   /** Quantos nomes novos o app achou no texto (0: nada novo, e a IA nem foi chamada). */
