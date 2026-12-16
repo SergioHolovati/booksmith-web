@@ -57,6 +57,7 @@ export const editor = {
     oEditorAindaEsta: 'O editor ainda está carregando.',
     naoFoiPossivelAbrir: 'Não foi possível abrir o capítulo.',
     comeceAEscreverMenciona: 'Comece a escrever… (@ menciona um personagem ou lugar)',
+    comeceOPoema: 'Escreva o poema… Enter muda de verso; Enter duas vezes começa outra estrofe',
     textoDoCapitulo: 'Texto do capítulo',
     noDicionarioDoLivro: '"{p0}" no dicionário do livro',
     abrindoABibliotecaDo: 'Abrindo a biblioteca do universo… tente de novo em instantes',

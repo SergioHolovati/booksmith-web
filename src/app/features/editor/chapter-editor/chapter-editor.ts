@@ -33,6 +33,7 @@ import { MIN_DICTATED_WORDS, PunctuationFix, applyPunctuation, dictatedParagraph
 import { AssistApi } from '../../../core/api/assist.api';
 import { addForeignWords } from '../../../core/util/foreign-words';
 import { manuscriptExtensions } from '../schema/manuscript-extensions';
+import { PoetryVerses } from '../schema/poetry-verses';
 import { MentionTarget, refreshMentionLabels } from '../schema/mention';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { ChapterHistoryComponent, HistoryActions } from '../chapter-history/chapter-history';
@@ -105,7 +106,7 @@ import { CheckboxModule } from 'primeng/checkbox';
   selector: 'app-chapter-editor',
   imports: [BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
   templateUrl: './chapter-editor.html',
-  styleUrls: ['./chapter-editor.scss', './page-nav.scss', './align-and-subchapter.scss', './dictation-punctuation.scss'],
+  styleUrls: ['./chapter-editor.scss', './page-nav.scss', './align-and-subchapter.scss', './dictation-punctuation.scss', './poetry.scss'],
   host: {
     '[style.--keyboard-offset.px]': 'keyboardOffset()',
     '(window:beforeunload)': 'onBeforeUnload($event)',
@@ -236,6 +237,8 @@ export class ChapterEditorComponent {
   }
 
   readonly pictureBook = computed(() => this.genre() === 'CHILDREN' || this.fixedPages());
+  /** Livro de poesia: Enter muda de verso e Enter numa linha vazia, de estrofe. */
+  readonly poetry = computed(() => this.genre() === 'POETRY');
   /** O livro pronto em PDF (modo páginas), em qualquer gênero. */
   private readonly fixedPages = signal(false);
   readonly page = signal<PageDesign>(DEFAULT_PAGE);
@@ -414,6 +417,11 @@ export class ChapterEditorComponent {
     afterNextRender(() => this.createEditor(chapterId, baseVersion, content, state), { injector: this.injector });
   }
 
+  /** O texto do editor vazio: no livro de poesia, como mudar de verso e de estrofe. */
+  private placeholder(): string {
+    return translate(this.poetry() ? 'editor.chapterEditor.comeceOPoema' : 'editor.chapterEditor.comeceAEscreverMenciona');
+  }
+
   private createEditor(
     chapterId: string,
     baseVersion: number,
@@ -428,7 +436,8 @@ export class ChapterEditorComponent {
     this.editor = new Editor({
       element: host,
       extensions: [
-        ...manuscriptExtensions(translate('editor.chapterEditor.comeceAEscreverMenciona'), () => this.mentionTargets, () => this.imageUrls, () => this.printGeometry),
+        ...manuscriptExtensions(this.placeholder(), () => this.mentionTargets, () => this.imageUrls, () => this.printGeometry),
+        PoetryVerses.configure({ active: () => this.poetry() }),
         Proofread,
       ],
       content,

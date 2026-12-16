@@ -28,7 +28,7 @@ import { trimSize } from '../../../core/util/print-geometry';
 import { DEFAULT_PAGE } from '../../editor/page-designer/page-designer';
 import { compressForPrint, isSpreadImage, naturalOrder, pageTitle } from '../illustration-pages';
 import { BookCoverComponent } from '../book-cover';
-import { KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL, hasCast, hasPlotTools, isPictureBook } from '../book-labels';
+import { KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL, hasCast, hasPlotTools, isPictureBook, isPoetry } from '../book-labels';
 import { AskBookComponent } from '../ask-book/ask-book';
 import { BookRatingGateComponent } from '../book-rating-gate/book-rating-gate';
 import { BookTextsComponent } from '../book-texts/book-texts';
@@ -109,6 +109,8 @@ export class BookDetailComponent {
   readonly hasPlotTools = hasPlotTools;
   /** Livro infantil ilustrado: os capítulos são as páginas. */
   readonly pictureBook = computed(() => this.book()?.pictureBook ?? isPictureBook(this.book()?.genre));
+  /** Livro de poesia: os capítulos são os poemas. */
+  readonly poetry = computed(() => isPoetry(this.book()?.genre));
   readonly printedPages = computed(() => printedPages(this.book()?.chapters ?? []));
   /** As páginas antes e depois da história (folha de rosto, dedicatória…): quantas e quantas faltam completar. */
   readonly pagesSummary = computed(() => {

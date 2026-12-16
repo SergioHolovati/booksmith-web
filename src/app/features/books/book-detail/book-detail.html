@@ -192,7 +192,7 @@
 
     <section class="chapters">
       <div class="section-header">
-        <h2>{{ pictureBook() ? ('books.bookDetail.paginas2' | t) : ('books.bookDetail.capitulos2' | t) }}</h2>
+        <h2>{{ pictureBook() ? ('books.bookDetail.paginas2' | t) : poetry() ? ('books.bookDetail.poemas' | t) : ('books.bookDetail.capitulos2' | t) }}</h2>
         <div class="chapter-buttons">
           @if (pictureBook()) {
             <label class="import-art p-button p-button-sm p-button-secondary p-button-outlined" [class.p-disabled]="importing()"
@@ -244,6 +244,11 @@
       }
       @if (book.chapters.length === 0 && pictureBook()) {
         <p class="muted">{{ 'books.bookDetail.nenhumaPaginaAindaToque' | t }} <strong>{{ 'books.bookDetail.novaPagina' | t }}</strong> {{ 'books.bookDetail.paraComecar' | t }}</p>
+      } @else if (book.chapters.length === 0 && poetry()) {
+        <p class="muted" data-poetry-empty>
+          {{ 'books.bookDetail.nenhumPoemaAinda' | t }}
+          <a [routerLink]="['/books', book.id, 'import']">{{ 'books.bookDetail.importarCadernoOuArquivo' | t }}</a>.
+        </p>
       } @else if (book.chapters.length === 0) {
         <p class="muted">
           {{ 'books.bookDetail.nenhumCapituloAindaJa' | t }}

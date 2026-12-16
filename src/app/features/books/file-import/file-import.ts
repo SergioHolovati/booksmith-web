@@ -82,9 +82,11 @@ const RULE_TEXT: Record<ImportPlan['splitRule'], string> = {
  * (partes, capítulos, páginas sem número, subcapítulos e o sumário do arquivo), corrigir o que precisar e aprovar.
  * Os capítulos entram no fim do livro; nada do que já existe muda. Ainda dá para importar tudo num capítulo só.
  */
+import { PhotoTranscribeComponent } from './photo-transcribe/photo-transcribe';
+
 @Component({
   selector: 'app-file-import',
-  imports: [TPipe, RouterLink, FormsModule, ButtonModule, MessageModule, ProgressSpinnerModule, SelectButtonModule],
+  imports: [PhotoTranscribeComponent, TPipe, RouterLink, FormsModule, ButtonModule, MessageModule, ProgressSpinnerModule, SelectButtonModule],
   templateUrl: './file-import.html',
   styleUrl: './file-import.scss',
 })
@@ -203,6 +205,11 @@ export class FileImportComponent {
     this.file.set(file);
     this.mode.set('auto');
     await this.analyze();
+  }
+
+  /** O texto tirado das fotos (já conferido) entra como um arquivo Markdown: os "# " viram os poemas ou capítulos. */
+  fromPhotos(text: string): void {
+    void this.choose(new File([text], 'fotos-do-caderno.md', { type: 'text/markdown' }));
   }
 
   /** O livro pronto em PDF: cada página vira uma página do livro, com a página como imagem de fundo. */

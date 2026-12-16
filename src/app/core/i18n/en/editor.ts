@@ -58,6 +58,7 @@ export const editor: Dictionary['editor'] = {
     oEditorAindaEsta: 'The editor is still loading.',
     naoFoiPossivelAbrir: "Couldn't open the chapter.",
     comeceAEscreverMenciona: 'Start writing… (@ mentions a character or place)',
+    comeceOPoema: 'Write the poem… Enter starts a new line; Enter twice starts a new stanza',
     textoDoCapitulo: 'Chapter text',
     noDicionarioDoLivro: '"{p0}" in the book\'s dictionary',
     abrindoABibliotecaDo: 'Opening the universe library… try again in a moment',

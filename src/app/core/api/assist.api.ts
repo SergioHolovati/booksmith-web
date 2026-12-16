@@ -8,6 +8,7 @@ import {
   AskResult,
   CharacterSuggestions,
   Punctuation,
+  Transcription,
   TimelineSuggestions,
   CoverIdeas,
   AssistStatus,
@@ -72,6 +73,15 @@ export class AssistApi {
   }
 
   /** Pontuar o trecho ditado: só pontuação e maiúsculas (um uso de IA). */
+  /** O texto de até 6 fotos (JPEG ou PNG, na ordem das páginas) para importar no livro: um uso de IA. */
+  transcribe(bookId: string, photos: Blob[]): Observable<Transcription> {
+    const form = new FormData();
+    photos.forEach((photo, i) => form.append('photos', photo, `foto-${i + 1}.jpg`));
+    return this.http
+      .post<Transcription>(`${this.base}/assist/transcribe`, form, { params: { bookId } })
+      .pipe(tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))));
+  }
+
   punctuate(paragraphs: string[]): Observable<Punctuation> {
     return this.http.post<Punctuation>(`${this.base}/assist/punctuate`, { paragraphs }).pipe(
       tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))),

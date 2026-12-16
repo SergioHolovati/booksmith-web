@@ -78,7 +78,7 @@
       <div class="error-banner">{{ message }}</div>
     }
 
-    <main class="editor-scroll" [class.picture]="pictureBook()" [style.--pov-prefix]="povPrefix">
+    <main class="editor-scroll" [class.picture]="pictureBook()" [class.poetry]="poetry()" [style.--pov-prefix]="povPrefix">
       @if (pictureBook() && pageNumber()) {
         <nav class="page-nav" [attr.aria-label]="'editor.chapterEditor.paginasDoLivro' | t" data-page-nav>
           <button type="button" class="page-nav-btn" [disabled]="!previousPageId() || changingPage()"

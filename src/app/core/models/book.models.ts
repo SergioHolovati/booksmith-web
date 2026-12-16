@@ -2,7 +2,7 @@
 
 export type BookKind = 'ORIGINAL' | 'FANFIC';
 /** Gênero: decide as ferramentas e, no infantil, o modo livro ilustrado (cada capítulo é uma página). */
-export type BookGenre = 'FICTION' | 'CHRISTIAN' | 'SELF_HELP' | 'SPIRITUAL' | 'EDUCATIONAL' | 'CHILDREN' | 'OTHER';
+export type BookGenre = 'FICTION' | 'CHRISTIAN' | 'SELF_HELP' | 'SPIRITUAL' | 'EDUCATIONAL' | 'CHILDREN' | 'POETRY' | 'OTHER';
 
 /** Desenho de uma página do livro ilustrado (espelho do PageDesign do servidor). */
 export interface PageDesign {

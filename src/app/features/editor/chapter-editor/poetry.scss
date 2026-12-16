@@ -1,0 +1,5 @@
+/* Livro de poesia: a estrofe é o parágrafo (sem recuo, com um respiro entre elas) e o verso, a quebra de linha */
+:host ::ng-deep .editor-scroll.poetry .manuscript p {
+  text-indent: 0;
+  margin-bottom: 1.3em;
+}

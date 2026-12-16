@@ -43,6 +43,7 @@ export const KIND_LABEL: Record<BookKind, string> = {
 export const GENRE_LABEL: Record<BookGenre, string> = {
   FICTION: translate('books.bookLabels.ficcaoRomanceContoFanfic'),
   CHILDREN: translate('books.bookLabels.infantilIlustrado'),
+  POETRY: translate('books.bookLabels.poesia'),
   CHRISTIAN: translate('books.bookLabels.cristaoDevocional'),
   SELF_HELP: translate('books.bookLabels.autoajuda'),
   SPIRITUAL: translate('books.bookLabels.espiritualidade'),
@@ -53,6 +54,11 @@ export const GENRE_LABEL: Record<BookGenre, string> = {
 /** O livro infantil ilustrado: cada capítulo é uma página, com a ilustração de fundo e o texto por cima. */
 export function isPictureBook(genre: BookGenre | null | undefined): boolean {
   return genre === 'CHILDREN';
+}
+
+/** Poesia: cada capítulo é um poema, cada parágrafo uma estrofe e cada quebra de linha um verso. */
+export function isPoetry(genre: BookGenre | null | undefined): boolean {
+  return genre === 'POETRY';
 }
 
 /** Personagens e lugares: ficção, infantil (o personagem guia a ilustração) e "outro". */

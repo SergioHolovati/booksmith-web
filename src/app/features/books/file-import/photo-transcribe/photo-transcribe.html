@@ -1,0 +1,146 @@
+<section class="glass-card photos" data-photo-transcribe>
+  <div class="head">
+    <i class="pi pi-camera" aria-hidden="true"></i>
+    <div>
+      <h2>{{ 'books.photoTranscribe.titulo' | t }}</h2>
+      <p class="muted small">
+        {{
+          (poetry() ? 'books.photoTranscribe.explicaPoesia' : 'books.photoTranscribe.explica') | t
+        }}
+      </p>
+    </div>
+  </div>
+
+  @if (!aiEnabled()) {
+    <p class="muted small" data-photo-ai-off>{{ 'books.photoTranscribe.iaDesligada' | t }}</p>
+  } @else if (transcript() === null) {
+    @if (photos().length) {
+      <ol class="thumbs" data-photo-list>
+        @for (
+          photo of photos();
+          track photo.url;
+          let i = $index;
+          let first = $first;
+          let last = $last
+        ) {
+          <li>
+            <img [src]="photo.url" [alt]="'books.photoTranscribe.fotoN' | t: { p0: i + 1 }" />
+            <span class="number">{{ i + 1 }}</span>
+            <div class="thumb-actions">
+              <button
+                type="button"
+                [disabled]="first || !!reading()"
+                (click)="move(i, -1)"
+                [attr.aria-label]="'books.photoTranscribe.antes' | t"
+              >
+                <i class="pi pi-arrow-left"></i>
+              </button>
+              <button
+                type="button"
+                [disabled]="!!reading()"
+                (click)="remove(i)"
+                [attr.aria-label]="'books.photoTranscribe.tirar' | t"
+              >
+                <i class="pi pi-times"></i>
+              </button>
+              <button
+                type="button"
+                [disabled]="last || !!reading()"
+                (click)="move(i, 1)"
+                [attr.aria-label]="'books.photoTranscribe.depois' | t"
+              >
+                <i class="pi pi-arrow-right"></i>
+              </button>
+            </div>
+          </li>
+        }
+      </ol>
+    }
+
+    @if (reading(); as r) {
+      <div role="status" class="reading" data-photo-reading>
+        <p-progressbar [value]="progress()" [showValue]="false" />
+        <span class="muted small">{{
+          'books.photoTranscribe.lendo' | t: { p0: r.done, p1: r.total }
+        }}</span>
+      </div>
+    } @else {
+      <div class="actions">
+        <label class="p-button p-button-secondary p-button-outlined pick" for="photo-input">
+          <i class="pi pi-images" aria-hidden="true"></i>
+          {{
+            (photos().length
+              ? 'books.photoTranscribe.maisFotos'
+              : 'books.photoTranscribe.escolherFotos'
+            ) | t
+          }}
+        </label>
+        <input
+          id="photo-input"
+          type="file"
+          accept="image/*"
+          multiple
+          class="visually-hidden"
+          (change)="onPhotos($event)"
+          data-photo-input
+        />
+        @if (photos().length) {
+          <p-button
+            [label]="'books.photoTranscribe.tirarOTexto' | t: { p0: photos().length }"
+            icon="pi pi-sparkles"
+            (onClick)="transcribe()"
+            [disabled]="uses() > remaining()"
+            data-photo-go
+          />
+        }
+      </div>
+      @if (photos().length) {
+        <p class="muted small" data-photo-uses>
+          {{ 'books.photoTranscribe.usos' | t: { p0: uses(), p1: remaining() } }}
+        </p>
+      }
+    }
+  } @else {
+    <p class="small">{{ 'books.photoTranscribe.confira' | t }}</p>
+    @if (doubts().length) {
+      <p-message severity="warn" styleClass="block-message" data-photo-doubts>
+        <span
+          >{{ 'books.photoTranscribe.duvidas' | t }}
+          <strong>{{ doubts().join(' · ') }}</strong></span
+        >
+      </p-message>
+    }
+    <label class="visually-hidden" for="photo-text">{{
+      'books.photoTranscribe.textoLido' | t
+    }}</label>
+    <textarea
+      pTextarea
+      id="photo-text"
+      class="transcript"
+      rows="16"
+      [ngModel]="transcript()"
+      (ngModelChange)="transcript.set($event)"
+      data-photo-text
+    ></textarea>
+    <p class="muted small">{{ 'books.photoTranscribe.titulosDica' | t }}</p>
+    <div class="actions">
+      <p-button
+        [label]="'books.photoTranscribe.continuar' | t"
+        icon="pi pi-arrow-right"
+        (onClick)="confirm()"
+        [disabled]="!transcript()?.trim()"
+        data-photo-confirm
+      />
+      <p-button
+        [label]="'books.photoTranscribe.voltarAsFotos' | t"
+        severity="secondary"
+        [text]="true"
+        (onClick)="startOver()"
+      />
+    </div>
+  }
+
+  @if (error(); as message) {
+    <p-message severity="error" [text]="message" styleClass="block-message" />
+  }
+</section>

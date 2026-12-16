@@ -101,6 +101,14 @@ export interface Punctuation {
   remaining: number;
 }
 
+/** O texto tirado das fotos (Markdown: "# " nos títulos, linha em branco entre estrofes ou parágrafos). */
+export interface Transcription {
+  text: string;
+  /** Trechos que a IA não leu com certeza, como ficaram no texto. */
+  doubts: string[];
+  remaining: number;
+}
+
 export interface CharacterSuggestions {
   suggestions: CharacterSuggestion[];
   /** Quantos nomes novos o app achou no texto (0: nada novo, e a IA nem foi chamada). */

@@ -1,0 +1,90 @@
+.photos {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+.head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+.head > i {
+  font-size: 1.4rem;
+  color: var(--bs-accent);
+  margin-top: 0.2rem;
+}
+h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.2rem;
+}
+.thumbs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+.thumbs li {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+}
+.thumbs img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--bs-border);
+}
+.number {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  padding: 0 0.45rem;
+}
+.thumb-actions {
+  display: flex;
+  justify-content: space-between;
+}
+.thumb-actions button {
+  background: none;
+  border: 0;
+  color: var(--bs-text-muted, #aaa);
+  min-width: 32px;
+  min-height: 32px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.thumb-actions button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.pick {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  cursor: pointer;
+}
+.reading {
+  display: grid;
+  gap: 0.4rem;
+}
+.transcript {
+  width: 100%;
+  font-family: var(--bs-font-prose);
+  font-size: 1rem;
+  line-height: 1.6;
+  resize: vertical;
+}

@@ -310,6 +310,7 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
     .reader.sans .prose { font-family: var(--bs-font-ui); }
     .prose ::ng-deep p { margin: 0 0 .9em; }
     .prose ::ng-deep p.scene-break { text-align: center; letter-spacing: .3em; margin: 1.5em 0; }
+    .prose ::ng-deep p.stanza { margin: 0 0 1.4em; text-align: left; }
     .prose ::ng-deep .align-left { text-align: left; }
     .prose ::ng-deep .align-center { text-align: center; }
     .prose ::ng-deep .align-right { text-align: right; }
