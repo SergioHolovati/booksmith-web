@@ -34,6 +34,19 @@ export interface BookTypeInfo {
   groups: string[];
   reviews: BookTypeItem[];
   ideas: BookTypeItem[];
+  /** Formas de poema (só nos livros em verso): o editor confere versos, estrofes, métrica e rimas. */
+  forms?: BookTypeForm[];
+}
+
+/** Uma forma de poema do catálogo: soneto, haicai, sextilha… Listas vazias e zero = livre. */
+export interface BookTypeForm {
+  id: string;
+  label: LocalizedText;
+  description: Partial<LocalizedText>;
+  stanzas: number[];
+  stanza: number;
+  meter: number[];
+  rhyme: string[];
 }
 
 /** Desenho de uma página do livro ilustrado (espelho do PageDesign do servidor). */

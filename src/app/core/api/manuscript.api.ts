@@ -230,6 +230,11 @@ export class ManuscriptApi {
   }
 
   /** Começa, renomeia ou (título vazio) tira a parte que este capítulo abre. */
+  /** A forma do poema (soneto, sextilha…); null tira. Não muda a versão do capítulo. */
+  setChapterForm(chapterId: string, form: string | null): Observable<ChapterSummary> {
+    return this.http.put<ChapterSummary>(`${this.base}/chapters/${chapterId}/form`, { form });
+  }
+
   setChapterPart(chapterId: string, title: string | null): Observable<ChapterSummary> {
     return this.http.put<ChapterSummary>(`${this.base}/chapters/${chapterId}/part`, { title });
   }

@@ -140,7 +140,7 @@
   </form>
 
   @if (isEdit() && bookId(); as id) {
-    <app-book-group [bookId]="id" [bookTitle]="form.controls.title.value ?? ''" />
+    <app-book-group [bookId]="id" [bookTitle]="form.controls.title.value" />
   }
 </div>
 

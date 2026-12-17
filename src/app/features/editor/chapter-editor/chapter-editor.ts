@@ -102,9 +102,10 @@ const LORE_HINT: Record<string, string> = {
 };
 
 import { CheckboxModule } from 'primeng/checkbox';
+import { PoemFormComponent } from '../poem-form/poem-form';
 @Component({
   selector: 'app-chapter-editor',
-  imports: [BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
+  imports: [BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, PoemFormComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
   templateUrl: './chapter-editor.html',
   styleUrls: ['./chapter-editor.scss', './page-nav.scss', './align-and-subchapter.scss', './dictation-punctuation.scss', './poetry.scss'],
   host: {
@@ -173,6 +174,9 @@ export class ChapterEditorComponent {
   readonly findOpen = signal(false);
   readonly notesOpen = signal(false);
   readonly reviewOpen = signal(false);
+  /** Poesia e cordel: a forma do poema (soneto, sextilha…) e a conferência sem IA. */
+  readonly poemFormOpen = signal(false);
+  readonly poemForm = signal<string | null>(null);
   /** A revisão lê o texto do servidor: salva o que estiver pendente antes. */
   readonly flushSave = (): Promise<void> => this.autosaveRef()?.flush() ?? Promise.resolve();
   /** Ilustrações: o universo do livro (para a biblioteca), o endereço de cada imagem e a selecionada no texto. */
@@ -406,6 +410,7 @@ export class ChapterEditorComponent {
 
     this.bookId.set(chapter?.bookId ?? null);
     this.genre.set(chapter?.genre ?? null);
+    this.poemForm.set(chapter?.form ?? null);
     this.fixedPages.set(!!chapter?.pictureBook);
     this.page.set({ ...DEFAULT_PAGE, ...(chapter?.page ?? {}) });
     this.title.set(chapter?.title ?? '');

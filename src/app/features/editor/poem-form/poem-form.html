@@ -1,0 +1,46 @@
+<p-drawer [visible]="visible()" (visibleChange)="visible.set($event)" position="right" [header]="'editor.poemForm.titulo' | t"
+  [style]="{ width: 'min(440px, 100vw)' }">
+  <div class="poem-form" data-poem-form>
+    <span class="free-badge">{{ 'editor.poemForm.semIa' | t }}</span>
+    <label for="poem-form-select" class="field-label">{{ 'editor.poemForm.forma' | t }}</label>
+    <p-select inputId="poem-form-select" [options]="options()" optionLabel="label" optionValue="id" [ngModel]="form()"
+      (ngModelChange)="choose($event)" [disabled]="saving()" styleClass="w-full" appendTo="body" data-poem-form-select />
+    @if (description()) {
+      <p class="muted small">{{ description() }}</p>
+    }
+    <p class="muted small help">{{ 'editor.poemForm.ajuda' | t }}</p>
+
+    @if (check(); as result) {
+      @if (!result.stanzas.length) {
+        <p class="muted">{{ 'editor.poemForm.semVersos' | t }}</p>
+      } @else {
+        @if (chosen()) {
+          @if (issues().length) {
+            <ul class="issues" data-poem-issues>
+              @for (issue of issues(); track $index) {
+                <li>{{ issue }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="ok" data-poem-ok><i class="pi pi-check-circle" aria-hidden="true"></i> {{ 'editor.poemForm.tudoCerto' | t }}</p>
+          }
+        }
+        @for (stanza of result.stanzas; track $index; let s = $index) {
+          <section class="stanza" [attr.aria-label]="'editor.poemForm.estrofe' | t: { p0: s + 1 }">
+            <h4>{{ 'editor.poemForm.estrofe' | t: { p0: s + 1 } }}@if (stanza.scheme) { <span class="scheme">{{ stanza.scheme }}</span> }</h4>
+            <ol>
+              @for (verse of stanza.verses; track $index) {
+                <li [class.off]="verse.expected !== null && verse.syllables !== verse.expected">
+                  <span class="text">{{ verse.text }}</span>
+                  <span class="count" [attr.title]="'editor.poemForm.silabas' | t: { p0: verse.syllables }">{{ verse.syllables }}</span>
+                  <span class="letter" [class.miss]="verse.rhymeOk === false">{{ verse.letter }}</span>
+                </li>
+              }
+            </ol>
+          </section>
+        }
+      }
+    }
+    <p-button [label]="'editor.poemForm.conferir' | t" icon="pi pi-refresh" severity="secondary" size="small" (onClick)="run()" />
+  </div>
+</p-drawer>

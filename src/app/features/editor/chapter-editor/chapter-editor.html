@@ -60,6 +60,13 @@
         <i class="pi pi-check-square"></i>
       </button>
 
+      @if (poetry()) {
+        <button type="button" class="icon-btn" (click)="poemFormOpen.set(true)" [attr.aria-label]="'editor.poemForm.botao' | t"
+          data-poem-form-open>
+          <i class="pi pi-list"></i>
+        </button>
+      }
+
       <button type="button" class="icon-btn" (click)="findOpen.set(true)" [attr.aria-label]="'books.findReplace.title' | t" data-find-replace>
         <i class="pi pi-search"></i>
       </button>
@@ -263,6 +270,10 @@
   }
   <app-chapter-review [chapterId]="chapterId()" [bookId]="bookId()" [genre]="genre()" [editor]="editorRef()" [flush]="flushSave"
     [(visible)]="reviewOpen" />
+  @if (poetry()) {
+    <app-poem-form [chapterId]="chapterId()" [genre]="genre()" [editor]="editorRef()" [(visible)]="poemFormOpen"
+      [(form)]="poemForm" />
+  }
   <app-illustration-picker [universeId]="universeId()" [(visible)]="pickerOpen" (picked)="insertIllustration($event)" />
   @if (selectedIllustration(); as selected) {
     <app-illustration-panel [caption]="selected.caption" (captionChange)="setIllustrationCaption($event)"

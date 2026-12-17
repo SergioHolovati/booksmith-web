@@ -18,6 +18,8 @@ export interface Chapter {
   page: PageDesign;
   /** Livro de páginas: o editor mostra o desenho da página. */
   pictureBook: boolean;
+  /** Forma do poema (id do catálogo do tipo); null = sem forma. */
+  form?: string | null;
 }
 
 export type VersionReason = 'AUTOMATIC' | 'MANUAL' | 'BEFORE_RESTORE';
