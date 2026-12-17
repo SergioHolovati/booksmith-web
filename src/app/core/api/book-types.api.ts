@@ -14,6 +14,20 @@ export function localized(text: Partial<LocalizedText> | null | undefined): stri
   return (appLocale().startsWith('en') ? text.en : text.pt) ?? text.pt ?? '';
 }
 
+/** O plural da unidade do tipo: Poemas, Receitas, Seções, Cordéis; Entries, Stories. */
+export function unitPlural(unit: string): string {
+  if (appLocale().startsWith('en')) {
+    return /[^aeiou]y$/i.test(unit) ? unit.slice(0, -1) + 'ies' : unit + 's';
+  }
+  if (/ão$/i.test(unit)) {
+    return unit.slice(0, -2) + 'ões';
+  }
+  if (/el$/i.test(unit)) {
+    return unit.slice(0, -2) + 'éis';
+  }
+  return unit + 's';
+}
+
 /**
  * O catálogo de tipos de livro (GET /book-types): carregado uma vez por abertura do app e guardado. Enquanto não
  * chega (ou sem rede), as telas usam o que já sabem de `book-labels`.

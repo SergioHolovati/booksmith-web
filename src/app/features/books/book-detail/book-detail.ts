@@ -30,6 +30,7 @@ import { compressForPrint, isSpreadImage, naturalOrder, pageTitle } from '../ill
 import { BookCoverComponent } from '../book-cover';
 import { groupIcon, groupLabel, isGroup } from '../../universes/groups';
 import type { UniverseKind } from '../../../core/models/universe.models';
+import { BookTypesApi, localized, unitPlural } from '../../../core/api/book-types.api';
 import { KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL, castLabel, hasCast, hasPlotIdeas, hasPlotTools, isPictureBook, isPoetry, timelineLabel } from '../book-labels';
 import { BookIdeasComponent } from '../book-ideas/book-ideas';
 import { AskBookComponent } from '../ask-book/ask-book';
@@ -95,6 +96,7 @@ export class BookDetailComponent {
   /** A novela só aparece para as contas liberadas (enquanto o vídeo é testado). */
   readonly novelaOpen = signal(false);
   private readonly novelaApi = inject(NovelaApi);
+  private readonly bookTypes = inject(BookTypesApi);
 
   /** Classificação escolhida no aviso (livros de antes dela). */
   onRated(book: BookDetail): void {
@@ -117,6 +119,11 @@ export class BookDetailComponent {
   readonly pictureBook = computed(() => this.book()?.pictureBook ?? isPictureBook(this.book()?.genre));
   /** Livro de poesia: os capítulos são os poemas. */
   readonly poetry = computed(() => isPoetry(this.book()?.genre));
+  /** "Poemas", "Receitas", "Entradas": a unidade do tipo no plural (null até o catálogo chegar). */
+  readonly unitsLabel = computed(() => {
+    const unit = localized(this.bookTypes.of(this.book()?.genre)?.unit);
+    return unit ? unitPlural(unit) : null;
+  });
   readonly printedPages = computed(() => printedPages(this.book()?.chapters ?? []));
   /** As páginas antes e depois da história (folha de rosto, dedicatória…): quantas e quantas faltam completar. */
   readonly pagesSummary = computed(() => {
@@ -171,6 +178,7 @@ export class BookDetailComponent {
   readonly formatCount = formatCount;
 
   constructor() {
+    void this.bookTypes.ensure();
     queueMicrotask(() => {
       void this.load();
       firstValueFrom(this.novelaApi.access()).then((a) => this.novelaOpen.set(a.enabled), () => this.novelaOpen.set(false));
