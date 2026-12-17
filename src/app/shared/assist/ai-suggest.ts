@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
@@ -54,7 +54,9 @@ export class AiSuggestComponent {
 
   private readonly opened = signal(false);
   readonly open = computed(() => this.opened() || this.startOpen());
-  readonly mode = signal<SuggestionMode>('ideas');
+  /** O modo que vem marcado (as ideias do tipo do livro dizem se são ideias ou perguntas). */
+  readonly defaultMode = input<SuggestionMode>('ideas');
+  readonly mode = linkedSignal<SuggestionMode>(() => this.defaultMode());
   readonly hint = signal('');
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);

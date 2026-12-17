@@ -261,7 +261,7 @@
   @if (bookId() && !pictureBook()) {
     <app-reader-comments [bookId]="bookId()!" [chapterId]="chapterId()" [editor]="editorRef()" [(visible)]="readersOpen" />
   }
-  <app-chapter-review [chapterId]="chapterId()" [bookId]="bookId()" [editor]="editorRef()" [flush]="flushSave"
+  <app-chapter-review [chapterId]="chapterId()" [bookId]="bookId()" [genre]="genre()" [editor]="editorRef()" [flush]="flushSave"
     [(visible)]="reviewOpen" />
   <app-illustration-picker [universeId]="universeId()" [(visible)]="pickerOpen" (picked)="insertIllustration($event)" />
   @if (selectedIllustration(); as selected) {

@@ -238,7 +238,7 @@ export class ChapterEditorComponent {
 
   readonly pictureBook = computed(() => this.genre() === 'CHILDREN' || this.fixedPages());
   /** Livro de poesia: Enter muda de verso e Enter numa linha vazia, de estrofe. */
-  readonly poetry = computed(() => this.genre() === 'POETRY');
+  readonly poetry = computed(() => this.genre() === 'POETRY' || this.genre() === 'CORDEL');
   /** O livro pronto em PDF (modo páginas), em qualquer gênero. */
   private readonly fixedPages = signal(false);
   readonly page = signal<PageDesign>(DEFAULT_PAGE);

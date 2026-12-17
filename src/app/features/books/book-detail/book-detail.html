@@ -97,7 +97,7 @@
       <a class="universe-card" [routerLink]="['/books', book.id, 'characters']">
         <i class="pi pi-users"></i>
         <span class="universe-text">
-          <span class="universe-title">{{ 'books.bookDetail.personagens' | t }}
+          <span class="universe-title">{{ castLabel(book.genre) }}
             @if (characters(); as list) {
               <span class="muted">· {{ list.length }}</span>
             }
@@ -143,7 +143,7 @@
       <a class="universe-card" [routerLink]="['/books', book.id, 'timeline']">
         <i class="pi pi-clock"></i>
         <span class="universe-text">
-          <span class="universe-title">{{ 'books.bookDetail.linhaDoTempo' | t }}
+          <span class="universe-title">{{ timelineLabel(book.genre) }}
             @if (timeline(); as list) {
               <span class="muted">· {{ list.length }}</span>
             }
@@ -186,8 +186,10 @@
 
     <app-book-texts class="book-texts" [bookId]="book.id" />
 
-    @if (hasPlotTools(book.genre)) {
+    @if (hasPlotIdeas(book.genre)) {
       <app-plot-ideas class="plot-ideas" [bookId]="book.id" />
+    } @else {
+      <app-book-ideas class="plot-ideas" [bookId]="book.id" [genre]="book.genre" />
     }
 
     <section class="chapters">

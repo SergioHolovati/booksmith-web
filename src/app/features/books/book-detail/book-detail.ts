@@ -30,7 +30,8 @@ import { compressForPrint, isSpreadImage, naturalOrder, pageTitle } from '../ill
 import { BookCoverComponent } from '../book-cover';
 import { groupIcon, groupLabel, isGroup } from '../../universes/groups';
 import type { UniverseKind } from '../../../core/models/universe.models';
-import { KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL, hasCast, hasPlotTools, isPictureBook, isPoetry } from '../book-labels';
+import { KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL, castLabel, hasCast, hasPlotIdeas, hasPlotTools, isPictureBook, isPoetry, timelineLabel } from '../book-labels';
+import { BookIdeasComponent } from '../book-ideas/book-ideas';
 import { AskBookComponent } from '../ask-book/ask-book';
 import { BookRatingGateComponent } from '../book-rating-gate/book-rating-gate';
 import { BookTextsComponent } from '../book-texts/book-texts';
@@ -68,7 +69,7 @@ export function printedPages(chapters: { page?: { spread?: boolean } | null }[])
 @Component({
   selector: 'app-book-detail',
   imports: [TPipe, FindReplaceComponent, BookRatingGateComponent, RouterLink, ButtonModule, ConfirmDialogModule, DialogModule, ProgressSpinnerModule, BookCoverComponent, AskBookComponent, BookTextsComponent,
-    PlotIdeasComponent],
+    PlotIdeasComponent, BookIdeasComponent],
   providers: [ConfirmationService],
   templateUrl: './book-detail.html',
   styleUrl: './book-detail.scss',
@@ -109,6 +110,9 @@ export class BookDetailComponent {
   /** O capítulo sendo renomeado pela lista (sem abrir o editor). */
   readonly hasCast = hasCast;
   readonly hasPlotTools = hasPlotTools;
+  readonly hasPlotIdeas = hasPlotIdeas;
+  readonly castLabel = castLabel;
+  readonly timelineLabel = timelineLabel;
   /** Livro infantil ilustrado: os capítulos são as páginas. */
   readonly pictureBook = computed(() => this.book()?.pictureBook ?? isPictureBook(this.book()?.genre));
   /** Livro de poesia: os capítulos são os poemas. */

@@ -12,6 +12,7 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { TextareaModule } from 'primeng/textarea';
 import { firstValueFrom } from 'rxjs';
 
+import { BookTypesApi, localized } from '../../../core/api/book-types.api';
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
 import { problemMessage } from '../../../core/api/problem';
 import { UniverseApi } from '../../../core/api/universe.api';
@@ -20,7 +21,7 @@ import { compressImage } from '../../../core/util/image';
 import { BookCoverComponent } from '../book-cover';
 import { BookGroupComponent } from '../book-group/book-group';
 import { isGroup } from '../../universes/groups';
-import { AGE_RATINGS, AGE_RATING_HINT, AGE_RATING_LABEL, GENRE_LABEL, KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL } from '../book-labels';
+import { AGE_RATINGS, AGE_RATING_HINT, AGE_RATING_LABEL, GENRE_FAMILIES, GENRE_LABEL, KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL } from '../book-labels';
 import { appLocale, translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { ShelfApi } from '../../../core/api/shelf.api';
@@ -91,7 +92,14 @@ export class BookFormComponent {
 
   readonly kind = toSignal(this.form.controls.kind.valueChanges, { initialValue: this.form.controls.kind.value });
   readonly genre = toSignal(this.form.controls.genre.valueChanges, { initialValue: this.form.controls.genre.value });
-  readonly genreOptions = (Object.keys(GENRE_LABEL) as BookGenre[]).map((value) => ({ value, label: GENRE_LABEL[value] }));
+  /** Os tipos agrupados por família (ficção, poesia, vida real…), como no catálogo. */
+  readonly genreGroups = GENRE_FAMILIES.map((f) => ({
+    label: f.label,
+    items: f.genres.map((value) => ({ value, label: GENRE_LABEL[value] })),
+  }));
+  private readonly bookTypes = inject(BookTypesApi);
+  /** A frase do catálogo que explica o tipo escolhido. */
+  readonly genreDescription = computed(() => localized(this.bookTypes.of(this.genre())?.description));
   readonly titleValue = toSignal(this.form.controls.title.valueChanges, { initialValue: '' });
   readonly fandomValue = toSignal(this.form.controls.fandom.valueChanges, { initialValue: '' });
   readonly literaryGenreOptions = LITERARY_GENRES;
@@ -118,6 +126,7 @@ export class BookFormComponent {
 
   constructor() {
     queueMicrotask(() => {
+      void this.bookTypes.ensure();
       void this.loadBook();
       void this.loadUniverses();
       // Estante fechada ou fora do ar: ficam só as sugestões fixas

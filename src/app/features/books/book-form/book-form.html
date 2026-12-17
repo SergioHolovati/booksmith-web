@@ -60,12 +60,13 @@
 
     <div class="field">
       <label for="genre">{{ 'books.literaryGenres.tipoDeLivro' | t }}</label>
-      <p-select inputId="genre" [options]="genreOptions" formControlName="genre" optionLabel="label"
-        optionValue="value" styleClass="full-width" />
+      <p-select inputId="genre" [options]="genreGroups" formControlName="genre" optionLabel="label"
+        optionValue="value" [group]="true" optionGroupLabel="label" optionGroupChildren="items"
+        styleClass="full-width" scrollHeight="320px" />
       @if (genre() === 'CHILDREN') {
         <small class="field-hint" data-genre-hint>{{ 'books.bookForm.livroIlustradoCadaPagina' | t }}</small>
-      } @else if (genre() !== 'FICTION' && genre() !== 'OTHER') {
-        <small class="field-hint" data-genre-hint>{{ 'books.bookForm.asFerramentasDeEnredo' | t }}</small>
+      } @else if (genreDescription(); as description) {
+        <small class="field-hint" data-genre-hint>{{ description }}</small>
       }
     </div>
 

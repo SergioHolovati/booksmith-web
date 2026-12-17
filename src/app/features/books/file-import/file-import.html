@@ -42,7 +42,7 @@
     <input id="import-file" type="file" class="visually-hidden" [accept]="accept"
       (change)="onFileSelected($event)" />
 
-    <app-photo-transcribe [bookId]="bookId()" [poetry]="book()?.genre === 'POETRY'" (text)="fromPhotos($event)" />
+    <app-photo-transcribe [bookId]="bookId()" [poetry]="book()?.genre === 'POETRY' || book()?.genre === 'CORDEL'" (text)="fromPhotos($event)" />
 
     <div class="tips muted small">
       <p><strong>{{ 'books.fileImport.deOndeVemO' | t }}</strong></p>

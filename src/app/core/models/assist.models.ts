@@ -2,7 +2,7 @@
 
 // ===== Sugestões de IA (§4.11) =====
 
-export type SuggestionKind = 'universe' | 'character' | 'plot';
+export type SuggestionKind = 'universe' | 'character' | 'plot' | 'book';
 export type SuggestionMode = 'ideas' | 'questions';
 export type PlotField = 'next' | 'conflict' | 'twist' | 'subplot' | 'ending';
 
@@ -58,7 +58,7 @@ export interface SuggestionResult {
 
 /** `proofread` é do app: o corretor sem IA do editor (LanguageTool), sem passar pela revisão do servidor. */
 export type ReviewCheck = 'format' | 'proofread' | 'spelling' | 'style' | 'holes' | 'continuity' | 'improvements'
-  | 'rewrite';
+  | 'rewrite' | (string & {});
 
 export interface ReviewRequest {
   bookId: string;

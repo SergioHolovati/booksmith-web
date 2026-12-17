@@ -23,6 +23,8 @@ import { findQuote } from './find-quote';
 import { AiWindowPipe } from '../../../shared/assist/ai-window.pipe';
 import { translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { BookTypesApi, localized } from '../../../core/api/book-types.api';
+import type { BookGenre } from '../../../core/models/book.models';
 
 /**
  * As revisões, na ordem em que rodam: a formatação primeiro (regras, sem IA, instantânea), depois ortografia e
@@ -122,11 +124,27 @@ export class ChapterReviewComponent {
   readonly flush = input<() => Promise<void>>(() => Promise.resolve());
   readonly visible = model(false);
 
-  readonly checks = REVIEW_CHECKS;
+  /** O tipo do livro: as revisões com IA vêm do catálogo (um poema não tem furos de roteiro). */
+  readonly genre = input<BookGenre | null>(null);
+  private readonly bookTypes = inject(BookTypesApi);
+  /** As revisões com IA do tipo; sem o catálogo (sem rede), as de sempre. */
+  readonly aiCheckList = computed(() => {
+    const type = this.bookTypes.of(this.genre());
+    return type
+      ? type.reviews.map((r) => ({ value: r.id as ReviewCheck, label: localized(r.label), ai: true }))
+      : REVIEW_CHECKS.filter((c) => c.ai && c.value !== REWRITE);
+  });
+  readonly aiChecks = computed(() => this.aiCheckList().map((c) => c.value));
+  /** Todas, na ordem: as sem IA, as do tipo e o "Melhorar o capítulo". */
+  readonly checks = computed(() => [
+    ...REVIEW_CHECKS.filter((c) => !c.ai),
+    ...this.aiCheckList(),
+    ...REVIEW_CHECKS.filter((c) => c.value === REWRITE),
+  ]);
   readonly running = signal(false);
   /** As revisões da rodada em andamento (só a formatação, ou as cinco com IA), para a barra de andamento. */
   readonly runningChecks = signal<ReviewCheck[]>([]);
-  readonly states = signal<Record<ReviewCheck, CheckState>>(this.allStates('waiting'));
+  readonly states = signal<Partial<Record<ReviewCheck, CheckState>>>({});
   readonly errors = signal<Partial<Record<ReviewCheck, string>>>({});
   /** Revisão atual e parte dela, para a barra de andamento. */
   readonly progress = signal<{ step: number; part: number; parts: number } | null>(null);
@@ -140,13 +158,13 @@ export class ChapterReviewComponent {
   readonly status = this.api.status;
   readonly aiEnabled = computed(() => this.status()?.enabled === true);
   readonly remaining = computed(() => this.status()?.remaining ?? 0);
-  readonly freeStarted = computed(() => FREE_CHECKS.some((c) => this.states()[c] !== 'waiting'));
-  readonly aiStarted = computed(() => AI_CHECKS.some((c) => this.states()[c] !== 'waiting'));
+  readonly freeStarted = computed(() => FREE_CHECKS.some((c) => this.stateOf(c) !== 'waiting'));
+  readonly aiStarted = computed(() => this.aiChecks().some((c) => this.stateOf(c) !== 'waiting'));
   readonly pendingCount = computed(() => this.items().filter((i) => !i.done).length);
   readonly groups = computed(() =>
-    REVIEW_CHECKS.filter((c) => this.states()[c.value] !== 'waiting').map((c) => ({
+    this.checks().filter((c) => this.stateOf(c.value) !== 'waiting').map((c) => ({
       ...c,
-      state: this.states()[c.value],
+      state: this.stateOf(c.value),
       error: this.errors()[c.value] ?? null,
       items: this.items().filter((i) => i.check === c.value && !i.done),
       found: this.items().some((i) => i.check === c.value),
@@ -159,13 +177,13 @@ export class ChapterReviewComponent {
   readonly freeGroups = computed(() => this.groups().filter((g) => !g.ai));
   readonly aiGroups = computed(() => this.groups().filter((g) => g.ai && g.value !== REWRITE));
   readonly rewriteGroups = computed(() => this.groups().filter((g) => g.value === REWRITE));
-  readonly rewriteStarted = computed(() => this.states()[REWRITE] !== 'waiting');
+  readonly rewriteStarted = computed(() => this.stateOf(REWRITE) !== 'waiting');
   /** Como o autor quer o texto, opcional ("mais enxuto", "mais tensão"). */
   readonly rewriteRequest = signal('');
   readonly maxRewriteRequest = MAX_REWRITE_REQUEST;
   readonly currentLabel = computed(() => {
     const check = this.runningChecks()[this.progress()?.step ?? 0];
-    return REVIEW_CHECKS.find((c) => c.value === check)?.label ?? '';
+    return this.checks().find((c) => c.value === check)?.label ?? '';
   });
   readonly percent = computed(() => {
     const p = this.progress();
@@ -184,6 +202,7 @@ export class ChapterReviewComponent {
 
   constructor() {
     void this.api.ensureStatus();
+    void this.bookTypes.ensure();
     // Ao abrir a gaveta: o que resta da IA mais precisa e as palavras do autor (mudam enquanto ele escreve)
     effect(() => {
       if (this.visible()) {
@@ -212,7 +231,7 @@ export class ChapterReviewComponent {
 
   /** Revisão com IA: abre a revisão (gasta um uso) e roda as cinco revisões com o id dela. */
   runAi(): Promise<void> {
-    return this.runChecks(AI_CHECKS, true);
+    return this.runChecks(this.aiChecks(), true);
   }
 
   /** "Melhorar o capítulo": abre a própria rodada (gasta um uso) e traz os parágrafos reescritos, parte por parte. */
@@ -421,16 +440,8 @@ export class ChapterReviewComponent {
     this.states.update((all) => ({ ...all, [check]: state }));
   }
 
-  private allStates(state: CheckState): Record<ReviewCheck, CheckState> {
-    return {
-      format: state,
-      proofread: state,
-      spelling: state,
-      style: state,
-      holes: state,
-      continuity: state,
-      improvements: state,
-      rewrite: state,
-    };
+  /** Revisão que ainda não rodou nesta abertura: esperando. */
+  private stateOf(check: ReviewCheck): CheckState {
+    return this.states()[check] ?? 'waiting';
   }
 }

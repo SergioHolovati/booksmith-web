@@ -2,7 +2,39 @@
 
 export type BookKind = 'ORIGINAL' | 'FANFIC';
 /** Gênero: decide as ferramentas e, no infantil, o modo livro ilustrado (cada capítulo é uma página). */
-export type BookGenre = 'FICTION' | 'CHRISTIAN' | 'SELF_HELP' | 'SPIRITUAL' | 'EDUCATIONAL' | 'CHILDREN' | 'POETRY' | 'OTHER';
+/** O tipo do livro (catálogo em booksmith/src/main/resources/book-types/). */
+export type BookGenre = 'FICTION' | 'SHORT_STORIES' | 'CHILDREN' | 'POETRY' | 'CORDEL' | 'BIOGRAPHY' | 'AUTOBIOGRAPHY'
+  | 'MEMOIR' | 'DIARY' | 'REPORTAGE' | 'SELF_HELP' | 'ESSAY' | 'CHRISTIAN' | 'SPIRITUAL' | 'EDUCATIONAL' | 'ACADEMIC'
+  | 'MANUAL' | 'RECIPES' | 'OTHER';
+
+/** Um texto nos dois idiomas do app. */
+export type LocalizedText = Record<'pt' | 'en', string>;
+
+/** Uma revisão ou ideia da IA do tipo do livro. */
+export interface BookTypeItem {
+  id: string;
+  label: LocalizedText;
+  hint: Partial<LocalizedText>;
+  /** Só nas ideias: ideas ou questions. */
+  mode: 'ideas' | 'questions' | null;
+}
+
+/** O que cada tipo de livro mostra e o que a IA confere (GET /book-types). */
+export interface BookTypeInfo {
+  id: BookGenre;
+  family: string;
+  label: LocalizedText;
+  description: Partial<LocalizedText>;
+  unit: LocalizedText;
+  datedUnit: boolean;
+  verse: boolean;
+  pictureBook: boolean;
+  tools: { cast: boolean; places: boolean; timeline: boolean };
+  names: Partial<Record<'characters' | 'timeline', LocalizedText>>;
+  groups: string[];
+  reviews: BookTypeItem[];
+  ideas: BookTypeItem[];
+}
 
 /** Desenho de uma página do livro ilustrado (espelho do PageDesign do servidor). */
 export interface PageDesign {
