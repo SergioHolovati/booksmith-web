@@ -38,7 +38,6 @@ import {
   UniverseDetail,
   UniverseDetails,
   UniverseKind,
-  SeriesGenre,
 } from '../models/api.models';
 
 /** Bíblia do Universo: universos, personagens, lugares, linha do tempo e a definição do montador. */
@@ -52,8 +51,8 @@ export class UniverseApi {
   }
 
   /** Universo de ficção ou série (com o gênero da série). */
-  setUniverseKind(id: string, kind: UniverseKind, seriesGenre: SeriesGenre | null): Observable<UniverseDetail> {
-    return this.http.put<UniverseDetail>(`${this.base}/universes/${id}/kind`, { kind, seriesGenre });
+  setUniverseKind(id: string, kind: UniverseKind): Observable<UniverseDetail> {
+    return this.http.put<UniverseDetail>(`${this.base}/universes/${id}/kind`, { kind });
   }
 
   renameUniverse(id: string, name: string): Observable<Universe> {

@@ -292,8 +292,8 @@
   gap: .5rem;
 }
 
-@media (min-width: 560px) {
-  .kind-options { grid-template-columns: 1fr 1fr; }
+@media (min-width: 720px) {
+  .kind-options { grid-template-columns: repeat(3, 1fr); }
 }
 
 .kind-option {

@@ -15,7 +15,7 @@ import { BookSummary, Universe } from '../../core/models/api.models';
 import { BookCoverComponent } from '../books/book-cover';
 import { appLocale, translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
-import { seriesGenreLabel } from './series';
+import { groupHasCast, groupHasWorld, groupIcon, groupLabel, isGroup } from './groups';
 
 /** Tamanho máximo de página da API de livros. */
 const PAGE_SIZE = 50;
@@ -27,7 +27,9 @@ export interface UniverseCard {
 
 /** Junta cada universo aos seus livros; universos com mais livros (séries) vêm primeiro. */
 export function groupBooks(universes: Universe[], books: BookSummary[]): UniverseCard[] {
+  // O caderno de um livro avulso não é agrupamento: não aparece aqui
   return universes
+    .filter((universe) => isGroup(universe.kind))
     .map((universe) => ({ universe, books: books.filter((b) => b.universeId === universe.id) }))
     .sort((a, b) => b.books.length - a.books.length || a.universe.name.localeCompare(b.universe.name, appLocale()));
 }
@@ -55,7 +57,10 @@ export function deleteUniverseMessage(books: { title: string }[]): string {
   styleUrl: './universe-list.scss',
 })
 export class UniverseListComponent {
-  readonly seriesGenreLabel = seriesGenreLabel;
+  readonly groupLabel = groupLabel;
+  readonly groupIcon = groupIcon;
+  readonly groupHasCast = groupHasCast;
+  readonly groupHasWorld = groupHasWorld;
   private readonly universeApi = inject(UniverseApi);
   private readonly manuscriptApi = inject(ManuscriptApi);
   private readonly toast = inject(MessageService);

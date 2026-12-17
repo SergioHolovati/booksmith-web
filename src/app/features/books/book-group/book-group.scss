@@ -1,0 +1,104 @@
+.book-group {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+}
+
+.book-group p {
+  margin: 0;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.kinds,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.kind {
+  border: 1px solid var(--app-border, rgba(255, 255, 255, .15));
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: .35rem .8rem;
+  min-height: 40px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.kind.on,
+.kind-card.on {
+  border-color: var(--p-primary-color);
+  background: color-mix(in srgb, var(--p-primary-color) 14%, transparent);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--app-border, rgba(255, 255, 255, .1));
+}
+
+.kind-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .4rem;
+}
+
+@media (min-width: 720px) {
+  .kind-cards { grid-template-columns: repeat(3, 1fr); }
+}
+
+.kind-card {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  text-align: left;
+  border: 1px solid var(--app-border, rgba(255, 255, 255, .15));
+  background: transparent;
+  color: inherit;
+  border-radius: .75rem;
+  padding: .6rem .7rem;
+  cursor: pointer;
+}
+
+.kind-card span {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+
+.full,
+:host ::ng-deep .full {
+  width: 100%;
+}
+
+.sheets {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.sheet {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 36px;
+}

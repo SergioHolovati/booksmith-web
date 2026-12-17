@@ -22,7 +22,7 @@ import {
   UniverseItem,
   UniverseStep,
 } from '../../../core/models/api.models';
-import { SERIES_GENRES, SeriesGenre, UniverseKind } from '../../../core/models/universe.models';
+import { GROUP_KINDS, GroupKind } from '../../../core/models/universe.models';
 import { compressImage } from '../../../core/util/image';
 import { HasUnsavedChanges } from '../../../core/util/unsaved-changes.guard';
 import { BuilderFieldComponent } from '../../../shared/builder/builder-field';
@@ -44,7 +44,7 @@ import { AiSuggestComponent } from '../../../shared/assist/ai-suggest';
 import { appendIdea } from '../../../shared/assist/ideas';
 import { translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
-import { seriesGenreLabel } from '../series';
+import { groupExplain, groupHasWorld, groupIcon, groupLabel } from '../groups';
 
 
 /** Tamanho máximo de um campo de texto longo do construtor (o mesmo da API). */
@@ -100,40 +100,39 @@ export class UniverseBuilderComponent implements HasUnsavedChanges {
   /** Item da coleção aberto para editar (um por vez, para caber no celular). */
   readonly openItem = signal<string | null>(null);
 
-  // ===== Universo ou série =====
+  // ===== Universo, série ou coleção =====
 
-  readonly isSeries = computed(() => this.universe()?.kind === 'series');
+  /** Série e coleção: só o "Sobre" (a premissa do construtor); magia, leis e mapa são do universo. */
+  readonly simple = computed(() => !groupHasWorld(this.universe()?.kind));
   readonly kindBusy = signal(false);
-  readonly seriesGenres = SERIES_GENRES;
-  /** Na série, só o "Sobre a série" (a premissa do construtor): o resto é de ficção. */
+  readonly groupKinds = GROUP_KINDS;
+  readonly groupLabel = groupLabel;
+  readonly groupIcon = groupIcon;
+  readonly groupExplain = groupExplain;
   readonly premiseField = computed(() =>
     this.steps().flatMap((s) => s.fields).find((f) => f.key === 'premise') ?? null);
 
-  seriesGenreLabel(genre: SeriesGenre): string {
-    return seriesGenreLabel(genre);
-  }
-
   aboutField(field: AppearanceField): AppearanceField {
-    return { ...field, label: translate('universe.series.sobreASerie'), help: translate('universe.series.sobreASerieAjuda'),
-      placeholder: translate('universe.series.sobreASerieExemplo') };
+    const collection = this.universe()?.kind === 'collection';
+    return {
+      ...field,
+      label: translate(collection ? 'universe.series.sobreAColecao' : 'universe.series.sobreASerie'),
+      help: translate(collection ? 'universe.series.sobreAColecaoAjuda' : 'universe.series.sobreASerieAjuda'),
+      placeholder: translate(collection ? 'universe.series.sobreAColecaoExemplo' : 'universe.series.sobreASerieExemplo'),
+    };
   }
 
   /** Troca o tipo na hora; o rascunho do construtor continua (só a versão do universo muda). */
-  async setKind(kind: UniverseKind, genre: SeriesGenre | null): Promise<void> {
+  async setKind(kind: GroupKind): Promise<void> {
     const universe = this.universe();
-    if (!universe || this.kindBusy() || (universe.kind === kind && universe.seriesGenre === genre)) {
+    if (!universe || this.kindBusy() || universe.kind === kind) {
       return;
     }
     this.kindBusy.set(true);
     try {
-      const saved = await firstValueFrom(this.api.setUniverseKind(universe.id, kind, kind === 'series' ? genre : null));
-      const wasSeries = universe.kind === 'series';
-      this.universe.set(saved);
-      const summary = kind === 'universe'
-        ? translate('universe.series.virouUniverso')
-        : wasSeries
-          ? translate('universe.series.generoTrocado', { p0: seriesGenreLabel(saved.seriesGenre) })
-          : translate('universe.series.virouSerie');
+      this.universe.set(await firstValueFrom(this.api.setUniverseKind(universe.id, kind)));
+      const summary = translate(kind === 'universe' ? 'universe.series.virouUniverso'
+        : kind === 'series' ? 'universe.series.virouSerie' : 'universe.series.virouColecao');
       this.toast.add({ severity: 'success', life: 2500, summary });
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error), life: 6000 });

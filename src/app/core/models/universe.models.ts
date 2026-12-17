@@ -2,10 +2,27 @@ import type { AppearanceField, AppearanceTab, AppearanceValue, AppearanceValues 
 
 /** Universo: o universo do livro, a biblioteca de imagens e a lixeira. */
 
-/** Universo (ficção) ou série (livros que não são ficção: os mesmos dados, outro nome e outras ferramentas). */
-export type UniverseKind = 'universe' | 'series';
-export type SeriesGenre = 'CHRISTIAN' | 'SPIRITUAL' | 'SELF_HELP' | 'EDUCATIONAL' | 'OTHER';
-export const SERIES_GENRES: readonly SeriesGenre[] = ['CHRISTIAN', 'SPIRITUAL', 'SELF_HELP', 'EDUCATIONAL', 'OTHER'];
+/**
+ * Como os livros se agrupam (V87): `book` é o caderno de um livro avulso (fichas, notas e imagens dele, sem aparecer
+ * como agrupamento); `universe` é um mundo inventado; `series`, livros em sequência com as mesmas pessoas;
+ * `collection`, livros do mesmo tema sem enredo em comum (Matemática 1, 2 e 3).
+ */
+export type UniverseKind = 'book' | 'universe' | 'series' | 'collection';
+/** Os jeitos de juntar livros (o caderno do livro avulso não é um deles). */
+export type GroupKind = Exclude<UniverseKind, 'book'>;
+export const GROUP_KINDS: readonly GroupKind[] = ['universe', 'series', 'collection'];
+/** Legado da V80: não é mais usado. */
+export type SeriesGenre = string;
+
+/** Onde o livro está ("Faz parte de"): o caderno dele ou um agrupamento, com os outros livros e as fichas. */
+export interface BookGroup {
+  universeId: string;
+  kind: UniverseKind;
+  name: string;
+  otherBooks: { id: string; title: string }[];
+  /** Só quando há outros livros: as fichas do agrupamento; `appears` = aparece no texto deste livro. */
+  sheets: { id: string; kind: string; name: string; appears: boolean }[];
+}
 
 /** Universo do autor (§4.2 do produto): uma série inteira pode compartilhar um. */
 export interface Universe {

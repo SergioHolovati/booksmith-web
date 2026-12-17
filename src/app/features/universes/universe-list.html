@@ -32,12 +32,10 @@
             </form>
           } @else {
             <a class="universe-name" [routerLink]="['/universes', card.universe.id]">
-              <i class="pi" [class.pi-globe]="card.universe.kind !== 'series'" [class.pi-book]="card.universe.kind === 'series'"></i>
+              <i class="pi" [class]="'pi ' + groupIcon(card.universe.kind)"></i>
               {{ card.universe.name }}
             </a>
-            @if (card.universe.kind === 'series') {
-              <span class="series-tag" data-series-tag>{{ 'universe.series.serie' | t }} · {{ seriesGenreLabel(card.universe.seriesGenre) }}</span>
-            }
+            <span class="series-tag" data-series-tag>{{ groupLabel(card.universe.kind) }}</span>
             <p-button icon="pi pi-pencil" severity="secondary" [text]="true" size="small"
               [ariaLabel]="('universe.universeList.renomear' | t) + card.universe.name" (onClick)="startRename(card.universe)" />
           }
@@ -54,7 +52,7 @@
           </a>
         }
 
-        @if (card.universe.kind === 'series') {
+        @if (!groupHasCast(card.universe.kind)) {
           <p class="muted small counts">{{ card.books.length }} {{ card.books.length === 1 ? 'livro' : 'livros' }}</p>
         } @else {
         <p class="muted small counts">
@@ -83,24 +81,27 @@
             }
           </ul>
         } @else {
-          <p class="muted small">{{ card.universe.kind === 'series' ? ('universe.series.nenhumLivroNaSerie' | t) : ('universe.universeList.nenhumLivroNesteUniverso' | t) }}</p>
+          <p class="muted small">{{ card.universe.kind === 'collection' ? ('universe.series.nenhumLivroNaColecao' | t)
+            : card.universe.kind === 'series' ? ('universe.series.nenhumLivroNaSerie' | t) : ('universe.universeList.nenhumLivroNesteUniverso' | t) }}</p>
         }
-        @if (card.universe.kind !== 'series') {
         <div class="links">
-          <a [routerLink]="['/universes', card.universe.id, 'places']"><i class="pi pi-map"></i> {{ 'universe.universeList.lugares' | t }}</a>
-          <a [routerLink]="['/universes', card.universe.id, 'timeline']"><i class="pi pi-clock"></i> {{ 'universe.universeList.linhaDoTempo' | t }}</a>
+          @if (groupHasCast(card.universe.kind)) {
+            <a [routerLink]="['/universes', card.universe.id, 'places']"><i class="pi pi-map"></i> {{ 'universe.universeList.lugares' | t }}</a>
+            <a [routerLink]="['/universes', card.universe.id, 'timeline']"><i class="pi pi-clock"></i> {{ 'universe.universeList.linhaDoTempo' | t }}</a>
+          }
           <a [routerLink]="['/universes', card.universe.id, 'imagens']"><i class="pi pi-images"></i> {{ 'universe.universeList.imagens' | t }}</a>
-          @if (card.books.length > 0) {
+          @if (groupHasCast(card.universe.kind) && card.books.length > 0) {
             <a [routerLink]="['/books', card.books[0].id, 'characters']"><i class="pi pi-users"></i> {{ 'universe.universeList.personagens' | t }}</a>
           }
         </div>
-        }
 
         <div class="card-actions">
-          <p-button [label]="card.universe.kind === 'series' ? ('universe.series.construirSerie' | t) : ('universe.universeList.construirUniverso' | t)"
-            [icon]="card.universe.kind === 'series' ? 'pi pi-pencil' : 'pi pi-sparkles'" size="small"
+          <p-button [label]="card.universe.kind === 'collection' ? ('universe.series.construirColecao' | t)
+              : card.universe.kind === 'series' ? ('universe.series.construirSerie' | t) : ('universe.universeList.construirUniverso' | t)"
+            [icon]="groupHasWorld(card.universe.kind) ? 'pi pi-sparkles' : 'pi pi-pencil'" size="small"
             [routerLink]="['/universes', card.universe.id]" />
-          <p-button [label]="card.universe.kind === 'series' ? ('universe.series.novoLivroNaSerie' | t) : ('universe.universeList.novoLivroNesteUniverso' | t)" icon="pi pi-plus" severity="secondary" [outlined]="true"
+          <p-button [label]="card.universe.kind === 'collection' ? ('universe.series.novoLivroNaColecao' | t)
+              : card.universe.kind === 'series' ? ('universe.series.novoLivroNaSerie' | t) : ('universe.universeList.novoLivroNesteUniverso' | t)" icon="pi pi-plus" severity="secondary" [outlined]="true"
             size="small" routerLink="/books/new" [queryParams]="{ universe: card.universe.id }" />
           <p-button [label]="'universe.universeList.excluir2' | t" icon="pi pi-trash" severity="danger" [text]="true" size="small"
             (onClick)="confirmDelete(card.universe, card.books)" data-universe-delete />
@@ -109,13 +110,13 @@
     } @empty {
       <div class="glass-card empty-state">
         <i class="pi pi-globe"></i>
-        <p>{{ 'universe.universeList.comecePeloMundoOu' | t }}</p>
+        <p>{{ 'universe.series.vazio' | t }}</p>
         <p-button [label]="'universe.universeList.criarOPrimeiroUniverso' | t" icon="pi pi-plus" (onClick)="create()" />
       </div>
     }
 
     <p class="muted small hint">
-      {{ 'universe.universeList.paraJuntarUmLivro' | t }} <strong>{{ 'universe.universeList.editar' | t }}</strong> {{ 'universe.universeList.eEscolhaOUniverso' | t }}
+      {{ 'universe.series.juntarDica' | t }}
     </p>
   }
 </div>

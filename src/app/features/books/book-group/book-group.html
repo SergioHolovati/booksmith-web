@@ -1,0 +1,104 @@
+<section class="glass-card book-group" aria-labelledby="book-group-title" data-book-group>
+  <h2 id="book-group-title" class="section-title"><i class="pi pi-sitemap" aria-hidden="true"></i> {{ 'books.bookGroup.fazParteDe' | t }}</h2>
+
+  @if (group(); as group) {
+    @if (standalone()) {
+      <p data-group-standalone>{{ 'books.bookGroup.avulso' | t }}</p>
+      <p class="muted small">{{ 'books.bookGroup.avulsoExplica' | t }}</p>
+    } @else {
+      <p data-group-current>
+        <i class="pi" [class]="'pi ' + groupIcon(group.kind)" aria-hidden="true"></i>
+        {{ groupLabel(group.kind) }} <a [routerLink]="['/universes', group.universeId]"><strong>{{ group.name }}</strong></a>
+      </p>
+      @if (group.otherBooks.length) {
+        <p class="muted small">{{ 'books.bookGroup.junto' | t }}
+          @for (b of group.otherBooks; track b.id; let last = $last) {
+            <a [routerLink]="['/books', b.id]">{{ b.title }}</a>{{ last ? '' : ', ' }}
+          }
+        </p>
+      }
+      <div class="kinds" role="radiogroup" [attr.aria-label]="'universe.series.tipo' | t">
+        @for (k of kinds; track k) {
+          <button type="button" class="kind" role="radio" [class.on]="group.kind === k" [attr.aria-checked]="group.kind === k"
+            [disabled]="busy()" (click)="changeKind(k)" [attr.data-group-kind]="k">
+            <i class="pi" [class]="'pi ' + groupIcon(k)" aria-hidden="true"></i> {{ groupLabel(k) }}
+          </button>
+        }
+      </div>
+    }
+
+    <div class="actions">
+      <p-button [label]="(standalone() ? 'books.bookGroup.criarComEste' : 'books.bookGroup.criarNovo') | t" icon="pi pi-plus"
+        severity="secondary" [outlined]="true" size="small" (onClick)="open('new')" data-group-open-new />
+      @if (joinable().length) {
+        <p-button [label]="'books.bookGroup.entrarEmUm' | t" icon="pi pi-sign-in" severity="secondary" [outlined]="true"
+          size="small" (onClick)="open('join')" data-group-open-join />
+      }
+      @if (!standalone()) {
+        <p-button [label]="'books.bookGroup.voltarAvulso' | t" icon="pi pi-sign-out" severity="secondary" [text]="true"
+          size="small" (onClick)="open('leave')" data-group-open-leave />
+      }
+    </div>
+
+    @if (panel() === 'new') {
+      <div class="panel" data-group-new>
+        <div class="kind-cards" role="radiogroup" [attr.aria-label]="'universe.series.tipo' | t">
+          @for (k of kinds; track k) {
+            <button type="button" class="kind-card" role="radio" [class.on]="newKind() === k" [attr.aria-checked]="newKind() === k"
+              (click)="newKind.set(k)" [attr.data-new-kind]="k">
+              <i class="pi" [class]="'pi ' + groupIcon(k)" aria-hidden="true"></i>
+              <span><strong>{{ groupLabel(k) }}</strong><small class="muted">{{ groupExplain(k) }}</small></span>
+            </button>
+          }
+        </div>
+        <label for="group-name">{{ 'books.bookGroup.nome' | t }}</label>
+        <input pInputText id="group-name" [ngModel]="newName()" (ngModelChange)="newName.set($event)" maxlength="120"
+          autocomplete="off" [placeholder]="'books.bookGroup.nomeExemplo' | t" class="full" />
+        @if (shared()) {
+          <ng-container *ngTemplateOutlet="sheetsList" />
+        }
+        <p-button [label]="'books.bookGroup.criar' | t" icon="pi pi-check" [loading]="busy()" [disabled]="!newName().trim()"
+          (onClick)="makeGroup()" data-group-create />
+      </div>
+    }
+
+    @if (panel() === 'join') {
+      <div class="panel" data-group-join>
+        <label for="group-join">{{ 'books.bookGroup.qual' | t }}</label>
+        <p-select inputId="group-join" [options]="joinable()" optionLabel="name" optionValue="id" [ngModel]="joinTarget()"
+          (ngModelChange)="joinTarget.set($event)" [placeholder]="'books.bookGroup.escolha' | t" styleClass="full" appendTo="body" />
+        <p-button [label]="'books.bookGroup.entrar' | t" icon="pi pi-sign-in" [loading]="busy()" [disabled]="!joinTarget()"
+          (onClick)="askJoin()" data-group-join-go />
+      </div>
+    }
+
+    @if (panel() === 'leave') {
+      <div class="panel" data-group-leave>
+        @if (shared()) {
+          <ng-container *ngTemplateOutlet="sheetsList" />
+        } @else {
+          <p class="muted small">{{ 'books.bookGroup.tirarExplica' | t }}</p>
+        }
+        <p-button [label]="'books.bookGroup.tirar' | t" icon="pi pi-sign-out" severity="secondary" [loading]="busy()"
+          (onClick)="askLeave()" data-group-leave-go />
+      </div>
+    }
+
+    <ng-template #sheetsList>
+      @if (group.sheets.length) {
+        <fieldset class="sheets">
+          <legend class="small">{{ 'books.bookGroup.levarFichas' | t }}</legend>
+          @for (s of group.sheets; track s.id) {
+            <div class="sheet">
+              <p-checkbox [binary]="true" [ngModel]="copies().includes(s.id)" (ngModelChange)="toggleCopy(s.id, $event)"
+                [inputId]="'sheet-' + s.id" />
+              <label [for]="'sheet-' + s.id">{{ s.name }}
+                @if (s.appears) { <small class="muted">· {{ 'books.bookGroup.apareceNoLivro' | t }}</small> }
+              </label>
+            </div>
+          }
+        </fieldset>
+      }
+    </ng-template>
+  }
+</section>

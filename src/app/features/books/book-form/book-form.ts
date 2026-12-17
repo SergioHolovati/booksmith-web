@@ -18,6 +18,8 @@ import { UniverseApi } from '../../../core/api/universe.api';
 import { AgeRating, BookGenre, BookKind, BookLanguage, BookStatus, Universe } from '../../../core/models/api.models';
 import { compressImage } from '../../../core/util/image';
 import { BookCoverComponent } from '../book-cover';
+import { BookGroupComponent } from '../book-group/book-group';
+import { isGroup } from '../../universes/groups';
 import { AGE_RATINGS, AGE_RATING_HINT, AGE_RATING_LABEL, GENRE_LABEL, KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL } from '../book-labels';
 import { appLocale, translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -30,7 +32,7 @@ import { LITERARY_GENRES, MAX_LITERARY_GENRES, genreLabel, mergeFandoms, toggleG
  */
 @Component({
   selector: 'app-book-form',
-  imports: [TPipe, 
+  imports: [TPipe, BookGroupComponent, 
     FormsModule,
     ReactiveFormsModule,
     RouterLink,
@@ -53,7 +55,6 @@ export class BookFormComponent {
   private readonly toast = inject(MessageService);
   private readonly universeApi = inject(UniverseApi);
   private readonly shelf = inject(ShelfApi);
-  private readonly confirm = inject(ConfirmationService);
 
   readonly bookId = input<string>();
   /** Query param `universe`: criar o livro direto num universo (série). */
@@ -110,16 +111,10 @@ export class BookFormComponent {
   readonly universes = signal<Universe[]>([]);
   /** Universo escolhido na criação; `null` cria um novo, só deste livro. */
   readonly universeId = signal<string | null>(null);
-  /** Universo atual do livro sendo editado. */
-  readonly currentUniverseId = signal<string | null>(null);
-  readonly moveTarget = signal<string | null>(null);
-  readonly moving = signal(false);
   readonly universeOptions = computed(() => [
     { id: null, name: translate('books.bookForm.umUniversoNovoSo') },
     ...this.universes().map((u) => ({ id: u.id as string | null, name: u.name })),
   ]);
-  readonly currentUniverse = computed(() => this.universes().find((u) => u.id === this.currentUniverseId()) ?? null);
-  readonly otherUniverses = computed(() => this.universes().filter((u) => u.id !== this.currentUniverseId()));
 
   constructor() {
     queueMicrotask(() => {
@@ -134,7 +129,8 @@ export class BookFormComponent {
 
   private async loadUniverses(): Promise<void> {
     try {
-      const universes = await firstValueFrom(this.universeApi.listUniverses());
+      // Só os agrupamentos: o caderno de outro livro avulso não é lugar para um livro novo
+      const universes = (await firstValueFrom(this.universeApi.listUniverses())).filter((u) => isGroup(u.kind));
       this.universes.set(universes);
       const wanted = this.universe();
       if (!this.isEdit() && wanted && universes.some((u) => u.id === wanted)) {
@@ -142,53 +138,6 @@ export class BookFormComponent {
       }
     } catch {
       // sem a lista, o livro é criado num universo novo, como sempre
-    }
-  }
-
-  /** Juntar o livro ao universo de outro: confirma antes, porque não dá para desfazer pelo app. */
-  askMove(): void {
-    const target = this.universes().find((u) => u.id === this.moveTarget());
-    if (!target) {
-      return;
-    }
-    this.confirm.confirm({
-      header: translate('books.bookForm.levarPara', { p0: target.name }),
-      message:
-        translate('books.bookForm.oLivroPassaA') +
-        translate('books.bookForm.doUniversoAtualTudo'),
-      acceptLabel: translate('books.bookForm.levar'),
-      rejectLabel: translate('books.bookForm.cancelar'),
-      rejectButtonStyleClass: 'p-button-text p-button-secondary',
-      accept: () => void this.move(target),
-    });
-  }
-
-  private async move(target: Universe): Promise<void> {
-    const bookId = this.bookId();
-    if (!bookId) {
-      return;
-    }
-    this.moving.set(true);
-    try {
-      const result = await firstValueFrom(this.api.moveToUniverse(bookId, target.id));
-      this.currentUniverseId.set(result.universeId);
-      this.moveTarget.set(null);
-      await this.loadUniverses();
-      this.toast.add({ severity: 'success', summary: translate('books.bookForm.oLivroAgoraEsta', { p0: target.name }), life: 4000 });
-      if (result.duplicateNames.length > 0) {
-        this.toast.add({
-          severity: 'warn',
-          summary: translate('books.bookForm.nomesRepetidos'),
-          detail:
-            translate('books.bookForm.jaExistiaMNo', { p0: result.duplicateNames.join(', ') }) +
-            translate('books.bookForm.abraPersonagensOuLugares'),
-          sticky: true,
-        });
-      }
-    } catch (error) {
-      this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.bookForm.naoFoiPossivelMudar')) });
-    } finally {
-      this.moving.set(false);
     }
   }
 
@@ -212,7 +161,6 @@ export class BookFormComponent {
       });
       this.literaryGenres.set(book.literaryGenres ?? []);
       this.coverPreview.set(book.coverUrl);
-      this.currentUniverseId.set(book.universeId);
     } catch (error) {
       this.message.set(problemMessage(error, translate('books.bookForm.naoFoiPossivelCarregar')));
     } finally {

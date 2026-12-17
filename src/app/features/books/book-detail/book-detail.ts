@@ -28,6 +28,8 @@ import { trimSize } from '../../../core/util/print-geometry';
 import { DEFAULT_PAGE } from '../../editor/page-designer/page-designer';
 import { compressForPrint, isSpreadImage, naturalOrder, pageTitle } from '../illustration-pages';
 import { BookCoverComponent } from '../book-cover';
+import { groupIcon, groupLabel, isGroup } from '../../universes/groups';
+import type { UniverseKind } from '../../../core/models/universe.models';
 import { KIND_LABEL, LANGUAGE_LABEL, STATUS_LABEL, hasCast, hasPlotTools, isPictureBook, isPoetry } from '../book-labels';
 import { AskBookComponent } from '../ask-book/ask-book';
 import { BookRatingGateComponent } from '../book-rating-gate/book-rating-gate';
@@ -134,7 +136,10 @@ export class BookDetailComponent {
   /** Nome do universo do livro (uma série pode compartilhar um); null enquanto carrega. */
   readonly universeName = signal<string | null>(null);
   /** O universo do livro é uma série (livro que não é ficção): o link diz "Série". */
-  readonly universeIsSeries = signal(false);
+  /** O agrupamento do livro; o link só aparece quando é um (o caderno do livro avulso não tem link). */
+  readonly universeKind = signal<UniverseKind | null>(null);
+  readonly groupLabel = groupLabel;
+  readonly groupIcon = groupIcon;
   /** Comentários de leitores na Estante que o autor ainda não viu (selo do botão "Na Estante"). */
   readonly newComments = signal(0);
   readonly placePreview = computed(() =>
@@ -201,8 +206,8 @@ export class BookDetailComponent {
     firstValueFrom(this.universe.listUniverses()).then(
       (universes) => {
         const found = universes.find((u) => u.id === universeId);
-        this.universeName.set(found?.name ?? null);
-        this.universeIsSeries.set(found?.kind === 'series');
+        this.universeName.set(found && isGroup(found.kind) ? found.name : null);
+        this.universeKind.set(found?.kind ?? null);
       },
       () => this.universeName.set(null),
     );

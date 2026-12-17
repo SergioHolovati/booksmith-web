@@ -7,6 +7,8 @@ import { environment } from '../../../environments/environment';
 import {
   AgeRating,
   BookDetail,
+  BookGroup,
+  GroupKind,
   BookLayout,
   BookPages,
   BookRequest,
@@ -117,6 +119,26 @@ export class ManuscriptApi {
   /** Leva o livro para outro universo (série); se era o único do universo antigo, tudo vai junto. */
   moveToUniverse(bookId: string, universeId: string): Observable<UniverseMove> {
     return this.http.put<UniverseMove>(`${this.base}/books/${bookId}/universe`, { universeId });
+  }
+
+  /** Onde o livro está: avulso (o caderno dele) ou num universo, série ou coleção. */
+  bookGroup(bookId: string): Observable<BookGroup> {
+    return this.http.get<BookGroup>(`${this.base}/books/${bookId}/group`);
+  }
+
+  /** O livro vira um agrupamento novo (`kind` e `name`); se dividia um com outros livros, leva as fichas escolhidas. */
+  makeGroup(bookId: string, kind: GroupKind, name: string, copySheets: string[] = []): Observable<BookGroup> {
+    return this.http.put<BookGroup>(`${this.base}/books/${bookId}/group`, { action: 'new', kind, name, copySheets });
+  }
+
+  /** Entra num universo, série ou coleção que já existe. */
+  joinGroup(bookId: string, groupId: string): Observable<BookGroup> {
+    return this.http.put<BookGroup>(`${this.base}/books/${bookId}/group`, { action: 'join', groupId });
+  }
+
+  /** Volta a ser avulso; com outros livros no agrupamento, leva cópias das fichas escolhidas. */
+  leaveGroup(bookId: string, copySheets: string[]): Observable<BookGroup> {
+    return this.http.put<BookGroup>(`${this.base}/books/${bookId}/group`, { action: 'leave', copySheets });
   }
 
   deleteBook(bookId: string): Observable<void> {

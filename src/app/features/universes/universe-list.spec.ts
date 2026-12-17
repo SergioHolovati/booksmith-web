@@ -31,6 +31,13 @@ describe('universos', () => {
     ]);
   });
 
+  it('o caderno de um livro avulso não aparece entre os agrupamentos', () => {
+    const notebook = { ...universe('n', 'Receitas da vó'), kind: 'book' as const };
+    const collection = { ...universe('c', 'Matemática'), kind: 'collection' as const };
+    const cards = groupBooks([notebook, collection], [book('receitas', 'n'), book('mat-1', 'c'), book('mat-2', 'c')]);
+    expect(cards.map((c) => c.universe.name)).toEqual(['Matemática']);
+  });
+
   it('o alerta da exclusão diz quais livros vão junto para a lixeira', () => {
     expect(deleteUniverseMessage([])).toContain('vai para a lixeira');
     expect(deleteUniverseMessage([{ title: 'Café em Vel' }])).toBe(

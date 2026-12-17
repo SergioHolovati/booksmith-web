@@ -138,26 +138,8 @@
     </div>
   </form>
 
-  @if (isEdit() && currentUniverse(); as current) {
-    <section class="glass-card form universe-card" aria-labelledby="universe-title">
-      <h2 id="universe-title" class="section-title"><i class="pi pi-globe"></i> {{ 'books.bookForm.universo' | t }}</h2>
-      <p>{{ 'books.bookForm.esteLivroEstaEm' | t }} <strong>{{ current.name }}</strong>
-        <span class="muted small">{{ 'books.bookForm.personagensLugares' | t: { p0: current.characterCount, p1: current.placeCount } }}</span>
-      </p>
-      @if (otherUniverses().length > 0) {
-        <div class="field">
-          <label for="move-universe">{{ 'books.bookForm.eContinuacaoDeOutro' | t }}</label>
-          <p-select inputId="move-universe" [options]="otherUniverses()" optionLabel="name" optionValue="id"
-            [placeholder]="'books.bookForm.escolhaOUniverso' | t" [ngModel]="moveTarget()" (ngModelChange)="moveTarget.set($event)"
-            styleClass="full-width" />
-        </div>
-        <p-button [label]="'books.bookForm.levarParaEsteUniverso' | t" icon="pi pi-arrow-right-arrow-left" severity="secondary"
-          [outlined]="true" [disabled]="!moveTarget()" [loading]="moving()" (onClick)="askMove()" />
-      } @else {
-        <p class="muted small">{{ 'books.bookForm.quandoVoceTiverOutro' | t }}</p>
-      }
-      <a routerLink="/universes" class="small">{{ 'books.bookForm.verTodosOsUniversos' | t }}</a>
-    </section>
+  @if (isEdit() && bookId(); as id) {
+    <app-book-group [bookId]="id" [bookTitle]="form.controls.title.value ?? ''" />
   }
 </div>
 
