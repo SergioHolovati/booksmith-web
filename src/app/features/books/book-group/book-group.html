@@ -28,8 +28,12 @@
     }
 
     <div class="actions">
-      <p-button [label]="(standalone() ? 'books.bookGroup.criarComEste' : 'books.bookGroup.criarNovo') | t" icon="pi pi-plus"
-        severity="secondary" [outlined]="true" size="small" (onClick)="open('new')" data-group-open-new />
+      @if (groupsAllowed()) {
+        <p-button [label]="(standalone() ? 'books.bookGroup.criarComEste' : 'books.bookGroup.criarNovo') | t" icon="pi pi-plus"
+          severity="secondary" [outlined]="true" size="small" (onClick)="open('new')" data-group-open-new />
+      } @else {
+        <app-paid-feature />
+      }
       @if (joinable().length) {
         <p-button [label]="'books.bookGroup.entrarEmUm' | t" icon="pi pi-sign-in" severity="secondary" [outlined]="true"
           size="small" (onClick)="open('join')" data-group-open-join />

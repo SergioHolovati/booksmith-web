@@ -7,6 +7,7 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { TextareaModule } from 'primeng/textarea';
 import { AssistApi } from '../../../../core/api/assist.api';
 import { translate } from '../../../../core/i18n/i18n';
+import { PaidFeatureComponent } from '../../../../shared/paid-feature/paid-feature';
 import { TPipe } from '../../../../core/i18n/t.pipe';
 import { problemMessage } from '../../../../core/api/problem';
 import { batches, shrinkPhoto } from './shrink-photo';
@@ -28,7 +29,7 @@ export const MAX_PHOTOS = 60;
 @Component({
   selector: 'app-photo-transcribe',
   standalone: true,
-  imports: [FormsModule, ButtonModule, MessageModule, ProgressBarModule, TextareaModule, TPipe],
+  imports: [FormsModule, ButtonModule, MessageModule, ProgressBarModule, TextareaModule, TPipe, PaidFeatureComponent],
   templateUrl: './photo-transcribe.html',
   styleUrl: './photo-transcribe.scss',
 })
@@ -57,6 +58,8 @@ export class PhotoTranscribeComponent {
   }
 
   readonly aiEnabled = computed(() => !!this.assist.status()?.enabled);
+  /** No Grátis as fotos do caderno não abrem (a API recusa com 402). */
+  readonly paidOnly = computed(() => this.assist.status()?.writerTools === false);
   readonly remaining = computed(() => this.assist.status()?.remaining ?? 0);
 
   onPhotos(event: Event): void {

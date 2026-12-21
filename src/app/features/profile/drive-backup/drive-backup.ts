@@ -5,7 +5,9 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MessageModule } from 'primeng/message';
 import { firstValueFrom } from 'rxjs';
 
+import { AssistApi } from '../../../core/api/assist.api';
 import { DriveApi } from '../../../core/api/drive.api';
+import { PaidFeatureComponent } from '../../../shared/paid-feature/paid-feature';
 import { problemMessage } from '../../../core/api/problem';
 import { DriveStatus } from '../../../core/models/api.models';
 import { appLocale, translate } from '../../../core/i18n/i18n';
@@ -33,7 +35,7 @@ export function whenText(iso: string): string {
  */
 @Component({
   selector: 'app-drive-backup',
-  imports: [TPipe, ButtonModule, ConfirmDialogModule, MessageModule],
+  imports: [TPipe, ButtonModule, ConfirmDialogModule, MessageModule, PaidFeatureComponent],
   providers: [ConfirmationService],
   template: `
     <section class="glass-card drive" data-drive>
@@ -72,13 +74,22 @@ export function whenText(iso: string): string {
 
       @if (status(); as s) {
         @if (s.connected) {
+          @if (!allowed()) {
+            <app-paid-feature />
+          }
           <div class="actions">
-            <p-button [label]="'account.driveBackup.fazerBackupAgora' | t" icon="pi pi-cloud-upload" [loading]="busy()" (onClick)="backup()" />
+            @if (allowed()) {
+              <p-button [label]="'account.driveBackup.fazerBackupAgora' | t" icon="pi pi-cloud-upload" [loading]="busy()" (onClick)="backup()" />
+            }
             <p-button [label]="'account.driveBackup.desligar' | t" severity="secondary" [text]="true" (onClick)="confirmDisconnect()" />
           </div>
         } @else {
           <p class="muted small">{{ 'account.driveBackup.oBooksmithSoVe' | t }}</p>
-          <p-button [label]="'account.driveBackup.ligarOGoogleDrive' | t" icon="pi pi-google" [loading]="busy()" (onClick)="connect()" />
+          @if (allowed()) {
+            <p-button [label]="'account.driveBackup.ligarOGoogleDrive' | t" icon="pi pi-google" [loading]="busy()" (onClick)="connect()" />
+          } @else {
+            <app-paid-feature />
+          }
         }
       }
     </section>
@@ -98,6 +109,10 @@ export class DriveBackupComponent {
   private readonly api = inject(DriveApi);
   private readonly confirm = inject(ConfirmationService);
   private readonly toast = inject(MessageService);
+  private readonly assist = inject(AssistApi);
+  /** O backup automático é dos planos pagos; no Grátis dá para ver e desligar (sem o status ainda, mostra igual). */
+  readonly allowed = computed(() => this.assist.status()?.writerTools !== false);
+  private readonly statusLoaded = this.assist.ensureStatus();
 
   /** ?drive= da volta do Google */
   readonly outcome = input<string | undefined>();

@@ -483,7 +483,8 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     body: [
       { p: 'No editor, toque no **microfone** na barra de ferramentas e fale: o texto entra onde está o cursor. Toque de novo para parar. O microfone pisca enquanto ouve.' },
       { p: 'Diga a pontuação: "vírgula", "ponto final", "ponto de interrogação", "ponto de exclamação", "dois pontos", "travessão", "reticências" e "novo parágrafo". A maiúscula depois do ponto é automática.' },
-      { p: 'O reconhecimento de voz é o do próprio navegador (Chrome, Edge e Safari têm; onde não tem, o microfone não aparece) e não gasta usos de IA. O texto ditado conta como escrito por você.' },
+      { p: 'O reconhecimento de voz é o do próprio navegador (Chrome, Edge e Safari têm; onde não tem, o microfone não aparece) e não gasta usos de IA. O texto ditado conta como escrito por você. O ditado vale em todos os planos.' },
+      { p: 'Nos planos **Escritor** e **Autor**, ao parar de ditar um trecho longo, a IA sugere a pontuação (vírgulas, pontos e parágrafos) e você aceita uma a uma. Gasta 1 uso de IA.' },
     ],
   },
   {
@@ -565,6 +566,7 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     keywords: ['backup', 'google drive', 'drive', 'cópia', 'nuvem', 'segurança', 'word'],
     body: [
       { steps: ['Abra Perfil → **Backup no Google Drive**.', 'Toque em **Ligar o Google Drive** e autorize na tela do Google.', 'De volta ao Booksmith, toque em **Fazer backup agora** para a primeira cópia.'] },
+      { p: 'O backup automático é dos planos **Escritor** e **Autor**. No Grátis, use **Baixar tudo** no Perfil para guardar a cópia você mesmo.' },
       { p: 'Cada livro vai como arquivo Word na pasta **Booksmith** do seu Drive, e é atualizado toda madrugada. O Drive guarda as versões anteriores de cada arquivo. Para voltar um livro ao Booksmith, use **Importar** com o arquivo do Drive.' },
       { p: 'O Booksmith só vê os arquivos que ele mesmo cria no seu Drive, nunca o resto. Para parar, toque em **Desligar**: os arquivos que já estão no Drive continuam com você.' },
     ],
@@ -706,7 +708,8 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     keywords: ['plano', 'planos', 'assinatura', 'preço', 'grátis', 'escritor', 'autor', 'anual', 'limite', 'pagar'],
     body: [
       { p: 'Veja o seu plano e a comparação dos três em **Perfil › Meu plano**.' },
-      { p: '**Grátis:** 1 livro, 15 personagens por universo, 3 usos de IA por semana, PDF de leitura e Word. **Escritor:** livros e personagens sem limite, 3 usos de IA por dia, ilustrações com IA e ePub. **Autor:** tudo do Escritor, 10 usos de IA por dia, mais ilustrações e o PDF e a capa para gráfica.' },
+      { p: '**Grátis:** 1 livro, 15 personagens, 3 usos de IA por semana, editor completo com ditado, PDF de leitura e Word. **Escritor:** livros, universos, séries, coleções e personagens sem limite, 3 usos de IA por dia, pontuação do ditado com IA, fotos do caderno, sugestões da IA na linha do tempo, ilustrações com IA, ePub e backup automático no Google Drive. **Autor:** tudo do Escritor, 10 usos de IA por dia, mais ilustrações, capa com IA a partir de um capítulo e o PDF e a capa para gráfica.' },
+      { p: 'Cada funcionalidade, com o plano em que entra, está no **Manual do usuário** (Perfil › Manual do usuário).' },
       { p: 'Se você chegar a um limite, o app avisa qual é o plano e o que libera mais. **Nada do que você já escreveu some** se o plano mudar: o que passa do limite continua lá para ler, editar e exportar.' },
       { p: 'Para assinar, escolha a oferta em **Meu plano**. A assinatura renova sozinha até você cancelar; veja **Como cancelar e pedir reembolso**.' },
     ],

@@ -11,7 +11,9 @@
     </div>
   </div>
 
-  @if (!aiEnabled()) {
+  @if (paidOnly()) {
+    <app-paid-feature />
+  } @else if (!aiEnabled()) {
     <p class="muted small" data-photo-ai-off>{{ 'books.photoTranscribe.iaDesligada' | t }}</p>
   } @else if (transcript() === null) {
     @if (photos().length) {

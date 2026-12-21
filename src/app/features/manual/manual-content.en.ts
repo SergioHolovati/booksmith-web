@@ -42,7 +42,7 @@ export const MANUAL_EN: ManualContent = {
       pitch: 'To start writing your first book.',
       highlights: [
         '1 book, with sheets for up to 15 characters',
-        'Full editor, works offline',
+        'Full editor with dictation, works offline',
         '3 AI uses per week',
         'Download in Word and reading PDF',
         'Publish on the Shelf (30% commission on sales)',
@@ -56,8 +56,9 @@ export const MANUAL_EN: ManualContent = {
       highlights: [
         'Unlimited books, universes, series and characters',
         '3 AI uses per day, 4 illustrations per week',
+        'AI punctuation for dictation, notebook photos and AI timeline',
         'Precise review (3/week) and rewrite (5/week)',
-        'ePub for stores and e-readers',
+        'ePub and automatic Google Drive backup',
         '1 GB of images · 20% commission on sales',
       ],
     },
@@ -69,6 +70,7 @@ export const MANUAL_EN: ManualContent = {
       highlights: [
         'Everything in Writer',
         'Print-ready PDF (PDF/X) and cover with spine and back cover',
+        'AI cover from a chapter',
         '10 AI uses per day, 12 illustrations per week',
         'Precise review (6/week) and rewrite (10/week)',
         '5 GB of images · 12% commission on sales',
@@ -141,7 +143,7 @@ export const MANUAL_EN: ManualContent = {
           name: 'Transcribe notebook photos',
           what: 'Take photos of handwritten pages and the AI transcribes the text into the book (good for poetry notebooks).',
           how: 'On the book screen, Import > Notebook photos.',
-          access: 'GRATIS',
+          access: 'ESCRITOR',
           limits: 'Uses AI uses',
         },
         {
@@ -250,7 +252,7 @@ export const MANUAL_EN: ManualContent = {
           name: 'Punctuate dictation with AI',
           what: 'After dictating, the AI suggests commas, periods and paragraphs; you accept them one by one.',
           how: 'Shows up by itself when you stop dictating a long passage.',
-          access: 'GRATIS',
+          access: 'ESCRITOR',
           limits: 'Uses AI uses',
         },
         {
@@ -307,15 +309,14 @@ export const MANUAL_EN: ManualContent = {
           what: 'The story events in order; the AI can suggest events from the chapters.',
           how: 'On the book screen, Timeline.',
           access: 'GRATIS',
-          limits: 'AI suggestions use AI uses',
+          limits: 'AI suggestions: Writer and Author (use AI uses)',
         },
         {
           id: 'continuidade',
           name: 'Continuity',
-          what: 'The AI compares the text with the sheets and flags contradictions (eye color, age, dates).',
+          what: 'Compares the text with the sheets and flags contradictions (eye and hair color, names spelled differently). No AI.',
           how: 'On the book screen, Continuity.',
           access: 'GRATIS',
-          limits: 'Uses AI uses',
         },
       ],
     },
@@ -417,6 +418,7 @@ export const MANUAL_EN: ManualContent = {
           what: 'Build the cover with an image, title and author; the AI can suggest themes from a chapter.',
           how: 'On the book screen, Cover.',
           access: 'GRATIS',
+          limits: 'AI themes from a chapter: Author only',
           help: 'capa',
         },
         {
@@ -550,7 +552,7 @@ export const MANUAL_EN: ManualContent = {
           name: 'Google Drive backup',
           what: 'An automatic copy of your books in your Google account.',
           how: 'Profile, in the Google Drive backup card.',
-          access: 'GRATIS',
+          access: 'ESCRITOR',
           help: 'backup-google-drive',
         },
         {

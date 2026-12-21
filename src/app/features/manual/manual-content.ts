@@ -105,7 +105,7 @@ export const MANUAL_PT: ManualContent = {
       pitch: 'Para começar a escrever o primeiro livro.',
       highlights: [
         '1 livro, com fichas de até 15 personagens',
-        'Editor completo, funciona sem internet',
+        'Editor completo com ditado, funciona sem internet',
         '3 usos de IA por semana',
         'Baixar em Word e PDF de leitura',
         'Publicar na Estante (comissão de 30% nas vendas)',
@@ -119,8 +119,9 @@ export const MANUAL_PT: ManualContent = {
       highlights: [
         'Livros, universos, séries e personagens sem limite',
         '3 usos de IA por dia, 4 ilustrações por semana',
+        'Pontuação do ditado com IA, fotos do caderno e linha do tempo com IA',
         'Revisão precisa (3/semana) e reescrita (5/semana)',
-        'ePub para lojas e leitores digitais',
+        'ePub e backup automático no Google Drive',
         '1 GB de imagens · comissão de 20% nas vendas',
       ],
     },
@@ -132,6 +133,7 @@ export const MANUAL_PT: ManualContent = {
       highlights: [
         'Tudo do Escritor',
         'PDF para gráfica (PDF/X) e capa com lombada e contracapa',
+        'Capa com IA a partir de um capítulo',
         '10 usos de IA por dia, 12 ilustrações por semana',
         'Revisão precisa (6/semana) e reescrita (10/semana)',
         '5 GB de imagens · comissão de 12% nas vendas',
@@ -204,7 +206,7 @@ export const MANUAL_PT: ManualContent = {
           name: 'Transcrever fotos do caderno',
           what: 'Fotografe páginas escritas à mão e a IA transcreve o texto para o livro (bom para poesias de caderno).',
           how: 'Na tela do livro, Importar > Fotos do caderno.',
-          access: 'GRATIS',
+          access: 'ESCRITOR',
           limits: 'Gasta usos de IA',
         },
         {
@@ -313,7 +315,7 @@ export const MANUAL_PT: ManualContent = {
           name: 'Pontuar o ditado com IA',
           what: 'Depois de ditar, a IA sugere vírgulas, pontos e parágrafos; você aceita uma a uma.',
           how: 'Aparece sozinho ao parar de ditar um trecho longo.',
-          access: 'GRATIS',
+          access: 'ESCRITOR',
           limits: 'Gasta usos de IA',
         },
         {
@@ -370,15 +372,14 @@ export const MANUAL_PT: ManualContent = {
           what: 'Os acontecimentos da história em ordem; a IA pode sugerir eventos a partir dos capítulos.',
           how: 'Na tela do livro, Linha do tempo.',
           access: 'GRATIS',
-          limits: 'Sugestões da IA gastam usos de IA',
+          limits: 'Sugestões da IA: Escritor e Autor (gastam usos de IA)',
         },
         {
           id: 'continuidade',
           name: 'Continuidade',
-          what: 'A IA compara o texto com as fichas e avisa contradições (cor dos olhos, idade, datas).',
+          what: 'Compara o texto com as fichas e avisa contradições (cor dos olhos e do cabelo, nomes escritos de jeito diferente). Não usa IA.',
           how: 'Na tela do livro, Continuidade.',
           access: 'GRATIS',
-          limits: 'Gasta usos de IA',
         },
       ],
     },
@@ -480,6 +481,7 @@ export const MANUAL_PT: ManualContent = {
           what: 'Monte a capa com imagem, título e autor; a IA pode sugerir temas a partir de um capítulo.',
           how: 'Na tela do livro, Capa.',
           access: 'GRATIS',
+          limits: 'Temas pela IA a partir de um capítulo: só Autor',
           help: 'capa',
         },
         {
@@ -613,7 +615,7 @@ export const MANUAL_PT: ManualContent = {
           name: 'Backup no Google Drive',
           what: 'Uma cópia automática dos seus livros na sua conta do Google.',
           how: 'Perfil, no quadro Backup no Google Drive.',
-          access: 'GRATIS',
+          access: 'ESCRITOR',
           help: 'backup-google-drive',
         },
         {

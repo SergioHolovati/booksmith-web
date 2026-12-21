@@ -467,6 +467,7 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     body: [
       { p: 'In the editor, tap the **microphone** in the toolbar and speak: the text goes in at the cursor. Tap again to stop. The microphone blinks while it listens.' },
       { p: 'Say the punctuation: "comma", "period", "question mark", "exclamation mark", "colon", "dash", "ellipsis" and "new paragraph". The capital letter after a period is automatic.' },
+      { p: 'On the **Writer** and **Author** plans, when you stop dictating a long passage, the AI suggests punctuation (commas, periods and paragraphs) and you accept each one. It uses 1 AI use. Dictation itself works on every plan.' },
       { p: 'Speech recognition is your browser\'s own (Chrome, Edge and Safari have it; where it\'s missing, the microphone does not show) and does not use AI uses. Dictated text counts as written by you.' },
     ],
   },
@@ -549,6 +550,7 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     keywords: ['backup', 'google drive', 'drive', 'copy', 'cloud', 'security', 'word'],
     body: [
       { steps: ['Open Profile → **Google Drive backup**.', 'Tap **Connect Google Drive** and authorize on the Google screen.', 'Back in Booksmith, tap **Back up now** for the first copy.'] },
+      { p: 'Automatic backup is part of the **Writer** and **Author** plans. On Free, use **Download everything** in your Profile to keep a copy yourself.' },
       { p: 'Each book goes as a Word file in the **Booksmith** folder of your Drive, and is updated every night. Drive keeps the previous versions of each file. To bring a book back into Booksmith, use **Import** with the file from Drive.' },
       { p: 'Booksmith only sees the files it creates in your Drive, never the rest. To stop, tap **Turn off**: the files already in Drive stay with you.' },
     ],
@@ -690,7 +692,8 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     keywords: ['plan', 'plans', 'subscription', 'price', 'free', 'writer', 'author', 'annual', 'limit', 'pay'],
     body: [
       { p: 'See your plan and the comparison of the three in **Profile › My plan**.' },
-      { p: '**Free:** 1 book, 15 characters per universe, 3 AI uses per week, reading PDF and Word. **Writer:** unlimited books and characters, 3 AI uses per day, AI illustrations and ePub. **Author:** everything in Writer, 10 AI uses per day, more illustrations and the PDF and cover for printing.' },
+      { p: '**Free:** 1 book, 15 characters, 3 AI uses per week, the full editor with dictation, reading PDF and Word. **Writer:** unlimited books, universes, series, collections and characters, 3 AI uses per day, AI punctuation for dictation, notebook photos, AI timeline suggestions, AI illustrations, ePub and automatic Google Drive backup. **Author:** everything in Writer, 10 AI uses per day, more illustrations, AI cover from a chapter and the PDF and cover for printing.' },
+      { p: 'Every feature, with the plan it belongs to, is in the **User manual** (Profile › User manual).' },
       { p: 'If you reach a limit, the app tells you which plan unlocks more. **Nothing you\'ve already written disappears** if the plan changes: whatever goes over the limit stays there to read, edit and export.' },
       { p: 'To subscribe, pick an offer in **My plan**. The subscription renews on its own until you cancel; see **How to cancel and get a refund**.' },
     ],

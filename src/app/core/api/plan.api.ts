@@ -15,6 +15,8 @@ export interface PlanLimits {
   illustrationsPerWeek: number;
   epub: boolean;
   print: boolean;
+  writerTools?: boolean;
+  aiCover?: boolean;
 }
 
 export type PlanName = 'GRATIS' | 'ESCRITOR' | 'AUTOR';

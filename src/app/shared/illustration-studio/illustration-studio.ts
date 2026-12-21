@@ -41,6 +41,7 @@ import {
 import { translate } from '../../core/i18n/i18n';
 import { compressImage } from '../../core/util/image';
 import { GALLERY_MAX_DIMENSION } from '../gallery/image-gallery';
+import { PaidFeatureComponent } from '../paid-feature/paid-feature';
 import { TPipe } from '../../core/i18n/t.pipe';
 
 /** Palavras mínimas do capítulo para a IA tirar dele o tema da capa (igual à API). */
@@ -59,7 +60,7 @@ export function exampleReference(kind: IllustrationKind, example: { id: string }
 
 @Component({
   selector: 'app-illustration-studio',
-  imports: [TPipe, FormsModule, ButtonModule, DialogModule, MessageModule, ProgressSpinnerModule],
+  imports: [TPipe, FormsModule, ButtonModule, DialogModule, MessageModule, ProgressSpinnerModule, PaidFeatureComponent],
   templateUrl: './illustration-studio.html',
   styleUrl: './illustration-studio.scss',
 })
@@ -67,6 +68,9 @@ export class IllustrationStudioComponent {
   private readonly api = inject(IllustrationApi);
   private readonly universes = inject(UniverseApi);
   private readonly assist = inject(AssistApi);
+  /** Temas de capa pela IA a partir de um capítulo: só no Autor (sem o status ainda, mostra o botão). */
+  readonly themesAllowed = computed(() => this.assist.status()?.aiCover !== false);
+  private readonly statusLoaded = this.assist.ensureStatus();
 
   readonly visible = model(false);
   readonly kind = input.required<IllustrationKind>();

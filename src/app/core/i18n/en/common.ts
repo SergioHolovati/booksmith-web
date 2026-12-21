@@ -2,6 +2,11 @@ import type { Dictionary } from '../types';
 
 export const common: Dictionary['common'] = {
   brand: 'Booksmith',
+  paidFeature: {
+    escritor: 'On the Writer and Author plans.',
+    autor: 'Author plan only.',
+    verPlanos: 'See plans',
+  },
   writerFallback: 'Writer',
   or: 'OR',
   save: 'Save',

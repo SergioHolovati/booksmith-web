@@ -75,9 +75,13 @@
                   <option [value]="c.id">{{ c.title }}{{ c.completedAt ? ' ✓' : '' }}</option>
                 }
               </select>
-              <p-button [label]="'ai.illustrationStudio.sugerirTemas' | t" icon="pi pi-sparkles" severity="secondary"
-                [outlined]="true" size="small" [loading]="loadingThemes()" (onClick)="suggestThemes()"
-                data-cover-themes-go />
+              @if (themesAllowed()) {
+                <p-button [label]="'ai.illustrationStudio.sugerirTemas' | t" icon="pi pi-sparkles" severity="secondary"
+                  [outlined]="true" size="small" [loading]="loadingThemes()" (onClick)="suggestThemes()"
+                  data-cover-themes-go />
+              } @else {
+                <app-paid-feature plan="AUTOR" />
+              }
               @if (themes().length) {
                 <div class="themes" data-cover-themes>
                   @for (theme of themes(); track theme.text) {

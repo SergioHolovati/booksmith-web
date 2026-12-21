@@ -17,6 +17,10 @@ export interface AssistStatus {
   remaining: number;
   /** A janela: 24 horas nos planos pagos, 168 (7 dias) no Grátis. */
   windowHours: number;
+  /** Ferramentas dos planos pagos: pontuar o ditado, fotos do caderno, linha do tempo com IA, agrupamentos, Drive. */
+  writerTools?: boolean;
+  /** Capa com IA a partir de um capítulo (só Autor). */
+  aiCover?: boolean;
 }
 
 /** Uma linha do que está na tela, mandada como contexto ("Personalidade: curiosa"). */

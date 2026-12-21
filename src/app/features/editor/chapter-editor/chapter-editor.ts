@@ -710,7 +710,8 @@ export class ChapterEditorComponent {
     const ids = this.dictatedIds;
     this.dictatedIds = new Set();
     const status = this.assistApi.status();
-    if (!editor || ids.size === 0 || !status?.enabled || status.remaining === 0) {
+    // No Grátis o ditado continua; só a pontuação pela IA é dos planos pagos
+    if (!editor || ids.size === 0 || !status?.enabled || status.remaining === 0 || status.writerTools === false) {
       return;
     }
     const paragraphs = dictatedParagraphs(editor.state.doc, ids);

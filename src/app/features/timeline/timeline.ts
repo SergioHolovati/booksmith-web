@@ -66,7 +66,8 @@ export class TimelineComponent {
   private readonly assist = inject(AssistApi);
 
   /** Linha do tempo com IA: aparece com a IA ligada; lê um dos livros do universo. */
-  readonly aiEnabled = computed(() => this.assist.status()?.enabled === true);
+  // Sugestões da IA na linha do tempo: planos pagos (no Grátis o botão não aparece)
+  readonly aiEnabled = computed(() => this.assist.status()?.enabled === true && this.assist.status()?.writerTools !== false);
   readonly aiOpen = signal(false);
   readonly universeBooks = signal<BookOption[]>([]);
   readonly aiBooks = computed<BookOption[]>(() => {

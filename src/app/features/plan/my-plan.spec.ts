@@ -5,15 +5,15 @@ import { ROWS, buyable, canSubscribe, count, sourceLabel } from './my-plan';
 describe('meu plano', () => {
   const free = {
     books: 1, universes: 1, charactersPerUniverse: 15, aiUses: 3, aiWindowHours: 168,
-    illustrationsPerWeek: 0, epub: false, print: false,
+    illustrationsPerWeek: 0, epub: false, print: false, writerTools: false, aiCover: false,
   };
   const author = { ...free, books: -1, universes: -1, charactersPerUniverse: -1, aiUses: 10, aiWindowHours: 24,
-    illustrationsPerWeek: 12, epub: true, print: true };
+    illustrationsPerWeek: 12, epub: true, print: true, writerTools: true, aiCover: true };
 
   it('mostra os limites de cada plano em palavras', () => {
-    expect(ROWS.map((r) => r.value(free))).toEqual(['1', '1', '15', '3 por semana', '—', '—', '—']);
+    expect(ROWS.map((r) => r.value(free))).toEqual(['1', '1', '15', '3 por semana', '—', '—', '—', '—', '—']);
     expect(ROWS.map((r) => r.value(author))).toEqual(
-      ['Ilimitados', 'Ilimitados', 'Ilimitados', '10 por dia', '12 por semana', 'Sim', 'Sim']);
+      ['Ilimitados', 'Ilimitados', 'Ilimitados', '10 por dia', '12 por semana', 'Sim', 'Sim', 'Sim', 'Sim']);
     expect(count(-1)).toBe('Ilimitados');
   });
 

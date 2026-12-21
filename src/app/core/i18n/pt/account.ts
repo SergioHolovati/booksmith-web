@@ -218,6 +218,8 @@ export const account = {
     naoFoiPossivelRecarregar: 'Não foi possível gerar o Pix.',
   },
   myPlan: {
+    ferramentasPagas: 'Pontuar o ditado, fotos do caderno, linha do tempo com IA, séries e backup no Drive',
+    capaComIa: 'Capa com IA a partir de um capítulo',
     r2490Mes: 'R$ 29,90/mês',
     r4990Mes: 'R$ 59,90/mês',
     livros: 'Livros',

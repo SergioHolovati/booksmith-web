@@ -9,7 +9,9 @@ import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
 import { firstValueFrom } from 'rxjs';
 
+import { AssistApi } from '../../../core/api/assist.api';
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
+import { PaidFeatureComponent } from '../../../shared/paid-feature/paid-feature';
 import { problemMessage } from '../../../core/api/problem';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { translate } from '../../../core/i18n/i18n';
@@ -32,12 +34,17 @@ export function defaultCopies(group: BookGroup | null): string[] {
  */
 @Component({
   selector: 'app-book-group',
-  imports: [TPipe, NgTemplateOutlet, FormsModule, RouterLink, ButtonModule, CheckboxModule, InputTextModule, SelectModule],
+  imports: [TPipe, NgTemplateOutlet, FormsModule, RouterLink, ButtonModule, CheckboxModule, InputTextModule, SelectModule,
+    PaidFeatureComponent],
   templateUrl: './book-group.html',
   styleUrl: './book-group.scss',
 })
 export class BookGroupComponent {
   private readonly api = inject(ManuscriptApi);
+  private readonly assist = inject(AssistApi);
+  /** Criar universo, série ou coleção: planos pagos (sem o status ainda, mostra o botão; a API confere). */
+  readonly groupsAllowed = computed(() => this.assist.status()?.writerTools !== false);
+  private readonly statusLoaded = this.assist.ensureStatus();
   private readonly universeApi = inject(UniverseApi);
   private readonly toast = inject(MessageService);
   private readonly confirm = inject(ConfirmationService);

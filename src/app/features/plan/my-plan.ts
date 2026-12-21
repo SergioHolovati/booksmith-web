@@ -39,7 +39,9 @@ export const ROWS: { label: string; value: (l: PlanLimits) => string }[] = [
   { label: translate('account.myPlan.usosDeIaRevisao'), value: (l) => `${l.aiUses} ${l.aiWindowHours >= 168 ? 'por semana' : 'por dia'}` },
   { label: translate('account.myPlan.ilustracoesComIa'), value: (l) => (l.illustrationsPerWeek === 0 ? '—' : translate('account.myPlan.porSemana', { p0: l.illustrationsPerWeek })) },
   { label: 'ePub', value: (l) => (l.epub ? translate('account.myPlan.sim') : '—') },
+  { label: translate('account.myPlan.ferramentasPagas'), value: (l) => (l.writerTools ? translate('account.myPlan.sim') : '—') },
   { label: translate('account.myPlan.pdfECapaPara'), value: (l) => (l.print ? translate('account.myPlan.sim') : '—') },
+  { label: translate('account.myPlan.capaComIa'), value: (l) => (l.aiCover ? translate('account.myPlan.sim') : '—') },
 ];
 
 export function count(value: number): string {

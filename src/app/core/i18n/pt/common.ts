@@ -1,6 +1,11 @@
 /** O que se repete no app inteiro: botões, menu, erros de rede, unidades. */
 export const common = {
   brand: 'Booksmith',
+  paidFeature: {
+    escritor: 'Nos planos Escritor e Autor.',
+    autor: 'Só no plano Autor.',
+    verPlanos: 'Ver planos',
+  },
   writerFallback: 'Escritor',
   or: 'OU',
   save: 'Salvar',

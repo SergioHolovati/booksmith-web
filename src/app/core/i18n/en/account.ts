@@ -219,6 +219,8 @@ export const account: Dictionary['account'] = {
     naoFoiPossivelRecarregar: 'Could not create the Pix.',
   },
   myPlan: {
+    ferramentasPagas: 'Dictation punctuation, notebook photos, AI timeline, series and Drive backup',
+    capaComIa: 'AI cover from a chapter',
     r2490Mes: 'R$ 29.90/month',
     r4990Mes: 'R$ 59.90/month',
     livros: 'Books',
