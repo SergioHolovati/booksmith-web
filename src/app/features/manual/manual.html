@@ -1,0 +1,100 @@
+<div class="page narrow">
+  <a routerLink="/ajuda" class="back-link"><i class="pi pi-arrow-left"></i> {{ m.back }}</a>
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ m.title }}</h1>
+      <p class="page-subtitle">{{ m.subtitle }}</p>
+    </div>
+  </div>
+
+  <section class="plans" [attr.aria-label]="m.plansTitle">
+    <h2 class="section-title">{{ m.plansTitle }}</h2>
+    <div class="plan-grid">
+      @for (p of m.plans; track p.plan) {
+        <article class="glass-card plan-card" [class.mine]="plan() === p.plan" [attr.data-manual-plan]="p.plan">
+          <header>
+            <h3>{{ p.label }}</h3>
+            @if (plan() === p.plan) {
+              <span class="tag mine-tag">{{ m.yourPlan }}</span>
+            }
+          </header>
+          <p class="price">{{ p.price }}</p>
+          <p class="muted">{{ p.pitch }}</p>
+          <ul>
+            @for (item of p.highlights; track $index) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+
+    <div class="glass-card always">
+      <h3><i class="pi pi-shield" aria-hidden="true"></i> {{ m.alwaysFree.title }}</h3>
+      <ul>
+        @for (item of m.alwaysFree.items; track $index) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <h2 class="section-title">{{ m.sectionsTitle }}</h2>
+
+  <p-iconfield styleClass="search">
+    <p-inputicon styleClass="pi pi-search" />
+    <input pInputText type="search" [ngModel]="query()" (ngModelChange)="query.set($event)"
+      [placeholder]="m.searchPlaceholder" [attr.aria-label]="m.searchPlaceholder" class="full-width" data-manual-search />
+  </p-iconfield>
+
+  <div class="toolbar">
+    @if (plan()) {
+      <div class="chips" role="radiogroup">
+        <button type="button" class="chip" [class.on]="!onlyMine()" role="radio" [attr.aria-checked]="!onlyMine()"
+          (click)="onlyMine.set(false)">{{ m.filterAll }}</button>
+        <button type="button" class="chip" [class.on]="onlyMine()" role="radio" [attr.aria-checked]="onlyMine()"
+          (click)="onlyMine.set(true)" data-manual-mine>{{ m.filterMine }}</button>
+      </div>
+    }
+    <p-button [label]="m.tourButton" icon="pi pi-replay" severity="secondary" [text]="true" size="small"
+      (onClick)="showToursAgain()" data-manual-tours />
+  </div>
+  @if (toursBack()) {
+    <p class="muted small" role="status" data-manual-tours-back>{{ m.toursBack }}</p>
+  }
+
+  <nav class="index" [attr.aria-label]="m.indexLabel">
+    @for (section of sections(); track section.id) {
+      <a [href]="'#manual-' + section.id" (click)="$event.preventDefault(); jump(section.id)">
+        <i class="pi" [class]="section.icon" aria-hidden="true"></i> {{ section.title }}
+      </a>
+    }
+  </nav>
+
+  @for (section of sections(); track section.id) {
+    <section class="manual-section" [id]="'manual-' + section.id" [attr.aria-labelledby]="'manual-title-' + section.id">
+      <h2 class="topic-title" [id]="'manual-title-' + section.id">
+        <i class="pi" [class]="section.icon" aria-hidden="true"></i> {{ section.title }}
+      </h2>
+      <p class="muted">{{ section.intro }}</p>
+      @for (f of section.features; track f.id) {
+        <article class="glass-card feature" [class.locked]="locked(f.access)" [attr.data-manual-feature]="f.id">
+          <header>
+            <h3>{{ f.name }}</h3>
+            <span class="tag" [attr.data-access]="f.access">{{ badge(f.access) }}</span>
+          </header>
+          <p>{{ f.what }}</p>
+          <p class="how"><strong>{{ m.howLabel }}:</strong> {{ f.how }}</p>
+          @if (f.limits) {
+            <p class="limits"><strong>{{ m.limitsLabel }}:</strong> {{ f.limits }}</p>
+          }
+          @if (f.help) {
+            <a class="help-link" [routerLink]="['/ajuda', f.help]">{{ m.helpLink }} <i class="pi pi-arrow-right" aria-hidden="true"></i></a>
+          }
+        </article>
+      }
+    </section>
+  } @empty {
+    <p class="muted">{{ m.nothingFound }}</p>
+  }
+</div>

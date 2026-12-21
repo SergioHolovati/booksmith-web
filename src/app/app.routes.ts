@@ -240,6 +240,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/plan/my-plan').then((c) => c.MyPlanComponent),
       },
       {
+        path: 'manual',
+        loadComponent: () => import('./features/manual/manual').then((c) => c.ManualComponent),
+      },
+      {
         path: 'ajuda',
         loadComponent: () => import('./features/help/help-center').then((c) => c.HelpCenterComponent),
       },

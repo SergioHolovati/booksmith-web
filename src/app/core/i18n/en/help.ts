@@ -10,6 +10,8 @@ export const help: Dictionary['help'] = {
   },
   helpCenter: {
     ajuda: 'Help',
+    manual: 'User manual',
+    manualResumo: 'Every plan and every feature: what it does, where it is and how to use it.',
     respostasRapidasParaO: "Quick answers for everyday use. If you can't find it, talk to us.",
     exMeuTextoSumiu: 'E.g. my text disappeared, import from Word',
     buscarNaAjuda: 'Search help',

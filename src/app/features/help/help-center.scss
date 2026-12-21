@@ -50,3 +50,13 @@
   flex-wrap: wrap;
   gap: .5rem;
 }
+
+.manual-link {
+  margin-bottom: 1.25rem;
+  border-left: 3px solid var(--bs-ember);
+}
+
+.manual-link i {
+  color: var(--bs-ember);
+  margin-right: .35rem;
+}

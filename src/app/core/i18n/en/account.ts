@@ -167,6 +167,7 @@ export const account: Dictionary['account'] = {
     lixeiraItensExcluidosNos: 'Trash (items deleted in the last 30 days)',
     baixarTudoCopiaDos: 'Download everything (a copy of your books and data)',
     ajudaESuporte: 'Help and support',
+    manual: 'User manual',
     sairDaConta: 'Sign out',
     infantil: 'Children',
     juvenil: 'Middle grade',

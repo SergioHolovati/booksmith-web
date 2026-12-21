@@ -9,6 +9,8 @@ export const help = {
   },
   helpCenter: {
     ajuda: 'Ajuda',
+    manual: 'Manual do usuário',
+    manualResumo: 'Cada plano e cada funcionalidade: o que faz, onde fica e como usar.',
     respostasRapidasParaO: 'Respostas rápidas para o dia a dia. Se não achar, fale com a gente.',
     exMeuTextoSumiu: 'Ex.: meu texto sumiu, importar do Word',
     buscarNaAjuda: 'Buscar na ajuda',

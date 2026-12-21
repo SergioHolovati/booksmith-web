@@ -142,6 +142,7 @@
       <a routerLink="/trash" class="trash-link"><i class="pi pi-trash"></i> {{ 'account.profile.lixeiraItensExcluidosNos' | t }}</a>
       <a routerLink="/meus-dados" class="trash-link"><i class="pi pi-download"></i> {{ 'account.profile.baixarTudoCopiaDos' | t }}</a>
       <a routerLink="/ajuda" class="trash-link"><i class="pi pi-question-circle"></i> {{ 'account.profile.ajudaESuporte' | t }}</a>
+      <a routerLink="/manual" class="trash-link" data-manual-link><i class="pi pi-book"></i> {{ 'account.profile.manual' | t }}</a>
 
       <p-button [label]="'account.profile.sairDaConta' | t" icon="pi pi-sign-out" severity="secondary" [text]="true" (onClick)="logout()"
         styleClass="logout" />

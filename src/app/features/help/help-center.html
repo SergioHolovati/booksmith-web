@@ -12,6 +12,11 @@
       [placeholder]="'help.helpCenter.exMeuTextoSumiu' | t" [attr.aria-label]="'help.helpCenter.buscarNaAjuda' | t" class="full-width" />
   </p-iconfield>
 
+  <a class="glass-card article-link manual-link" routerLink="/manual" data-manual-link>
+    <strong><i class="pi pi-book" aria-hidden="true"></i> {{ 'help.helpCenter.manual' | t }}</strong>
+    <small class="muted">{{ 'help.helpCenter.manualResumo' | t }}</small>
+  </a>
+
   @if (results(); as found) {
     <section [attr.aria-label]="'help.helpCenter.resultadosDaBusca' | t" class="topic">
       @for (article of found; track article.slug) {

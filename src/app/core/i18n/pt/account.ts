@@ -166,6 +166,7 @@ export const account = {
     lixeiraItensExcluidosNos: 'Lixeira (itens excluídos nos últimos 30 dias)',
     baixarTudoCopiaDos: 'Baixar tudo (cópia dos seus livros e dados)',
     ajudaESuporte: 'Ajuda e suporte',
+    manual: 'Manual do usuário',
     sairDaConta: 'Sair da conta',
     infantil: 'Infantil',
     juvenil: 'Juvenil',
