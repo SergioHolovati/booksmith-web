@@ -1234,6 +1234,13 @@ export const books = {
     origemIdeias: 'Ideias da IA',
   },
   findReplace: {
+    ignorarAcentos: 'Ignorar acentos',
+    formas: 'Escrito assim:',
+    foraDoTexto: 'Trocar também fora do texto ({n})',
+    extra: { title: 'Título:', synopsis: 'Sinopse:', note: 'Nota do livro:', 'chapter-note': 'Nota no capítulo:' },
+    ligarFicha: 'Ligar a uma ficha (opcional)',
+    ligarFichaNenhuma: 'Só trocar o texto',
+    ligarFichaDica: 'Cada ocorrência vira uma menção com @ à ficha. Depois, trocar o nome na ficha troca no livro todo.',
     title: 'Buscar e trocar',
     abrir: 'Buscar e trocar',
     buscar: 'Buscar',

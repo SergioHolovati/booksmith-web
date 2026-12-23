@@ -224,7 +224,7 @@
 
   <app-chapter-history [chapterId]="chapterId()" [actions]="historyActions" [(visible)]="historyOpen" />
   @if (bookId(); as b) {
-    <app-find-replace [bookId]="b" [chapterId]="chapterId()" [beforeReplace]="flushSave" [(visible)]="findOpen"
+    <app-find-replace [bookId]="b" [universeId]="universeId()" [chapterId]="chapterId()" [beforeReplace]="flushSave" [(visible)]="findOpen"
       (replaced)="afterReplace($event)" />
   }
   <app-chapter-notes [chapterId]="chapterId()" [editor]="editorRef()" [(visible)]="notesOpen" />

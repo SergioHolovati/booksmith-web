@@ -159,9 +159,21 @@ export class ManuscriptApi {
     return this.http.post<BookSearchHit[]>(`${this.base}/books/${bookId}/search`, query);
   }
 
-  /** Trocar no livro; cada capítulo mudado ganha antes uma versão no histórico (para desfazer). */
-  replaceInBook(bookId: string, query: BookSearchQuery, replacement: string): Observable<BookReplaced[]> {
-    return this.http.post<BookReplaced[]>(`${this.base}/books/${bookId}/replace`, { ...query, replacement });
+  /** Como o texto aparece escrito e onde mais aparece (títulos, sinopse, notas). */
+  searchOverview(bookId: string, query: BookSearchQuery): Observable<BookSearchOverview> {
+    return this.http.post<BookSearchOverview>(`${this.base}/books/${bookId}/search/overview`, query);
+  }
+
+  /**
+   * Trocar no livro; cada capítulo mudado ganha antes uma versão no histórico (para desfazer). `extras`: também nos
+   * títulos, sinopse e notas; `linkId`: cada ocorrência vira uma menção "@" a essa ficha.
+   */
+  replaceInBook(bookId: string, query: BookSearchQuery, replacement: string,
+    options: { extras?: boolean; bookTexts?: boolean; linkId?: string | null } = {}): Observable<BookReplaced[]> {
+    return this.http.post<BookReplaced[]>(`${this.base}/books/${bookId}/replace`, {
+      ...query, replacement, extras: options.extras ?? false, bookTexts: options.bookTexts ?? false,
+      linkId: options.linkId ?? null,
+    });
   }
 
   /** Livro ilustrado: as páginas com o desenho e o texto (as miniaturas da tela de organizar). */
@@ -338,7 +350,28 @@ export interface BookSearchQuery {
   text: string;
   matchCase: boolean;
   wholeWord: boolean;
+  /** "Sergio" acha também "Sérgio". */
+  ignoreAccents?: boolean;
   chapterIds?: string[];
+}
+
+/** Uma forma achada ("Sérgio", "SERGIO") e quantas vezes. */
+export interface BookSearchForm {
+  text: string;
+  count: number;
+}
+
+/** Fora do texto: título do capítulo, sinopse, nota do livro ou nota de trecho. */
+export interface BookSearchExtra {
+  kind: 'title' | 'synopsis' | 'note' | 'chapter-note';
+  id: string;
+  label: string;
+  count: number;
+}
+
+export interface BookSearchOverview {
+  forms: BookSearchForm[];
+  extras: BookSearchExtra[];
 }
 
 /** Um capítulo com ocorrências; `mentions`: em menções "@" (não são trocadas: o nome vem da ficha). */

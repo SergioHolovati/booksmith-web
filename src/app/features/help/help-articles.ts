@@ -90,6 +90,29 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     ],
   },
   {
+    slug: 'trocar-nome',
+    title: 'Trocar o nome de um personagem no livro todo',
+    summary: 'Buscar e trocar: acha o nome com ou sem acento, nos capítulos, títulos, sinopse e notas, e pode ligar cada vez à ficha.',
+    topic: 'texto',
+    keywords: ['trocar', 'buscar', 'substituir', 'renomear', 'nome', 'personagem', 'nome real', 'nome fictício', 'acento', 'menção', '@'],
+    body: [
+      { p: 'Escreveu com o nome verdadeiro e quer mudar para um fictício? Não precisa procurar capítulo por capítulo.' },
+      {
+        steps: [
+          'Na tela do livro (ou no editor), toque na lupa: **Buscar e trocar**.',
+          'Em **Buscar**, digite o nome. Deixe marcado **Ignorar acentos**: "Sergio" acha também "Sérgio" e "SÉRGIO". **Só a palavra inteira** evita trocar dentro de outra palavra ("Ana" em "Ananias").',
+          'Toque em **Procurar**. Aparecem os capítulos, alguns trechos e, em **Escrito assim**, cada forma do nome que foi achada.',
+          'Em **Trocar por**, digite o nome novo. A troca acompanha a maiúscula: "SÉRGIO" vira "RAFAEL".',
+          'Embaixo aparece o que está **fora do texto**: títulos dos capítulos, sinopse e notas. Deixe marcado para trocar ali também.',
+          'Se o personagem já tem ficha, escolha em **Ligar a uma ficha**: cada vez que o nome aparece vira uma menção com @ ligada a ela. Daí em diante, trocar o nome na ficha troca no livro todo.',
+          'Desmarque os capítulos que não quer mudar e toque em **Trocar**.',
+        ],
+      },
+      { p: 'Antes de trocar, cada capítulo ganha uma versão no histórico. Para desfazer, abra o histórico do capítulo e volte à versão **"Antes de trocar…"**.' },
+      { p: 'O que já é menção com @ não muda pela busca: o nome dela vem da ficha. Para trocar, mude o nome (ou o apelido) na ficha.' },
+    ],
+  },
+  {
     slug: 'corretor',
     title: 'Corretor de ortografia e gramática',
     summary: 'Sublinhado vermelho, azul ou tracejado: toque para ver as sugestões.',

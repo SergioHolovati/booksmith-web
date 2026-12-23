@@ -74,6 +74,29 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     ],
   },
   {
+    slug: 'trocar-nome',
+    title: 'Rename a character across the whole book',
+    summary: 'Find and replace: finds the name with or without accents, in chapters, titles, synopsis and notes, and can link each one to the sheet.',
+    topic: 'texto',
+    keywords: ['replace', 'find', 'rename', 'name', 'character', 'real name', 'fictional name', 'accent', 'mention', '@'],
+    body: [
+      { p: 'Wrote with the real name and want a fictional one? No need to go chapter by chapter.' },
+      {
+        steps: [
+          'On the book screen (or in the editor), tap the magnifier: **Find and replace**.',
+          'In **Find**, type the name. Keep **Ignore accents** checked: "Sergio" also finds "Sérgio" and "SÉRGIO". **Whole word only** avoids replacing inside another word ("Ana" in "Ananias").',
+          'Tap **Search**. You see the chapters, a few snippets and, under **Written as**, each form of the name that was found.',
+          'In **Replace with**, type the new name. The replacement follows capitals: "SÉRGIO" becomes "RAFAEL".',
+          'Below you see what is **outside the text**: chapter titles, synopsis and notes. Keep it checked to replace there too.',
+          'If the character already has a sheet, pick it in **Link to a sheet**: every match becomes an @ mention linked to it. From then on, renaming the sheet renames it across the book.',
+          'Uncheck the chapters you do not want to change and tap **Replace**.',
+        ],
+      },
+      { p: 'Before replacing, each chapter gets a version in its history. To undo, open the chapter history and go back to the **"Before replacing…"** version.' },
+      { p: 'What is already an @ mention does not change through search: its name comes from the sheet. To change it, rename the sheet (or the nickname).' },
+    ],
+  },
+  {
     slug: 'corretor',
     title: 'Spelling and grammar checker',
     summary: 'Red, blue or dashed underline: tap to see the suggestions.',

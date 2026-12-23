@@ -165,9 +165,10 @@ export const MANUAL_EN: ManualContent = {
         {
           id: 'buscar-trocar',
           name: 'Find and replace across the book',
-          what: 'Finds a word in every chapter and replaces all at once or one by one.',
+          what: 'Finds a word or a name in every chapter (with or without accents), in titles, synopsis and notes, and replaces it all at once. Can link each match to the character sheet.',
           how: 'On the book screen or in the editor, the magnifier icon.',
           access: 'GRATIS',
+          help: 'trocar-nome',
         },
         {
           id: 'classificacao',
