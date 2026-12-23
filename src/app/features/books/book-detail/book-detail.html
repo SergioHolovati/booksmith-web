@@ -314,7 +314,7 @@
 <p-confirmdialog [style]="{ width: 'min(420px, calc(100vw - 32px))' }" />
 
 @if (book(); as b) {
-  <app-find-replace [bookId]="b.id" [(visible)]="findOpen" (replaced)="load()" />
+  <app-find-replace [bookId]="b.id" [universeId]="b.universeId" [(visible)]="findOpen" (replaced)="load()" />
 }
 
 <p-dialog [visible]="!!titleChapter()" (visibleChange)="!$event && titleChapter.set(null)" [modal]="true"

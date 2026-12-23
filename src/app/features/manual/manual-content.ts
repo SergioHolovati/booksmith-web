@@ -228,9 +228,10 @@ export const MANUAL_PT: ManualContent = {
         {
           id: 'buscar-trocar',
           name: 'Buscar e trocar no livro todo',
-          what: 'Encontra uma palavra em todos os capítulos e troca de uma vez ou uma a uma.',
+          what: 'Encontra uma palavra ou um nome em todos os capítulos (com ou sem acento), nos títulos, na sinopse e nas notas, e troca de uma vez. Pode ligar cada ocorrência à ficha do personagem.',
           how: 'Na tela do livro ou no editor, ícone da lupa.',
           access: 'GRATIS',
+          help: 'trocar-nome',
         },
         {
           id: 'classificacao',

@@ -3,6 +3,7 @@ import { MessageService } from 'primeng/api';
 import { of } from 'rxjs';
 
 import { BookSearchHit, BookSearchQuery, ManuscriptApi } from '../../../core/api/manuscript.api';
+import { UniverseApi } from '../../../core/api/universe.api';
 import { FindReplaceComponent, selectedTotals } from './find-replace';
 
 const HITS: BookSearchHit[] = [
@@ -11,24 +12,31 @@ const HITS: BookSearchHit[] = [
   { chapterId: 'c3', title: 'Capítulo 3', position: 3, count: 2, mentions: 0, snippets: ['…Lia desceu'] },
 ];
 
-function setup(chapterId: string | null = null, beforeReplace: (() => Promise<void>) | null = null) {
+function setup(chapterId: string | null = null, beforeReplace: (() => Promise<void>) | null = null, universeId: string | null = null) {
   const searches: BookSearchQuery[] = [];
-  const replaces: { query: BookSearchQuery; replacement: string }[] = [];
+  const replaces: { query: BookSearchQuery; replacement: string; options: unknown }[] = [];
   const api = {
     searchBook: (_book: string, query: BookSearchQuery) => {
       searches.push(query);
       return of(HITS);
     },
-    replaceInBook: (_book: string, query: BookSearchQuery, replacement: string) => {
-      replaces.push({ query, replacement });
+    searchOverview: () => of({
+      forms: [{ text: 'Lia', count: 4 }, { text: 'LIA', count: 1 }],
+      extras: [{ kind: 'synopsis', id: 'l1', label: 'Lia herda um café.', count: 1 }],
+    }),
+    replaceInBook: (_book: string, query: BookSearchQuery, replacement: string, options: unknown) => {
+      replaces.push({ query, replacement, options });
       return of([{ chapterId: 'c1', title: 'Capítulo 1', count: 3, version: 5 }]);
     },
   };
-  TestBed.configureTestingModule({ providers: [MessageService, { provide: ManuscriptApi, useValue: api }] });
+  const universeApi = { listCharacters: () => of([{ id: 'p1', name: 'Ana' }]) };
+  TestBed.configureTestingModule({ providers: [MessageService, { provide: ManuscriptApi, useValue: api },
+    { provide: UniverseApi, useValue: universeApi }] });
   const fixture = TestBed.createComponent(FindReplaceComponent);
   fixture.componentRef.setInput('bookId', 'l1');
   fixture.componentRef.setInput('chapterId', chapterId);
   fixture.componentRef.setInput('beforeReplace', beforeReplace);
+  fixture.componentRef.setInput('universeId', universeId);
   return { component: fixture.componentInstance, searches, replaces };
 }
 
@@ -42,7 +50,7 @@ describe('FindReplaceComponent', () => {
     const { component, searches } = setup();
     component.find.set('Lia');
     await component.search();
-    expect(searches[0]).toEqual({ text: 'Lia', matchCase: false, wholeWord: true });
+    expect(searches[0]).toEqual({ text: 'Lia', matchCase: false, wholeWord: true, ignoreAccents: true });
     expect([...component.chosen()]).toEqual(['c1', 'c3']);
     component.toggle('c3', false);
     expect(component.totals()).toEqual({ count: 3, chapters: 1 });
@@ -57,5 +65,17 @@ describe('FindReplaceComponent', () => {
     await component.search();
     expect(searches[0].chapterIds).toEqual(['c1']);
     expect(flushed).toBe(1);
+  });
+
+  it('renomear: mostra as formas, troca também fora do texto e liga à ficha escolhida', async () => {
+    const { component, replaces } = setup(null, null, 'u1');
+    component.find.set('Lia');
+    await component.search();
+    expect(component.overview()?.forms.map((f) => f.text)).toEqual(['Lia', 'LIA']);
+    expect(component.characters()).toEqual([{ id: 'p1', name: 'Ana' }]);
+    component.pickLink('p1');
+    expect(component.replacement()).toBe('Ana');
+    await (component as unknown as { replace(): Promise<void> }).replace();
+    expect(replaces[0].options).toEqual({ extras: true, bookTexts: true, linkId: 'p1' });
   });
 });

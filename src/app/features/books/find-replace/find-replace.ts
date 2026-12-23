@@ -6,9 +6,11 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
+import { SelectModule } from 'primeng/select';
 import { firstValueFrom } from 'rxjs';
 
-import { BookReplaced, BookSearchHit, BookSearchQuery, ManuscriptApi } from '../../../core/api/manuscript.api';
+import { BookReplaced, BookSearchExtra, BookSearchHit, BookSearchOverview, BookSearchQuery, ManuscriptApi } from '../../../core/api/manuscript.api';
+import { UniverseApi } from '../../../core/api/universe.api';
 import { problemMessage } from '../../../core/api/problem';
 import { translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -27,7 +29,7 @@ export function selectedTotals(hits: BookSearchHit[], chosen: ReadonlySet<string
  */
 @Component({
   selector: 'app-find-replace',
-  imports: [TPipe, FormsModule, ButtonModule, CheckboxModule, ConfirmDialogModule, DialogModule, InputTextModule],
+  imports: [TPipe, FormsModule, ButtonModule, CheckboxModule, ConfirmDialogModule, DialogModule, InputTextModule, SelectModule],
   providers: [ConfirmationService],
   template: `
     <p-dialog [visible]="visible()" (visibleChange)="visible.set($event)" [modal]="true" [header]="'books.findReplace.title' | t"
@@ -43,6 +45,8 @@ export function selectedTotals(hits: BookSearchHit[], chosen: ReadonlySet<string
             <label for="fr-case">{{ 'books.findReplace.diferenciarMaiusculas' | t }}</label></span>
           <span class="fr-check"><p-checkbox inputId="fr-word" name="word" [binary]="true" [ngModel]="wholeWord()" (ngModelChange)="wholeWord.set($event); hits.set(null)" />
             <label for="fr-word">{{ 'books.findReplace.palavraInteira' | t }}</label></span>
+          <span class="fr-check"><p-checkbox inputId="fr-accents" name="accents" [binary]="true" [ngModel]="ignoreAccents()" (ngModelChange)="ignoreAccents.set($event); hits.set(null)" />
+            <label for="fr-accents">{{ 'books.findReplace.ignorarAcentos' | t }}</label></span>
           @if (chapterId()) {
             <span class="fr-check"><p-checkbox inputId="fr-scope" name="scope" [binary]="true" [ngModel]="onlyThisChapter()" (ngModelChange)="onlyThisChapter.set($event); hits.set(null)" />
               <label for="fr-scope">{{ 'books.findReplace.esteCapitulo' | t }}</label></span>
@@ -57,6 +61,13 @@ export function selectedTotals(hits: BookSearchHit[], chosen: ReadonlySet<string
           <p class="fr-empty" data-fr-empty>{{ 'books.findReplace.nada' | t }}</p>
         } @else {
           <p class="fr-total" data-fr-total>{{ 'books.findReplace.total' | t: { n: totalFound(), c: list.length } }}</p>
+          @if ((overview()?.forms ?? []).length > 1) {
+            <p class="fr-forms" data-fr-forms>{{ 'books.findReplace.formas' | t }}
+              @for (f of overview()!.forms; track f.text) {
+                <span class="fr-form-chip">{{ f.text }} ({{ f.count }})</span>
+              }
+            </p>
+          }
           <ul class="fr-hits">
             @for (hit of list; track hit.chapterId) {
               <li>
@@ -78,6 +89,28 @@ export function selectedTotals(hits: BookSearchHit[], chosen: ReadonlySet<string
         }
       }
 
+      @if (hits() !== null && (overview()?.extras ?? []).length > 0) {
+        <div class="fr-extras" data-fr-extras>
+          <span class="fr-check"><p-checkbox inputId="fr-extras" name="extras" [binary]="true" [ngModel]="extras()" (ngModelChange)="extras.set($event)" />
+            <label for="fr-extras">{{ 'books.findReplace.foraDoTexto' | t: { n: overview()!.extras.length } }}</label></span>
+          <ul>
+            @for (x of overview()!.extras; track x.kind + x.id) {
+              <li><strong>{{ extraLabel(x.kind) }}</strong> {{ x.label }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      @if (hits() !== null && characters().length > 0 && totalFound() > 0) {
+        <div class="fr-link" data-fr-link>
+          <label for="fr-link">{{ 'books.findReplace.ligarFicha' | t }}</label>
+          <p-select inputId="fr-link" [options]="characters()" optionLabel="name" optionValue="id" [showClear]="true"
+            [filter]="characters().length > 8" filterBy="name" [ngModel]="linkId()" (ngModelChange)="pickLink($event)"
+            [placeholder]="'books.findReplace.ligarFichaNenhuma' | t" appendTo="body" />
+          <small>{{ 'books.findReplace.ligarFichaDica' | t }}</small>
+        </div>
+      }
+
       <ng-template #footer>
         <p-button [label]="'books.findReplace.trocar' | t: { c: totals().chapters }" icon="pi pi-sync" data-fr-replace
           [disabled]="totals().count === 0 || replacing()" [loading]="replacing()" (onClick)="confirmReplace()" />
@@ -96,14 +129,23 @@ export function selectedTotals(hits: BookSearchHit[], chosen: ReadonlySet<string
     .fr-count { margin-left: auto; color: var(--p-text-muted-color); font-size: .9em; white-space: nowrap; }
     .fr-snippet { margin: .25rem 0 0 1.9rem; font-size: .9em; color: var(--p-text-muted-color); overflow-wrap: anywhere; }
     .fr-mentions { margin: .25rem 0 0 1.9rem; font-size: .85em; }
+    .fr-forms { margin: 0 0 .5rem; font-size: .9em; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+    .fr-form-chip { padding: .1rem .5rem; border-radius: 1rem; background: var(--p-content-hover-background); }
+    .fr-extras, .fr-link { margin-top: .75rem; display: grid; gap: .35rem; }
+    .fr-extras ul { list-style: none; margin: 0 0 0 1.9rem; padding: 0; font-size: .85em; color: var(--p-text-muted-color); max-height: 8rem; overflow-y: auto; }
+    .fr-extras li { overflow-wrap: anywhere; }
+    .fr-link small { color: var(--p-text-muted-color); }
   `,
 })
 export class FindReplaceComponent {
   private readonly api = inject(ManuscriptApi);
   private readonly toast = inject(MessageService);
   private readonly confirm = inject(ConfirmationService);
+  private readonly universeApi = inject(UniverseApi);
 
   readonly bookId = input.required<string>();
+  /** O universo do livro: as fichas que a troca pode ligar com "@". */
+  readonly universeId = input<string | null>(null);
   /** No editor: o capítulo aberto (a busca começa só nele). */
   readonly chapterId = input<string | null>(null);
   /** Antes de trocar (no editor: salvar o que está na tela). */
@@ -120,6 +162,13 @@ export class FindReplaceComponent {
   readonly chosen = signal<ReadonlySet<string>>(new Set());
   readonly searching = signal(false);
   readonly replacing = signal(false);
+  readonly ignoreAccents = signal(true);
+  readonly overview = signal<BookSearchOverview | null>(null);
+  /** Trocar também nos títulos, na sinopse e nas notas. */
+  readonly extras = signal(true);
+  readonly characters = signal<{ id: string; name: string }[]>([]);
+  /** A ficha escolhida: as ocorrências viram menções "@" a ela. */
+  readonly linkId = signal<string | null>(null);
 
   readonly totalFound = computed(() => (this.hits() ?? []).reduce((sum, h) => sum + h.count, 0));
   readonly totals = computed(() => selectedTotals(this.hits() ?? [], this.chosen()));
@@ -130,6 +179,7 @@ export class FindReplaceComponent {
       text: this.find(),
       matchCase: this.matchCase(),
       wholeWord: this.wholeWord(),
+      ignoreAccents: this.ignoreAccents(),
       ...(scoped ? { chapterIds: [this.chapterId()!] } : {}),
     };
   }
@@ -141,13 +191,52 @@ export class FindReplaceComponent {
     this.searching.set(true);
     try {
       await this.beforeReplace()?.();
-      const hits = await firstValueFrom(this.api.searchBook(this.bookId(), this.query()));
+      const [hits, overview] = await Promise.all([
+        firstValueFrom(this.api.searchBook(this.bookId(), this.query())),
+        firstValueFrom(this.api.searchOverview(this.bookId(), this.query())).catch(() => null),
+        this.loadCharacters(),
+      ]);
+      this.overview.set(overview);
       this.hits.set(hits);
       this.chosen.set(new Set(hits.filter((h) => h.count > 0).map((h) => h.chapterId)));
     } catch (error) {
       this.toast.add({ severity: 'error', summary: problemMessage(error, translate('books.findReplace.falhou')) });
     } finally {
       this.searching.set(false);
+    }
+  }
+
+  /** As fichas de personagem do universo, uma vez por abertura. */
+  private async loadCharacters(): Promise<void> {
+    const universeId = this.universeId();
+    if (!universeId || this.characters().length > 0) {
+      return;
+    }
+    try {
+      const list = await firstValueFrom(this.universeApi.listCharacters(universeId));
+      this.characters.set(list.map((c) => ({ id: c.id, name: c.name })));
+    } catch {
+      // sem a lista, a troca segue como texto
+    }
+  }
+
+  /** "Título:", "Sinopse:"… */
+  extraLabel(kind: BookSearchExtra['kind']): string {
+    const keys = {
+      title: 'books.findReplace.extra.title',
+      synopsis: 'books.findReplace.extra.synopsis',
+      note: 'books.findReplace.extra.note',
+      'chapter-note': 'books.findReplace.extra.chapter-note',
+    } as const;
+    return translate(keys[kind]);
+  }
+
+  /** Escolher a ficha preenche o nome novo com o dela, se estiver vazio. */
+  pickLink(id: string | null): void {
+    this.linkId.set(id);
+    const chosen = this.characters().find((c) => c.id === id);
+    if (chosen && !this.replacement().trim()) {
+      this.replacement.set(chosen.name);
     }
   }
 
@@ -178,7 +267,9 @@ export class FindReplaceComponent {
     try {
       await this.beforeReplace()?.();
       const chapterIds = [...this.chosen()];
-      const done = await firstValueFrom(this.api.replaceInBook(this.bookId(), { ...this.query(), chapterIds }, this.replacement()));
+      const extras = this.extras() && (this.overview()?.extras ?? []).length > 0;
+      const done = await firstValueFrom(this.api.replaceInBook(this.bookId(), { ...this.query(), chapterIds }, this.replacement(),
+        { extras, bookTexts: extras && !(this.chapterId() && this.onlyThisChapter()), linkId: this.linkId() }));
       const count = done.reduce((sum, r) => sum + r.count, 0);
       this.toast.add({
         severity: 'success',
@@ -187,6 +278,8 @@ export class FindReplaceComponent {
         life: 8000,
       });
       this.hits.set(null);
+      this.overview.set(null);
+      this.linkId.set(null);
       this.visible.set(false);
       this.replaced.emit(done);
     } catch (error) {

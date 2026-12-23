@@ -1235,6 +1235,13 @@ export const books: Dictionary['books'] = {
     origemIdeias: 'AI ideas',
   },
   findReplace: {
+    ignorarAcentos: 'Ignore accents',
+    formas: 'Written as:',
+    foraDoTexto: 'Also replace outside the text ({n})',
+    extra: { title: 'Title:', synopsis: 'Synopsis:', note: 'Book note:', 'chapter-note': 'Chapter note:' },
+    ligarFicha: 'Link to a sheet (optional)',
+    ligarFichaNenhuma: 'Just replace the text',
+    ligarFichaDica: 'Each match becomes an @ mention of the sheet. Later, renaming the sheet renames it across the book.',
     title: 'Find and replace',
     abrir: 'Find and replace',
     buscar: 'Find',
