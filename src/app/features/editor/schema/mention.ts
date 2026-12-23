@@ -77,6 +77,12 @@ export function mentionExtension(source?: MentionSource) {
         id: { default: null, parseHTML: (el) => el.getAttribute('data-id'), renderHTML: (a) => ({ 'data-id': a['id'] }) },
         kind: { default: 'character', parseHTML: (el) => el.getAttribute('data-kind'), renderHTML: (a) => ({ 'data-kind': a['kind'] }) },
         label: { default: '', parseHTML: (el) => el.textContent, renderHTML: () => ({}) },
+        // Pelo primeiro nome ("Lia" ligada a "Lia Moreira"): renomeada a ficha, vira o primeiro nome novo
+        first: {
+          default: false,
+          parseHTML: (el) => el.getAttribute('data-first') === 'true',
+          renderHTML: (a) => (a['first'] ? { 'data-first': 'true' } : {}),
+        },
       };
     },
   }).configure({
@@ -229,8 +235,10 @@ export function refreshMentionLabels(editor: Editor, targets: MentionTarget[]): 
       const target = byId.get(node.attrs['id']);
       const current = target?.label;
       const label = node.attrs['label'];
-      if (current && current !== label && !(target.aliases ?? []).includes(label)) {
-        tr.setNodeMarkup(pos, undefined, { ...node.attrs, label: current });
+      // Menção pelo primeiro nome acompanha o primeiro nome da ficha
+      const wanted = node.attrs['first'] ? current?.trim().split(/\s+/)[0] : current;
+      if (wanted && wanted !== label && !(target?.aliases ?? []).includes(label)) {
+        tr.setNodeMarkup(pos, undefined, { ...node.attrs, label: wanted });
         changed++;
       }
     }

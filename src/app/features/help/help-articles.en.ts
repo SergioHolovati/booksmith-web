@@ -69,6 +69,7 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     body: [
       { steps: ['In the editor, type **@** and the start of the name.', 'Tap the character, place or world entry in the list.'] },
       { p: '**Nicknames** work too: with "Joe" in Joseph\'s nicknames, type **@Joe**. The list shows "Nickname of Joseph", the text keeps "Joe" and the mention counts for Joseph.' },
+      { p: 'Forgot the @? When you write a name that is on a sheet (the full name, a nickname or the character\'s first name, capitalized), it gets a **dotted underline**. Tap it and choose **Link to…** (just this one), **Link all … in this chapter** (all at once) or **Not from the sheet**, which stops marking that name in the book.' },
       { p: 'The name is highlighted in the text. In the downloaded book (ePub, PDF or Word) it comes out as plain text: the reader sees nothing different.' },
       { p: 'In the character or place profile, the **Appears in** card shows the chapters that mention them. If the character changes name, the mentions follow the next time you open the chapter.' },
     ],

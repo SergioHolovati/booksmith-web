@@ -375,6 +375,14 @@ export const editor: Dictionary['editor'] = {
     ladoDaIlustracao: 'Illustration side',
     ateABordaA: "Up to the edge, the caption doesn't appear in the PDF.",
   },
+  nameLink: {
+    titulo: 'Name from the universe',
+    pergunta: '"{p0}" is someone (or something) from the universe. Link to the sheet?',
+    ligarA: 'Link to {p0}',
+    ligarTodos: 'Link all {p0} in this chapter',
+    naoE: 'Not from the sheet (stop marking)',
+    ligados: '{p0} linked to the sheet',
+  },
   mention: {
     apelidoDe: 'Nickname of {p0}',
     outroNomeDe: 'Other name of {p0}',

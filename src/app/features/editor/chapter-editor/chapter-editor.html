@@ -123,6 +123,10 @@
       <app-proofread-panel [issue]="found" (apply)="applySuggestion(found, $event)" (ignore)="ignoreIssue(found)"
         (addToDictionary)="addToDictionary(found)" (skipParagraph)="skipParagraph(found)" (dismiss)="issue.set(null)" />
     }
+    @if (nameHit(); as hit) {
+      <app-name-link-panel [hit]="hit" [count]="nameHitCount()" (linkOne)="linkName(hit, $event, false)"
+        (linkAll)="linkName(hit, $event, true)" (ignore)="ignoreNameHit(hit)" (dismiss)="nameHit.set(null)" />
+    }
 
     <!-- Fica logo acima do teclado virtual no celular -->
     <nav class="toolbar" [attr.aria-label]="'editor.chapterEditor.formatacao' | t">

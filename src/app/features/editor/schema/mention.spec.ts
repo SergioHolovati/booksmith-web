@@ -55,7 +55,7 @@ describe('menção com @', () => {
     editor.destroy();
   });
 
-  it('o JSON da menção tem só o que o servidor aceita (id, kind, label) e o nome conta como texto', () => {
+  it('o JSON da menção tem só o que o servidor aceita (id, kind, label, first) e o nome conta como texto', () => {
     const editor = new Editor({ element: document.createElement('div'), extensions: manuscriptExtensions('') });
     editor.commands.setContent({
       type: 'doc',
@@ -66,7 +66,7 @@ describe('menção com @', () => {
     });
 
     const mention = editor.getJSON().content![0].content![0];
-    expect(mention).toEqual({ type: 'mention', attrs: { id: LIA_ID, kind: 'character', label: 'Lia' } });
+    expect(mention).toEqual({ type: 'mention', attrs: { id: LIA_ID, kind: 'character', label: 'Lia', first: false } });
     expect(editor.getText()).toBe('Lia chegou.');
     editor.destroy();
   });
