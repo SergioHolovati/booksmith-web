@@ -11,6 +11,7 @@ import { isNetworkError } from '../api/problem';
 import { insideAndroidApp, newAppChallenge, openInPhoneBrowser, takeAppVerifier } from '../offline/native-app';
 import { OfflineStore } from '../offline/offline-store';
 import { sessionHint } from './session-hint';
+import { clearSignupOrigin, readSignupOrigin } from '../util/signup-origin';
 
 /** Marca requisições que não devem disparar a renovação automática do token. */
 export const SKIP_AUTH_REFRESH = new HttpContextToken<boolean>(() => false);
@@ -160,6 +161,20 @@ export class AuthService {
       this.http.post<SessionResponse>(`${this.base}/google/exchange`, body, { context: this.noRefresh() }),
     );
     this.open(session);
+    this.sendSignupOrigin();
+  }
+
+  /**
+   * Cadastro pelo Google: a origem do link (utm) vai logo depois do primeiro login. Conta antiga o servidor ignora;
+   * falha não atrapalha a entrada.
+   */
+  private sendSignupOrigin(): void {
+    const origin = readSignupOrigin();
+    if (!origin) {
+      return;
+    }
+    clearSignupOrigin();
+    firstValueFrom(this.http.post<void>(`${environment.apiBaseUrl}/me/signup-origin`, origin)).catch(() => undefined);
   }
 
   /**

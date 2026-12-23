@@ -50,8 +50,9 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
       {
         title: '3. Segurança da conta',
         paragraphs: [
-          'A verificação em duas etapas é obrigatória. Guarde os códigos de recuperação num lugar seguro: sem eles e sem o ' +
-            'celular, a recuperação depende de confirmarmos sua identidade pelo suporte.',
+          'A verificação em duas etapas é opcional e recomendada: você liga em Perfil, quando quiser. Se ligar, guarde os ' +
+            'códigos de recuperação num lugar seguro: sem eles e sem o celular, a recuperação depende de confirmarmos sua ' +
+            'identidade pelo suporte.',
           'Avise o suporte se notar um acesso que não reconhece. Você pode desconectar seus aparelhos a qualquer momento em Perfil.',
         ],
       },
@@ -100,8 +101,8 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'O Booksmith tem um plano Grátis e planos pagos. O que cada plano inclui e o preço em vigor estão em Meu plano. ' +
             'O pagamento é feito pelo Asaas, instituição de pagamento parceira; não guardamos os dados do seu cartão.',
-          'Se você se arrepender em até 7 dias da contratação, devolvemos o valor pago: peça pelo suporte. O cancelamento também é ' +
-            'pelo suporte, sem multa, e o plano continua até o fim do período que você já pagou.',
+          'Se você se arrepender em até 7 dias da contratação, devolvemos o valor pago: peça pelo suporte. Para cancelar, use Cancelar assinatura ' +
+            'em Meu plano, dentro do aplicativo, ou peça pelo suporte. Não há multa, e o plano continua até o fim do período que você já pagou.',
           'Quando um plano pago termina, a conta volta ao Grátis e nada do que você criou é apagado: você só não cria coisas novas ' +
             'acima do limite do Grátis.',
           'Funções podem mudar com o tempo e pode haver interrupções para manutenção. Fazemos cópias de segurança, mas recomendamos ' +
@@ -139,12 +140,18 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         title: '1. Quais dados guardamos',
         paragraphs: ['Só o necessário para o aplicativo funcionar e manter a sua conta segura:'],
         items: [
-          'Cadastro: nome, e-mail, data de nascimento (para a idade mínima), nome de usuário e, se você preencher, telefone e perfil de autor.',
+          'Cadastro: nome, e-mail, data de nascimento (para a idade mínima), CPF, nome de usuário e, se você preencher, telefone e perfil de autor.',
+          'CPF: para confirmar a sua idade, conferimos o CPF com a data de nascimento na Receita Federal (pelo Serpro). Guardamos o número, ' +
+            'o nome que a Receita devolve e a data da conferência. O CPF não aparece para outros usuários.',
           'Conteúdo: os livros, capítulos, universos, imagens e tudo o que você cria no aplicativo.',
           'Segurança e uso: endereço IP, tipo de aparelho e navegador, horários de acesso, registros de login e de ações de segurança ' +
             '(bloqueios, códigos de recuperação, aparelhos novos).',
           'Google (se você ligar): o identificador e o e-mail da sua conta Google; no backup, uma chave para gravar na sua pasta "Booksmith" no Drive.',
           'Convite: qual código de convite criou a sua conta.',
+          'Origem do cadastro: se você chegou por um link com marcação de campanha (por exemplo, um convite enviado pelo WhatsApp), ' +
+            'guardamos de onde veio o link (utm_source, utm_campaign e utm_content).',
+          'Ritmo de escrita: quantas palavras você escreveu em cada dia e quando escreveu ou importou o primeiro capítulo. ' +
+            'Guardamos só os números, nunca trechos do texto.',
         ],
       },
       {
@@ -152,7 +159,10 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'Para prestar o serviço (execução do contrato): guardar e exibir o seu conteúdo, exportar, fazer backup, enviar os e-mails da conta.',
           'Para a sua segurança (legítimo interesse e obrigação legal): confirmar o e-mail, bloquear tentativas de invasão, avisar acessos novos, guardar o aceite dos termos.',
-          'Para cumprir a lei: idade mínima, guarda de registros de acesso pelo prazo legal (Marco Civil da Internet).',
+          'Para cumprir a lei: idade mínima e conferência da idade pelo CPF, guarda de registros de acesso pelo prazo legal (Marco Civil da Internet).',
+          'Para melhorar o produto (legítimo interesse): somar, de forma agregada, quantas pessoas chegam por cada link, escrevem o ' +
+            'primeiro capítulo e voltam a escrever, para sabermos o que funciona. Essa medição fica no nosso banco de dados e não vai para ' +
+            'nenhuma plataforma de anúncios.',
           'Com o seu pedido (consentimento): enviar trechos do texto à inteligência artificial quando você usa a ferramenta; ligar o Google.',
           'Não usamos seus dados para publicidade e não vendemos dados a ninguém.',
         ],
@@ -162,6 +172,8 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         paragraphs: ['Com fornecedores que operam o serviço em nosso nome (operadores), apenas no necessário:'],
         items: [
           'Hospedagem: Hostinger, servidores no Brasil (São Paulo).',
+          'Conferência do CPF e da idade: Serpro (Receita Federal).',
+          'Pagamentos: Asaas, instituição de pagamento, quando você contrata um plano ou compra créditos.',
           'Armazenamento de imagens e cópias de segurança: Cloudflare (R2).',
           'Contagem de visitas ao site: Cloudflare Web Analytics, sem cookie e sem dados que identifiquem você.',
           'Envio de e-mails: Resend.',
@@ -175,7 +187,8 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'Enquanto a sua conta existir. Ao encerrar a conta, apagamos os dados em até 30 dias; as cópias de segurança são substituídas em até 30 dias depois disso.',
           'Registros de acesso ficam guardados por 6 meses (Marco Civil) e o registro de aparelhos conhecidos por até 400 dias. ' +
-            'O histórico de aceite dos termos fica enquanto a conta existir, como prova do aceite.',
+            'O histórico de aceite dos termos fica enquanto a conta existir, como prova do aceite. O CPF, a origem do cadastro e a contagem ' +
+            'de palavras por dia também ficam enquanto a conta existir.',
         ],
       },
       {
@@ -207,7 +220,7 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
       {
         title: '8. Como protegemos',
         paragraphs: [
-          'Conexão criptografada (HTTPS), senhas guardadas com hash forte, verificação em duas etapas obrigatória, segredos criptografados no banco, ' +
+          'Conexão criptografada (HTTPS), senhas guardadas com hash forte, verificação em duas etapas (opcional, recomendada), segredos criptografados no banco, ' +
             'cópias de segurança frequentes e fora do servidor, e análise de segurança do código a cada mudança.',
           'Se houver um incidente que afete os seus dados, avisaremos você e a Autoridade Nacional de Proteção de Dados nos prazos da lei.',
         ],

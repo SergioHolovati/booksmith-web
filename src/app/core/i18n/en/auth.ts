@@ -105,7 +105,7 @@ export const auth: Dictionary['auth'] = {
   mfaSetup: {
     title: 'Protect your account',
     subtitle:
-      'On Booksmith, two-step verification is required: besides your password (or Google), we ask for a code to sign in. That way, no one opens your books just by finding out your password.',
+      'With two-step verification, besides your password (or Google), we ask for a code to sign in. That way, no one opens your books just by finding out your password.',
     continueFailed: "Couldn't continue. Sign in again.",
     loadFailed: "Couldn't load your account.",
   },

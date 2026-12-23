@@ -33,8 +33,9 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
       {
         title: '3. Account security',
         paragraphs: [
-          'Two-step verification is required. Keep the recovery codes somewhere safe: without them and without your ' +
-            'phone, recovery depends on us confirming your identity through support.',
+          'Two-step verification is optional and recommended: turn it on in Profile whenever you like. If you do, keep the ' +
+            'recovery codes somewhere safe: without them and without your phone, recovery depends on us confirming your ' +
+            'identity through support.',
           'Tell support if you notice access you don\'t recognize. You can disconnect your devices at any time in Profile.',
         ],
       },
@@ -83,8 +84,8 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'Booksmith has a Free plan and paid plans. What each plan includes and the current price are in My plan. ' +
             'Payment is handled by Asaas, a partner payment institution; we don\'t store your card details.',
-          'If you change your mind within 7 days of purchase, we refund what you paid: ask support. Cancellation is also through ' +
-            'support, with no fee, and the plan stays active until the end of the period you already paid for.',
+          'If you change your mind within 7 days of purchase, we refund what you paid: ask support. To cancel, use Cancel subscription ' +
+            'in My plan, inside the app, or ask support. There is no fee, and the plan stays active until the end of the period you already paid for.',
           'When a paid plan ends, the account goes back to Free and nothing you created is deleted: you just can\'t create new ' +
             'things beyond the Free limits.',
           'Features may change over time and there may be interruptions for maintenance. We make backups, but we recommend you ' +
@@ -123,12 +124,19 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         title: '1. What data we store',
         paragraphs: ['Only what is needed for the app to work and to keep your account secure:'],
         items: [
-          'Sign-up: name, email, date of birth (for the minimum age), username and, if you fill them in, phone and author profile.',
+          'Sign-up: name, email, date of birth (for the minimum age), CPF (Brazilian taxpayer number, for accounts in Brazil), username and, ' +
+            'if you fill them in, phone and author profile.',
+          'CPF: to confirm your age, we check the CPF against your date of birth with the Brazilian Federal Revenue (through Serpro). ' +
+            'We keep the number, the name the Revenue returns and the date of the check. Other users never see your CPF.',
           'Content: the books, chapters, universes, images and everything you create in the app.',
           'Security and usage: IP address, device and browser type, access times, sign-in records and security actions ' +
             '(lockouts, recovery codes, new devices).',
           'Google (if you link it): your Google account\'s identifier and email; for the backup, a key to write to your "Booksmith" folder in Drive.',
           'Invite: which invite code created your account.',
+          'Sign-up source: if you arrived through a link with campaign tags (for example, an invite sent on WhatsApp), we keep where ' +
+            'the link came from (utm_source, utm_campaign and utm_content).',
+          'Writing pace: how many words you wrote each day and when you wrote or imported your first chapter. We keep only the ' +
+            'numbers, never excerpts of your text.',
         ],
       },
       {
@@ -136,7 +144,11 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'To provide the service (performance of the contract): store and display your content, export, back up, send account emails.',
           'For your security (legitimate interest and legal obligation): confirm your email, block intrusion attempts, alert you to new access, record your acceptance of the terms.',
-          'To comply with the law: minimum age, keeping access records for the legal period (Brazilian Civil Rights Framework for the Internet).',
+          'To comply with the law: minimum age and age check through the CPF, keeping access records for the legal period (Brazilian Civil ' +
+            'Rights Framework for the Internet).',
+          'To improve the product (legitimate interest): counting, in aggregate, how many people arrive through each link, write their ' +
+            'first chapter and come back to write, so we know what works. This measurement stays in our own database and is never sent to ' +
+            'any advertising platform.',
           'At your request (consent): sending passages of the text to the artificial intelligence when you use the tool; linking Google.',
           'We don\'t use your data for advertising and we don\'t sell data to anyone.',
         ],
@@ -146,6 +158,8 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         paragraphs: ['With providers that operate the service on our behalf (processors), only as necessary:'],
         items: [
           'Hosting: Hostinger, servers in Brazil (São Paulo).',
+          'CPF and age check: Serpro (Brazilian Federal Revenue).',
+          'Payments: Asaas, a payment institution, when you buy a plan or credits.',
           'Image storage and backups: Cloudflare (R2).',
           'Site visit counts: Cloudflare Web Analytics, with no cookie and no data that identifies you.',
           'Sending emails: Resend.',
@@ -159,7 +173,8 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         paragraphs: [
           'As long as your account exists. When you close the account, we delete the data within 30 days; backups are replaced within 30 days after that.',
           'Access records are kept for 6 months (as Brazilian law requires) and the record of known devices for up to 400 days. ' +
-            'The history of acceptance of the terms is kept while the account exists, as proof of acceptance.',
+            'The history of acceptance of the terms is kept while the account exists, as proof of acceptance. The CPF, the sign-up source ' +
+            'and the daily word counts are also kept while the account exists.',
         ],
       },
       {
@@ -191,7 +206,7 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
       {
         title: '8. How we protect it',
         paragraphs: [
-          'Encrypted connection (HTTPS), passwords stored with a strong hash, mandatory two-step verification, secrets encrypted in the database, ' +
+          'Encrypted connection (HTTPS), passwords stored with a strong hash, two-step verification (optional, recommended), secrets encrypted in the database, ' +
             'frequent off-server backups, and security analysis of the code with every change.',
           'If an incident affects your data, we\'ll notify you and the Brazilian National Data Protection Authority within the legal deadlines.',
         ],

@@ -103,7 +103,7 @@ export const auth = {
   mfaSetup: {
     title: 'Proteja sua conta',
     subtitle:
-      'No Booksmith, a verificação em duas etapas é obrigatória: além da senha (ou do Google), pedimos um código para entrar. Assim, ninguém abre seus livros só por descobrir a senha.',
+      'Com a verificação em duas etapas, além da senha (ou do Google), pedimos um código para entrar. Assim, ninguém abre seus livros só por descobrir a senha.',
     continueFailed: 'Não foi possível continuar. Entre de novo.',
     loadFailed: 'Não foi possível carregar sua conta.',
   },

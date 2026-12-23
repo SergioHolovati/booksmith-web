@@ -45,6 +45,10 @@ export interface RegisterRequest {
   inviteCode?: string | null;
   /** Só os dígitos; conferido na Receita com a data de nascimento (verificação de idade). */
   cpf: string;
+  /** De onde veio o cadastro (utm do link), quando veio de um link de convite ou anúncio. */
+  utmSource?: string | null;
+  utmCampaign?: string | null;
+  utmContent?: string | null;
 }
 
 /** Convite do beta fechado (tela do administrador). */

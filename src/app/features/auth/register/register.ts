@@ -16,6 +16,7 @@ import { MessageModule } from 'primeng/message';
 import { problemMessage } from '../../../core/api/problem';
 import { AuthService } from '../../../core/auth/auth.service';
 import { cpfDigits, formatCpf, validCpf } from '../../../core/util/cpf';
+import { clearSignupOrigin, readSignupOrigin } from '../../../core/util/signup-origin';
 import { PASSWORD_PATTERN, passwordChecks } from '../password-rules';
 import { I18n, translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -148,7 +149,9 @@ export class RegisterComponent {
         password,
         inviteCode: inviteCode.trim() || null,
         acceptTerms,
+        ...(readSignupOrigin() ?? {}),
       });
+      clearSignupOrigin();
       this.toast.add({ severity: 'success', summary: translate('account.register.contaCriada'), detail: translate('account.register.faltaConfirmarOE') });
       await this.router.navigate(['/verificar-email'], { queryParams: { email: email.trim() } });
     } catch (error) {
