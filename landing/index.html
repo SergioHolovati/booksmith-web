@@ -7,6 +7,18 @@
 <meta name="claude:search" content="Página comercial do Booksmith, um estúdio de escrita para quem quer escrever um livro, fanfic ou série. Mostra o editor com a revisão da IA, como funciona em quatro passos, os recursos e os planos Grátis, Escritor e Autor com preços mensal e anual. Fundo escuro com destaque laranja, no estilo de página de apresentação de produto (landing page).">
 <meta name="description" content="Escreva seu livro, fanfic ou série sem furos. Editor, bíblia do universo, revisão com IA que não escreve por você e arquivos prontos para publicar.">
 <meta name="theme-color" content="#090909">
+<!-- Link compartilhado (WhatsApp, Instagram, Facebook, X): título, texto e imagem -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Booksmith">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://booksmith.com.br/">
+<meta property="og:title" content="Booksmith: escreva seu livro sem furos">
+<meta property="og:description" content="Editor, bíblia do universo e revisão com IA que aponta, mas não escreve por você. Comece de graça.">
+<meta property="og:image" content="https://booksmith.com.br/landing/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Booksmith: escreva seu livro sem furos, com o editor aberto num capítulo">
+<meta name="twitter:card" content="summary_large_image">
 <!-- ?v=: endereço novo para o navegador e a Cloudflare não usarem o ícone antigo guardado -->
 <link rel="icon" type="image/svg+xml" href="/landing/img/favicon.svg?v=2">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=2">
@@ -237,7 +249,7 @@ footer .wrap span{flex-basis:100%}
       <li><h3>Escreva</h3><p>Um editor feito para livros: capítulos, notas, metas diárias e salvamento automático enquanto você escreve, no celular ou no computador.</p></li>
       <li><h3>Organize o universo</h3><p>Personagens, lugares, linha do tempo (a IA monta a partir do que você escreveu) e regras do mundo numa bíblia que o livro inteiro consulta.</p></li>
       <li><h3>Revise</h3><p>A revisão aponta furos de continuidade, ortografia e trechos confusos. Você decide o que muda.</p></li>
-      <li><h3>Publique</h3><p>PDF, ePub e Word prontos, PDF e capa para gráfica e um guia passo a passo para KDP, Clube de Autores e UICLAP.</p></li>
+      <li><h3>Publique</h3><p>PDF de leitura e Word em todos os planos, ePub a partir do Escritor, PDF e capa para gráfica no Autor, e um guia passo a passo para KDP, Clube de Autores e UICLAP.</p></li>
     </ol>
   </div>
 </section>
@@ -429,6 +441,14 @@ footer .wrap span{flex-basis:100%}
       document.querySelectorAll('a[href="/login"]').forEach((a) => { a.href = '/home'; a.textContent = 'Abrir o app'; });
     }
   } catch (e) { /* sem armazenamento: mantém "Entrar" */ }
+  // Link de convite ou anúncio (utm_source, utm_campaign, utm_content): passa para o cadastro, que guarda a origem
+  (function () {
+    var q = new URLSearchParams(location.search), keep = new URLSearchParams();
+    ['utm_source', 'utm_campaign', 'utm_content'].forEach(function (k) { if (q.get(k)) keep.set(k, q.get(k).slice(0, 80)); });
+    var extra = keep.toString();
+    if (!extra) return;
+    document.querySelectorAll('a[href="/register"], a[href="/login"]').forEach(function (a) { a.href = a.getAttribute('href') + '?' + extra; });
+  })();
 </script>
 </body>
 </html>
