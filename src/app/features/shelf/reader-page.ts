@@ -520,7 +520,7 @@ export class ReaderPageComponent implements OnDestroy {
         this.purchase.set(problem as unknown as PurchaseRequired);
         return;
       }
-      this.ageLogin.set(problem?.code === 'shelf_age_restricted' && !problem.signedIn);
+      this.ageLogin.set((problem?.code === 'shelf_age_restricted' || problem?.code === 'shelf_private') && !problem.signedIn);
       this.error.set(problemMessage(error, translate('shelf.readerPage.naoFoiPossivelAbrir')));
     }
   }

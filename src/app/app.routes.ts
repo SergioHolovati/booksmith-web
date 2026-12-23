@@ -9,6 +9,7 @@ import {
   pendingTermsGuard,
 } from './core/auth/auth.guards';
 import { shelfGuard } from './core/api/shelf-access';
+import { pendingBetaInviteGuard } from './features/shelf/beta-invite-pending';
 import { unsavedChangesGuard } from './core/util/unsaved-changes.guard';
 
 export const routes: Routes = [
@@ -82,6 +83,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/shelf/reader-page').then((c) => c.ReaderPageComponent),
   },
   {
+    // Convite de leitura beta: aberto sem conta (mostra a obra e pede para entrar)
+    path: 'estante/convite/:token',
+    canActivate: [shelfGuard],
+    loadComponent: () => import('./features/shelf/beta-invite').then((c) => c.BetaInviteComponent),
+  },
+  {
     path: 'estante/autor/:authorId',
     canActivate: [shelfGuard],
     loadComponent: () => import('./features/shelf/author-page').then((c) => c.AuthorPageComponent),
@@ -128,6 +135,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'home' },
       {
         path: 'home',
+        canActivate: [pendingBetaInviteGuard],
         loadComponent: () => import('./features/home/home').then((c) => c.HomeComponent),
       },
       {

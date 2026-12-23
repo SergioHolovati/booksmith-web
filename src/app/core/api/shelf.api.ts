@@ -7,7 +7,7 @@ import { environment } from '../../../environments/environment';
 export type Rating = 'L' | '10' | '12' | '14' | '16' | '18';
 export type AiUse = 'none' | 'assisted' | 'generated';
 export type WorkStatus = 'ongoing' | 'complete' | 'hiatus';
-export type Visibility = 'public' | 'unlisted';
+export type Visibility = 'public' | 'unlisted' | 'private';
 export type ReportReason = 'plagiarism' | 'rating' | 'hate' | 'sexual' | 'minor_safety' | 'spam' | 'other';
 
 /** Uma obra na vitrine, na biblioteca e na página do autor. */
@@ -32,6 +32,8 @@ export interface WorkCard {
   likes: number;
   updatedAt: string;
   literaryGenres?: string[];
+  /** Leitura beta: só os convidados do autor leem. */
+  beta?: boolean;
 }
 
 /** Um fandom com obras na vitrine. */
@@ -136,6 +138,24 @@ export interface Publication {
 }
 
 /** Um comentário de leitor, para o autor: o capítulo e, se for de um parágrafo, o começo do trecho. */
+/** Leitura beta, para o autor: o token do link ativo (null = desligado) e quem entrou. */
+export interface BetaState {
+  token: string | null;
+  readers: { id: string; name: string | null; joinedAt: string }[];
+  max: number;
+}
+
+/** O convite, antes de aceitar. {@code slug} vem só para quem já entrou (ou para o autor). */
+export interface BetaInvite {
+  title: string;
+  authorName: string | null;
+  coverUrl: string | null;
+  chapters: number;
+  accepted: boolean;
+  mine: boolean;
+  slug: string | null;
+}
+
 /** Um capítulo publicado nas estatísticas do autor. */
 export interface ChapterStat {
   number: number;
@@ -317,6 +337,31 @@ export class ShelfApi {
 
   publish(bookId: string, request: PublishRequest): Observable<Publication> {
     return this.http.put<Publication>(`${environment.apiBaseUrl}/books/${bookId}/publication`, request);
+  }
+
+  betaState(bookId: string): Observable<BetaState> {
+    return this.http.get<BetaState>(`${environment.apiBaseUrl}/books/${bookId}/publication/beta`);
+  }
+
+  /** Gera um link novo; o anterior para de funcionar. */
+  newBetaLink(bookId: string): Observable<BetaState> {
+    return this.http.post<BetaState>(`${environment.apiBaseUrl}/books/${bookId}/publication/beta/link`, null);
+  }
+
+  disableBetaLink(bookId: string): Observable<BetaState> {
+    return this.http.delete<BetaState>(`${environment.apiBaseUrl}/books/${bookId}/publication/beta/link`);
+  }
+
+  removeBetaReader(bookId: string, readerId: string): Observable<BetaState> {
+    return this.http.delete<BetaState>(`${environment.apiBaseUrl}/books/${bookId}/publication/beta/readers/${readerId}`);
+  }
+
+  betaInvite(token: string): Observable<BetaInvite> {
+    return this.http.get<BetaInvite>(`${this.base}/invites/${encodeURIComponent(token)}`);
+  }
+
+  acceptBetaInvite(token: string): Observable<{ slug: string }> {
+    return this.http.post<{ slug: string }>(`${this.base}/invites/${encodeURIComponent(token)}/accept`, null);
   }
 
   /** Leituras por capítulo para o autor; null (204) = o livro não está na Estante. */

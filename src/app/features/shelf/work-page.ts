@@ -244,7 +244,7 @@ export class WorkPageComponent {
     } catch (error) {
       const problem = problemOf(error) as { code?: string; signedIn?: boolean; needsDocument?: boolean } | null;
       this.ageDocument.set(problem?.code === 'shelf_age_restricted' && problem.needsDocument === true);
-      this.ageLogin.set(problem?.code === 'shelf_age_restricted' && !problem.signedIn);
+      this.ageLogin.set((problem?.code === 'shelf_age_restricted' || problem?.code === 'shelf_private') && !problem.signedIn);
       this.error.set(problemMessage(error, translate('shelf.workPage.naoFoiPossivelAbrir')));
     }
   }

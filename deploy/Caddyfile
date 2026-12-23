@@ -128,6 +128,7 @@ www.{$SITE_ADDRESS} {
 			User-agent: *
 			Allow: /$
 			Allow: /landing/
+			Disallow: /estante/convite/
 			Allow: /estante
 			Disallow: /
 			Sitemap: https://{host}/sitemap.xml
