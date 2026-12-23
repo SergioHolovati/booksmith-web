@@ -19,6 +19,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/login/login').then((c) => c.LoginComponent),
   },
   {
+    // Atalho em português para links de convite: leva ao cadastro com os utm do endereço
+    path: 'cadastro',
+    pathMatch: 'full',
+    redirectTo: 'register',
+  },
+  {
     path: 'register',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/register/register').then((c) => c.RegisterComponent),
