@@ -116,6 +116,8 @@ export const account: Dictionary['account'] = {
     email: 'Email',
     nascimento: 'Date of birth',
     semCpf: 'Not provided',
+    informarCpf: 'Add CPF',
+    semCpfDica: 'Without a CPF, the Shelf shows only works rated for all ages. It is required to subscribe or buy credits.',
     trocarPeloSuporte: 'To change your email, name, date of birth or CPF, contact support under Help.',
     trocarSenha: 'Change password',
     senhaAtual: 'Current password',

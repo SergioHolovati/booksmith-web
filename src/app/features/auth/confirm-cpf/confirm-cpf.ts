@@ -13,8 +13,8 @@ import { TPipe } from '../../../core/i18n/t.pipe';
 import { BrandLogoComponent } from '../../../shared/brand-logo/brand-logo';
 
 /**
- * Informar o CPF (`/confirmar-cpf`): contas criadas antes de 29/11/2026 e as do Google, depois de completar o
- * cadastro. O servidor confere na Receita com a data de nascimento da conta; até informar, o resto do app fica fechado.
+ * Informar o CPF (`/confirmar-cpf`), opcional desde 23/12/2026: aberto pelo Perfil (ou quando o pagamento pede).
+ * O servidor confere na Receita com a data de nascimento da conta. Sem CPF, a Estante mostra só obras Livre.
  */
 @Component({
   selector: 'app-confirm-cpf',
@@ -48,7 +48,7 @@ import { BrandLogoComponent } from '../../../shared/brand-logo/brand-logo';
         </form>
         <p class="small muted note">{{ 'account.confirmCpf.contactBooksmithComBr' | t: { p0: ('auth.confirmCpf.wrongBirthDate' | t) } }}</p>
 
-        <div class="footer-link"><button type="button" class="link-button" (click)="leave()">{{ 'common.signOut' | t }}</button></div>
+        <div class="footer-link"><button type="button" class="link-button" (click)="later()" data-confirm-cpf-later>{{ 'auth.confirmCpf.agoraNao' | t }}</button></div>
       </div>
     </div>
   `,
@@ -82,7 +82,7 @@ export class ConfirmCpfComponent {
     this.message.set(null);
     try {
       await this.auth.attachDocument(cpfDigits(this.cpf()));
-      await this.router.navigate(['/home'], { replaceUrl: true });
+      await this.router.navigate(['/profile'], { replaceUrl: true });
     } catch (error) {
       this.message.set(problemMessage(error, this.i18n.t('auth.confirmCpf.failed')));
     } finally {
@@ -90,7 +90,12 @@ export class ConfirmCpfComponent {
     }
   }
 
-  leave(): void {
-    void this.auth.logout();
+  /** Volta de onde veio (o CPF é opcional). */
+  later(): void {
+    if (history.length > 1) {
+      history.back();
+    } else {
+      void this.router.navigate(['/home']);
+    }
   }
 }

@@ -115,6 +115,8 @@ export const account = {
     email: 'E-mail',
     nascimento: 'Data de nascimento',
     semCpf: 'Não informado',
+    informarCpf: 'Informar CPF',
+    semCpfDica: 'Sem CPF, a Estante mostra só obras Livre. Para assinar ou comprar créditos, o CPF é pedido.',
     trocarPeloSuporte: 'Para trocar o e-mail, o nome, a data de nascimento ou o CPF, fale com o suporte em Ajuda.',
     trocarSenha: 'Trocar senha',
     senhaAtual: 'Senha atual',

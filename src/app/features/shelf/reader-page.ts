@@ -262,6 +262,7 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
         } @else if (error(); as text) {
           <p class="muted" data-reader-error>{{ text }}
           @if (ageLogin()) { <a routerLink="/login" data-age-login>{{ 'shelf.readerPage.entrar' | t }}</a> · }
+          @if (ageDocument()) { <a routerLink="/confirmar-cpf" data-age-cpf>{{ 'account.personalData.informarCpf' | t }}</a> · }
           <a routerLink="/estante">{{ 'shelf.readerPage.voltarAEstante' | t }}</a></p>
         } @else {
           <div class="center"><p-progress-spinner strokeWidth="4" /></div>
@@ -373,6 +374,8 @@ export class ReaderPageComponent implements OnDestroy {
   readonly purchase = signal<PurchaseRequired | null>(null);
   /** A obra é acima de 12 e a pessoa não entrou: mostra o "Entrar" junto da mensagem. */
   readonly ageLogin = signal(false);
+  /** Sem CPF, só obras Livre: o link para informar. */
+  readonly ageDocument = signal(false);
   readonly prefs = signal<ReaderPrefs>(DEFAULT_PREFS);
   readonly showSettings = signal(false);
   /** Glossário sem spoilers: só quem já apareceu até este capítulo. */
@@ -511,7 +514,8 @@ export class ReaderPageComponent implements OnDestroy {
         this.saveProgress(0);
       }
     } catch (error) {
-      const problem = problemOf(error) as { code?: string; signedIn?: boolean } | null;
+      const problem = problemOf(error) as { code?: string; signedIn?: boolean; needsDocument?: boolean } | null;
+      this.ageDocument.set(problem?.code === 'shelf_age_restricted' && problem.needsDocument === true);
       if (problem?.code === 'shelf_purchase_required') {
         this.purchase.set(problem as unknown as PurchaseRequired);
         return;

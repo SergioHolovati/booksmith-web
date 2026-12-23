@@ -22,7 +22,12 @@
     </div>
     <div>
       <dt>CPF</dt>
-      <dd data-personal-cpf>{{ user().documentMasked ?? ('account.personalData.semCpf' | t) }}</dd>
+      <dd data-personal-cpf>{{ user().documentMasked ?? ('account.personalData.semCpf' | t) }}
+        @if (!user().documentMasked) {
+          · <a routerLink="/confirmar-cpf" data-personal-add-cpf>{{ 'account.personalData.informarCpf' | t }}</a>
+          <small class="muted" style="display: block">{{ 'account.personalData.semCpfDica' | t }}</small>
+        }
+      </dd>
     </div>
   </dl>
   <p class="muted small">{{ 'account.personalData.trocarPeloSuporte' | t }}</p>

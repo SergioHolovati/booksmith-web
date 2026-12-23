@@ -150,6 +150,7 @@ import { BuyPanelComponent } from './buy-panel';
       } @else if (error(); as text) {
         <p class="muted empty" data-work-error>{{ text }}
           @if (ageLogin()) { <a routerLink="/login" data-age-login>{{ 'shelf.workPage.entrar' | t }}</a> · }
+          @if (ageDocument()) { <a routerLink="/confirmar-cpf" data-age-cpf>{{ 'account.personalData.informarCpf' | t }}</a> · }
           <a routerLink="/estante">{{ 'shelf.workPage.voltarAEstante' | t }}</a></p>
       } @else {
         <div class="center"><p-progress-spinner strokeWidth="4" /></div>
@@ -210,6 +211,8 @@ export class WorkPageComponent {
   readonly error = signal<string | null>(null);
   /** A obra é acima de 12 e a pessoa não entrou: mostra o "Entrar" junto da mensagem. */
   readonly ageLogin = signal(false);
+  /** Sem CPF, só obras Livre: o link para informar. */
+  readonly ageDocument = signal(false);
   readonly reporting = signal(false);
   readonly ratingLabel = RATING_LABEL;
   readonly genreLabel = genreLabel;
@@ -239,7 +242,8 @@ export class WorkPageComponent {
       this.title.setTitle(translate('shelf.workPage.estanteBooksmith', { p0: detail.work.title }));
       await this.loadOffer();
     } catch (error) {
-      const problem = problemOf(error) as { code?: string; signedIn?: boolean } | null;
+      const problem = problemOf(error) as { code?: string; signedIn?: boolean; needsDocument?: boolean } | null;
+      this.ageDocument.set(problem?.code === 'shelf_age_restricted' && problem.needsDocument === true);
       this.ageLogin.set(problem?.code === 'shelf_age_restricted' && !problem.signedIn);
       this.error.set(problemMessage(error, translate('shelf.workPage.naoFoiPossivelAbrir')));
     }

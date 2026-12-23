@@ -124,9 +124,9 @@ export const LEGAL_TEXTS_EN: Record<LegalDocument, LegalText> = {
         title: '1. What data we store',
         paragraphs: ['Only what is needed for the app to work and to keep your account secure:'],
         items: [
-          'Sign-up: name, email, date of birth (for the minimum age), CPF (Brazilian taxpayer number, for accounts in Brazil), username and, ' +
+          'Sign-up: name, email, date of birth (for the minimum age), CPF (Brazilian taxpayer number, optional, for accounts in Brazil), username and, ' +
             'if you fill them in, phone and author profile.',
-          'CPF: to confirm your age, we check the CPF against your date of birth with the Brazilian Federal Revenue (through Serpro). ' +
+          'CPF (optional): without it, the Shelf shows only works rated for all ages; it is required to subscribe, buy credits or read works rated above that. If you provide it, to confirm your age we check the CPF against your date of birth with the Brazilian Federal Revenue (through Serpro). ' +
             'We keep the number, the name the Revenue returns and the date of the check. Other users never see your CPF.',
           'Content: the books, chapters, universes, images and everything you create in the app.',
           'Security and usage: IP address, device and browser type, access times, sign-in records and security actions ' +
