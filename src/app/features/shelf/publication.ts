@@ -12,6 +12,7 @@ import { problemMessage, problemOf } from '../../core/api/problem';
 import { AiUse, AuthorGlossaryEntry, Publication, Rating, RatingSuggestion, ReaderComment, ShelfApi, Visibility, WorkStatus } from '../../core/api/shelf.api';
 import { BookDetail, ChapterSummary } from '../../core/models/api.models';
 import { BookRatingGateComponent } from '../books/book-rating-gate/book-rating-gate';
+import { WorkStatsComponent } from './work-stats';
 import { SaleSetupComponent } from './sale-setup';
 import { AI_USE_LABEL, RATINGS, RATING_LABEL, STATUS_LABEL, WARNINGS, WARNING_LABEL } from './shelf-labels';
 import { translate } from '../../core/i18n/i18n';
@@ -42,7 +43,7 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
  */
 @Component({
   selector: 'app-publication',
-  imports: [TPipe, SaleSetupComponent, BookRatingGateComponent, DatePipe, FormsModule, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
+  imports: [TPipe, WorkStatsComponent, SaleSetupComponent, BookRatingGateComponent, DatePipe, FormsModule, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
   template: `
     <div class="page narrow">
       <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'shelf.publication.livro' | t }}</a>
@@ -66,6 +67,7 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
               <span><i class="pi pi-check-circle" aria-hidden="true"></i> {{ 'shelf.publication.publicada' | t: { p0: p.chapters.length, p1: (p.chapters.length === 1 ? ('shelf.publication.capitulo' | t) : ('shelf.publication.capitulos' | t)), p2: (p.visibility === 'public' ? ('shelf.publication.publica' | t) : ('shelf.publication.soComOLink' | t)) } }}</span>
               <a [routerLink]="['/estante/obra', p.slug]" data-publication-link>{{ 'shelf.publication.verNaEstante' | t }}</a>
             </section>
+            <app-work-stats [bookId]="b.id" />
           }
         }
 

@@ -136,6 +136,32 @@ export interface Publication {
 }
 
 /** Um comentário de leitor, para o autor: o capítulo e, se for de um parágrafo, o começo do trecho. */
+/** Um capítulo publicado nas estatísticas do autor. */
+export interface ChapterStat {
+  number: number;
+  sourceChapterId: string;
+  title: string;
+  /** Aberturas (uma por pessoa e dia) desde a publicação. */
+  readers: number;
+  readers7d: number;
+  /** Leitores com conta cujo ponto de leitura está neste capítulo ou depois. */
+  reached: number;
+  /** Leitores com conta parados aqui há mais de 14 dias (nunca o último capítulo). */
+  stopped: number;
+  likes: number;
+  comments: number;
+}
+
+export interface WorkStats {
+  readers: number;
+  readers7d: number;
+  library: number;
+  followers: number;
+  chapters: ChapterStat[];
+  /** Últimos 30 dias, do mais recente para trás, só os dias com leitura. */
+  days: { day: string; readers: number }[];
+}
+
 export interface ReaderComment {
   id: string;
   chapterNumber: number;
@@ -291,6 +317,11 @@ export class ShelfApi {
 
   publish(bookId: string, request: PublishRequest): Observable<Publication> {
     return this.http.put<Publication>(`${environment.apiBaseUrl}/books/${bookId}/publication`, request);
+  }
+
+  /** Leituras por capítulo para o autor; null (204) = o livro não está na Estante. */
+  workStats(bookId: string): Observable<WorkStats | null> {
+    return this.http.get<WorkStats | null>(`${environment.apiBaseUrl}/books/${bookId}/publication/stats`);
   }
 
   /** Com {@code chapterId} (capítulo do editor), só os comentários desse capítulo. */
