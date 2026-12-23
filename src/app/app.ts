@@ -3,11 +3,12 @@ import { RouterOutlet } from '@angular/router';
 import { ToastModule } from 'primeng/toast';
 
 import { captureSignupOrigin } from './core/util/signup-origin';
+import { NewsComponent } from './features/news/news';
 import { TourComponent } from './features/tour/tour';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, ToastModule, TourComponent],
+  imports: [RouterOutlet, ToastModule, TourComponent, NewsComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
