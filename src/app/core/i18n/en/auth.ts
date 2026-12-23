@@ -35,9 +35,9 @@ export const auth: Dictionary['auth'] = {
     optional: '(optional)',
     emailError: 'Enter a valid email.',
     birthDateError: 'Enter your date of birth.',
-    cpf: 'CPF (Brazilian taxpayer ID)',
+    cpf: 'CPF (Brazilian taxpayer ID, optional)',
     cpfHint:
-      'We ask for your CPF only to confirm your age. No one sees your CPF.',
+      'No one sees your CPF. Without it, the Shelf shows only works rated for all ages; it is asked for when you subscribe or buy credits.',
     cpfError: "Check the CPF: these digits don't form a valid CPF.",
     confirmPassword: 'Confirm password',
     passwordMismatch: "The passwords don't match.",
@@ -117,8 +117,9 @@ export const auth: Dictionary['auth'] = {
     failed: "Couldn't complete your sign-up.",
   },
   confirmCpf: {
-    title: 'Confirm your CPF',
-    subtitle: 'We now ask every account for a CPF, to confirm the age of those who write and read on the Shelf.',
+    title: 'Add your CPF',
+    subtitle: 'The CPF is optional. With it, the Shelf opens the works for your age group and you can subscribe or buy credits.',
+    agoraNao: 'Not now',
     hint: 'We ask for your CPF only to confirm your age. No one sees your CPF.',
     wrongBirthDate: 'If the date of birth on your account is wrong, contact support at',
     failed: "Couldn't confirm the CPF.",

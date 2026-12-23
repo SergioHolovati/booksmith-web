@@ -75,7 +75,8 @@ export const pendingDocumentGuard: CanActivateFn = () => {
   if (auth.user()?.profilePending) {
     return inject(Router).createUrlTree(['/completar-cadastro']);
   }
-  return auth.user()?.documentPending ? true : inject(Router).createUrlTree(['/home']);
+  // CPF opcional desde 23/12/2026: a pessoa abre quando quiser (Perfil, ou ao pagar)
+  return true;
 };
 
 /** Quem já está logado não precisa ver login e cadastro. */

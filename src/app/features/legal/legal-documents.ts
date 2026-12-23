@@ -140,8 +140,8 @@ const LEGAL_TEXTS_PT: Record<LegalDocument, LegalText> = {
         title: '1. Quais dados guardamos',
         paragraphs: ['Só o necessário para o aplicativo funcionar e manter a sua conta segura:'],
         items: [
-          'Cadastro: nome, e-mail, data de nascimento (para a idade mínima), CPF, nome de usuário e, se você preencher, telefone e perfil de autor.',
-          'CPF: para confirmar a sua idade, conferimos o CPF com a data de nascimento na Receita Federal (pelo Serpro). Guardamos o número, ' +
+          'Cadastro: nome, e-mail, data de nascimento (para a idade mínima), CPF (opcional), nome de usuário e, se você preencher, telefone e perfil de autor.',
+          'CPF (opcional): sem ele, a Estante mostra só obras de classificação Livre; para assinar, comprar créditos ou ler obras acima de Livre, ele é pedido. Se você informar, para confirmar a sua idade conferimos o CPF com a data de nascimento na Receita Federal (pelo Serpro). Guardamos o número, ' +
             'o nome que a Receita devolve e a data da conferência. O CPF não aparece para outros usuários.',
           'Conteúdo: os livros, capítulos, universos, imagens e tudo o que você cria no aplicativo.',
           'Segurança e uso: endereço IP, tipo de aparelho e navegador, horários de acesso, registros de login e de ações de segurança ' +

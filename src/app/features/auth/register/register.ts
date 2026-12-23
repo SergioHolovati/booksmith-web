@@ -57,7 +57,8 @@ export class RegisterComponent {
       lastName: [''],
       email: ['', [Validators.required, Validators.email]],
       birthDate: ['', Validators.required],
-      cpf: ['', [Validators.required, cpfValidator]],
+      // Opcional desde 23/12/2026: sem CPF, a Estante mostra só obras Livre
+      cpf: ['', [cpfValidator]],
       password: ['', [Validators.required, Validators.pattern(PASSWORD_PATTERN)]],
       confirmPassword: ['', Validators.required],
       inviteCode: [''],
@@ -146,7 +147,7 @@ export class RegisterComponent {
         lastName: lastName.trim() || null,
         email: email.trim(),
         birthDate,
-        cpf: cpfDigits(cpf),
+        cpf: cpf.trim() ? cpfDigits(cpf) : null,
         password,
         inviteCode: inviteCode.trim() || null,
         acceptTerms,

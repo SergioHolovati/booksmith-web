@@ -1,5 +1,6 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
@@ -29,7 +30,7 @@ export function birthDateLabel(date: string | null): string {
  */
 @Component({
   selector: 'app-personal-data',
-  imports: [TPipe, FormsModule, ButtonModule, InputTextModule],
+  imports: [TPipe, FormsModule, RouterLink, ButtonModule, InputTextModule],
   templateUrl: './personal-data.html',
   styleUrl: './personal-data.scss',
 })

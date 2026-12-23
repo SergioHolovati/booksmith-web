@@ -44,7 +44,8 @@ export interface RegisterRequest {
   /** Beta fechado: código de convite. */
   inviteCode?: string | null;
   /** Só os dígitos; conferido na Receita com a data de nascimento (verificação de idade). */
-  cpf: string;
+  /** Opcional: sem CPF, a Estante mostra só obras Livre e pagar pede o CPF na hora. */
+  cpf: string | null;
   /** De onde veio o cadastro (utm do link), quando veio de um link de convite ou anúncio. */
   utmSource?: string | null;
   utmCampaign?: string | null;
