@@ -79,6 +79,7 @@
             <li class="note" [class.pinned]="note.pinned" [attr.data-float-note]="note.id">
               <div class="note-head">
                 @if (note.source !== 'author') { <span class="tag ai">{{ sourceLabel(note) }}</span> }
+                @if (note.plot === 'open') { <span class="tag plot">{{ 'books.bookNotes.plotEmAberto' | t }}</span> }
                 @if (note.chapterId && note.chapterId === chapterId()) {
                   <span class="tag here">{{ 'editor.bookNotesFloat.desteCapitulo' | t }}</span>
                 }

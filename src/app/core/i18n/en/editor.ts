@@ -254,6 +254,9 @@ export const editor: Dictionary['editor'] = {
     sugestao: 'Suggestion:',
     corrigir: 'Fix',
     dispensar: 'Dismiss',
+    ePlotEmAberto: 'It is an open plot',
+    ePlotEmAbertoDica: 'Saved in the book notes as an open plot: the AI review stops flagging it as a hole until you mark it resolved.',
+    plotGuardado: 'Saved as an open plot in the book notes.',
   },
   footnotePanel: {
     notaDeRodape: 'Footnote',

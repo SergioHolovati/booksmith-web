@@ -288,6 +288,14 @@ export const MANUAL_PT: ManualContent = {
           help: 'notas',
         },
         {
+          id: 'plot-em-aberto',
+          name: 'Plot em aberto',
+          what: 'Marque uma ponta solta ou contradição que você deixou de propósito: a revisão da IA não aponta como furo até você marcar como resolvido.',
+          how: 'Na revisão do capítulo, É plot em aberto; ou nas notas do livro, a bandeirinha. O visto marca como resolvido.',
+          access: 'GRATIS',
+          help: 'revisao-da-ia',
+        },
+        {
           id: 'historico',
           name: 'Histórico de versões',
           what: 'Volte para qualquer versão anterior do capítulo.',

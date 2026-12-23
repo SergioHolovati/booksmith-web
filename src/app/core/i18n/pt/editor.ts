@@ -253,6 +253,9 @@ export const editor = {
     sugestao: 'Sugestão:',
     corrigir: 'Corrigir',
     dispensar: 'Dispensar',
+    ePlotEmAberto: 'É plot em aberto',
+    ePlotEmAbertoDica: 'Fica nas notas do livro como plot em aberto: a revisão da IA não aponta mais como furo até você marcar como resolvido.',
+    plotGuardado: 'Guardado como plot em aberto nas notas do livro.',
   },
   footnotePanel: {
     notaDeRodape: 'Nota de rodapé',

@@ -10,6 +10,7 @@ import { ProgressBarModule } from 'primeng/progressbar';
 import { firstValueFrom } from 'rxjs';
 
 import { AssistApi } from '../../../core/api/assist.api';
+import { BookNotesApi } from '../../../core/api/book-notes.api';
 import { problemMessage } from '../../../core/api/problem';
 import { ReviewAllowance, ReviewCheck, ReviewItem, ReviewResult } from '../../../core/models/api.models';
 import { addForeignWords, grownWords } from '../../../core/util/foreign-words';
@@ -46,6 +47,22 @@ export const REWRITE: ReviewCheck = 'rewrite';
 
 /** As revisões com IA: rodam juntas e gastam um uso da cota. */
 export const AI_CHECKS = REVIEW_CHECKS.filter((c) => c.ai && c.value !== REWRITE).map((c) => c.value);
+
+/**
+ * As revisões que apontam pontas soltas e contradições da história: furos, continuidade e as próprias do tipo de livro
+ * (cronologia, por exemplo). Nelas o autor pode dizer "é plot em aberto", e a IA não aponta mais.
+ */
+const NOT_PLOT_CHECKS: ReadonlySet<string> = new Set(['format', 'proofread', 'spelling', 'style', 'improvements', 'rewrite']);
+
+export function canBeOpenPlot(item: { check: string; fix: boolean; diff?: unknown }): boolean {
+  return !item.fix && !item.diff && !NOT_PLOT_CHECKS.has(item.check);
+}
+
+/** O texto da nota de plot em aberto: o apontamento e, se houver, o trecho citado. */
+export function openPlotNote(item: { quote: string | null; problem: string }): string {
+  const quote = item.quote?.trim();
+  return quote ? `${item.problem.trim()}\n\n“${quote}”` : item.problem.trim();
+}
 
 /** O tamanho do pedido do autor ("mais enxuto", "mais tensão"), como no servidor. */
 export const MAX_REWRITE_REQUEST = 300;
@@ -114,6 +131,7 @@ function stopsEverything(error: unknown): boolean {
 })
 export class ChapterReviewComponent {
   private readonly api = inject(AssistApi);
+  private readonly bookNotes = inject(BookNotesApi);
   private readonly manuscripts = inject(ManuscriptApi);
   private readonly toast = inject(MessageService);
 
@@ -368,6 +386,29 @@ export class ChapterReviewComponent {
       fixable.forEach((id) => (all ? next.delete(id) : next.add(id)));
       return next;
     });
+  }
+
+  readonly canBeOpenPlot = canBeOpenPlot;
+  /** O apontamento que está virando plot em aberto (id), para o botão girar. */
+  readonly savingPlot = signal<number | null>(null);
+
+  /** "É plot em aberto": vira nota do livro marcada, e a revisão da IA não aponta mais até o autor resolver. */
+  async markOpenPlot(item: ReviewView): Promise<void> {
+    const bookId = this.bookId();
+    if (!bookId || this.savingPlot() !== null) {
+      return;
+    }
+    this.savingPlot.set(item.id);
+    try {
+      await firstValueFrom(this.bookNotes.create(bookId, translate('books.bookNotes.plotEmAberto'), openPlotNote(item),
+        this.chapterId(), 'open'));
+      this.dismiss(item);
+      this.toast.add({ severity: 'success', summary: translate('editor.chapterReview.plotGuardado'), life: 3000 });
+    } catch (error) {
+      this.toast.add({ severity: 'error', summary: problemMessage(error) });
+    } finally {
+      this.savingPlot.set(null);
+    }
   }
 
   dismiss(item: ReviewView): void {

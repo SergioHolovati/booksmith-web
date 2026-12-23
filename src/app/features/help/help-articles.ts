@@ -442,7 +442,7 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     title: 'Revisão do capítulo',
     summary: 'Formatação, ortografia, frases, furos de roteiro, continuidade e melhorias no enredo. A IA aponta; você decide.',
     topic: 'texto',
-    keywords: ['revisão', 'revisar', 'ortografia', 'gramática', 'erro', 'furo', 'roteiro', 'continuidade', 'enredo', 'melhorar', 'ia', 'formatação', 'travessão', 'aspas', 'frase', 'estilo'],
+    keywords: ['revisão', 'revisar', 'ortografia', 'gramática', 'erro', 'furo', 'plot', 'plot em aberto', 'ponta solta', 'roteiro', 'continuidade', 'enredo', 'melhorar', 'ia', 'formatação', 'travessão', 'aspas', 'frase', 'estilo'],
     body: [
       { p: 'No editor, toque em **Revisão do capítulo** (o quadradinho com o visto, no alto). São duas ações separadas: **Revisar sem IA** (formatação e ortografia pelo corretor do Booksmith, sem limite) e, como bônus, **Revisão com IA**, que faz cinco revisões de uma vez e usa 1 dos seus usos de IA. Os apontamentos aparecem separados por tipo:' },
       {
@@ -458,6 +458,7 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
       },
       { p: 'Toque no trecho destacado para ir até ele no texto. Quando há **Corrigir** (formatação, ortografia, frases), ele troca só aquele trecho, e dá para desfazer. Para corrigir vários de uma vez, marque as caixinhas (ou **Marcar todos**) e toque em **Corrigir marcados**. Na formatação, tudo já vem marcado: um capítulo inteiro com aspas vira travessão em um toque. Nos outros, a IA só aponta; quem muda o texto é você. **Dispensar** tira o apontamento da lista.' },
       { p: 'Os apontamentos aparecem conforme cada revisão termina, e você vê o andamento. **Parar** interrompe o resto. A revisão com IA completa conta como 1 uso, por maior que seja o capítulo. Quando os usos do seu plano acabam, só as ações de IA ficam bloqueadas; a formatação continua. O que estiver por salvar é salvo antes. A IA erra às vezes, principalmente em continuidade e furos: confira antes de mudar.' },
+      { p: '**Ponta solta de propósito?** Num furo de roteiro ou de continuidade que você deixou de propósito, porque a história ainda vai resolver, toque em **É plot em aberto**. Ele vai para as notas do livro com a marca **Plot em aberto**, e a revisão da IA não aponta mais aquilo como furo nem como contradição. Quando a história resolver, abra as notas do livro e toque no visto (**Marcar o plot como resolvido**): a partir daí a IA volta a conferir. Também dá para criar a nota já como plot em aberto, ou marcar uma nota sua com a bandeirinha.' },
       { p: 'Nos planos **Escritor** e **Autor**, furos de roteiro e continuidade usam uma IA mais precisa (Claude Sonnet) em algumas revisões por semana (3 no Escritor, 6 no Autor); a gaveta mostra quantas restam. Depois, e no Grátis, a revisão continua com a IA do dia a dia.' },
     ],
   },

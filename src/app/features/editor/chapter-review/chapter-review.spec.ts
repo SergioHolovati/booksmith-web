@@ -8,9 +8,10 @@ import { Observable, of, throwError } from 'rxjs';
 
 import { AssistApi } from '../../../core/api/assist.api';
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
+import { BookNotesApi } from '../../../core/api/book-notes.api';
 import { ReviewCheck, ReviewItem, ReviewRequest, ReviewResult } from '../../../core/models/api.models';
 import { manuscriptExtensions } from '../schema/manuscript-extensions';
-import { alreadyFixed, ChapterReviewComponent } from './chapter-review';
+import { alreadyFixed, canBeOpenPlot, ChapterReviewComponent, openPlotNote } from './chapter-review';
 
 function result(check: ReviewCheck | 'chapter', nextBlock: string | null = null, part = 1, parts = 1): ReviewResult {
   return {
@@ -47,6 +48,7 @@ function setup(answer: (request: ReviewRequest) => Observable<ReviewResult>) {
       provideRouter([]),
       { provide: AssistApi, useValue: api },
       { provide: ManuscriptApi, useValue: noIssues },
+      { provide: BookNotesApi, useValue: notesApi },
       { provide: MessageService, useValue: { add: () => undefined } },
     ],
   });
@@ -56,6 +58,15 @@ function setup(answer: (request: ReviewRequest) => Observable<ReviewResult>) {
   fixture.componentRef.setInput('editor', editorWith('Texto do capítulo.'));
   return { component: fixture.componentInstance, fixture, calls, starts };
 }
+
+/** As notas do livro: guarda o que virou plot em aberto. */
+const createdNotes: unknown[][] = [];
+const notesApi = {
+  create: (...args: unknown[]) => {
+    createdNotes.push(args);
+    return of({ id: 'n1' });
+  },
+};
 
 /** O corretor sem IA (LanguageTool) devolve sem erros, a não ser que o teste diga outra coisa. */
 const noIssues = {
@@ -149,6 +160,25 @@ describe('ChapterReviewComponent', () => {
     expect(component.groups()[0].items).toHaveLength(0);
     expect(component.groups()[2].items).toHaveLength(1);
     expect(component.pendingCount()).toBe(5);
+  });
+
+  it('furo vira plot em aberto nas notas do livro e sai da lista; ortografia e melhorias não oferecem isso', async () => {
+    createdNotes.length = 0;
+    const { component } = setup((r) => of(result(r.check)));
+    await runBoth(component);
+
+    const holes = component.groups().find((g) => g.value === 'holes')!;
+    const improvements = component.groups().find((g) => g.value === 'improvements')!;
+    expect(canBeOpenPlot(holes.items[0])).toBe(true);
+    expect(canBeOpenPlot(improvements.items[0])).toBe(false);
+    expect(canBeOpenPlot({ check: 'spelling', fix: true })).toBe(false);
+    expect(canBeOpenPlot({ check: 'chronology', fix: false })).toBe(true);
+
+    await component.markOpenPlot(holes.items[0]);
+
+    expect(createdNotes).toEqual([['l1', 'Plot em aberto', 'p\n\n“trecho holes 1”', 'c1', 'open']]);
+    expect(component.groups().find((g) => g.value === 'holes')!.items).toHaveLength(0);
+    expect(openPlotNote({ quote: null, problem: ' Sem trecho ' })).toBe('Sem trecho');
   });
 
   it('não repete uma correção que outra revisão já ofereceu no mesmo trecho', () => {
@@ -260,6 +290,7 @@ function setupWithEditor(answer: (request: ReviewRequest) => Observable<ReviewRe
         },
       },
       { provide: ManuscriptApi, useValue: noIssues },
+      { provide: BookNotesApi, useValue: notesApi },
       { provide: MessageService, useValue: { add: (m: { summary: string }) => toasts.push(m.summary) } },
     ],
   });

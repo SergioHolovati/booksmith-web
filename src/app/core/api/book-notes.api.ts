@@ -7,6 +7,12 @@ import { environment } from '../../../environments/environment';
 /** De onde veio a nota: o autor ou uma resposta da IA guardada na hora. */
 export type BookNoteSource = 'author' | 'ask' | 'review' | 'ideas';
 
+/**
+ * Plot em aberto: ponta solta ou contradição de propósito, que a história ainda vai resolver (a IA não aponta como
+ * furo). Resolvido: volta a valer na avaliação. Nulo: nota comum.
+ */
+export type BookNotePlot = 'open' | 'resolved' | null;
+
 export interface BookNote {
   id: string;
   bookId: string;
@@ -15,6 +21,7 @@ export interface BookNote {
   body: string;
   chapterId: string | null;
   pinned: boolean;
+  plot?: BookNotePlot;
   createdAt: string;
   updatedAt: string;
 }
@@ -30,12 +37,15 @@ export class BookNotesApi {
   }
 
   /** `chapterId`: o capítulo onde a nota foi escrita (a nota continua sendo do livro). */
-  create(bookId: string, title: string | null, body: string, chapterId: string | null = null): Observable<BookNote> {
-    return this.http.post<BookNote>(`${this.base}/books/${bookId}/notes`, chapterId ? { title, body, chapterId } : { title, body });
+  create(bookId: string, title: string | null, body: string, chapterId: string | null = null,
+    plot: 'open' | null = null): Observable<BookNote> {
+    return this.http.post<BookNote>(`${this.base}/books/${bookId}/notes`,
+      { title, body, ...(chapterId ? { chapterId } : {}), ...(plot ? { plot } : {}) });
   }
 
   /** Campos ausentes ficam como estão. */
-  update(id: string, change: { title?: string | null; body?: string; pinned?: boolean }): Observable<BookNote> {
+  update(id: string, change: { title?: string | null; body?: string; pinned?: boolean;
+    plot?: 'open' | 'resolved' | 'none' }): Observable<BookNote> {
     return this.http.patch<BookNote>(`${this.base}/book-notes/${id}`, change);
   }
 

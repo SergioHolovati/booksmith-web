@@ -43,13 +43,14 @@ export class BookNotesStore {
   }
 
   /** Grava uma nota nova; `chapterId` liga a nota ao capítulo onde foi escrita. Devolve se deu certo. */
-  async add(title: string | null, body: string, chapterId?: string | null): Promise<boolean> {
+  async add(title: string | null, body: string, chapterId?: string | null, plot = false): Promise<boolean> {
     const text = body.trim();
     if (!text) {
       return false;
     }
     return this.run('new', async () => {
-      const note = await firstValueFrom(this.api.create(this.bookId, title?.trim() || null, text, chapterId ?? null));
+      const note = await firstValueFrom(this.api.create(this.bookId, title?.trim() || null, text, chapterId ?? null,
+        plot ? 'open' : null));
       this.notes.update((list) => placeNote(list, note));
       this.toast.add({ severity: 'success', summary: translate('books.bookNotes.notaSalva'), life: 2500 });
     });
@@ -70,6 +71,16 @@ export class BookNotesStore {
     return this.run(note.id, async () => {
       const saved = await firstValueFrom(this.api.update(note.id, { pinned: !note.pinned }));
       this.notes.update((list) => placeNote(list, saved));
+    });
+  }
+
+  /** Plot em aberto, resolvido ou nota comum ('none'). */
+  async setPlot(note: BookNote, plot: 'open' | 'resolved' | 'none'): Promise<boolean> {
+    return this.run(note.id, async () => {
+      const saved = await firstValueFrom(this.api.update(note.id, { plot }));
+      this.notes.update((list) => list.map((n) => (n.id === saved.id ? saved : n)));
+      this.toast.add({ severity: 'success', life: 2500, summary: translate(plot === 'open'
+        ? 'books.bookNotes.plotAberto' : plot === 'resolved' ? 'books.bookNotes.plotResolvido' : 'books.bookNotes.plotTirado') });
     });
   }
 

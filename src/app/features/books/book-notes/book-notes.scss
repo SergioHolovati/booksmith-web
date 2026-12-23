@@ -83,6 +83,28 @@
   border-color: var(--bs-ember);
 }
 
+.tag.plot {
+  border-color: var(--bs-ember);
+  color: var(--bs-ember);
+}
+
+.tag.plot-done {
+  opacity: .7;
+}
+
+.plot-check {
+  display: flex;
+  gap: .5rem;
+  align-items: flex-start;
+  line-height: 1.35;
+  cursor: pointer;
+
+  input {
+    margin-top: .2rem;
+    flex: none;
+  }
+}
+
 .pin {
   margin-left: auto;
   color: var(--bs-ember);

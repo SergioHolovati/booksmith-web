@@ -34,6 +34,10 @@
         <textarea pTextarea [(ngModel)]="newBody" rows="3" [autoResize]="true" maxlength="20000"
           [placeholder]="'books.bookNotes.escrevaANota' | t" [attr.aria-label]="'books.bookNotes.escrevaANota' | t"
           data-notes-new-body></textarea>
+        <label class="plot-check small">
+          <input type="checkbox" [(ngModel)]="newPlot" data-notes-new-plot />
+          {{ 'books.bookNotes.novaComoPlot' | t }}
+        </label>
         <p-button [label]="'books.bookNotes.salvarNota' | t" icon="pi pi-plus" size="small" [disabled]="!newBody.trim() || busy() !== null"
           [loading]="busy() === 'new'" (onClick)="add()" data-notes-add />
       </section>
@@ -69,6 +73,8 @@
         <li class="glass-card note" [class.pinned]="note.pinned" [attr.data-note]="note.id">
           <div class="note-head">
             @if (note.source !== 'author') { <span class="tag ai">{{ sourceLabel(note.source) }}</span> }
+            @if (note.plot === 'open') { <span class="tag plot" data-note-plot="open">{{ 'books.bookNotes.plotEmAberto' | t }}</span> }
+            @if (note.plot === 'resolved') { <span class="tag plot-done" data-note-plot="resolved">{{ 'books.bookNotes.plotResolvidoTag' | t }}</span> }
             <small class="muted">{{ ago(note) }}</small>
             @if (note.pinned) { <i class="pi pi-thumbtack pin" [attr.aria-label]="'books.bookNotes.fixada' | t"></i> }
           </div>
@@ -91,6 +97,24 @@
                 [disabled]="busy() !== null" (onClick)="togglePin(note)" data-note-pin />
               <p-button icon="pi pi-copy" size="small" severity="secondary" [text]="true" [ariaLabel]="'books.bookNotes.copiar' | t"
                 (onClick)="copy(note)" data-note-copy />
+              @if (note.source === 'author') {
+                @if (note.plot === 'open') {
+                  <p-button icon="pi pi-check-circle" size="small" severity="secondary" [text]="true"
+                    [ariaLabel]="'books.bookNotes.resolverPlot' | t" [pTooltip]="'books.bookNotes.resolverPlot' | t"
+                    [disabled]="busy() !== null" (onClick)="setPlot(note, 'resolved')" data-note-plot-resolve />
+                } @else if (note.plot === 'resolved') {
+                  <p-button icon="pi pi-replay" size="small" severity="secondary" [text]="true"
+                    [ariaLabel]="'books.bookNotes.reabrirPlot' | t" [pTooltip]="'books.bookNotes.reabrirPlot' | t"
+                    [disabled]="busy() !== null" (onClick)="setPlot(note, 'open')" data-note-plot-reopen />
+                  <p-button icon="pi pi-times-circle" size="small" severity="secondary" [text]="true"
+                    [ariaLabel]="'books.bookNotes.tirarPlot' | t" [pTooltip]="'books.bookNotes.tirarPlot' | t"
+                    [disabled]="busy() !== null" (onClick)="setPlot(note, 'none')" data-note-plot-clear />
+                } @else {
+                  <p-button icon="pi pi-flag" size="small" severity="secondary" [text]="true"
+                    [ariaLabel]="'books.bookNotes.marcarPlot' | t" [pTooltip]="'books.bookNotes.marcarPlot' | t"
+                    [disabled]="busy() !== null" (onClick)="setPlot(note, 'open')" data-note-plot-mark />
+                }
+              }
               <p-button icon="pi pi-pencil" size="small" severity="secondary" [text]="true" [ariaLabel]="'books.bookNotes.editar' | t"
                 [disabled]="busy() !== null" (onClick)="startEdit(note)" data-note-edit />
               <p-button icon="pi pi-trash" size="small" severity="danger" [text]="true" [ariaLabel]="'books.bookNotes.excluir' | t"

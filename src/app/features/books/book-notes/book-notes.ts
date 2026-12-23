@@ -5,6 +5,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TextareaModule } from 'primeng/textarea';
+import { TooltipModule } from 'primeng/tooltip';
 
 import { BookNote, BookNoteSource } from '../../../core/api/book-notes.api';
 import { since } from '../../../core/util/relative-time';
@@ -42,7 +43,8 @@ export function noteSourceLabel(source: BookNoteSource): string {
  */
 @Component({
   selector: 'app-book-notes',
-  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule, TextareaModule],
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, ProgressSpinnerModule, TextareaModule,
+    TooltipModule],
   providers: [BookNotesStore],
   templateUrl: './book-notes.html',
   styleUrl: './book-notes.scss',
@@ -67,6 +69,7 @@ export class BookNotesComponent {
 
   newTitle = '';
   newBody = '';
+  newPlot = false;
   editTitle = '';
   editBody = '';
 
@@ -79,9 +82,10 @@ export class BookNotesComponent {
   }
 
   async add(): Promise<void> {
-    if (await this.store.add(this.newTitle, this.newBody)) {
+    if (await this.store.add(this.newTitle, this.newBody, null, this.newPlot)) {
       this.newTitle = '';
       this.newBody = '';
+      this.newPlot = false;
     }
   }
 
@@ -99,6 +103,10 @@ export class BookNotesComponent {
 
   togglePin(note: BookNote): Promise<boolean> {
     return this.store.togglePin(note);
+  }
+
+  setPlot(note: BookNote, plot: 'open' | 'resolved' | 'none'): Promise<boolean> {
+    return this.store.setPlot(note, plot);
   }
 
   clearAi(): Promise<boolean> {

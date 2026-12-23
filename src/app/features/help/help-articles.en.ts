@@ -426,7 +426,7 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     title: 'Chapter review',
     summary: 'Formatting, spelling, sentences, plot holes, continuity and plot improvements. The AI points things out; you decide.',
     topic: 'texto',
-    keywords: ['review', 'spelling', 'grammar', 'mistake', 'plot hole', 'continuity', 'plot', 'improve', 'ai', 'formatting', 'dash', 'quotes', 'sentence', 'style'],
+    keywords: ['open plot', 'loose end', 'review', 'spelling', 'grammar', 'mistake', 'plot hole', 'continuity', 'plot', 'improve', 'ai', 'formatting', 'dash', 'quotes', 'sentence', 'style'],
     body: [
       { p: 'In the editor, tap **Chapter review** (the box with the check mark, at the top). There are two separate actions: **Review without AI** (formatting and spelling by the Booksmith checker, unlimited) and, as a bonus, **AI review**, which does five reviews at once and uses 1 of your AI uses. The findings appear grouped by type:' },
       {
@@ -442,6 +442,7 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
       },
       { p: 'Tap the highlighted passage to go to it in the text. When there\'s **Fix** (formatting, spelling, sentences), it replaces only that passage, and you can undo. To fix several at once, check the boxes (or **Select all**) and tap **Fix selected**. In formatting, everything comes already selected: a whole chapter in quotes becomes dashes in one tap. In the others, the AI only points things out; you change the text. **Dismiss** removes the finding from the list.' },
       { p: 'Findings appear as each review finishes, and you see the progress. **Stop** interrupts the rest. A complete AI review counts as 1 use, however long the chapter. When your plan\'s uses run out, only the AI actions are blocked; formatting keeps working. Anything unsaved is saved first. The AI sometimes gets it wrong, especially with continuity and plot holes: check before changing.' },
+      { p: '**A loose end on purpose?** On a plot hole or continuity finding you left on purpose, because the story will resolve it later, tap **It is an open plot**. It goes to the book notes marked **Open plot**, and the AI review no longer flags it as a hole or a contradiction. When the story resolves it, open the book notes and tap the check mark (**Mark the plot as resolved**): from then on the AI checks it again. You can also create a note as an open plot, or mark one of your notes with the flag.' },
       { p: 'On the **Writer** and **Author** plans, plot holes and continuity use a more precise AI (Claude Sonnet) in a few reviews per week (3 on Writer, 6 on Author); the panel shows how many are left. After that, and on Free, the review keeps using the everyday AI.' },
     ],
   },

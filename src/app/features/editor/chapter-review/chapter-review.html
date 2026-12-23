@@ -191,6 +191,11 @@
                   <p-button [label]="'editor.chapterReview.copiarTextoNovo' | t" icon="pi pi-copy" size="small" severity="secondary"
                     (onClick)="copySuggestion(item)" />
                 }
+                @if (canBeOpenPlot(item) && bookId()) {
+                  <p-button [label]="'editor.chapterReview.ePlotEmAberto' | t" icon="pi pi-flag" severity="secondary" [outlined]="true"
+                    size="small" [title]="'editor.chapterReview.ePlotEmAbertoDica' | t" [loading]="savingPlot() === item.id"
+                    [disabled]="savingPlot() !== null" (onClick)="markOpenPlot(item)" data-review-open-plot />
+                }
                 <p-button [label]="(item.diff ? 'editor.chapterReview.manterOMeu' : 'editor.chapterReview.dispensar') | t" severity="secondary"
                   [text]="true" size="small" (onClick)="dismiss(item)" data-rewrite-keep />
               </div>

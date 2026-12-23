@@ -225,6 +225,14 @@ export const MANUAL_EN: ManualContent = {
           help: 'notas',
         },
         {
+          id: 'plot-em-aberto',
+          name: 'Open plot',
+          what: 'Mark a loose end or contradiction you left on purpose: the AI review will not flag it as a hole until you mark it resolved.',
+          how: 'In the chapter review, It is an open plot; or in the book notes, the flag. The check mark marks it resolved.',
+          access: 'GRATIS',
+          help: 'revisao-da-ia',
+        },
+        {
           id: 'historico',
           name: 'Version history',
           what: 'Go back to any earlier version of the chapter.',
