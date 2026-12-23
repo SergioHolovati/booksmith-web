@@ -29,6 +29,17 @@ const PAID: PlanName[] = ['ESCRITOR', 'AUTOR'];
  */
 export const RELEASES_PT: Release[] = [
   {
+    id: '2026-12-23',
+    items: [
+      {
+        title: 'O editor reconhece os nomes do universo',
+        text: 'Escreveu "Lia" sem o @ e ela tem ficha? O nome ganha um sublinhado pontilhado. Toque nele para ligar à ficha, ligar todos do capítulo de uma vez ou dizer que não é ela.',
+        plans: ALL,
+        help: 'mencoes',
+      },
+    ],
+  },
+  {
     id: '2026-12-22',
     items: [
       {
@@ -60,6 +71,17 @@ export const RELEASES_PT: Release[] = [
 ];
 
 export const RELEASES_EN: Release[] = [
+  {
+    id: '2026-12-23',
+    items: [
+      {
+        title: 'The editor recognizes names from your universe',
+        text: 'Wrote "Lia" without the @ and she has a sheet? The name gets a dotted underline. Tap it to link it to the sheet, link every one in the chapter at once, or say it is not her.',
+        plans: ALL,
+        help: 'mencoes',
+      },
+    ],
+  },
   {
     id: '2026-12-22',
     items: [

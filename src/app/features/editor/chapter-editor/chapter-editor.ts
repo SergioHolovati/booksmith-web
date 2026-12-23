@@ -49,6 +49,8 @@ import { proofreadOffParagraph } from '../schema/proofread-off';
 import { PlacedIssue, Proofread, issueAt } from '../proofread/proofread';
 import { Proofreader } from '../proofread/proofreader';
 import { ProofreadPanelComponent } from '../proofread/proofread-panel';
+import { NameHit, NameLinks, NameOption, ignoreName, ignoredNames, linkNames, nameAt, nameEntries, sameNameHits, scanNames } from '../name-links/name-links';
+import { NameLinkPanelComponent } from '../name-links/name-link-panel';
 import { IllustrationPickerComponent } from '../illustration/illustration-picker';
 import { IllustrationPanelComponent } from '../illustration/illustration-panel';
 import { ILLUSTRATIONS_LOADED } from '../schema/illustration';
@@ -105,7 +107,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { PoemFormComponent } from '../poem-form/poem-form';
 @Component({
   selector: 'app-chapter-editor',
-  imports: [BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, PoemFormComponent, ProofreadPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
+  imports: [BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, PoemFormComponent, ProofreadPanelComponent, NameLinkPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
   templateUrl: './chapter-editor.html',
   styleUrls: ['./chapter-editor.scss', './page-nav.scss', './align-and-subchapter.scss', './dictation-punctuation.scss', './poetry.scss'],
   host: {
@@ -283,6 +285,10 @@ export class ChapterEditorComponent {
   private printGeometry: PrintGeometry | null = null;
   /** Corretor próprio: o erro tocado (painel de sugestões) e o corretor em si, criado com o editor. */
   readonly issue = signal<PlacedIssue | null>(null);
+  /** O nome do universo escrito à mão que foi tocado, e quantas vezes ele aparece no capítulo. */
+  readonly nameHit = signal<NameHit | null>(null);
+  readonly nameHitCount = signal(1);
+  private nameScanTimer: ReturnType<typeof setTimeout> | null = null;
   private proofreader: Proofreader | null = null;
   /** O editor para o painel de notas (o campo `editor` não é um signal). */
   readonly editorRef = signal<Editor | null>(null);
@@ -357,6 +363,9 @@ export class ChapterEditorComponent {
     viewport?.addEventListener('scroll', updateKeyboard);
 
     destroyRef.onDestroy(() => {
+      if (this.nameScanTimer) {
+        clearTimeout(this.nameScanTimer);
+      }
       viewport?.removeEventListener('resize', updateKeyboard);
       viewport?.removeEventListener('scroll', updateKeyboard);
       const closing = this.chapterId();
@@ -444,6 +453,7 @@ export class ChapterEditorComponent {
         ...manuscriptExtensions(this.placeholder(), () => this.mentionTargets, () => this.imageUrls, () => this.printGeometry),
         PoetryVerses.configure({ active: () => this.poetry() }),
         Proofread,
+        NameLinks,
       ],
       content,
       editorProps: {
@@ -465,6 +475,14 @@ export class ChapterEditorComponent {
           const found = issueAt(view.state, pos);
           this.issue.set(found);
           if (found) {
+            this.nameHit.set(null);
+            return false;
+          }
+          // Nome do universo escrito à mão: oferece ligar à ficha
+          const name = nameAt(view.state, pos);
+          this.nameHit.set(name);
+          this.nameHitCount.set(name ? sameNameHits(view.state, name).length : 1);
+          if (name) {
             return false;
           }
           const id = this.editor ? noteAt(this.editor, pos) : null;
@@ -480,6 +498,8 @@ export class ChapterEditorComponent {
         this.updateWords();
         this.proofreader?.schedule();
         this.issue.set(null);
+        this.nameHit.set(null);
+        this.scheduleNameScan();
       },
       onTransaction: () => {
         this.updateToolbar();
@@ -629,6 +649,43 @@ export class ChapterEditorComponent {
   applySuggestion(issue: PlacedIssue, replacement: string): void {
     this.proofreader?.apply(issue, replacement);
     this.issue.set(null);
+  }
+
+  /** Procura os nomes do universo escritos como texto, um pouco depois de parar de digitar. */
+  private scheduleNameScan(delay = 800): void {
+    if (this.nameScanTimer) {
+      clearTimeout(this.nameScanTimer);
+    }
+    this.nameScanTimer = setTimeout(() => {
+      this.nameScanTimer = null;
+      const bookId = this.bookId();
+      if (this.editor && !this.editor.isDestroyed && bookId && this.mentionTargets.length) {
+        scanNames(this.editor, nameEntries(this.mentionTargets, ignoredNames(bookId)));
+      }
+    }, delay);
+  }
+
+  /** Liga o nome tocado (ou todos iguais no capítulo) à ficha escolhida. */
+  linkName(hit: NameHit, option: NameOption, all: boolean): void {
+    if (!this.editor) {
+      return;
+    }
+    const hits = all ? sameNameHits(this.editor.state, hit) : [hit];
+    const linked = linkNames(this.editor, hits, option);
+    this.nameHit.set(null);
+    if (all && linked > 1) {
+      this.toast.add({ severity: 'success', summary: translate('editor.nameLink.ligados', { p0: linked }), life: 2500 });
+    }
+  }
+
+  /** "Não é da ficha": o nome para de ser marcado neste livro. */
+  ignoreNameHit(hit: NameHit): void {
+    const bookId = this.bookId();
+    if (bookId) {
+      ignoreName(bookId, hit.folded);
+    }
+    this.nameHit.set(null);
+    this.scheduleNameScan(0);
   }
 
   /** Atalho do painel: o parágrafo do erro sai da revisão (fala de personagem que fala errado). */
@@ -1109,6 +1166,7 @@ export class ChapterEditorComponent {
       if (this.editor && refreshMentionLabels(this.editor, this.mentionTargets) > 0) {
         this.autosave?.markChanged();
       }
+      this.scheduleNameScan(0);
     } catch {
       // sem a lista, o "@" não sugere nada; o resto do editor segue normal
     }

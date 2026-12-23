@@ -81,10 +81,11 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     title: 'Mencionar personagens e lugares com @',
     summary: 'Ligue o trecho ao personagem e veja depois em quais capítulos ele aparece.',
     topic: 'universo',
-    keywords: ['menção', 'mencionar', 'arroba', '@', 'personagem', 'lugar', 'aparece em', 'ligar', 'apelido'],
+    keywords: ['menção', 'mencionar', 'arroba', '@', 'personagem', 'lugar', 'aparece em', 'ligar', 'apelido', 'sublinhado', 'reconhecer nome'],
     body: [
       { steps: ['No editor, digite **@** e o começo do nome.', 'Toque no personagem, lugar ou ficha do mundo na lista.'] },
       { p: 'Também vale o **apelido**: com "Zé" nos apelidos da ficha do José, digite **@Zé**. A lista mostra "Apelido de José", o texto fica com "Zé" e a menção conta para o José.' },
+      { p: 'Esqueceu o @? Quando você escreve um nome que está numa ficha (o nome inteiro, um apelido ou o primeiro nome do personagem, com letra maiúscula), ele ganha um **sublinhado pontilhado**. Toque nele e escolha **Ligar a…** (só este), **Ligar os … deste capítulo** (todos de uma vez) ou **Não é da ficha**, que para de marcar esse nome no livro.' },
       { p: 'O nome fica destacado no texto. No livro baixado (ePub, PDF ou Word) ele sai como texto normal: o leitor não vê nada diferente.' },
       { p: 'Na ficha do personagem ou lugar, o cartão **Aparece em** mostra os capítulos que o mencionam. Se o personagem mudar de nome, as menções acompanham da próxima vez que você abrir o capítulo.' },
     ],

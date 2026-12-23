@@ -374,6 +374,14 @@ export const editor = {
     ladoDaIlustracao: 'Lado da ilustração',
     ateABordaA: 'Até a borda, a legenda não aparece no PDF.',
   },
+  nameLink: {
+    titulo: 'Nome do universo',
+    pergunta: '"{p0}" é alguém (ou algo) do universo. Ligar à ficha?',
+    ligarA: 'Ligar a {p0}',
+    ligarTodos: 'Ligar os {p0} deste capítulo',
+    naoE: 'Não é da ficha (não marcar mais)',
+    ligados: '{p0} ligados à ficha',
+  },
   mention: {
     apelidoDe: 'Apelido de {p0}',
     outroNomeDe: 'Outro nome de {p0}',

@@ -522,3 +522,11 @@
   }
 }
 
+
+/* Nome do universo escrito à mão: tocar oferece ligar à ficha */
+:host ::ng-deep .manuscript .name-hint {
+  text-decoration: underline dotted var(--bs-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
