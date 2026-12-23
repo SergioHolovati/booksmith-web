@@ -1,4 +1,6 @@
 <p-toast position="top-center" [breakpoints]="{ '640px': { width: 'calc(100vw - 32px)' } }" />
 <router-outlet />
 <app-tour />
-<app-news />
+@defer (on idle) {
+  <app-news />
+}
