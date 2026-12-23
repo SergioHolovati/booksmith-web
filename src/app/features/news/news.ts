@@ -8,56 +8,11 @@ import { firstValueFrom } from 'rxjs';
 import { PlanApi, PlanName } from '../../core/api/plan.api';
 import { AuthService } from '../../core/auth/auth.service';
 import { NEWS_LABELS, RELEASES, Release, splitByPlan, unseen } from './news-content';
+import { markNewsSeen, readSeen, takeNewAccountFlag, writeSeen } from './news-seen';
 
-const SEEN_PREFIX = 'bs-news-seen:';
 /** Espera a tela abrir (e o tour, se houver) antes de mostrar. */
 const WAIT_MS = 2_500;
 
-const NEW_ACCOUNT_KEY = 'bs-news-new-account';
-
-/** Quem acabou de criar a conta não recebe as novidades de antes: marca a versão atual como vista. */
-export function markNewsSeen(userId: string): void {
-  writeSeen(userId, RELEASES[0]?.id ?? null);
-}
-
-/** No cadastro (a conta ainda não entrou): a primeira entrada marca as novidades de antes como vistas. */
-export function flagNewAccount(): void {
-  try {
-    localStorage.setItem(NEW_ACCOUNT_KEY, '1');
-  } catch {
-    // Sem armazenamento: a pessoa só vê as novidades da versão atual uma vez
-  }
-}
-
-/** Consome a marca do cadastro: true se esta é a primeira entrada da conta nova neste aparelho. */
-function takeNewAccountFlag(): boolean {
-  try {
-    const flagged = localStorage.getItem(NEW_ACCOUNT_KEY) === '1';
-    localStorage.removeItem(NEW_ACCOUNT_KEY);
-    return flagged;
-  } catch {
-    return false;
-  }
-}
-
-function readSeen(userId: string): string | null {
-  try {
-    return localStorage.getItem(SEEN_PREFIX + userId);
-  } catch {
-    return null;
-  }
-}
-
-function writeSeen(userId: string, id: string | null): void {
-  if (!id) {
-    return;
-  }
-  try {
-    localStorage.setItem(SEEN_PREFIX + userId, id);
-  } catch {
-    // Sem armazenamento (modo privado): o popup só não lembra
-  }
-}
 
 /**
  * Novidades de cada versão (popup): depois de entrar, uma vez por versão, separando o que chegou no plano da pessoa
