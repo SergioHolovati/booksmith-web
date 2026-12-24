@@ -1,0 +1,27 @@
+@if (reader.state() !== 'idle') {
+  <section class="reader-bar" [attr.aria-label]="'editor.voice.lendo' | t" data-voice-reader>
+    <div class="what">
+      <strong class="chapter">
+        {{ 'editor.voice.capituloN' | t: { p0: reader.chapterNumber() ?? '' } }}@if (reader.chapterTitle()) { · {{ reader.chapterTitle() }} }
+      </strong>
+      <span class="passage" data-voice-passage>
+        {{ reader.state() === 'loading' ? ('editor.voice.carregando' | t) : reader.passage() }}
+      </span>
+    </div>
+    <div class="controls">
+      <button type="button" class="ctl" (click)="reader.previous()" [attr.aria-label]="'editor.voice.anterior' | t"
+        [title]="'editor.voice.anterior' | t"><i class="pi pi-step-backward"></i></button>
+      @if (reader.state() === 'paused') {
+        <button type="button" class="ctl main" (click)="reader.resume()" [attr.aria-label]="'editor.voice.continuar' | t"
+          [title]="'editor.voice.continuar' | t" data-voice-resume><i class="pi pi-play"></i></button>
+      } @else {
+        <button type="button" class="ctl main" (click)="reader.pause()" [disabled]="reader.state() === 'loading'"
+          [attr.aria-label]="'editor.voice.pausar' | t" [title]="'editor.voice.pausar' | t" data-voice-pause><i class="pi pi-pause"></i></button>
+      }
+      <button type="button" class="ctl" (click)="reader.next()" [attr.aria-label]="'editor.voice.proximo' | t"
+        [title]="'editor.voice.proximo' | t"><i class="pi pi-step-forward"></i></button>
+      <button type="button" class="ctl" (click)="reader.stop()" [attr.aria-label]="'editor.voice.parar' | t"
+        [title]="'editor.voice.parar' | t" data-voice-stop><i class="pi pi-times"></i></button>
+    </div>
+  </section>
+}

@@ -28,6 +28,13 @@ import {
  * botões "Ideias da IA" da tela; cada pedido atualiza o que falta.
  */
 /** O pedido do esqueleto: a ideia (vazia = a sinopse), quantos capítulos, a estrutura e pedidos soltos. */
+/** A ação do comando por voz; {@code from}/{@code to} são capítulos (1 = o primeiro), null quando não usa. */
+export interface VoiceCommandAnswer {
+  action: 'read' | 'stop' | 'pause' | 'resume' | 'next' | 'previous' | 'open' | 'unknown';
+  from: number | null;
+  to: number | null;
+}
+
 export interface SkeletonRequest {
   premise: string;
   chapters: number;
@@ -115,6 +122,11 @@ export class AssistApi {
     return this.http
       .post<Transcription>(`${this.base}/assist/transcribe`, form, { params: { bookId } })
       .pipe(tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))));
+  }
+
+  /** Comando por voz em frase livre: a ação e os capítulos (fora da cota de IA; nada muda no livro). */
+  voiceCommand(bookId: string, text: string, current: number | null): Observable<VoiceCommandAnswer> {
+    return this.http.post<VoiceCommandAnswer>(`${this.base}/assist/voice-command`, { bookId, text, current });
   }
 
   punctuate(paragraphs: string[]): Observable<Punctuation> {

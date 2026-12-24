@@ -32,6 +32,16 @@ const PAID: PlanName[] = ['ESCRITOR', 'AUTOR'];
  */
 export const RELEASES_PT: Release[] = [
   {
+    id: '2026-12-24c',
+    items: [
+      {
+        title: 'Comando de voz: o Booksmith lê para você',
+        text: 'Na página do livro ou no editor (ícone de alto-falante, ou Alt+V), toque e fale: "leia os dois últimos capítulos", "leia o capítulo 3", "pare", "próximo capítulo". A leitura usa a voz do seu aparelho, com pausar, continuar e avançar na barra de baixo.',
+        plans: ALL,
+      },
+    ],
+  },
+  {
     id: '2026-12-24b',
     items: [
       {
@@ -124,6 +134,16 @@ export const RELEASES_PT: Release[] = [
 ];
 
 export const RELEASES_EN: Release[] = [
+  {
+    id: '2026-12-24c',
+    items: [
+      {
+        title: 'Voice commands: Booksmith reads to you',
+        text: 'On the book page or in the editor (speaker icon, or Alt+V), tap and say: "read the last two chapters", "read chapter 3", "stop", "next chapter". Reading uses your device\'s voice, with pause, resume and skip in the bar at the bottom.',
+        plans: ALL,
+      },
+    ],
+  },
   {
     id: '2026-12-24b',
     items: [

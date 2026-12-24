@@ -50,6 +50,9 @@
       }
       <div class="secondary">
         <div class="secondary-group">
+          @if (book.chapters.length) {
+            <app-voice-command [bookId]="book.id" [chapterIds]="chapterIds()" />
+          }
           <p-button [label]="'books.bookDetail.editar' | t" icon="pi pi-cog" severity="secondary" [outlined]="true"
             [routerLink]="['/books', book.id, 'edit']" />
           <p-button [label]="'books.bookDetail.importar' | t" icon="pi pi-file-import" severity="secondary" [outlined]="true"
