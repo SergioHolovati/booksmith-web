@@ -48,7 +48,7 @@ export function wrapLines(text: string, maxWidth: number, measure: (s: string) =
  * tamanho e as linhas. {@code measure(texto, tamanho)} mede a largura.
  */
 export function fitQuote(text: string, maxWidth: number, maxHeight: number, measure: (s: string, size: number) => number,
-  from = 76, min = 36): { size: number; lines: string[] } {
+  { from, min }: { from: number; min: number } = { from: 76, min: 36 }): { size: number; lines: string[] } {
   for (let size = from; size >= min; size -= 4) {
     const lines = wrapLines(text, maxWidth, (s) => measure(s, size));
     if (lines.length * size * 1.4 <= maxHeight) {
