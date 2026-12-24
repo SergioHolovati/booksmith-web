@@ -1,6 +1,13 @@
-import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
-import { App } from './app/app';
+import { loadLanguage } from './app/core/i18n/i18n';
 
-bootstrapApplication(App, appConfig)
+// O dicionário do idioma vem antes do app: há módulos que montam rótulos (translate) assim que são carregados
+loadLanguage()
+  .then(async () => {
+    const [{ bootstrapApplication }, { appConfig }, { App }] = await Promise.all([
+      import('@angular/platform-browser'),
+      import('./app/app.config'),
+      import('./app/app'),
+    ]);
+    await bootstrapApplication(App, appConfig);
+  })
   .catch((err) => console.error(err));
