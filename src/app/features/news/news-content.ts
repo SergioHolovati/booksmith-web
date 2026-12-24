@@ -14,7 +14,10 @@ export interface NewsItem {
   help?: string;
 }
 
-/** As novidades de uma versão: o id é a data do deploy (aaaa-mm-dd), a mais nova primeiro na lista. */
+/**
+ * As novidades de uma versão: o id é a data do deploy (aaaa-mm-dd), a mais nova primeiro na lista. Segundo deploy
+ * no mesmo dia: a data com uma letra no fim ("2026-12-24b"), que vem depois na comparação de texto.
+ */
 export interface Release {
   id: string;
   items: NewsItem[];
@@ -28,6 +31,26 @@ const PAID: PlanName[] = ['ESCRITOR', 'AUTOR'];
  * mais nova uma vez, separando o que é do plano da pessoa e o que é dos outros planos.
  */
 export const RELEASES_PT: Release[] = [
+  {
+    id: '2026-12-24b',
+    items: [
+      {
+        title: 'Agende os capítulos na Estante',
+        text: 'Em Publicar, escolha o dia e a hora de cada capítulo ainda não publicado (ou monte uma cadência, como "um a cada 7 dias") e o Booksmith solta sozinho. Os leitores veem quando sai o próximo.',
+        plans: ALL,
+      },
+      {
+        title: 'Desafio de escrita do mês',
+        text: 'No início, entre no desafio do mês com uma meta de 5, 10, 30 ou 50 mil palavras. Conta só o que você escreveu no editor; quem completa ganha um selo no perfil de autor da Estante.',
+        plans: ALL,
+      },
+      {
+        title: 'App abrindo mais rápido',
+        text: 'O app agora baixa só o idioma que você usa ao abrir.',
+        plans: ALL,
+      },
+    ],
+  },
   {
     id: '2026-12-24',
     items: [
@@ -101,6 +124,26 @@ export const RELEASES_PT: Release[] = [
 ];
 
 export const RELEASES_EN: Release[] = [
+  {
+    id: '2026-12-24b',
+    items: [
+      {
+        title: 'Schedule chapters on the Shelf',
+        text: 'In Publish, pick the day and time for each unpublished chapter (or set a cadence, like "one every 7 days") and Booksmith releases them on its own. Readers see when the next one comes out.',
+        plans: ALL,
+      },
+      {
+        title: 'Monthly writing challenge',
+        text: 'On the home page, join the month\'s challenge with a goal of 5, 10, 30 or 50 thousand words. Only what you wrote in the editor counts; finishing earns a badge on your Shelf author page.',
+        plans: ALL,
+      },
+      {
+        title: 'Faster app start',
+        text: 'The app now downloads only the language you use when it opens.',
+        plans: ALL,
+      },
+    ],
+  },
   {
     id: '2026-12-24',
     items: [
