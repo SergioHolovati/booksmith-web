@@ -61,4 +61,14 @@ describe('VoiceCommandComponent', () => {
     expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ summary: expect.stringContaining('Não entendi “faz um café”') }));
     expect(reader.read).not.toHaveBeenCalled();
   });
+
+  it('teto do servidor: mostra a mensagem dele', async () => {
+    const limited = new HttpErrorResponse({
+      status: 429,
+      error: { code: 'voice_too_fast', detail: 'Muitos comandos de voz seguidos. Espere um minuto.' },
+    });
+    const { component, toast } = setup(() => throwError(() => limited));
+    await component.run('faz um café');
+    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ summary: 'Muitos comandos de voz seguidos. Espere um minuto.' }));
+  });
 });

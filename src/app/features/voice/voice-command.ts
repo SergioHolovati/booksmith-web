@@ -13,6 +13,9 @@ import { listenOnce } from './voice-listen';
 import { VoiceCommand, parseVoiceCommand } from './voice-parse';
 import { VoiceReader } from './voice-reader';
 
+/** Os tetos do servidor (um de cada vez, por minuto, por dia): a mensagem dele diz o que fazer. */
+const LIMITS = new Set(['voice_busy', 'voice_too_fast', 'voice_limit']);
+
 /**
  * O botão do comando por voz: toca (ou Alt+V), fala uma frase e o app faz. As frases comuns são entendidas no
  * aparelho; o resto vai para a IA, que só escolhe entre ler, pausar, continuar, parar, avançar, voltar e abrir
@@ -89,7 +92,7 @@ export class VoiceCommandComponent {
       try {
         command = await firstValueFrom(this.assist.voiceCommand(this.bookId(), spoken, current));
       } catch (error) {
-        this.warn(problemOf(error)?.code === 'voice_limit' ? problemMessage(error)
+        this.warn(LIMITS.has(problemOf(error)?.code ?? '') ? problemMessage(error)
           : translate('editor.voice.naoEntendi', { p0: spoken }));
         return;
       } finally {
