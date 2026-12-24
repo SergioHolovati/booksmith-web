@@ -101,6 +101,8 @@ export interface AuthorPage {
   followers: number;
   following: boolean;
   works: WorkCard[];
+  /** Meses em que o autor completou o desafio de escrita ("2027-01"), do mais novo. */
+  challenges?: string[];
 }
 
 export interface BrowseFilter {

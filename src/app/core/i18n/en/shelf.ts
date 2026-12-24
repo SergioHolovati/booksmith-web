@@ -2,6 +2,8 @@ import type { Dictionary } from '../types';
 
 export const shelf: Dictionary['shelf'] = {
   authorPage: {
+    seguidor: '{count} follower',
+    seguidores: '{count} followers',
     seguindo: 'Following',
     seguir: 'Follow',
     nenhumaObraPublicaAinda: 'No public works yet.',

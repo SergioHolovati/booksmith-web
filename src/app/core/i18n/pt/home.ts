@@ -1,5 +1,22 @@
 /** A página inicial e o cartão da meta diária. */
 export const home = {
+  challenge: {
+    titulo: 'Desafio de {month}',
+    explica: 'Escolha uma meta de palavras para o mês. Conta só o que você escreve no editor (texto colado ou aceito da IA não entra). Quem completa ganha o selo do mês no perfil de autor.',
+    participantes: '{count} pessoas participando',
+    entrar: 'Entrar com {goal} palavras',
+    progresso: '{words} de {goal} palavras',
+    faltam: 'Faltam {days} dias',
+    ultimoDia: 'Último dia!',
+    completo: 'Desafio completo! O selo de {month} já está no seu perfil de autor.',
+    trocarMeta: 'Trocar a meta',
+    sair: 'Sair do desafio',
+    proximo: 'O desafio de {month} já abriu.',
+    entrarNoProximo: 'Entrar no de {month}',
+    noProximo: 'Você já está no desafio de {month}.',
+    naoFoiPossivel: 'Não foi possível atualizar o desafio.',
+    selos: 'Desafios completos',
+  },
   greeting: 'Olá, {name}',
   subtitle: 'Pronto para escrever hoje?',
   loadFailed: 'Não foi possível carregar seus livros.',

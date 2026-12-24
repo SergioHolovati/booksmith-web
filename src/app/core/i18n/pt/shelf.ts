@@ -1,6 +1,8 @@
 /** Textos da área "shelf" (gerado da extração; edite à vontade). */
 export const shelf = {
   authorPage: {
+    seguidor: '{count} seguidor',
+    seguidores: '{count} seguidores',
     seguindo: 'Seguindo',
     seguir: 'Seguir',
     nenhumaObraPublicaAinda: 'Nenhuma obra pública ainda.',
