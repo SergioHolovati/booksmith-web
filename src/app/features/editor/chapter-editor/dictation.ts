@@ -18,7 +18,7 @@ interface SpeechEvent {
   resultIndex: number;
   results: { length: number; [index: number]: SpeechResult };
 }
-interface SpeechRecognitionLike {
+export interface SpeechRecognitionLike {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
@@ -30,7 +30,7 @@ interface SpeechRecognitionLike {
 }
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 
-function recognitionCtor(): SpeechRecognitionCtor | null {
+export function recognitionCtor(): SpeechRecognitionCtor | null {
   const w = globalThis as unknown as { SpeechRecognition?: SpeechRecognitionCtor; webkitSpeechRecognition?: SpeechRecognitionCtor };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }

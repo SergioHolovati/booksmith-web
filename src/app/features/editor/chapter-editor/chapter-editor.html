@@ -180,6 +180,9 @@
           <span class="punctuating small muted" data-punctuating><i class="pi pi-spin pi-spinner"></i> {{ 'editor.chapterEditor.pontuando' | t }}</span>
         }
       }
+      @if (bookId(); as voiceBookId) {
+        <app-voice-command variant="tool" [bookId]="voiceBookId" [chapterIds]="pageIds()" [current]="pageNumber() || null" />
+      }
       <span class="tool-spacer"></span>
       <button type="button" class="tool" [disabled]="!toolbar().canUndo" (mousedown)="$event.preventDefault()"
         (click)="undo()" [attr.aria-label]="'editor.chapterEditor.desfazer' | t">↶</button>
@@ -235,6 +238,7 @@
       (replaced)="afterReplace($event)" />
   }
   <app-chapter-notes [chapterId]="chapterId()" [editor]="editorRef()" [(visible)]="notesOpen" />
+  <app-voice-reader-bar />
   @if (bookId(); as id) {
     <app-book-notes-float [bookId]="id" [chapterId]="chapterId()" [anchoredCount]="openNotes()" [(visible)]="floatOpen"
       (openAnchored)="openAnchoredNotes()" />

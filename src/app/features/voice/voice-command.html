@@ -1,0 +1,22 @@
+@if (available) {
+  @if (variant() === 'tool') {
+    <button type="button" class="tool" [class.active]="listening()" [class.recording]="listening()"
+      (mousedown)="$event.preventDefault()" (click)="toggle()" [attr.aria-pressed]="listening()"
+      [attr.aria-label]="'editor.voice.comando' | t" [title]="'editor.voice.comandoDica' | t" data-voice-command>
+      <i class="pi pi-volume-up"></i></button>
+  } @else {
+    <p-button [label]="'editor.voice.comando' | t" icon="pi pi-volume-up" [outlined]="true" severity="secondary"
+      [title]="'editor.voice.comandoDica' | t" (onClick)="toggle()" [attr.aria-pressed]="listening()" data-voice-command />
+  }
+  @if (listening() || thinking()) {
+    <div class="voice-bubble" role="status" data-voice-status>
+      <i class="pi" [class.pi-microphone]="listening()" [class.pi-spin]="thinking()" [class.pi-spinner]="thinking()" aria-hidden="true"></i>
+      <span>{{ (thinking() ? 'editor.voice.entendendo' : 'editor.voice.ouvindo') | t }}</span>
+      @if (heard()) {
+        <q class="heard">{{ heard() }}</q>
+      } @else if (listening()) {
+        <span class="muted small">{{ 'editor.voice.exemplo' | t }}</span>
+      }
+    </div>
+  }
+}

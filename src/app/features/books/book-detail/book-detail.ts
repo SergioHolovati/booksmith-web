@@ -41,6 +41,7 @@ import { FindReplaceComponent } from '../find-replace/find-replace';
 import { bookPagesSummary } from '../page-organizer/organizer-items';
 import { translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { VoiceCommandComponent } from '../../voice/voice-command';
 
 /**
  * Páginas impressas do livro ilustrado: a folha de rosto, cada página e a dupla (2). A dupla começa numa página par
@@ -70,7 +71,7 @@ export function printedPages(chapters: { page?: { spread?: boolean } | null }[])
 @Component({
   selector: 'app-book-detail',
   imports: [TPipe, FindReplaceComponent, BookRatingGateComponent, RouterLink, ButtonModule, ConfirmDialogModule, DialogModule, ProgressSpinnerModule, BookCoverComponent, AskBookComponent, BookTextsComponent,
-    PlotIdeasComponent, BookIdeasComponent],
+    PlotIdeasComponent, BookIdeasComponent, VoiceCommandComponent],
   providers: [ConfirmationService],
   templateUrl: './book-detail.html',
   styleUrl: './book-detail.scss',
@@ -124,6 +125,8 @@ export class BookDetailComponent {
     const unit = localized(this.bookTypes.of(this.book()?.genre)?.unit);
     return unit ? unitPlural(unit) : null;
   });
+  /** Os capítulos na ordem, para o comando por voz. */
+  readonly chapterIds = computed(() => this.book()?.chapters.map((c) => c.id) ?? []);
   readonly printedPages = computed(() => printedPages(this.book()?.chapters ?? []));
   /** As páginas antes e depois da história (folha de rosto, dedicatória…): quantas e quantas faltam completar. */
   readonly pagesSummary = computed(() => {

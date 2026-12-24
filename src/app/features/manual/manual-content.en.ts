@@ -257,6 +257,13 @@ export const MANUAL_EN: ManualContent = {
           help: 'ditar-texto',
         },
         {
+          id: 'comando-voz',
+          name: 'Voice commands and reading aloud',
+          what: 'Ask out loud and Booksmith reads the book to you: "read the last two chapters", "read chapter 3", "stop", "next chapter". It also opens chapters ("open chapter 5"). It only reads and navigates: it never changes the text.',
+          how: 'On the book page (Voice command) or in the editor (speaker icon), or Alt+V on a computer. Reading uses your device\'s voice, with pause and skip in the bar at the bottom (Chrome, Edge and Safari).',
+          access: 'GRATIS',
+        },
+        {
           id: 'pontuar',
           name: 'Punctuate dictation with AI',
           what: 'After dictating, the AI suggests commas, periods and paragraphs; you accept them one by one.',

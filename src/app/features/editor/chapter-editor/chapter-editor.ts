@@ -106,9 +106,11 @@ const LORE_HINT: Record<string, string> = {
 
 import { CheckboxModule } from 'primeng/checkbox';
 import { PoemFormComponent } from '../poem-form/poem-form';
+import { VoiceCommandComponent } from '../../voice/voice-command';
+import { VoiceReaderBarComponent } from '../../voice/voice-reader-bar';
 @Component({
   selector: 'app-chapter-editor',
-  imports: [ChapterPlanComponent, BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, PoemFormComponent, ProofreadPanelComponent, NameLinkPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
+  imports: [ChapterPlanComponent, BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, PoemFormComponent, ProofreadPanelComponent, NameLinkPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent, VoiceCommandComponent, VoiceReaderBarComponent],
   templateUrl: './chapter-editor.html',
   styleUrls: ['./chapter-editor.scss', './page-nav.scss', './align-and-subchapter.scss', './dictation-punctuation.scss', './poetry.scss'],
   host: {
