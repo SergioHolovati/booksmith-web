@@ -51,8 +51,20 @@ export interface ReaderState {
   progress: number;
 }
 
+/** Um capítulo na agenda da Estante: sai sozinho na hora marcada. {@code failedDetail}: por que não saiu. */
+export interface ScheduledChapter {
+  chapterId: string;
+  position: number;
+  title: string;
+  releaseAt: string;
+  failedCode: string | null;
+  failedDetail: string | null;
+}
+
 export interface WorkDetail {
   work: WorkCard;
+  /** Data do próximo capítulo agendado (só a data; nulo sem agenda). */
+  nextChapterAt?: string | null;
   chapters: { number: number; title: string; words: number; updatedAt: string }[];
   /** null quando não há login. */
   reader: ReaderState | null;
@@ -339,6 +351,19 @@ export class ShelfApi {
 
   publish(bookId: string, request: PublishRequest): Observable<Publication> {
     return this.http.put<Publication>(`${environment.apiBaseUrl}/books/${bookId}/publication`, request);
+  }
+
+  schedule(bookId: string): Observable<ScheduledChapter[]> {
+    return this.http.get<ScheduledChapter[]>(`${environment.apiBaseUrl}/books/${bookId}/publication/schedule`);
+  }
+
+  /** Troca a agenda inteira. */
+  setSchedule(bookId: string, items: { chapterId: string; releaseAt: string }[]): Observable<ScheduledChapter[]> {
+    return this.http.put<ScheduledChapter[]>(`${environment.apiBaseUrl}/books/${bookId}/publication/schedule`, { items });
+  }
+
+  cancelScheduled(bookId: string, chapterId: string): Observable<ScheduledChapter[]> {
+    return this.http.delete<ScheduledChapter[]>(`${environment.apiBaseUrl}/books/${bookId}/publication/schedule/${chapterId}`);
   }
 
   betaState(bookId: string): Observable<BetaState> {

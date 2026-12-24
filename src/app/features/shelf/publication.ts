@@ -12,6 +12,7 @@ import { problemMessage, problemOf } from '../../core/api/problem';
 import { AiUse, AuthorGlossaryEntry, Publication, Rating, RatingSuggestion, ReaderComment, ShelfApi, Visibility, WorkStatus } from '../../core/api/shelf.api';
 import { BookDetail, ChapterSummary } from '../../core/models/api.models';
 import { BookRatingGateComponent } from '../books/book-rating-gate/book-rating-gate';
+import { ChapterScheduleComponent } from './chapter-schedule';
 import { WorkStatsComponent } from './work-stats';
 import { BetaReadersComponent } from './beta-readers';
 import { SaleSetupComponent } from './sale-setup';
@@ -44,7 +45,7 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
  */
 @Component({
   selector: 'app-publication',
-  imports: [TPipe, WorkStatsComponent, BetaReadersComponent, SaleSetupComponent, BookRatingGateComponent, DatePipe, FormsModule, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
+  imports: [TPipe, ChapterScheduleComponent, WorkStatsComponent, BetaReadersComponent, SaleSetupComponent, BookRatingGateComponent, DatePipe, FormsModule, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule],
   template: `
     <div class="page narrow">
       <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'shelf.publication.livro' | t }}</a>
@@ -69,6 +70,7 @@ export function changedSince(chapter: ChapterSummary, publication: Publication |
               <a [routerLink]="['/estante/obra', p.slug]" data-publication-link>{{ 'shelf.publication.verNaEstante' | t }}</a>
             </section>
             @if (p.visibility === 'private') { <app-beta-readers [bookId]="b.id" [title]="b.title" /> }
+            <app-chapter-schedule [bookId]="b.id" [chapters]="unpublished()" />
             <app-work-stats [bookId]="b.id" />
           }
         }
@@ -300,6 +302,12 @@ export class PublicationComponent {
 
   readonly book = signal<BookDetail | null>(null);
   readonly publication = signal<Publication | null>(null);
+  /** Capítulos do livro que ainda não estão na Estante (os que dá para agendar). */
+  readonly unpublished = computed(() => {
+    const published = new Set((this.publication()?.chapters ?? []).map((c) => c.chapterId));
+    return (this.book()?.chapters ?? []).filter((c) => !published.has(c.id))
+      .map((c) => ({ id: c.id, position: c.position + 1, title: c.title }));
+  });
   readonly error = signal<string | null>(null);
   readonly saving = signal(false);
   readonly chosen = signal<Set<string>>(new Set());
