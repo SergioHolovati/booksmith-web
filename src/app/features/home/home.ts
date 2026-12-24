@@ -11,13 +11,14 @@ import { AuthService } from '../../core/auth/auth.service';
 import { BookSummary } from '../../core/models/api.models';
 import { formatCount } from '../../core/util/word-count';
 import { BookCoverComponent } from '../books/book-cover';
+import { ChallengeCardComponent } from './challenge-card';
 import { WritingGoalCardComponent } from './writing-goal-card';
 import { I18n } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
 
 @Component({
   selector: 'app-home',
-  imports: [TPipe, RouterLink, DatePipe, ButtonModule, ProgressSpinnerModule, BookCoverComponent, WritingGoalCardComponent],
+  imports: [TPipe, RouterLink, DatePipe, ButtonModule, ProgressSpinnerModule, BookCoverComponent, WritingGoalCardComponent, ChallengeCardComponent],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

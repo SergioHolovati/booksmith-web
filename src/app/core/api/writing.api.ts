@@ -23,6 +23,23 @@ export const timeZoneInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req.clone({ setHeaders: { 'X-Time-Zone': zone } }));
 };
 
+/** O desafio de escrita do mês para a pessoa (o progresso conta só o que ela escreveu no editor). */
+export interface WritingChallenge {
+  month: string;
+  starts: string;
+  ends: string;
+  daysLeft: number;
+  participants: number;
+  joined: boolean;
+  goal: number | null;
+  words: number;
+  completed: boolean;
+  goals: number[];
+  /** O mês seguinte, quando já abriu (última semana do mês). */
+  next: string | null;
+  joinedNext: boolean;
+}
+
 /** Meta diária de palavras e sequência de dias. */
 @Injectable({ providedIn: 'root' })
 export class WritingApi {
@@ -31,6 +48,19 @@ export class WritingApi {
 
   stats(): Observable<WritingStats> {
     return this.http.get<WritingStats>(`${this.base}/me/writing-stats`);
+  }
+
+  challenge(): Observable<WritingChallenge> {
+    return this.http.get<WritingChallenge>(`${this.base}/me/challenge`);
+  }
+
+  /** Entra no desafio (ou troca a meta); `month` nulo = o do mês atual. */
+  joinChallenge(goal: number, month: string | null = null): Observable<WritingChallenge> {
+    return this.http.put<WritingChallenge>(`${this.base}/me/challenge`, { goal, month });
+  }
+
+  leaveChallenge(month: string): Observable<WritingChallenge> {
+    return this.http.delete<WritingChallenge>(`${this.base}/me/challenge`, { params: { month } });
   }
 
   /** `dailyWords` null tira a meta. */

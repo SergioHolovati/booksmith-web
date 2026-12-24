@@ -1,6 +1,23 @@
 import type { Dictionary } from '../types';
 
 export const home: Dictionary['home'] = {
+  challenge: {
+    titulo: '{month} challenge',
+    explica: 'Pick a word goal for the month. Only what you write in the editor counts (pasted text or text accepted from the AI does not). Finish it to earn the month badge on your author profile.',
+    participantes: '{count} people taking part',
+    entrar: 'Join with {goal} words',
+    progresso: '{words} of {goal} words',
+    faltam: '{days} days left',
+    ultimoDia: 'Last day!',
+    completo: 'Challenge complete! The {month} badge is on your author profile.',
+    trocarMeta: 'Change the goal',
+    sair: 'Leave the challenge',
+    proximo: 'The {month} challenge is open.',
+    entrarNoProximo: 'Join {month}',
+    noProximo: 'You are in the {month} challenge.',
+    naoFoiPossivel: 'Could not update the challenge.',
+    selos: 'Completed challenges',
+  },
   greeting: 'Hi, {name}',
   subtitle: 'Ready to write today?',
   loadFailed: "Couldn't load your books.",
