@@ -5,6 +5,15 @@ export const editor = {
     resolvaOSalvamentoPendente2: 'Resolva o salvamento pendente antes de restaurar uma versão.',
     naoFoiPossivelSalvar: 'Não foi possível salvar.',
   },
+  chapterPlan: {
+    titulo: 'Plano do capítulo',
+    vazio: 'Sem plano. Anote o que deve acontecer aqui: a revisão com IA compara com o texto.',
+    dica: 'O que deve acontecer neste capítulo. A revisão com IA (sugestões de melhoria) diz o que o plano pede e o texto ainda não entregou.',
+    salvo: 'Plano salvo',
+    naoSalvou: 'Não foi possível salvar o plano.',
+    mostrar: 'Mostrar o plano',
+    esconder: 'Esconder o plano',
+  },
   chapterEditor: {
     ditar: 'Ditar',
     ditarDica: 'Ditar: fale e o texto entra no cursor. Diga "vírgula", "ponto final", "novo parágrafo".',

@@ -6,6 +6,15 @@ export const editor: Dictionary['editor'] = {
     resolvaOSalvamentoPendente2: 'Resolve the pending save before restoring a version.',
     naoFoiPossivelSalvar: "Couldn't save.",
   },
+  chapterPlan: {
+    titulo: 'Chapter plan',
+    vazio: 'No plan. Write down what should happen here: the AI review compares it with the text.',
+    dica: "What should happen in this chapter. The AI review (improvement suggestions) points out what the plan asks for and the text hasn't delivered yet.",
+    salvo: 'Plan saved',
+    naoSalvou: 'Could not save the plan.',
+    mostrar: 'Show the plan',
+    esconder: 'Hide the plan',
+  },
   chapterEditor: {
     ditar: 'Dictate',
     ditarDica: 'Dictate: speak and the text goes in at the cursor. Say "comma", "period", "new paragraph".',

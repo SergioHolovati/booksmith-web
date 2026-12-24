@@ -247,6 +247,16 @@ export class ManuscriptApi {
     return this.http.put<ChapterSummary>(`${this.base}/chapters/${chapterId}/form`, { form });
   }
 
+  /** O plano do capítulo (o que deve acontecer nele); vazio tira. Não muda a versão do capítulo. */
+  setChapterPlan(chapterId: string, plan: string | null): Observable<ChapterSummary> {
+    return this.http.put<ChapterSummary>(`${this.base}/chapters/${chapterId}/plan`, { plan });
+  }
+
+  /** Cria um capítulo vazio por item do esqueleto aprovado, com o título e o plano, no fim do livro. */
+  createSkeleton(bookId: string, chapters: { title: string; plan: string }[]): Observable<ImportPlan> {
+    return this.http.post<ImportPlan>(`${this.base}/books/${bookId}/outline/skeleton`, { chapters });
+  }
+
   setChapterPart(chapterId: string, title: string | null): Observable<ChapterSummary> {
     return this.http.put<ChapterSummary>(`${this.base}/chapters/${chapterId}/part`, { title });
   }

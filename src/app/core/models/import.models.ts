@@ -3,7 +3,7 @@
 /** Como um arquivo importado (.docx, .odt, .md, .txt) foi (ou seria) dividido em capítulos. */
 export interface ImportPlan {
   /** STRUCTURED: com a estrutura aprovada; OUTLINE: criado pelo sumário. */
-  splitRule: 'HEADINGS' | 'CHAPTER_TITLES' | 'SINGLE' | 'STRUCTURED' | 'OUTLINE';
+  splitRule: 'HEADINGS' | 'CHAPTER_TITLES' | 'SINGLE' | 'STRUCTURED' | 'OUTLINE' | 'SKELETON';
   /** Nome do livro no começo do arquivo (estilo "Título" do Word ou do LibreOffice, `#` único no Markdown). */
   documentTitle: string | null;
   totalWords: number;

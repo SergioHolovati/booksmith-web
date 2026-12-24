@@ -75,6 +75,7 @@ const RULE_TEXT: Record<ImportPlan['splitRule'], string> = {
   SINGLE: translate('books.fileImport.tudoVaiEntrarComo'),
   STRUCTURED: translate('books.fileImport.comAEstruturaQue'),
   OUTLINE: translate('books.fileImport.peloSumario'),
+  SKELETON: translate('books.fileImport.peloSumario'),
 };
 
 /**

@@ -39,6 +39,7 @@ import { UniverseApi } from '../../../core/api/universe.api';
 import { ChapterHistoryComponent, HistoryActions } from '../chapter-history/chapter-history';
 import { FindReplaceComponent } from '../../books/find-replace/find-replace';
 import type { BookReplaced } from '../../../core/api/manuscript.api';
+import { ChapterPlanComponent } from '../chapter-plan/chapter-plan';
 import { ChapterNotesComponent } from '../chapter-notes/chapter-notes';
 import { BookNotesFloatComponent } from '../book-notes-float/book-notes-float';
 import { PointOfView, TEXT_ALIGNS, TextAlign } from '../schema/text-align';
@@ -107,7 +108,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { PoemFormComponent } from '../poem-form/poem-form';
 @Component({
   selector: 'app-chapter-editor',
-  imports: [BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, PoemFormComponent, ProofreadPanelComponent, NameLinkPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
+  imports: [ChapterPlanComponent, BookNotesFloatComponent, FindReplaceComponent, TPipe, BookRatingGateComponent, FormsModule, ButtonModule, CheckboxModule, DialogModule, ProgressSpinnerModule, ChapterHistoryComponent, ChapterNotesComponent, ChapterReviewComponent, PoemFormComponent, ProofreadPanelComponent, NameLinkPanelComponent, IllustrationPickerComponent, IllustrationPanelComponent, PageDesignerComponent, FootnotePanelComponent, ReaderCommentsComponent],
   templateUrl: './chapter-editor.html',
   styleUrls: ['./chapter-editor.scss', './page-nav.scss', './align-and-subchapter.scss', './dictation-punctuation.scss', './poetry.scss'],
   host: {
@@ -137,6 +138,8 @@ export class ChapterEditorComponent {
   readonly loadError = signal<string | null>(null);
   readonly bookId = signal<string | null>(null);
   readonly title = signal('');
+  /** O que deve acontecer no capítulo (vem do esqueleto com IA ou a pessoa escreve). */
+  readonly plan = signal<string | null>(null);
   /** Idioma do livro: define o dicionário do corretor ortográfico do navegador. */
   readonly language = signal('pt-BR');
   readonly words = signal(0);
@@ -423,6 +426,7 @@ export class ChapterEditorComponent {
     this.fixedPages.set(!!chapter?.pictureBook);
     this.page.set({ ...DEFAULT_PAGE, ...(chapter?.page ?? {}) });
     this.title.set(chapter?.title ?? '');
+    this.plan.set(chapter?.plan ?? null);
     this.language.set(chapter?.language ?? 'pt-BR');
     this.savedTitle = this.title();
     this.loading.set(false);

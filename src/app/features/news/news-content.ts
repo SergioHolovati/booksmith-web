@@ -29,6 +29,36 @@ const PAID: PlanName[] = ['ESCRITOR', 'AUTOR'];
  */
 export const RELEASES_PT: Release[] = [
   {
+    id: '2026-12-24',
+    items: [
+      {
+        title: 'Esqueleto do livro com IA',
+        text: 'No livro, "Esqueleto com IA": conte a ideia, escolha quantos capítulos e a estrutura (três atos, jornada do herói, mistério…). O modelo mais preciso propõe os capítulos com o que acontece em cada um; você edita e cria só os que aprovar.',
+        plans: PAID,
+      },
+      {
+        title: 'Plano do capítulo',
+        text: 'No topo do editor, anote o que deve acontecer no capítulo. A revisão com IA compara o texto com o plano e diz o que ainda falta entregar.',
+        plans: ALL,
+      },
+      {
+        title: 'Estatísticas da obra na Estante',
+        text: 'Em Publicar: leitores por dia, quantos chegaram a cada capítulo e onde mais gente parou de ler.',
+        plans: ALL,
+      },
+      {
+        title: 'Leitura beta',
+        text: 'Publique a obra só para convidados: gere um link, mande para até 50 leitores beta e receba os comentários por parágrafo antes de abrir para todos.',
+        plans: ALL,
+      },
+      {
+        title: 'Cards de citação',
+        text: 'Lendo na Estante, toque num parágrafo e em "Compartilhar trecho": o Booksmith monta uma imagem bonita para o feed ou os stories, com o link da obra.',
+        plans: ALL,
+      },
+    ],
+  },
+  {
     id: '2026-12-23',
     items: [
       {
@@ -71,6 +101,36 @@ export const RELEASES_PT: Release[] = [
 ];
 
 export const RELEASES_EN: Release[] = [
+  {
+    id: '2026-12-24',
+    items: [
+      {
+        title: 'Book skeleton with AI',
+        text: 'In the book, "AI outline": tell the idea, pick how many chapters and the structure (three acts, hero\'s journey, mystery…). The most precise model proposes the chapters with what happens in each; you edit and create only the ones you approve.',
+        plans: PAID,
+      },
+      {
+        title: 'Chapter plan',
+        text: 'At the top of the editor, note what should happen in the chapter. The AI review compares the text with the plan and tells you what is still missing.',
+        plans: ALL,
+      },
+      {
+        title: 'Work stats on the Shelf',
+        text: 'In Publish: readers per day, how many reached each chapter and where most people stopped reading.',
+        plans: ALL,
+      },
+      {
+        title: 'Beta reading',
+        text: 'Publish the work to invited readers only: create a link, send it to up to 50 beta readers and get comments per paragraph before opening it to everyone.',
+        plans: ALL,
+      },
+      {
+        title: 'Quote cards',
+        text: 'Reading on the Shelf, tap a paragraph and "Share excerpt": Booksmith builds a nice image for the feed or stories, with the link to the work.',
+        plans: ALL,
+      },
+    ],
+  },
   {
     id: '2026-12-23',
     items: [

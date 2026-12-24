@@ -193,6 +193,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/books/outline-builder/outline-builder').then((c) => c.OutlineBuilderComponent),
       },
       {
+        path: 'books/:bookId/esqueleto',
+        loadComponent: () => import('./features/books/skeleton-builder/skeleton-builder').then((c) => c.SkeletonBuilderComponent),
+      },
+      {
         path: 'books/:bookId/import',
         loadComponent: () => import('./features/books/file-import/file-import').then((c) => c.FileImportComponent),
       },

@@ -37,6 +37,7 @@ export function outlineChapters(items: OutlineItem[]): number {
         <div>
           <h1 class="page-title">{{ 'books.outlineBuilder.criarPeloSumario' | t }}</h1>
           <p class="page-subtitle">{{ 'books.outlineBuilder.coleOuEscrevaO' | t }}</p>
+          <a class="small" [routerLink]="['/books', bookId(), 'esqueleto']">{{ 'books.outlineBuilder.semSumario' | t }}</a>
         </div>
       </div>
 

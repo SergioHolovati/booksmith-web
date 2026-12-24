@@ -27,6 +27,29 @@ import {
  * Sugestões de IA. O estado (ligada? quanto falta hoje?) é pedido uma vez e fica num sinal, para todos os
  * botões "Ideias da IA" da tela; cada pedido atualiza o que falta.
  */
+/** O pedido do esqueleto: a ideia (vazia = a sinopse), quantos capítulos, a estrutura e pedidos soltos. */
+export interface SkeletonRequest {
+  premise: string;
+  chapters: number;
+  structure: string;
+  wishes: string;
+}
+
+export interface PlannedChapter {
+  title: string;
+  plan: string;
+}
+
+/** {@code after}: quantos capítulos o livro já tem (os propostos vêm depois). */
+export interface SkeletonResult {
+  chapters: PlannedChapter[];
+  note: string;
+  after: number;
+  remaining: number;
+  preciseRemaining: number;
+  model: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AssistApi {
   private readonly http = inject(HttpClient);
@@ -63,6 +86,18 @@ export class AssistApi {
     return this.http.post<CoverIdeas>(`${this.base}/assist/cover-ideas`, { bookId, chapterId }).pipe(
       tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))),
     );
+  }
+
+  /** Montar o esqueleto com o modelo mais preciso: os próximos capítulos, com o plano de cada um. Nada é criado. */
+  skeleton(bookId: string, request: SkeletonRequest): Observable<SkeletonResult> {
+    return this.http.post<SkeletonResult>(`${this.base}/assist/books/${bookId}/skeleton`, request).pipe(
+      tap((result) => this.status.update((s) => (s ? { ...s, remaining: result.remaining } : s))),
+    );
+  }
+
+  /** Quantos esqueletos ainda cabem na semana (0 no Grátis). */
+  skeletonQuota(): Observable<{ remaining: number; paid: boolean }> {
+    return this.http.get<{ remaining: number; paid: boolean }>(`${this.base}/assist/skeleton/quota`);
   }
 
   /** Linha do tempo pela IA: o livro todo ou só um personagem (um uso de IA; nenhum se o personagem não aparece). */

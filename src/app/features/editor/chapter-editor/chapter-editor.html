@@ -116,6 +116,9 @@
           (pageChange)="setPage($event)" (pickImage)="openBackgroundPicker()" (addBlock)="addTextBlock()"
           (removeBlock)="removeTextBlock($event)" />
       }
+      @if (!pictureBook() && !loading()) {
+        <app-chapter-plan [chapterId]="chapterId()" [plan]="plan()" />
+      }
       <div #editorHost class="editor-host"></div>
     </main>
 

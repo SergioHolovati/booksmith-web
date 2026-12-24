@@ -199,6 +199,8 @@ export interface ChapterSummary {
   page: PageDesign;
   /** Marcado como concluído pelo autor; null = em escrita. */
   completedAt: string | null;
+  /** O plano do capítulo (o que deve acontecer nele); null = sem plano. */
+  plan?: string | null;
 }
 
 /** Palavras de um capítulo para a capa com IA abrir (ou o capítulo marcado como concluído); igual à API. */

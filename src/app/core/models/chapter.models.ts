@@ -20,6 +20,8 @@ export interface Chapter {
   pictureBook: boolean;
   /** Forma do poema (id do catálogo do tipo); null = sem forma. */
   form?: string | null;
+  /** O plano do capítulo (o que deve acontecer nele); null = sem plano. */
+  plan?: string | null;
 }
 
 export type VersionReason = 'AUTOMATIC' | 'MANUAL' | 'BEFORE_RESTORE';
