@@ -12,6 +12,7 @@ import { ChapterView, GlossaryEntry, ShelfApi, ShelfComment } from '../../core/a
 import { AuthService } from '../../core/auth/auth.service';
 import { PurchaseRequired } from '../../core/api/shelf-sales.api';
 import { BuyPanelComponent } from './buy-panel';
+import { QuoteCardComponent } from './quote-card';
 import { ReportFormComponent } from './report-form';
 import { RATING_LABEL, readingMinutes } from './shelf-labels';
 import { translate } from '../../core/i18n/i18n';
@@ -108,7 +109,7 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
  */
 @Component({
   selector: 'app-reader-page',
-  imports: [TPipe, DatePipe, FormsModule, RouterLink, ButtonModule, ProgressSpinnerModule, ReportFormComponent,
+  imports: [TPipe, DatePipe, FormsModule, RouterLink, ButtonModule, ProgressSpinnerModule, ReportFormComponent, QuoteCardComponent,
     PageOrnamentsComponent, BuyPanelComponent],
   template: `
     <div class="reader" [attr.data-theme]="prefs().theme" [class.sans]="prefs().font === 'sans'"
@@ -208,7 +209,15 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
               <div class="quote" data-selected-paragraph>
                 <span class="small">{{ 'shelf.readerPage.sobreOTrecho' | t: { p0: excerpt(block) } }}</span>
                 <button type="button" class="text-button" (click)="clearParagraph()" data-clear-paragraph>{{ 'shelf.readerPage.verTodos' | t }}</button>
+                @if (!c.beta) {
+                  <button type="button" class="text-button share-quote" (click)="openCard(block)" data-share-quote>
+                    <i class="pi pi-image" aria-hidden="true"></i> {{ 'shelf.quoteCard.botao' | t }}</button>
+                }
               </div>
+            }
+            @if (card(); as text) {
+              <app-quote-card [quote]="text" [title]="c.workTitle" [author]="c.authorName" [slug]="slug()"
+                [chapter]="c.number" (closed)="card.set(null)" />
             }
             @if (auth.isAuthenticated()) {
               <form class="comment-form" (ngSubmit)="sendComment()">
@@ -337,7 +346,8 @@ export function scrollProgress(scrollTop: number, scrollHeight: number, viewport
     .prose ::ng-deep p.has-comments::after { content: attr(data-count); display: inline-flex; align-items: center;
       justify-content: center; min-width: 1.4em; height: 1.4em; margin-left: .35em; padding: 0 .3em; border-radius: 999px;
       background: var(--bs-ember); color: #1d1b18; font: 600 .65em var(--bs-font-ui); vertical-align: super; }
-    .quote { display: flex; justify-content: space-between; gap: .5rem; align-items: center; padding: .5rem .7rem;
+    .share-quote { color: var(--bs-ember); }
+    .quote { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; align-items: center; padding: .5rem .7rem;
       margin-bottom: .6rem; border-left: 3px solid var(--bs-ember); background: rgba(234, 152, 70, .08); }
     .quote-link { background: none; border: 0; padding: 0; margin-bottom: .2rem; color: var(--r-muted); font: inherit;
       font-style: italic; text-align: left; cursor: pointer; }
@@ -486,6 +496,21 @@ export class ReaderPageComponent implements OnDestroy {
   goToParagraph(block: string): void {
     this.selectedBlock.set(block);
     this.paragraph(block)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /** O trecho do card de citação aberto (null = fechado). */
+  readonly card = signal<string | null>(null);
+
+  /** Abre o card com o texto selecionado dentro do parágrafo ou, sem seleção, o parágrafo inteiro. */
+  openCard(block: string): void {
+    const paragraph = this.paragraph(block);
+    if (!paragraph) {
+      return;
+    }
+    const selection = globalThis.getSelection?.();
+    const selected = selection && !selection.isCollapsed && paragraph.contains(selection.anchorNode)
+      ? selection.toString().trim() : '';
+    this.card.set(selected || (paragraph.textContent ?? '').trim());
   }
 
   /** O começo do parágrafo, para citar no comentário; vazio se ele não está mais no capítulo. */

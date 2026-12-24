@@ -79,6 +79,8 @@ export interface ChapterView {
   comments: number;
   /** O ornamento de canto da diagramação do livro; null na obra publicada antes dele. */
   ornament?: string | null;
+  /** A obra está em leitura beta: nada de compartilhar trechos. */
+  beta?: boolean;
 }
 
 export interface ShelfComment {

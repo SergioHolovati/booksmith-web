@@ -15,6 +15,18 @@ export const shelf = {
     exploreAEstante: 'Explore a Estante',
     naoFoiPossivelAbrir: 'Não foi possível abrir a biblioteca.',
   },
+  quoteCard: {
+    titulo: 'Compartilhar trecho',
+    fechar: 'Fechar',
+    feed: 'Feed',
+    stories: 'Stories',
+    compartilhar: 'Compartilhar',
+    baixar: 'Baixar imagem',
+    explica: 'A imagem é feita aqui no seu aparelho. Ao compartilhar, o link da obra vai junto.',
+    leiaNaEstante: 'Leia na Estante',
+    textoCompartilhar: 'Um trecho de "{title}" que eu amei:',
+    botao: 'Compartilhar trecho',
+  },
   beta: {
     titulo: 'Leitores beta',
     explica: 'Mande o link para quem você quer que leia antes de todo mundo. A pessoa entra com uma conta (grátis), lê e comenta cada parágrafo; os comentários aparecem aqui e no editor.',

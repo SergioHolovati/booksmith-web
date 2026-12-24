@@ -16,6 +16,18 @@ export const shelf: Dictionary['shelf'] = {
     exploreAEstante: 'Explore the Shelf',
     naoFoiPossivelAbrir: "Couldn't open the library.",
   },
+  quoteCard: {
+    titulo: 'Share a quote',
+    fechar: 'Close',
+    feed: 'Feed',
+    stories: 'Stories',
+    compartilhar: 'Share',
+    baixar: 'Download image',
+    explica: 'The image is made right here on your device. When you share, the link to the work goes along.',
+    leiaNaEstante: 'Read it on the Estante',
+    textoCompartilhar: 'A passage from "{title}" that I loved:',
+    botao: 'Share quote',
+  },
   beta: {
     titulo: 'Beta readers',
     explica: 'Send the link to the people you want reading before everyone else. They sign in with an account (free), read and comment on each paragraph; comments show up here and in the editor.',
