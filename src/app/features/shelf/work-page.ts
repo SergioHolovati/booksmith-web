@@ -117,6 +117,10 @@ import { BuyPanelComponent } from './buy-panel';
           <section class="sheet contents" aria-labelledby="chapters-title">
             <app-page-ornaments [ornament]="ornament()" />
             <h2 id="chapters-title" class="section-title">{{ 'shelf.workPage.capitulos2' | t }}</h2>
+            @if (d.nextChapterAt; as next) {
+              <p class="next-chapter small" data-next-chapter><i class="pi pi-calendar" aria-hidden="true"></i>
+                {{ 'shelf.workPage.proximoCapitulo' | t: { date: (next | date: 'EEEE, dd/MM, HH:mm') ?? '' } }}</p>
+            }
             <ol class="chapters" data-work-chapters>
               @for (c of d.chapters; track c.number) {
                 <li>
@@ -187,6 +191,7 @@ import { BuyPanelComponent } from './buy-panel';
     .synopsis-full { white-space: pre-line; line-height: 1.6; margin: 0; color: var(--bs-text-soft); }
     .section-title { font-size: 1rem; color: var(--bs-text-soft); margin: .5rem 0; }
     .chapters { list-style: none; margin: 0; padding: 0; }
+    .next-chapter { display: flex; align-items: center; gap: .4rem; margin: 0 0 .6rem; color: var(--bs-ember); }
     .chapter-link { display: flex; flex-direction: column; gap: .1rem; padding: .6rem 0; min-height: var(--bs-touch);
       border-bottom: 1px solid var(--bs-border); color: var(--bs-text); }
     .chapter-link.read span { color: var(--bs-muted); }
