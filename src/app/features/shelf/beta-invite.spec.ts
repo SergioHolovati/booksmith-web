@@ -2,7 +2,7 @@ import { betaInviteUrl } from './beta-readers';
 import { savePendingInvite, takePendingInvite } from './beta-invite-pending';
 
 describe('beta reading invite', () => {
-  const token = 'Ab3_-xYz0123456789abcdEF';
+  const token = 'aaaaaaaaaaaaaaaaaaaaaaaa'; // formato do convite, não é segredo
 
   beforeEach(() => localStorage.clear());
 

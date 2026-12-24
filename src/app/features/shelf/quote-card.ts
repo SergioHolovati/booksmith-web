@@ -140,7 +140,7 @@ export function drawCard(ctx: CanvasRenderingContext2D, format: CardFormat, quot
   template: `
     <div class="backdrop" role="dialog" aria-modal="true" [attr.aria-label]="'shelf.quoteCard.titulo' | t" (click)="closed.emit()"
       (keydown.escape)="closed.emit()" data-quote-card>
-      <div class="sheet glass-card" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+      <div class="sheet glass-card" tabindex="-1" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
         <div class="head">
           <h2>{{ 'shelf.quoteCard.titulo' | t }}</h2>
           <button type="button" class="close" (click)="closed.emit()" [attr.aria-label]="'shelf.quoteCard.fechar' | t">

@@ -1,0 +1,2 @@
+# Falso positivo: token de teste fixo no spec do convite de leitura beta (não é segredo)
+c7d91d44b436a97dc55b9d2b4d5da7749118ca51:src/app/features/shelf/beta-invite.spec.ts:generic-api-key:5
