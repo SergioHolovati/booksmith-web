@@ -3,7 +3,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ManuscriptApi } from '../../core/api/manuscript.api';
 import { appLocale, translate } from '../../core/i18n/i18n';
-import { chapterParagraphs, speechPieces } from './chapter-speech';
+import { chapterParagraphs, speakable, speechPieces } from './chapter-speech';
 
 export type ReaderState = 'idle' | 'loading' | 'playing' | 'paused';
 
@@ -12,6 +12,36 @@ interface Speech {
   cancel(): void;
   getVoices(): SpeechSynthesisVoice[];
   resume?(): void;
+  addEventListener?(type: 'voiceschanged', listener: () => void): void;
+}
+
+type VoiceInfo = Pick<SpeechSynthesisVoice, 'lang' | 'name' | 'localService'>;
+
+/** A escolha de voz e de velocidade fica no aparelho (cada celular tem as suas vozes). */
+const VOICE_KEY = 'booksmith.reader.voice';
+const RATE_KEY = 'booksmith.reader.rate';
+/** Um pouco abaixo do normal: as vozes do aparelho correm e atropelam as vírgulas. */
+export const DEFAULT_RATE = 0.95;
+export const RATES = [0.8, 0.9, 0.95, 1, 1.1, 1.25] as const;
+
+function stored(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function store(key: string, value: string | null): void {
+  try {
+    if (value === null) {
+      localStorage.removeItem(key);
+    } else {
+      localStorage.setItem(key, value);
+    }
+  } catch {
+    // modo privado sem armazenamento: vale só nesta visita
+  }
 }
 
 /** Se a fala não começa nesse tempo, o celular bloqueou (fala fora de um toque): pausa e pede um toque no play. */
@@ -22,10 +52,10 @@ function speech(): Speech | null {
   return g.speechSynthesis && g.SpeechSynthesisUtterance ? g.speechSynthesis : null;
 }
 
-/** A melhor voz do idioma: as neurais ("Natural", do Edge) e as do Google soam bem melhor que as do sistema. */
-export function pickVoice(voices: readonly Pick<SpeechSynthesisVoice, 'lang' | 'name' | 'localService'>[], lang: 'pt' | 'en') {
+/** As vozes do idioma, da melhor para a pior: as neurais ("Natural", do Edge) e as do Google soam bem melhor. */
+export function rankVoices<V extends VoiceInfo>(voices: readonly V[], lang: 'pt' | 'en'): V[] {
   const wanted = lang === 'en' ? ['en-US', 'en-GB', 'en'] : ['pt-BR', 'pt'];
-  const score = (v: Pick<SpeechSynthesisVoice, 'lang' | 'name' | 'localService'>): number => {
+  const score = (v: VoiceInfo): number => {
     const code = v.lang.replace('_', '-');
     const langScore = wanted.findIndex((w) => code === w || code.startsWith(`${w}-`) || code.startsWith(w));
     if (langScore < 0) {
@@ -34,7 +64,17 @@ export function pickVoice(voices: readonly Pick<SpeechSynthesisVoice, 'lang' | '
     const quality = /natural|neural/i.test(v.name) ? 3 : /google/i.test(v.name) ? 2 : v.localService ? 1 : 0;
     return (wanted.length - langScore) * 10 + quality;
   };
-  return [...voices].filter((v) => score(v) >= 0).sort((a, b) => score(b) - score(a))[0] ?? null;
+  return [...voices].filter((v) => score(v) >= 0).sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+}
+
+/** A melhor voz do idioma, ou null. */
+export function pickVoice<V extends VoiceInfo>(voices: readonly V[], lang: 'pt' | 'en'): V | null {
+  return rankVoices(voices, lang)[0] ?? null;
+}
+
+/** Só vozes fracas (nenhuma neural nem do Google): no Android vale trocar o mecanismo de voz do aparelho. */
+export function onlyPlainVoices(voices: readonly VoiceInfo[]): boolean {
+  return !voices.some((v) => /natural|neural|google/i.test(v.name));
 }
 
 /**
@@ -54,6 +94,11 @@ export class VoiceReader {
   readonly passage = signal('');
   /** O celular bloqueou a fala automática: a barra pede um toque no play (que, por ser um toque, libera a voz). */
   readonly needsTap = signal(false);
+  /** As vozes do idioma no aparelho, da melhor para a pior (chegam aos poucos em alguns navegadores). */
+  readonly voices = signal<SpeechSynthesisVoice[]>([]);
+  /** A voz escolhida pela pessoa (nome), ou null = a melhor disponível. */
+  readonly voiceName = signal<string | null>(stored(VOICE_KEY));
+  readonly rate = signal<number>(Number(stored(RATE_KEY)) || DEFAULT_RATE);
 
   private queue: { id: string; number: number }[] = [];
   private chapterIndex = 0;
@@ -63,9 +108,51 @@ export class VoiceReader {
   private generation = 0;
   private unlocked = false;
   private startTimer: ReturnType<typeof setTimeout> | null = null;
+  private listening = false;
 
   supported(): boolean {
     return speech() !== null;
+  }
+
+  /** Carrega a lista de vozes do idioma (e acompanha quando o navegador termina de carregá-las). */
+  loadVoices(): void {
+    const synth = speech();
+    if (!synth) {
+      return;
+    }
+    const refresh = () => this.voices.set(rankVoices(synth.getVoices(), this.lang()));
+    refresh();
+    if (!this.listening && synth.addEventListener) {
+      this.listening = true;
+      synth.addEventListener('voiceschanged', refresh);
+    }
+  }
+
+  /** Troca a voz (null = automática); se está lendo, repete o trecho atual já com a nova voz. */
+  setVoice(name: string | null): void {
+    this.voiceName.set(name || null);
+    store(VOICE_KEY, name || null);
+    this.restartPiece();
+  }
+
+  setRate(rate: number): void {
+    const value = RATES.includes(rate as (typeof RATES)[number]) ? rate : DEFAULT_RATE;
+    this.rate.set(value);
+    store(RATE_KEY, String(value));
+    this.restartPiece();
+  }
+
+  private restartPiece(): void {
+    if (this.state() === 'playing') {
+      this.generation++;
+      this.clearStartTimer();
+      speech()?.cancel();
+      this.speakCurrent();
+    }
+  }
+
+  private lang(): 'pt' | 'en' {
+    return appLocale().startsWith('en') ? 'en' : 'pt';
   }
 
   /**
@@ -188,15 +275,24 @@ export class VoiceReader {
       void this.next();
       return;
     }
-    const generation = ++this.generation;
     const text = this.pieces[this.pieceIndex];
+    const spoken = speakable(text);
+    if (!spoken) {
+      this.pieceIndex++;
+      this.speakCurrent();
+      return;
+    }
+    const generation = ++this.generation;
     this.passage.set(text);
-    const lang = appLocale().startsWith('en') ? 'en' : 'pt';
-    const utterance = new SpeechSynthesisUtterance(text);
+    const lang = this.lang();
+    const utterance = new SpeechSynthesisUtterance(spoken);
     utterance.lang = lang === 'en' ? 'en-US' : 'pt-BR';
-    const voice = pickVoice(synth.getVoices(), lang);
+    utterance.rate = this.rate();
+    const available = synth.getVoices();
+    const chosen = this.voiceName();
+    const voice = (chosen && available.find((v) => v.name === chosen)) || pickVoice(available, lang);
     if (voice) {
-      utterance.voice = voice as SpeechSynthesisVoice;
+      utterance.voice = voice;
     }
     utterance.onstart = () => this.clearStartTimer();
     utterance.onend = () => {

@@ -32,6 +32,16 @@ const PAID: PlanName[] = ['ESCRITOR', 'AUTOR'];
  */
 export const RELEASES_PT: Release[] = [
   {
+    id: '2026-12-24d',
+    items: [
+      {
+        title: 'Leitura em voz alta mais natural',
+        text: 'A leitura agora pausa em cada frase e no diálogo com travessão, e na barra de leitura (ícone de ajustes) você escolhe a voz e a velocidade. No celular a voz volta a sair, e a barra ensina a instalar uma voz melhor no Android e no iPhone.',
+        plans: ALL,
+      },
+    ],
+  },
+  {
     id: '2026-12-24c',
     items: [
       {
@@ -134,6 +144,16 @@ export const RELEASES_PT: Release[] = [
 ];
 
 export const RELEASES_EN: Release[] = [
+  {
+    id: '2026-12-24d',
+    items: [
+      {
+        title: 'More natural reading aloud',
+        text: 'Reading now pauses at every sentence and in dialogue dashes, and in the reading bar (settings icon) you choose the voice and the speed. On phones the voice plays again, and the bar shows how to install a better voice on Android and iPhone.',
+        plans: ALL,
+      },
+    ],
+  },
   {
     id: '2026-12-24c',
     items: [

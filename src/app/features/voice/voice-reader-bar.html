@@ -1,5 +1,36 @@
 @if (reader.state() !== 'idle') {
   <section class="reader-bar" [attr.aria-label]="'editor.voice.lendo' | t" data-voice-reader>
+    @if (settings()) {
+      <div class="settings" data-voice-settings>
+        <label class="field">
+          <span>{{ 'editor.voice.voz' | t }}</span>
+          <select class="bs-input" (change)="onVoice($event)" data-voice-select>
+            <option value="" [selected]="!reader.voiceName()">{{ 'editor.voice.vozAutomatica' | t }}</option>
+            @for (v of reader.voices(); track v.name) {
+              <option [value]="v.name" [selected]="v.name === reader.voiceName()">{{ v.name }}</option>
+            }
+          </select>
+        </label>
+        @if (!reader.voices().length) {
+          <p class="hint">{{ 'editor.voice.semVozes' | t }}</p>
+        }
+        <label class="field">
+          <span>{{ 'editor.voice.velocidade' | t }}</span>
+          <select class="bs-input" (change)="onRate($event)" data-voice-rate>
+            @for (r of rates; track r) {
+              <option [value]="r" [selected]="r === reader.rate()">{{ rateLabel(r) }}</option>
+            }
+          </select>
+        </label>
+        <p class="hint" data-voice-tip>
+          @switch (platform) {
+            @case ('android') { {{ 'editor.voice.dicaAndroid' | t }} }
+            @case ('iphone') { {{ 'editor.voice.dicaIphone' | t }} }
+            @default { {{ 'editor.voice.dicaComputador' | t }} }
+          }
+        </p>
+      </div>
+    }
     <div class="what">
       <strong class="chapter">
         {{ 'editor.voice.capituloN' | t: { p0: reader.chapterNumber() ?? '' } }}@if (reader.chapterTitle()) { · {{ reader.chapterTitle() }} }
@@ -21,6 +52,9 @@
       }
       <button type="button" class="ctl" (click)="reader.next()" [attr.aria-label]="'editor.voice.proximo' | t"
         [title]="'editor.voice.proximo' | t"><i class="pi pi-step-forward"></i></button>
+      <button type="button" class="ctl" (click)="toggleSettings()" [class.on]="settings()" [attr.aria-expanded]="settings()"
+        [attr.aria-label]="'editor.voice.ajustes' | t" [title]="'editor.voice.ajustes' | t" data-voice-settings-toggle>
+        <i class="pi pi-sliders-h"></i></button>
       <button type="button" class="ctl" (click)="reader.stop()" [attr.aria-label]="'editor.voice.parar' | t"
         [title]="'editor.voice.parar' | t" data-voice-stop><i class="pi pi-times"></i></button>
     </div>

@@ -2,11 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { ManuscriptApi } from '../../core/api/manuscript.api';
-import { VoiceReader, pickVoice } from './voice-reader';
+import { DEFAULT_RATE, VoiceReader, onlyPlainVoices, pickVoice } from './voice-reader';
 
 class FakeUtterance {
   lang = '';
   volume = 1;
+  rate = 1;
   voice: unknown = null;
   onstart: (() => void) | null = null;
   onend: (() => void) | null = null;
@@ -14,12 +15,18 @@ class FakeUtterance {
   constructor(readonly text: string) {}
 }
 
+const voices = [
+  { lang: 'pt-BR', name: 'Maria', localService: true },
+  { lang: 'pt-BR', name: 'Google português do Brasil', localService: false },
+];
+
 function setup() {
+  localStorage.clear();
   const spoken: FakeUtterance[] = [];
   const synth = {
     speak: (u: FakeUtterance) => spoken.push(u),
     cancel: vi.fn(),
-    getVoices: () => [],
+    getVoices: () => voices,
   };
   const g = globalThis as Record<string, unknown>;
   g['speechSynthesis'] = synth;
@@ -89,6 +96,24 @@ describe('VoiceReader', () => {
     expect(reader.state()).toBe('idle');
   });
 
+  it('fala o texto preparado (sem travessão), na voz e velocidade escolhidas, guardadas no aparelho', async () => {
+    const chapters = setup();
+    const { reader, spoken } = chapters;
+    expect(reader.rate()).toBe(DEFAULT_RATE);
+    await reader.read('b1', ['c1'], 1, 1);
+    expect((spoken[0].voice as { name: string }).name).toBe('Google português do Brasil');
+    reader.setVoice('Maria');
+    reader.setRate(1.25);
+    const last = spoken.at(-1)!;
+    expect((last.voice as { name: string }).name).toBe('Maria');
+    expect(last.rate).toBe(1.25);
+    expect(localStorage.getItem('booksmith.reader.voice')).toBe('Maria');
+    reader.setRate(7);
+    expect(reader.rate()).toBe(DEFAULT_RATE);
+    reader.loadVoices();
+    expect(reader.voices().map((v) => v.name)).toEqual(['Google português do Brasil', 'Maria']);
+  });
+
   it('unlock fala uma vez, muda, para liberar a voz do celular', () => {
     const { reader, spoken } = setup();
     reader.unlock();
@@ -135,5 +160,12 @@ describe('pickVoice', () => {
     expect(pickVoice(voices, 'pt')?.name).toBe('Google português do Brasil');
     expect(pickVoice(voices, 'en')?.name).toBe('Google US English');
     expect(pickVoice([{ lang: 'fr-FR', name: 'Amélie', localService: true }], 'pt')).toBeNull();
+  });
+});
+
+describe('onlyPlainVoices', () => {
+  it('avisa quando o aparelho só tem vozes fracas', () => {
+    expect(onlyPlainVoices([{ lang: 'pt-BR', name: 'Samsung pt-BR', localService: true }])).toBe(true);
+    expect(onlyPlainVoices(voices)).toBe(false);
   });
 });

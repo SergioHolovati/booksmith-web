@@ -260,7 +260,7 @@ export const MANUAL_EN: ManualContent = {
           id: 'comando-voz',
           name: 'Voice commands and reading aloud',
           what: 'Ask out loud and Booksmith reads the book to you: "read the last two chapters", "read chapter 3", "stop", "next chapter". It also opens chapters ("open chapter 5"). It only reads and navigates: it never changes the text.',
-          how: 'On the book page (Voice command) or in the editor (speaker icon), or Alt+V on a computer. Reading uses your device\'s voice, with pause and skip in the bar at the bottom (Chrome, Edge and Safari).',
+          how: 'On the book page (Voice command) or in the editor (speaker icon), or Alt+V on a computer. Reading uses your device\'s voice, with pause and skip in the bar at the bottom (Chrome, Edge and Safari); the settings icon in the bar picks the voice and the speed. Robotic voice on a phone? The bar shows how to install a better one (Google on Android, an Enhanced voice on iPhone).',
           access: 'GRATIS',
         },
         {

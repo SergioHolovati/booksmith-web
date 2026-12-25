@@ -323,7 +323,7 @@ export const MANUAL_PT: ManualContent = {
           id: 'comando-voz',
           name: 'Comando de voz e leitura em voz alta',
           what: 'Peça falando e o Booksmith lê o livro para você: "leia os dois últimos capítulos", "leia o capítulo 3", "pare", "próximo capítulo". Também abre capítulos ("abra o capítulo 5"). Só lê e navega: nunca muda o texto.',
-          how: 'Na tela do livro (Comando de voz) ou no editor (ícone do alto-falante), ou Alt+V no computador. A leitura usa a voz do aparelho, com pausar e avançar na barra de baixo (Chrome, Edge e Safari).',
+          how: 'Na tela do livro (Comando de voz) ou no editor (ícone do alto-falante), ou Alt+V no computador. A leitura usa a voz do aparelho, com pausar e avançar na barra de baixo (Chrome, Edge e Safari); no ícone de ajustes da barra você escolhe a voz e a velocidade. Voz robótica no celular? A barra mostra como instalar uma voz melhor (Google no Android, voz Aprimorada no iPhone).',
           access: 'GRATIS',
         },
         {
