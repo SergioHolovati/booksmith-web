@@ -432,5 +432,6 @@ export const editor: Dictionary['editor'] = {
     proximo: 'Next chapter',
     anterior: 'Back to the start of the chapter (again: the previous one)',
     parar: 'Stop reading',
+    toqueParaOuvir: 'Your device didn’t let the voice start on its own. Tap play to listen.',
   },
 };

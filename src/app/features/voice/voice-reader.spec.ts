@@ -6,7 +6,9 @@ import { VoiceReader, pickVoice } from './voice-reader';
 
 class FakeUtterance {
   lang = '';
+  volume = 1;
   voice: unknown = null;
+  onstart: (() => void) | null = null;
   onend: (() => void) | null = null;
   onerror: ((e: { error: string }) => void) | null = null;
   constructor(readonly text: string) {}
@@ -85,6 +87,40 @@ describe('VoiceReader', () => {
     expect(reader.state()).toBe('idle');
     spoken.at(-1)?.onend?.();
     expect(reader.state()).toBe('idle');
+  });
+
+  it('unlock fala uma vez, muda, para liberar a voz do celular', () => {
+    const { reader, spoken } = setup();
+    reader.unlock();
+    reader.unlock();
+    expect(spoken).toHaveLength(1);
+    expect(spoken[0].volume).toBe(0);
+  });
+
+  it('se o celular não deixa a fala começar, pausa e pede um toque no play', async () => {
+    vi.useFakeTimers();
+    try {
+      const { reader, spoken } = setup();
+      await reader.read('b1', ['c1'], 1, 1);
+      vi.advanceTimersByTime(4000);
+      expect(reader.state()).toBe('paused');
+      expect(reader.needsTap()).toBe(true);
+      reader.resume();
+      expect(reader.needsTap()).toBe(false);
+      spoken.at(-1)?.onstart?.();
+      vi.advanceTimersByTime(10000);
+      expect(reader.state()).toBe('playing');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('o erro not-allowed também pede o toque, sem fechar a leitura', async () => {
+    const { reader, spoken } = setup();
+    await reader.read('b1', ['c1'], 1, 1);
+    spoken.at(-1)?.onerror?.({ error: 'not-allowed' });
+    expect(reader.state()).toBe('paused');
+    expect(reader.needsTap()).toBe(true);
   });
 });
 

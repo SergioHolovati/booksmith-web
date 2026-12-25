@@ -11,7 +11,11 @@ interface Speech {
   speak(utterance: SpeechSynthesisUtterance): void;
   cancel(): void;
   getVoices(): SpeechSynthesisVoice[];
+  resume?(): void;
 }
+
+/** Se a fala não começa nesse tempo, o celular bloqueou (fala fora de um toque): pausa e pede um toque no play. */
+const START_TIMEOUT_MS = 4000;
 
 function speech(): Speech | null {
   const g = globalThis as { speechSynthesis?: Speech; SpeechSynthesisUtterance?: unknown };
@@ -48,6 +52,8 @@ export class VoiceReader {
   readonly chapterTitle = signal('');
   /** O trecho sendo lido agora. */
   readonly passage = signal('');
+  /** O celular bloqueou a fala automática: a barra pede um toque no play (que, por ser um toque, libera a voz). */
+  readonly needsTap = signal(false);
 
   private queue: { id: string; number: number }[] = [];
   private chapterIndex = 0;
@@ -55,9 +61,27 @@ export class VoiceReader {
   private pieceIndex = 0;
   /** Cada parada ou troca muda a geração: o fim de uma fala antiga (cancelada) não avança a leitura. */
   private generation = 0;
+  private unlocked = false;
+  private startTimer: ReturnType<typeof setTimeout> | null = null;
 
   supported(): boolean {
     return speech() !== null;
+  }
+
+  /**
+   * Chamar dentro de um toque (o botão do microfone). No celular (Chrome do Android, Safari do iPhone) a voz só
+   * fala se a primeira fala nasce de um toque; a leitura começa segundos depois (microfone, IA, capítulo), fora
+   * dele, e o aparelho calava sem erro. Uma fala muda e vazia agora libera as próximas.
+   */
+  unlock(): void {
+    const synth = speech();
+    if (!synth || this.unlocked) {
+      return;
+    }
+    this.unlocked = true;
+    const silent = new SpeechSynthesisUtterance(' ');
+    silent.volume = 0;
+    synth.speak(silent);
   }
 
   /** Lê os capítulos {@code from} a {@code to} (1 = o primeiro da lista). */
@@ -77,6 +101,7 @@ export class VoiceReader {
       return;
     }
     this.generation++;
+    this.clearStartTimer();
     speech()?.cancel();
     this.state.set('paused');
   }
@@ -85,6 +110,7 @@ export class VoiceReader {
     if (this.state() !== 'paused') {
       return;
     }
+    this.needsTap.set(false);
     this.state.set('playing');
     this.speakCurrent();
   }
@@ -114,6 +140,8 @@ export class VoiceReader {
 
   stop(): void {
     this.generation++;
+    this.clearStartTimer();
+    this.needsTap.set(false);
     speech()?.cancel();
     this.state.set('idle');
     this.queue = [];
@@ -170,17 +198,49 @@ export class VoiceReader {
     if (voice) {
       utterance.voice = voice as SpeechSynthesisVoice;
     }
+    utterance.onstart = () => this.clearStartTimer();
     utterance.onend = () => {
       if (generation === this.generation && this.state() === 'playing') {
+        this.clearStartTimer();
         this.pieceIndex++;
         this.speakCurrent();
       }
     };
     utterance.onerror = (event) => {
-      if (generation === this.generation && event.error !== 'interrupted' && event.error !== 'canceled') {
+      if (generation !== this.generation || event.error === 'interrupted' || event.error === 'canceled') {
+        return;
+      }
+      if (event.error === 'not-allowed') {
+        this.blocked(synth);
+      } else {
         this.stop();
       }
     };
+    // Chrome do Android às vezes fica "pausado" depois de um cancel e engole as falas seguintes.
+    synth.resume?.();
     synth.speak(utterance);
+    this.clearStartTimer();
+    this.startTimer = setTimeout(() => {
+      this.startTimer = null;
+      if (generation === this.generation && this.state() === 'playing') {
+        this.blocked(synth);
+      }
+    }, START_TIMEOUT_MS);
+  }
+
+  /** O aparelho não deixou falar: pausa no trecho atual e a barra pede um toque no play. */
+  private blocked(synth: Speech): void {
+    this.generation++;
+    this.clearStartTimer();
+    synth.cancel();
+    this.state.set('paused');
+    this.needsTap.set(true);
+  }
+
+  private clearStartTimer(): void {
+    if (this.startTimer !== null) {
+      clearTimeout(this.startTimer);
+      this.startTimer = null;
+    }
   }
 }

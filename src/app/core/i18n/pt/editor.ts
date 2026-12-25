@@ -431,5 +431,6 @@ export const editor = {
     proximo: 'Próximo capítulo',
     anterior: 'Voltar ao começo do capítulo (de novo: o anterior)',
     parar: 'Parar a leitura',
+    toqueParaOuvir: 'O aparelho não deixou a voz começar sozinha. Toque no play para ouvir.',
   },
 };

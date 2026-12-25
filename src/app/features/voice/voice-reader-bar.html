@@ -5,7 +5,8 @@
         {{ 'editor.voice.capituloN' | t: { p0: reader.chapterNumber() ?? '' } }}@if (reader.chapterTitle()) { · {{ reader.chapterTitle() }} }
       </strong>
       <span class="passage" data-voice-passage>
-        {{ reader.state() === 'loading' ? ('editor.voice.carregando' | t) : reader.passage() }}
+        {{ reader.state() === 'loading' ? ('editor.voice.carregando' | t)
+          : reader.needsTap() ? ('editor.voice.toqueParaOuvir' | t) : reader.passage() }}
       </span>
     </div>
     <div class="controls">

@@ -69,6 +69,8 @@ export class VoiceCommandComponent {
     }
     const lang = this.lang();
     this.reader.pause();
+    // Ainda dentro do toque: libera a voz do celular para a leitura que vem depois.
+    this.reader.unlock();
     this.heard.set('');
     this.session = listenOnce(lang, (partial) => this.heard.set(partial), (spoken, error) => {
       this.session = null;
