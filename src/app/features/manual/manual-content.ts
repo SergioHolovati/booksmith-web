@@ -589,7 +589,7 @@ export const MANUAL_PT: ManualContent = {
         {
           id: 'novela',
           name: 'Novela em vídeo',
-          what: 'Elenco a partir das fichas, roteiro por cena e geração dos vídeos.',
+          what: 'Elenco a partir das fichas, roteiro por cena e geração dos vídeos, com linguagem de cinema: plano e contraplano, voz fixa de cada personagem e do narrador, continuidade entre cenas no mesmo cenário e acabamento de cinema (cor e volume igualados) no filme montado.',
           how: 'Na tela do livro, Novela.',
           access: 'credits',
           limits: 'Paga com créditos pré-pagos (ou chave própria)',

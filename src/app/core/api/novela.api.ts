@@ -45,6 +45,8 @@ export interface CastMember {
   exampleUrl: string | null;
   /** As opções de rosto da última leva; a escolhida é a que está em exampleImageId. */
   faces: CastFace[];
+  /** A voz fixa do personagem (a mesma em todas as cenas), ou null. */
+  voice: string | null;
 }
 
 /** Uma opção de rosto do personagem (foto de teste de elenco). */
@@ -64,7 +66,14 @@ export interface Novela {
   cast: CastMember[];
   /** Novela infantil: roteiro para crianças, imagens e vídeo no rigor máximo. */
   kids: boolean;
+  /** A voz fixa do narrador em off; null = a padrão (calma). */
+  narratorVoice: string | null;
+  /** O filme montado leva o acabamento de cinema (cor e volume igualados, tratamento de cor, fade). */
+  filmFinish: boolean;
 }
+
+/** O tamanho da voz fixa de um personagem ou do narrador. */
+export const MAX_VOICE = 80;
 
 /** Uma cena de 5 segundos: o que a câmera mostra, a narração (legenda), quem aparece, o quadro e o vídeo. */
 export interface NovelaScene {
@@ -288,6 +297,17 @@ export class NovelaApi {
   /** As imagens em geração, as que terminaram há pouco e as que esperam a revisão da equipe. */
   jobs(bookId: string): Observable<ImageJobs> {
     return this.http.get<ImageJobs>(`${this.base(bookId)}/jobs`);
+  }
+
+  /** A voz fixa do personagem; vazia = sem voz fixa. */
+  setVoice(bookId: string, characterId: string, voice: string): Observable<Novela> {
+    return this.http.put<Novela>(`${this.base(bookId)}/cast/${characterId}/voice`, { voice });
+  }
+
+  /** A voz do narrador (vazia = a padrão) e o acabamento de cinema; o que vier undefined fica como está. */
+  setDirection(bookId: string, narratorVoice: string, filmFinish?: boolean): Observable<Novela> {
+    return this.http.put<Novela>(`${this.base(bookId)}/direction`,
+      filmFinish === undefined ? { narratorVoice } : { narratorVoice, filmFinish });
   }
 
   /** O rosto escolhido vira a imagem de exemplo e guia a próxima folha. */

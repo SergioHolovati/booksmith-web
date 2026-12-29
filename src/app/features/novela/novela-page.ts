@@ -7,7 +7,7 @@ import { MessageModule } from 'primeng/message';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { firstValueFrom } from 'rxjs';
 
-import { CAST_FACES, CastMember, Novela, NovelaApi, NovelaLimits, NovelaStyle } from '../../core/api/novela.api';
+import { CAST_FACES, CastMember, MAX_VOICE, Novela, NovelaApi, NovelaLimits, NovelaStyle } from '../../core/api/novela.api';
 import { problemMessage, problemOf } from '../../core/api/problem';
 import { compressImage } from '../../core/util/image';
 import { GALLERY_MAX_DIMENSION } from '../../shared/gallery/image-gallery';
@@ -126,6 +126,26 @@ export function pendingSheets(novela: Novela): CastMember[] {
               <small class="muted">{{ n.style ? ('ai.novelaPage.novelaInfantilExplica' | t) : ('ai.novelaPage.novelaInfantilAntes' | t) }}</small>
             </span>
           </label>
+          @if (n.style) {
+            <div class="direction" data-novela-direction>
+              <h3>{{ 'ai.novelaPage.direcao' | t }}</h3>
+              <label class="voice">
+                <span>{{ 'ai.novelaPage.vozDoNarrador' | t }}</span>
+                <input class="bs-input" type="text" [attr.maxlength]="maxVoice" [value]="n.narratorVoice ?? ''"
+                  [disabled]="busy() !== null" (change)="setNarratorVoice(n, $any($event.target).value)"
+                  data-novela-narrator-voice />
+                <small class="muted">{{ saved() === 'narrator' ? ('ai.novelaPage.vozSalva' | t) : ('ai.novelaPage.vozDoNarradorDica' | t) }}</small>
+              </label>
+              <label class="glass-card kids" [class.on]="n.filmFinish" data-novela-finish>
+                <input type="checkbox" [checked]="n.filmFinish" [disabled]="busy() !== null"
+                  (change)="setFinish(n, $any($event.target).checked)" data-novela-finish-input />
+                <span class="kids-text">
+                  <strong>{{ 'ai.novelaPage.acabamentoDeCinema' | t }}</strong>
+                  <small class="muted">{{ 'ai.novelaPage.acabamentoDeCinemaExplica' | t }}</small>
+                </span>
+              </label>
+            </div>
+          }
         </section>
 
         <section class="block" aria-labelledby="cast-title">
@@ -251,6 +271,15 @@ export function pendingSheets(novela: Novela): CastMember[] {
                   }
                 </div>
                 }
+                @if (n.style) {
+                  <label class="voice" data-cast-voice>
+                    <span>{{ 'ai.novelaPage.vozDoPersonagem' | t }}</span>
+                    <input class="bs-input" type="text" [attr.maxlength]="maxVoice" [value]="m.voice ?? ''"
+                      [disabled]="busy() !== null" (change)="setVoice(m, $any($event.target).value)"
+                      [attr.aria-label]="('ai.novelaPage.vozDoPersonagem' | t) + ' — ' + m.name" data-cast-voice-input />
+                    <small class="muted" aria-live="polite">{{ saved() === 'voice-' + m.characterId ? ('ai.novelaPage.vozSalva' | t) : ('ai.novelaPage.vozDoPersonagemDica' | t) }}</small>
+                  </label>
+                }
                 @if (jobs.running('sheet', m.characterId)) {
                   <p class="small muted" aria-live="polite" data-cast-sheet-running>{{ 'ai.novelaJobs.gerando' | t }}</p>
                 }
@@ -312,6 +341,10 @@ export function pendingSheets(novela: Novela): CastMember[] {
     .kids input { width: 1.3rem; height: 1.3rem; margin-top: .15rem; flex: none; accent-color: var(--bs-ember); }
     .kids.on { border-color: var(--bs-ember); }
     .kids-text { display: flex; flex-direction: column; gap: .15rem; }
+    .direction { margin-top: 1rem; }
+    .direction h3 { margin: 0 0 .5rem; font-size: 1rem; }
+    .voice { display: flex; flex-direction: column; gap: .25rem; margin-top: .6rem; font-size: .9rem; }
+    .voice input { width: 100%; }
     .chosen { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; padding: .5rem .6rem;
       border-radius: 10px; background: color-mix(in srgb, var(--bs-ember) 12%, transparent); }
     .chosen .pi { color: var(--bs-ember); }
@@ -341,6 +374,9 @@ export class NovelaPageComponent {
 
   readonly bookId = input.required<string>();
   readonly novela = signal<Novela | null>(null);
+  /** O campo de voz que acabou de ser salvo (mostra "Voz salva." no lugar da dica). */
+  readonly saved = signal<string | null>(null);
+  readonly maxVoice = MAX_VOICE;
   readonly error = signal<string | null>(null);
   /** O personagem cuja folha está sendo gerada ("style" enquanto troca o estilo). */
   readonly busy = signal<string | null>(null);
@@ -398,6 +434,32 @@ export class NovelaPageComponent {
     }
     const style = novela.style;
     await this.run('kids', async () => this.novela.set(await firstValueFrom(this.api.setStyle(this.bookId(), style, kids))));
+  }
+
+  /** A voz fixa do personagem (vazia = sem); salva quando o campo perde o foco. */
+  async setVoice(member: CastMember, voice: string): Promise<void> {
+    if ((member.voice ?? '') === voice.trim()) {
+      return;
+    }
+    await this.run('voice-' + member.characterId, async () => {
+      this.novela.set(await firstValueFrom(this.api.setVoice(this.bookId(), member.characterId, voice)));
+      this.saved.set('voice-' + member.characterId);
+    });
+  }
+
+  async setNarratorVoice(novela: Novela, voice: string): Promise<void> {
+    if ((novela.narratorVoice ?? '') === voice.trim()) {
+      return;
+    }
+    await this.run('narrator', async () => {
+      this.novela.set(await firstValueFrom(this.api.setDirection(this.bookId(), voice)));
+      this.saved.set('narrator');
+    });
+  }
+
+  async setFinish(novela: Novela, on: boolean): Promise<void> {
+    await this.run('finish', async () =>
+      this.novela.set(await firstValueFrom(this.api.setDirection(this.bookId(), novela.narratorVoice ?? '', on))));
   }
 
   async chooseStyle(style: NovelaStyle): Promise<void> {

@@ -526,7 +526,7 @@ export const MANUAL_EN: ManualContent = {
         {
           id: 'novela',
           name: 'Video novela',
-          what: 'Cast from the sheets, a script per scene and video generation.',
+          what: 'Cast from the sheets, a script per scene and video generation, with film language: shot and reverse shot, a fixed voice for each character and the narrator, continuity between scenes in the same place and a cinema finish (even color and volume) on the assembled film.',
           how: 'On the book screen, Novela.',
           access: 'credits',
           limits: 'Paid with prepaid credits (or your own key)',
