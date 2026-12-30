@@ -154,6 +154,18 @@ www.{$SITE_ADDRESS} {
 		}
 	}
 
+	# Prévia da página aberta do livro (/l/<endereço>, marketing) para os mesmos robôs: título, slogan e capa
+	@bookPageBot {
+		path_regexp bookpage ^/l/([a-z0-9-]{3,60})/?$
+		header_regexp User-Agent (?i)(facebookexternalhit|facebot|whatsapp|twitterbot|telegrambot|slackbot|discordbot|linkedinbot|pinterest|googlebot|bingbot|applebot|redditbot|skypeuripreview|embedly)
+	}
+	handle @bookPageBot {
+		rewrite * /api/v1/marketing/pages/{re.bookpage.1}/preview
+		reverse_proxy api:8080 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
 	# Página comercial (11/12/2026): a raiz do site para quem chega de fora. Quem já usa o app tem o service worker,
 	# que abre o app direto na raiz; os links da página levam a /login e /register (o app).
 	handle / {
