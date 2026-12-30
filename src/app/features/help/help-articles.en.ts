@@ -244,6 +244,20 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     ],
   },
   {
+    slug: 'divulgar',
+    title: 'Promote the book: brand kit, page and posts',
+    summary: 'The AI builds the book brand, a page for your bio link and a post calendar for you to post.',
+    topic: 'livros',
+    keywords: ['promote', 'marketing', 'brand', 'instagram', 'tiktok', 'youtube', 'social media', 'post', 'caption', 'hashtag', 'link in bio', 'book page', 'slogan', 'synopsis', 'sell'],
+    body: [
+      { p: 'On the book screen, tap **Promote**. There are four tabs: Brand, Page, Posts and Stores. You post from your own account: Booksmith never posts on your social media.' },
+      { p: '**Brand:** tap **Build the kit with AI**. The AI reads the book and writes the logline (the story in one sentence), the short synopsis (for your bio and captions), the page synopsis, the slogan, the hooks, who the book is for, "for fans of" and the brand colors. You can steer it (e.g. "focus on the mystery"). Edit anything and tap **Save the kit**. Building uses 1 AI request; editing doesn\'t.' },
+      { p: '**Page:** choose the address (booksmith.com.br/l/your-address), add the links where people can buy or read (Amazon, Clube de Autores, UICLAP, Google Play Books, Kobo, Apple Books, the Shelf or your website; https:// addresses only) and tap **Publish the page**. Before it goes live, the AI reviews the kit text: books rated 18 or inappropriate text don\'t get an open page. The page shows the cover, slogan, synopsis, hooks and store buttons, and counts visits and clicks per store (without knowing who). **Take it down** closes the page right away.' },
+      { p: '**Posts:** pick 7, 14 or 30 days and tap **Build the calendar**. The AI builds one post per day from the kit: what to show (image, carousel, short video, quote or behind the scenes), the ready caption, hashtags and the best time. **Copy the caption** copies caption and hashtags; on your phone, **Share** opens Instagram, TikTok or YouTube with the text, and you pick the image or video there. Tick **Posted** to keep track. Building again replaces the calendar and uses 1 AI request.' },
+      { p: '**Stores:** the path to Amazon, Clube de Autores and UICLAP is in the publishing guide; novela films are already vertical, ready for Reels, TikTok and Shorts.' },
+    ],
+  },
+  {
     slug: 'capa-para-grafica',
     title: 'Print cover: spine and back cover',
     summary: 'The full cover in the measurements of KDP or your printer, as a PDF.',

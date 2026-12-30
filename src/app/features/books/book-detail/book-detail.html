@@ -80,6 +80,10 @@
               <p-button [label]="'books.bookDetail.novela' | t" icon="pi pi-video" severity="secondary" [outlined]="true"
                 [routerLink]="['/books', book.id, 'novela']" data-novela-open />
             }
+            @if (marketingOpen() && book.kind !== 'FANFIC') {
+              <p-button [label]="'marketing.page.botao' | t" icon="pi pi-megaphone" severity="secondary" [outlined]="true"
+                [routerLink]="['/books', book.id, 'divulgar']" data-marketing-open />
+            }
             @if (book.kind !== 'FANFIC') {
               <p-button [label]="'books.bookDetail.publicar' | t" icon="pi pi-send" severity="secondary" [outlined]="true"
                 [routerLink]="['/books', book.id, 'publicar']" />

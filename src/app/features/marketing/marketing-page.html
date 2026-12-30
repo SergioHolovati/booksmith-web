@@ -1,0 +1,283 @@
+<div class="page narrow">
+  <a [routerLink]="['/books', bookId()]" class="back-link"><i class="pi pi-arrow-left"></i> {{ 'marketing.page.voltar' | t }}</a>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ 'marketing.page.titulo' | t }}</h1>
+      <p class="page-subtitle">{{ 'marketing.page.subtitulo' | t }}</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="glass-card empty-state"><i class="pi pi-spin pi-spinner"></i></div>
+  } @else if (loadError(); as message) {
+    <div class="glass-card empty-state" data-marketing-error>
+      <i class="pi pi-exclamation-circle"></i>
+      <p>{{ message }}</p>
+      <p-button [label]="'marketing.page.tentarDeNovo' | t" severity="secondary" [outlined]="true" (onClick)="load()" />
+    </div>
+  } @else {
+    <div class="tabs" role="tablist" data-marketing-tabs>
+      @for (t of tabs; track t) {
+        <button type="button" role="tab" class="tab" [class.on]="tab() === t" [attr.aria-selected]="tab() === t"
+          [attr.data-tab]="t" (click)="tab.set(t)">{{ tabLabel(t) }}</button>
+      }
+    </div>
+
+    @switch (tab()) {
+      @case ('kit') {
+        <section class="glass-card section" data-marketing-kit>
+          <p class="muted small">{{ 'marketing.kit.explica' | t }}</p>
+          <label class="field">
+            <span>{{ 'marketing.kit.pedidos' | t }}</span>
+            <input pInputText [ngModel]="wishes()" (ngModelChange)="wishes.set($event)" maxlength="500"
+              [placeholder]="'marketing.kit.pedidosDica' | t" data-kit-wishes />
+          </label>
+          <p-button [label]="(hasKit() ? 'marketing.kit.refazer' : 'marketing.kit.montar') | t" icon="pi pi-sparkles"
+            [loading]="busy() === 'kit'" [disabled]="busy() !== null" (onClick)="generateKit()" data-kit-generate />
+          @if (busy() === 'kit') {
+            <p class="muted small">{{ 'marketing.kit.montando' | t }}</p>
+          }
+        </section>
+
+        @if (hasKit()) {
+          <section class="glass-card section kit-form" data-kit-form>
+            <label class="field">
+              <span>{{ 'marketing.kit.logline' | t }}</span>
+              <textarea pTextarea rows="2" [attr.maxlength]="limits.line" [ngModel]="form().logline"
+                (ngModelChange)="patch('logline', $event)" data-kit-field="logline"></textarea>
+              <small class="muted">{{ 'marketing.kit.loglineDica' | t }}</small>
+            </label>
+            <label class="field">
+              <span>{{ 'marketing.kit.slogan' | t }}</span>
+              <input pInputText [attr.maxlength]="limits.slogan" [ngModel]="form().slogan"
+                (ngModelChange)="patch('slogan', $event)" data-kit-field="slogan" />
+            </label>
+            <label class="field">
+              <span>{{ 'marketing.kit.sinopseCurta' | t }}</span>
+              <textarea pTextarea rows="3" [attr.maxlength]="limits.short" [ngModel]="form().shortSynopsis"
+                (ngModelChange)="patch('shortSynopsis', $event)" data-kit-field="shortSynopsis"></textarea>
+              <small class="muted">{{ 'marketing.kit.sinopseCurtaDica' | t }}</small>
+            </label>
+            <label class="field">
+              <span>{{ 'marketing.kit.sinopseLonga' | t }}</span>
+              <textarea pTextarea rows="6" [attr.maxlength]="limits.long" [ngModel]="form().longSynopsis"
+                (ngModelChange)="patch('longSynopsis', $event)" data-kit-field="longSynopsis"></textarea>
+            </label>
+            <label class="field">
+              <span>{{ 'marketing.kit.ganchos' | t }}</span>
+              <textarea pTextarea rows="4" [ngModel]="form().hooks" (ngModelChange)="patch('hooks', $event)"
+                data-kit-field="hooks"></textarea>
+              <small class="muted">{{ 'marketing.kit.ganchosDica' | t }}</small>
+            </label>
+            <label class="field">
+              <span>{{ 'marketing.kit.publico' | t }}</span>
+              <textarea pTextarea rows="2" [attr.maxlength]="limits.line" [ngModel]="form().audience"
+                (ngModelChange)="patch('audience', $event)" data-kit-field="audience"></textarea>
+            </label>
+            <label class="field">
+              <span>{{ 'marketing.kit.referencias' | t }}</span>
+              <textarea pTextarea rows="3" [ngModel]="form().comparables" (ngModelChange)="patch('comparables', $event)"
+                data-kit-field="comparables"></textarea>
+              <small class="muted">{{ 'marketing.kit.referenciasDica' | t }}</small>
+            </label>
+            <label class="field">
+              <span>{{ 'marketing.kit.tom' | t }}</span>
+              <textarea pTextarea rows="2" [attr.maxlength]="limits.line" [ngModel]="form().tone"
+                (ngModelChange)="patch('tone', $event)" data-kit-field="tone"></textarea>
+            </label>
+            <div class="field">
+              <span>{{ 'marketing.kit.cores' | t }}</span>
+              <div class="palette" data-kit-palette>
+                @for (color of form().palette; track $index) {
+                  <span class="swatch">
+                    <input type="color" [value]="color" (input)="setColor($index, $any($event.target).value)"
+                      [attr.aria-label]="'marketing.kit.cor' | t: { n: $index + 1 }" />
+                    <button type="button" class="icon-button" (click)="removeColor($index)"
+                      [attr.aria-label]="'marketing.kit.tirarCor' | t"><i class="pi pi-times"></i></button>
+                  </span>
+                }
+                @if (form().palette.length < 5) {
+                  <p-button icon="pi pi-plus" [text]="true" [label]="'marketing.kit.adicionarCor' | t" (onClick)="addColor()" />
+                }
+              </div>
+            </div>
+            <p-button [label]="'marketing.kit.salvar' | t" icon="pi pi-check" [loading]="busy() === 'save'"
+              [disabled]="busy() !== null" (onClick)="saveKit()" data-kit-save />
+          </section>
+        }
+      }
+
+      @case ('pagina') {
+        <section class="glass-card section" data-marketing-page>
+          <p class="muted small">{{ 'marketing.pagina.explica' | t }}</p>
+          @if (!hasKit()) {
+            <p-message severity="info" [text]="'marketing.pagina.semKit' | t" data-page-needs-kit />
+          } @else {
+            @if (page(); as p) {
+              <div class="status-row">
+                <span class="badge" [class.live]="p.published" data-page-status>
+                  {{ (p.published ? 'marketing.pagina.noAr' : 'marketing.pagina.rascunho') | t }}
+                </span>
+                <span class="muted small" data-page-views>{{ 'marketing.pagina.visitas' | t: { n: p.views } }}</span>
+              </div>
+            }
+            <label class="field">
+              <span>{{ 'marketing.pagina.endereco' | t }}</span>
+              <div class="slug-row">
+                <span class="muted small">/l/</span>
+                <input pInputText [ngModel]="slug()" (ngModelChange)="slug.set($event.toLowerCase())" maxlength="60"
+                  data-page-slug />
+              </div>
+              <small class="muted" [class.error]="!slugValid()">
+                {{ (slugValid() ? 'marketing.pagina.enderecoDica' : 'marketing.pagina.enderecoInvalido') | t }}
+              </small>
+            </label>
+
+            <h2 class="sub">{{ 'marketing.pagina.links' | t }}</h2>
+            @for (link of links(); track $index) {
+              <div class="link-row" data-page-link>
+                <select [ngModel]="link.store" (ngModelChange)="updateLink($index, { store: $event })"
+                  [attr.aria-label]="'marketing.pagina.loja' | t" data-link-store>
+                  @for (s of stores; track s) {
+                    <option [value]="s">{{ storeLabel(s) }}</option>
+                  }
+                </select>
+                @if (link.store === 'site' || link.store === 'other') {
+                  <input pInputText [ngModel]="link.label" (ngModelChange)="updateLink($index, { label: $event })"
+                    maxlength="40" [placeholder]="'marketing.pagina.nome' | t" data-link-label />
+                }
+                <input pInputText type="url" [ngModel]="link.url" (ngModelChange)="updateLink($index, { url: $event })"
+                  maxlength="500" [placeholder]="'marketing.pagina.url' | t" data-link-url />
+                @if (page()?.published && clickCount(link.store)) {
+                  <span class="muted small">{{ 'marketing.pagina.cliques' | t: { n: clickCount(link.store), store: storeLabel(link.store) } }}</span>
+                }
+                <button type="button" class="icon-button" (click)="removeLink($index)"
+                  [attr.aria-label]="'marketing.pagina.tirarLink' | t"><i class="pi pi-trash"></i></button>
+              </div>
+            }
+            @if (links().length < maxLinks) {
+              <p-button icon="pi pi-plus" [text]="true" [label]="'marketing.pagina.adicionarLink' | t" (onClick)="addLink()"
+                data-page-add-link />
+            }
+
+            <div class="actions">
+              @if (page()?.published) {
+                <p-button [label]="'marketing.pagina.publicar' | t" icon="pi pi-check" [loading]="busy() === 'page'"
+                  [disabled]="busy() !== null || !slugValid()" (onClick)="savePage(true)" data-page-publish />
+                <p-button [label]="'marketing.pagina.tirarDoAr' | t" severity="secondary" [outlined]="true"
+                  [disabled]="busy() !== null || !slugValid()" (onClick)="savePage(false)" data-page-unpublish />
+              } @else {
+                <p-button [label]="'marketing.pagina.publicar' | t" icon="pi pi-globe" [loading]="busy() === 'page'"
+                  [disabled]="busy() !== null || !slugValid()" (onClick)="savePage(true)" data-page-publish />
+                <p-button [label]="'marketing.pagina.salvarRascunho' | t" severity="secondary" [outlined]="true"
+                  [disabled]="busy() !== null || !slugValid()" (onClick)="savePage(false)" data-page-draft />
+              }
+            </div>
+            @if (page()?.published) {
+              <div class="actions">
+                <a [href]="publicUrl()" target="_blank" rel="noopener" class="site-link" data-page-open>
+                  {{ 'marketing.pagina.abrir' | t }} <i class="pi pi-external-link"></i>
+                </a>
+                <p-button [label]="'marketing.pagina.compartilhar' | t" icon="pi pi-share-alt" [text]="true"
+                  (onClick)="sharePage()" data-page-share />
+              </div>
+            }
+          }
+        </section>
+      }
+
+      @case ('posts') {
+        <section class="glass-card section" data-marketing-posts>
+          <p class="muted small">{{ 'marketing.posts.explica' | t }}</p>
+          @if (!hasKit()) {
+            <p-message severity="info" [text]="'marketing.posts.semKit' | t" data-posts-needs-kit />
+          } @else {
+            <div class="calendar-row">
+              <label class="inline">
+                <span>{{ 'marketing.posts.dias' | t }}</span>
+                <select [ngModel]="days()" (ngModelChange)="days.set(+$event)" data-posts-days>
+                  @for (d of dayOptions; track d) {
+                    <option [value]="d">{{ d }}</option>
+                  }
+                </select>
+              </label>
+              <p-button [label]="(posts().length ? 'marketing.posts.refazer' : 'marketing.posts.montar') | t"
+                icon="pi pi-calendar" [loading]="busy() === 'calendar'" [disabled]="busy() !== null"
+                (onClick)="generateCalendar()" data-posts-generate />
+              @if (posts().length) {
+                <p-button [label]="'marketing.posts.apagar' | t" severity="secondary" [text]="true"
+                  (onClick)="clearCalendar()" data-posts-clear />
+              }
+            </div>
+            @if (busy() === 'calendar') {
+              <p class="muted small">{{ 'marketing.posts.montando' | t }}</p>
+            }
+          }
+        </section>
+
+        @if (posts().length) {
+          <p class="muted small" data-posts-progress>
+            {{ 'marketing.posts.feitos' | t: { done: postedCount(), total: posts().length } }} ·
+            {{ 'marketing.posts.dicaCelular' | t }}
+          </p>
+          @for (post of posts(); track post.id) {
+            <article class="glass-card post" [class.done]="post.posted" data-post [attr.data-day]="post.day">
+              <header>
+                <strong>{{ 'marketing.posts.dia' | t: { n: post.day } }}</strong>
+                <span class="kind">{{ kindLabel(post.kind) }}</span>
+                @if (post.time) {
+                  <span class="muted small"><i class="pi pi-clock"></i> {{ post.time }}</span>
+                }
+              </header>
+              @if (post.idea) {
+                <p class="idea muted">{{ post.idea }}</p>
+              }
+              <p class="caption">{{ post.caption }}</p>
+              @if (post.hashtags.length) {
+                <p class="tags">
+                  @for (tag of post.hashtags; track tag) {
+                    <span>#{{ tag }}</span>
+                  }
+                </p>
+              }
+              <footer>
+                <label class="posted">
+                  <input type="checkbox" [checked]="post.posted" (change)="togglePosted(post)" data-post-posted />
+                  {{ 'marketing.posts.postado' | t }}
+                </label>
+                <p-button icon="pi pi-copy" [text]="true" [label]="'marketing.posts.copiar' | t" (onClick)="copyPost(post)"
+                  data-post-copy />
+                <p-button icon="pi pi-share-alt" [text]="true" [label]="'marketing.posts.compartilhar' | t"
+                  (onClick)="sharePost(post)" data-post-share />
+              </footer>
+            </article>
+          }
+        }
+      }
+
+      @case ('lojas') {
+        <section class="glass-card section" data-marketing-stores>
+          <p class="muted small">{{ 'marketing.lojas.explica' | t }}</p>
+          <div class="store-card">
+            <p-button [label]="'marketing.lojas.guia' | t" icon="pi pi-send" [routerLink]="['/books', bookId(), 'publicar']"
+              data-stores-guide />
+            <small class="muted">{{ 'marketing.lojas.guiaDica' | t }}</small>
+          </div>
+          @if (novelaOpen()) {
+            <div class="store-card">
+              <p-button [label]="'marketing.lojas.novela' | t" icon="pi pi-video" severity="secondary" [outlined]="true"
+                [routerLink]="['/books', bookId(), 'novela']" data-stores-novela />
+              <small class="muted">{{ 'marketing.lojas.novelaDica' | t }}</small>
+            </div>
+          }
+          <div class="store-card">
+            <strong>{{ 'marketing.lojas.cards' | t }}</strong>
+            <small class="muted">{{ 'marketing.lojas.cardsDica' | t }}</small>
+          </div>
+          <p class="muted small">{{ 'marketing.lojas.depois' | t }}</p>
+        </section>
+      }
+    }
+  }
+</div>

@@ -93,6 +93,11 @@ export const routes: Routes = [
     canActivate: [shelfGuard],
     loadComponent: () => import('./features/shelf/author-page').then((c) => c.AuthorPageComponent),
   },
+  // Página aberta do livro (marketing): qualquer um vê, sem conta
+  {
+    path: 'l/:slug',
+    loadComponent: () => import('./features/marketing/book-landing').then((c) => c.BookLandingComponent),
+  },
   {
     path: 'termos',
     data: { document: 'terms' },
@@ -226,6 +231,10 @@ export const routes: Routes = [
       {
         path: 'books/:bookId/publicar',
         loadComponent: () => import('./features/books/publish-guide/publish-guide').then((c) => c.PublishGuideComponent),
+      },
+      {
+        path: 'books/:bookId/divulgar',
+        loadComponent: () => import('./features/marketing/marketing-page').then((c) => c.MarketingPageComponent),
       },
       {
         path: 'books/:bookId/novela',

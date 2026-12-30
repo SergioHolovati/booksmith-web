@@ -260,6 +260,20 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     ],
   },
   {
+    slug: 'divulgar',
+    title: 'Divulgar o livro: kit da marca, página e posts',
+    summary: 'A IA monta a marca do livro, a página para o link da bio e um calendário de posts para você postar.',
+    topic: 'livros',
+    keywords: ['divulgar', 'marketing', 'marca', 'instagram', 'tiktok', 'youtube', 'redes sociais', 'post', 'legenda', 'hashtag', 'link na bio', 'página do livro', 'slogan', 'sinopse', 'vender'],
+    body: [
+      { p: 'Na tela do livro, toque em **Divulgar**. São quatro abas: Marca, Página, Posts e Lojas. Você posta pela sua própria conta: o Booksmith não publica nada nas suas redes.' },
+      { p: '**Marca:** toque em **Montar o kit com IA**. A IA lê o livro e escreve a logline (a história numa frase), a sinopse curta (para a bio e as legendas), a sinopse da página, o slogan, os ganchos, para quem é o livro, "para quem gostou de" e as cores da marca. Dá para pedir um rumo (ex.: "foco no mistério"). Edite o que quiser e toque em **Salvar o kit**. Montar gasta 1 uso de IA; editar não gasta.' },
+      { p: '**Página:** escolha o endereço (fica booksmith.com.br/l/seu-endereço), ponha os links de onde comprar ou ler (Amazon, Clube de Autores, UICLAP, Google Play Livros, Kobo, Apple Books, a Estante ou o seu site; só endereços com https://) e toque em **Publicar a página**. Antes de ir ao ar, a IA confere o texto do kit: livro 18 ou texto impróprio não vira página aberta. A página mostra a capa, o slogan, a sinopse, os ganchos e os botões das lojas, e conta as visitas e os cliques em cada loja (sem saber quem foi). **Tirar do ar** fecha a página na hora.' },
+      { p: '**Posts:** escolha 7, 14 ou 30 dias e toque em **Montar o calendário**. A IA monta um post por dia a partir do kit: o que mostrar (imagem, carrossel, vídeo curto, citação ou bastidores), a legenda pronta, as hashtags e o melhor horário. **Copiar a legenda** leva legenda e hashtags; no celular, **Compartilhar** abre o Instagram, o TikTok ou o YouTube com o texto, e você escolhe a imagem ou o vídeo lá. Marque **Postado** para acompanhar. Montar de novo troca o calendário e gasta 1 uso de IA.' },
+      { p: '**Lojas:** o caminho até a Amazon, o Clube de Autores e a UICLAP está no guia de publicação; os filmes da novela já saem na vertical, prontos para Reels, TikTok e Shorts.' },
+    ],
+  },
+  {
     slug: 'capa-para-grafica',
     title: 'Capa para gráfica: lombada e contracapa',
     summary: 'A capa aberta nas medidas do KDP ou da sua gráfica, em PDF.',

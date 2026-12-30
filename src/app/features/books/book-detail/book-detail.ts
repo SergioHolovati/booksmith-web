@@ -13,6 +13,7 @@ import { ShelfAccess } from '../../../core/api/shelf-access';
 import { ManuscriptApi } from '../../../core/api/manuscript.api';
 import { OfflineChapters } from '../../../core/offline/offline-chapters';
 import { NovelaApi } from '../../../core/api/novela.api';
+import { MarketingApi } from '../../../core/api/marketing.api';
 import { UniverseApi } from '../../../core/api/universe.api';
 import { problemMessage } from '../../../core/api/problem';
 import {
@@ -97,6 +98,8 @@ export class BookDetailComponent {
   /** A novela só aparece para as contas liberadas (enquanto o vídeo é testado). */
   readonly novelaOpen = signal(false);
   private readonly novelaApi = inject(NovelaApi);
+  readonly marketingOpen = signal(false);
+  private readonly marketingApi = inject(MarketingApi);
   private readonly bookTypes = inject(BookTypesApi);
 
   /** Classificação escolhida no aviso (livros de antes dela). */
@@ -185,6 +188,7 @@ export class BookDetailComponent {
     queueMicrotask(() => {
       void this.load();
       firstValueFrom(this.novelaApi.access()).then((a) => this.novelaOpen.set(a.enabled), () => this.novelaOpen.set(false));
+      firstValueFrom(this.marketingApi.access()).then((a) => this.marketingOpen.set(a.enabled), () => this.marketingOpen.set(false));
     });
   }
 
