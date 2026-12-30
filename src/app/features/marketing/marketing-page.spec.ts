@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { EMPTY_KIT, pageUrl, postText } from '../../core/api/marketing.api';
 import { accentOf } from './book-landing';
-import { formToKit, kitToForm } from './marketing-page';
+import { formToKit, formToLaunch, kitToForm, launchToForm } from './marketing-page';
 
 describe('marketing do livro', () => {
   it('o formulário edita as listas como uma por linha e volta limpo', () => {
@@ -28,5 +28,21 @@ describe('marketing do livro', () => {
     expect(pageUrl('https://booksmith.com.br', 'o-farol')).toBe('https://booksmith.com.br/l/o-farol');
     expect(accentOf(['azul', '#AABBCC'])).toBe('#AABBCC');
     expect(accentOf([])).toBeNull();
+  });
+
+  it('os textos do lançamento editam as listas uma por linha, nos limites da loja', () => {
+    const form = launchToForm({
+      storeDescription: ' Descrição ',
+      keywords: ['a', 'b'],
+      categories: ['Livros > Fantasia'],
+      pressRelease: 'R',
+      influencerMessage: 'I',
+      readerMessage: 'L',
+    });
+    expect(form.keywords).toBe('a\nb');
+    const texts = formToLaunch({ ...form, keywords: 'k1\n\nk2\nk3\nk4\nk5\nk6\nk7\nk8', categories: ' c1 \nc2\nc3\nc4' });
+    expect(texts.storeDescription).toBe('Descrição');
+    expect(texts.keywords).toHaveLength(7);
+    expect(texts.categories).toEqual(['c1', 'c2', 'c3']);
   });
 });

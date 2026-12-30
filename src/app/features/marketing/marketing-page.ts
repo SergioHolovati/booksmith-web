@@ -12,23 +12,65 @@ import {
   BrandKit,
   EMPTY_KIT,
   KIT_LIMITS,
+  LAUNCH_LIMITS,
+  LAUNCH_PHASES,
+  LAUNCH_TASKS,
+  LaunchTexts,
+  Lead,
   MAX_LINKS,
   MarketingApi,
   MarketingPage,
   MarketingPost,
+  PRAISE_LIMITS,
+  Praise,
   SLUG_PATTERN,
   STORES,
   Store,
   StoreLink,
+  daysUntil,
+  leadsCsv,
   pageUrl,
   postText,
+  storeHtml,
 } from '../../core/api/marketing.api';
 import { NovelaApi } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { PostCardComponent } from './post-card';
 
-export type MarketingTab = 'kit' | 'pagina' | 'posts' | 'lojas';
+export type MarketingTab = 'kit' | 'pagina' | 'posts' | 'lancamento' | 'lojas';
+
+/** Os textos do lançamento como o formulário edita: as listas viram texto, uma por linha. */
+export interface LaunchForm {
+  storeDescription: string;
+  keywords: string;
+  categories: string;
+  pressRelease: string;
+  influencerMessage: string;
+  readerMessage: string;
+}
+
+export function launchToForm(texts: LaunchTexts): LaunchForm {
+  return { ...texts, keywords: texts.keywords.join('\n'), categories: texts.categories.join('\n') };
+}
+
+export function formToLaunch(form: LaunchForm): LaunchTexts {
+  const lines = (text: string, max: number) =>
+    text
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l)
+      .slice(0, max);
+  return {
+    storeDescription: form.storeDescription.trim(),
+    keywords: lines(form.keywords, LAUNCH_LIMITS.keywords),
+    categories: lines(form.categories, LAUNCH_LIMITS.categories),
+    pressRelease: form.pressRelease.trim(),
+    influencerMessage: form.influencerMessage.trim(),
+    readerMessage: form.readerMessage.trim(),
+  };
+}
 
 /** O kit como o formulário edita: as listas viram texto, uma por linha. */
 export interface KitForm {
@@ -94,7 +136,7 @@ export async function shareOrCopy(text: string, url?: string): Promise<'shared' 
  */
 @Component({
   selector: 'app-marketing-page',
-  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, MessageModule, TextareaModule],
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, MessageModule, TextareaModule, PostCardComponent],
   templateUrl: './marketing-page.html',
   styleUrl: './marketing-page.scss',
 })
@@ -110,11 +152,17 @@ export class MarketingPageComponent {
   readonly maxLinks = MAX_LINKS;
   readonly dayOptions = [7, 14, 30];
 
-  readonly tabs: MarketingTab[] = ['kit', 'pagina', 'posts', 'lojas'];
+  readonly praiseLimits = PRAISE_LIMITS;
+  readonly launchLimits = LAUNCH_LIMITS;
+  readonly phases = LAUNCH_PHASES;
+
+  readonly tabs: MarketingTab[] = ['kit', 'pagina', 'posts', 'lancamento', 'lojas'];
   readonly tab = signal<MarketingTab>('kit');
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
-  readonly busy = signal<'kit' | 'save' | 'page' | 'calendar' | null>(null);
+  readonly busy = signal<'kit' | 'save' | 'page' | 'calendar' | 'launch' | 'launchSave' | null>(null);
+  readonly title = signal('');
+  readonly coverUrl = signal<string | null>(null);
   readonly novelaOpen = signal(false);
 
   readonly hasKit = signal(false);
@@ -124,12 +172,29 @@ export class MarketingPageComponent {
   readonly page = signal<MarketingPage | null>(null);
   readonly slug = signal('');
   readonly links = signal<StoreLink[]>([]);
+  readonly sample = signal(false);
+  readonly praise = signal<Praise[]>([]);
+  readonly leadsOpen = signal(false);
+  readonly leadsEnabled = signal(false);
+  readonly leadList = signal<Lead[] | null>(null);
   readonly slugValid = computed(() => SLUG_PATTERN.test(this.slug()));
   readonly publicUrl = computed(() => pageUrl(window.location.origin, this.page()?.slug ?? this.slug()));
 
   readonly posts = signal<MarketingPost[]>([]);
   readonly days = signal(30);
   readonly postedCount = computed(() => this.posts().filter((p) => p.posted).length);
+  readonly cardPost = signal<MarketingPost | null>(null);
+  /** O endereço que vai escrito na imagem dos posts: a página do livro no ar, ou o do app. */
+  readonly cardLink = computed(() =>
+    (this.page()?.published ? this.publicUrl() : window.location.origin).replace(/^https?:\/\//, ''),
+  );
+
+  readonly launchDate = signal('');
+  readonly done = signal<string[]>([]);
+  readonly launchForm = signal<LaunchForm | null>(null);
+  readonly doneCount = computed(() => this.done().filter((d) => LAUNCH_TASKS.includes(d)).length);
+  readonly totalTasks = LAUNCH_TASKS.length;
+  readonly countdown = computed(() => (this.launchDate() ? daysUntil(this.launchDate()) : null));
 
   constructor() {
     queueMicrotask(() => void this.load());
@@ -145,7 +210,16 @@ export class MarketingPageComponent {
       this.page.set(state.page);
       this.slug.set(state.page?.slug ?? state.suggestedSlug);
       this.links.set(state.page?.links ?? []);
+      this.sample.set(state.page?.sample ?? false);
+      this.praise.set(state.page?.praise ?? []);
+      this.leadsOpen.set(state.page?.leadsOpen ?? false);
+      this.leadsEnabled.set(state.leadsEnabled);
       this.posts.set(state.posts);
+      this.title.set(state.title);
+      this.coverUrl.set(state.coverUrl);
+      this.launchDate.set(state.launch.launchDate ?? '');
+      this.done.set(state.launch.done);
+      this.launchForm.set(state.launch.texts ? launchToForm(state.launch.texts) : null);
       firstValueFrom(this.novelaApi.access()).then(
         (a) => this.novelaOpen.set(a.enabled),
         () => this.novelaOpen.set(false),
@@ -250,9 +324,22 @@ export class MarketingPageComponent {
         url: l.url.trim(),
         label: l.store === 'site' || l.store === 'other' ? (l.label ?? '').trim() || null : null,
       }));
-      const page = await firstValueFrom(this.api.savePage(this.bookId(), this.slug(), links, published));
+      const praise = this.praise()
+        .map((p) => ({ text: p.text.trim(), name: (p.name ?? '').trim() || null }))
+        .filter((p) => p.text);
+      const page = await firstValueFrom(
+        this.api.savePage(this.bookId(), {
+          slug: this.slug(),
+          links,
+          published,
+          sample: this.sample(),
+          praise,
+          leadsOpen: this.leadsOpen(),
+        }),
+      );
       this.page.set(page);
       this.links.set(page.links);
+      this.praise.set(page.praise);
       this.toast.add({
         severity: 'success',
         summary: translate(published ? 'marketing.pagina.publicada' : wasLive ? 'marketing.pagina.tirada' : 'marketing.page.salvo'),
@@ -262,6 +349,46 @@ export class MarketingPageComponent {
     } finally {
       this.busy.set(null);
     }
+  }
+
+  addPraise(): void {
+    this.praise.update((l) => (l.length >= PRAISE_LIMITS.count ? l : [...l, { text: '', name: null }]));
+  }
+
+  updatePraise(index: number, change: Partial<Praise>): void {
+    this.praise.update((l) => l.map((p, i) => (i === index ? { ...p, ...change } : p)));
+  }
+
+  removePraise(index: number): void {
+    this.praise.update((l) => l.filter((_, i) => i !== index));
+  }
+
+  async showLeads(): Promise<void> {
+    try {
+      this.leadList.set(await firstValueFrom(this.api.leads(this.bookId())));
+    } catch (error) {
+      this.toast.add({ severity: 'error', summary: problemMessage(error) });
+    }
+  }
+
+  async removeLead(lead: Lead): Promise<void> {
+    try {
+      await firstValueFrom(this.api.removeLead(this.bookId(), lead.id));
+      this.leadList.update((l) => (l ?? []).filter((x) => x.id !== lead.id));
+      this.page.update((p) => (p ? { ...p, leads: Math.max(0, p.leads - 1) } : p));
+    } catch (error) {
+      this.toast.add({ severity: 'error', summary: problemMessage(error) });
+    }
+  }
+
+  downloadLeads(): void {
+    const blob = new Blob(['\ufeff' + leadsCsv(this.leadList() ?? [])], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `avisos-${this.page()?.slug ?? 'livro'}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   async sharePage(): Promise<void> {
@@ -295,6 +422,11 @@ export class MarketingPageComponent {
     }
   }
 
+  cardSaved(post: MarketingPost): void {
+    this.posts.update((list) => list.map((p) => (p.id === post.id ? post : p)));
+    this.cardPost.set(post);
+  }
+
   async togglePosted(post: MarketingPost): Promise<void> {
     try {
       const saved = await firstValueFrom(this.api.setPosted(this.bookId(), post.id, !post.posted));
@@ -316,6 +448,93 @@ export class MarketingPageComponent {
   async sharePost(post: MarketingPost): Promise<void> {
     const url = this.page()?.published ? this.publicUrl() : undefined;
     await this.notify(await shareOrCopy(postText(post), url));
+  }
+
+  // ---- Lançamento ----
+
+  phaseLabel(phase: string): string {
+    return translate(`marketing.lancamento.fases.${phase}` as never);
+  }
+
+  taskLabel(task: string): string {
+    return translate(`marketing.lancamento.tarefas.${task}` as never);
+  }
+
+  isDone(task: string): boolean {
+    return this.done().includes(task);
+  }
+
+  async toggleTask(task: string): Promise<void> {
+    const before = this.done();
+    this.done.set(before.includes(task) ? before.filter((t) => t !== task) : [...before, task]);
+    await this.saveLaunch(before);
+  }
+
+  async setLaunchDate(date: string): Promise<void> {
+    const before = this.launchDate();
+    this.launchDate.set(date);
+    await this.saveLaunch(this.done(), before);
+  }
+
+  private async saveLaunch(doneBefore: string[], dateBefore = this.launchDate()): Promise<void> {
+    try {
+      const plan = await firstValueFrom(this.api.saveLaunch(this.bookId(), this.launchDate() || null, this.done()));
+      this.done.set(plan.done);
+      this.launchDate.set(plan.launchDate ?? '');
+    } catch (error) {
+      this.done.set(doneBefore);
+      this.launchDate.set(dateBefore);
+      this.toast.add({ severity: 'error', summary: problemMessage(error) });
+    }
+  }
+
+  patchLaunch(field: keyof LaunchForm, value: string): void {
+    this.launchForm.update((f) => (f ? { ...f, [field]: value } : f));
+  }
+
+  async generateLaunch(): Promise<void> {
+    this.busy.set('launch');
+    try {
+      this.launchForm.set(launchToForm(await firstValueFrom(this.api.generateLaunch(this.bookId()))));
+    } catch (error) {
+      this.toast.add({ severity: 'error', summary: problemMessage(error) });
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  async saveLaunchTexts(): Promise<void> {
+    const form = this.launchForm();
+    if (!form) {
+      return;
+    }
+    const texts = formToLaunch(form);
+    if (!texts.storeDescription) {
+      this.toast.add({ severity: 'warn', summary: translate('marketing.lancamento.precisaDescricao') });
+      return;
+    }
+    this.busy.set('launchSave');
+    try {
+      this.launchForm.set(launchToForm(await firstValueFrom(this.api.saveLaunchTexts(this.bookId(), texts))));
+      this.toast.add({ severity: 'success', summary: translate('marketing.page.salvo') });
+    } catch (error) {
+      this.toast.add({ severity: 'error', summary: problemMessage(error) });
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  async copy(text: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(text);
+      this.toast.add({ severity: 'success', summary: translate('marketing.page.copiado') });
+    } catch (error) {
+      this.toast.add({ severity: 'error', summary: problemMessage(error) });
+    }
+  }
+
+  copyStoreHtml(): Promise<void> {
+    return this.copy(storeHtml(this.launchForm()?.storeDescription ?? ''));
   }
 
   private async notify(result: 'shared' | 'copied' | 'failed'): Promise<void> {

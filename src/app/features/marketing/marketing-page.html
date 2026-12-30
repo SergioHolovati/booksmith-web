@@ -161,6 +161,74 @@
                 data-page-add-link />
             }
 
+            <h2 class="sub">{{ 'marketing.pagina.leitura' | t }}</h2>
+            <label class="check-row">
+              <input type="checkbox" [checked]="sample()" (change)="sample.set(!sample())" data-page-sample />
+              <span>
+                {{ 'marketing.pagina.trecho' | t }}
+                <small class="muted">{{ 'marketing.pagina.trechoDica' | t }}</small>
+              </span>
+            </label>
+
+            <h2 class="sub">{{ 'marketing.pagina.falas' | t }}</h2>
+            <small class="muted">{{ 'marketing.pagina.falasDica' | t }}</small>
+            @for (item of praise(); track $index) {
+              <div class="praise-row" data-page-praise>
+                <textarea pTextarea rows="2" [attr.maxlength]="praiseLimits.text" [ngModel]="item.text"
+                  (ngModelChange)="updatePraise($index, { text: $event })" [placeholder]="'marketing.pagina.fala' | t"
+                  data-praise-text></textarea>
+                <div class="praise-name">
+                  <input pInputText [attr.maxlength]="praiseLimits.name" [ngModel]="item.name"
+                    (ngModelChange)="updatePraise($index, { name: $event })" [placeholder]="'marketing.pagina.quem' | t"
+                    data-praise-name />
+                  <button type="button" class="icon-button" (click)="removePraise($index)"
+                    [attr.aria-label]="'marketing.pagina.tirarFala' | t"><i class="pi pi-trash"></i></button>
+                </div>
+              </div>
+            }
+            @if (praise().length < praiseLimits.count) {
+              <p-button icon="pi pi-plus" [text]="true" [label]="'marketing.pagina.adicionarFala' | t" (onClick)="addPraise()"
+                data-page-add-praise />
+            }
+
+            @if (leadsEnabled()) {
+              <h2 class="sub">{{ 'marketing.pagina.aviso' | t }}</h2>
+              <label class="check-row">
+                <input type="checkbox" [checked]="leadsOpen()" (change)="leadsOpen.set(!leadsOpen())" data-page-leads />
+                <span>
+                  {{ 'marketing.pagina.avisoLigar' | t }}
+                  <small class="muted">{{ 'marketing.pagina.avisoDica' | t }}</small>
+                </span>
+              </label>
+              @if (page(); as p) {
+                @if (p.leads) {
+                  <div class="leads-row">
+                    <span data-page-lead-count>{{ 'marketing.pagina.pedidos' | t: { n: p.leads } }}</span>
+                    <p-button [label]="'marketing.pagina.verLista' | t" [text]="true" icon="pi pi-users" (onClick)="showLeads()"
+                      data-page-leads-show />
+                  </div>
+                }
+              }
+              @if (leadList(); as list) {
+                <div class="leads" data-page-leads-list>
+                  @if (list.length) {
+                    @for (lead of list; track lead.id) {
+                      <div class="lead">
+                        <span>{{ lead.email }}</span>
+                        <button type="button" class="icon-button" (click)="removeLead(lead)"
+                          [attr.aria-label]="'marketing.pagina.tirarPedido' | t"><i class="pi pi-times"></i></button>
+                      </div>
+                    }
+                    <p-button [label]="'marketing.pagina.baixarLista' | t" icon="pi pi-download" severity="secondary"
+                      [outlined]="true" (onClick)="downloadLeads()" data-page-leads-csv />
+                    <small class="muted">{{ 'marketing.pagina.listaUso' | t }}</small>
+                  } @else {
+                    <small class="muted">{{ 'marketing.pagina.listaVazia' | t }}</small>
+                  }
+                </div>
+              }
+            }
+
             <div class="actions">
               @if (page()?.published) {
                 <p-button [label]="'marketing.pagina.publicar' | t" icon="pi pi-check" [loading]="busy() === 'page'"
@@ -241,11 +309,18 @@
                   }
                 </p>
               }
+              @if (post.kind !== 'video' && post.kind !== 'behind') {
+                <p class="card-text" data-post-card-text>“{{ post.cardText || post.idea }}”</p>
+              }
               <footer>
                 <label class="posted">
                   <input type="checkbox" [checked]="post.posted" (change)="togglePosted(post)" data-post-posted />
                   {{ 'marketing.posts.postado' | t }}
                 </label>
+                @if (post.kind !== 'video' && post.kind !== 'behind') {
+                  <p-button icon="pi pi-image" [text]="true" [label]="'marketing.posts.imagem' | t" (onClick)="cardPost.set(post)"
+                    data-post-image />
+                }
                 <p-button icon="pi pi-copy" [text]="true" [label]="'marketing.posts.copiar' | t" (onClick)="copyPost(post)"
                   data-post-copy />
                 <p-button icon="pi pi-share-alt" [text]="true" [label]="'marketing.posts.compartilhar' | t"
@@ -254,6 +329,101 @@
             </article>
           }
         }
+      }
+
+      @case ('lancamento') {
+        <section class="glass-card section" data-marketing-launch>
+          <p class="muted small">{{ 'marketing.lancamento.explica' | t }}</p>
+          <label class="field">
+            <span>{{ 'marketing.lancamento.data' | t }}</span>
+            <input pInputText type="date" [ngModel]="launchDate()" (ngModelChange)="setLaunchDate($event)" data-launch-date />
+            <small class="muted">
+              @if (countdown(); as days) {
+                @if (days > 0) {
+                  <strong data-launch-countdown>{{ 'marketing.lancamento.faltam' | t: { n: days } }}</strong> ·
+                } @else {
+                  <strong data-launch-countdown>{{ 'marketing.lancamento.passou' | t: { n: -days } }}</strong> ·
+                }
+              } @else if (countdown() === 0) {
+                <strong data-launch-countdown>{{ 'marketing.lancamento.hoje' | t }}</strong> ·
+              }
+              {{ 'marketing.lancamento.dataDica' | t }}
+            </small>
+          </label>
+          <p class="small" data-launch-progress>{{ 'marketing.lancamento.feitas' | t: { done: doneCount(), total: totalTasks } }}</p>
+        </section>
+
+        @for (phase of phases; track phase.phase) {
+          <section class="glass-card section" [attr.data-launch-phase]="phase.phase">
+            <h2 class="sub">{{ phaseLabel(phase.phase) }}</h2>
+            @for (task of phase.tasks; track task) {
+              <label class="check-row task" [class.done]="isDone(task)">
+                <input type="checkbox" [checked]="isDone(task)" (change)="toggleTask(task)" [attr.data-launch-task]="task" />
+                <span>{{ taskLabel(task) }}</span>
+              </label>
+            }
+          </section>
+        }
+
+        <section class="glass-card section" data-launch-texts>
+          <h2 class="sub">{{ 'marketing.lancamento.textos' | t }}</h2>
+          @if (!hasKit()) {
+            <p-message severity="info" [text]="'marketing.lancamento.semKit' | t" data-launch-needs-kit />
+          } @else {
+            <p class="muted small">{{ 'marketing.lancamento.explicaTextos' | t }}</p>
+            <p-button [label]="(launchForm() ? 'marketing.lancamento.refazer' : 'marketing.lancamento.montar') | t"
+              icon="pi pi-sparkles" [loading]="busy() === 'launch'" [disabled]="busy() !== null" (onClick)="generateLaunch()"
+              data-launch-generate />
+            @if (busy() === 'launch') {
+              <p class="muted small">{{ 'marketing.lancamento.montando' | t }}</p>
+            }
+            @if (launchForm(); as f) {
+              <label class="field">
+                <span>{{ 'marketing.lancamento.descricao' | t }}</span>
+                <textarea pTextarea rows="8" [attr.maxlength]="launchLimits.description" [ngModel]="f.storeDescription"
+                  (ngModelChange)="patchLaunch('storeDescription', $event)" data-launch-field="storeDescription"></textarea>
+              </label>
+              <div class="actions">
+                <p-button icon="pi pi-copy" [text]="true" [label]="'marketing.lancamento.copiar' | t"
+                  (onClick)="copy(f.storeDescription)" />
+                <p-button icon="pi pi-code" [text]="true" [label]="'marketing.lancamento.copiarHtml' | t"
+                  (onClick)="copyStoreHtml()" data-launch-copy-html />
+              </div>
+              <label class="field">
+                <span>{{ 'marketing.lancamento.palavras' | t }}</span>
+                <textarea pTextarea rows="4" [ngModel]="f.keywords" (ngModelChange)="patchLaunch('keywords', $event)"
+                  data-launch-field="keywords"></textarea>
+                <small class="muted">{{ 'marketing.lancamento.palavrasDica' | t }}</small>
+              </label>
+              <label class="field">
+                <span>{{ 'marketing.lancamento.categorias' | t }}</span>
+                <textarea pTextarea rows="3" [ngModel]="f.categories" (ngModelChange)="patchLaunch('categories', $event)"
+                  data-launch-field="categories"></textarea>
+                <small class="muted">{{ 'marketing.lancamento.categoriasDica' | t }}</small>
+              </label>
+              <label class="field">
+                <span>{{ 'marketing.lancamento.release' | t }}</span>
+                <textarea pTextarea rows="8" [attr.maxlength]="launchLimits.release" [ngModel]="f.pressRelease"
+                  (ngModelChange)="patchLaunch('pressRelease', $event)" data-launch-field="pressRelease"></textarea>
+              </label>
+              <p-button icon="pi pi-copy" [text]="true" [label]="'marketing.lancamento.copiar' | t" (onClick)="copy(f.pressRelease)" />
+              <label class="field">
+                <span>{{ 'marketing.lancamento.influenciador' | t }}</span>
+                <textarea pTextarea rows="5" [attr.maxlength]="launchLimits.message" [ngModel]="f.influencerMessage"
+                  (ngModelChange)="patchLaunch('influencerMessage', $event)" data-launch-field="influencerMessage"></textarea>
+              </label>
+              <p-button icon="pi pi-copy" [text]="true" [label]="'marketing.lancamento.copiar' | t" (onClick)="copy(f.influencerMessage)" />
+              <label class="field">
+                <span>{{ 'marketing.lancamento.leitores' | t }}</span>
+                <textarea pTextarea rows="4" [attr.maxlength]="launchLimits.message" [ngModel]="f.readerMessage"
+                  (ngModelChange)="patchLaunch('readerMessage', $event)" data-launch-field="readerMessage"></textarea>
+              </label>
+              <p-button icon="pi pi-copy" [text]="true" [label]="'marketing.lancamento.copiar' | t" (onClick)="copy(f.readerMessage)" />
+              <p-button [label]="'marketing.lancamento.salvarTextos' | t" icon="pi pi-check" [loading]="busy() === 'launchSave'"
+                [disabled]="busy() !== null" (onClick)="saveLaunchTexts()" data-launch-save />
+            }
+          }
+        </section>
       }
 
       @case ('lojas') {
@@ -279,5 +449,10 @@
         </section>
       }
     }
+  }
+
+  @if (cardPost(); as post) {
+    <app-post-card [bookId]="bookId()" [post]="post" [title]="title()" [palette]="form().palette" [coverUrl]="coverUrl()"
+      [link]="cardLink()" (closed)="cardPost.set(null)" (saved)="cardSaved($event)" />
   }
 </div>
