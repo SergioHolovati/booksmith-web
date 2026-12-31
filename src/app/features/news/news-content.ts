@@ -32,6 +32,16 @@ const PAID: PlanName[] = ['ESCRITOR', 'AUTOR'];
  */
 export const RELEASES_PT: Release[] = [
   {
+    id: '2026-12-31',
+    items: [
+      {
+        title: 'Mudou de ideia? Reembolso em 7 dias',
+        text: 'Até 7 dias depois do primeiro pagamento da assinatura, em Meu plano, o botão "Cancelar e receber o dinheiro de volta" devolve o valor pago e volta a conta ao Grátis, sem perder nada do que você escreveu.',
+        plans: PAID,
+      },
+    ],
+  },
+  {
     id: '2026-12-24d',
     items: [
       {
@@ -144,6 +154,16 @@ export const RELEASES_PT: Release[] = [
 ];
 
 export const RELEASES_EN: Release[] = [
+  {
+    id: '2026-12-31',
+    items: [
+      {
+        title: 'Changed your mind? Refund within 7 days',
+        text: 'Up to 7 days after your first subscription payment, the "Cancel and get a refund" button in My plan gives you your money back and moves the account to Free, keeping everything you wrote.',
+        plans: PAID,
+      },
+    ],
+  },
   {
     id: '2026-12-24d',
     items: [

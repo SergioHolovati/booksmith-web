@@ -54,6 +54,10 @@ export interface PlanRecurring {
   /** Fim do período pago. */
   paidUntil: string | null;
   canceledAt: string | null;
+  /** Até quando "Cancelar e receber o dinheiro de volta" vale (7 dias do 1º pagamento); null = não vale mais. */
+  refundableUntil?: string | null;
+  /** user, regret (reembolso por arrependimento), refund, unpaid, provider, banned. */
+  cancelReason?: string | null;
 }
 
 /** Uma oferta à venda. `url` null: o link de pagamento ainda não existe (não mostra o botão). */
@@ -76,6 +80,11 @@ export class PlanApi {
   /** Assina a oferta: devolve a fatura do Asaas onde a pessoa paga. */
   startSubscription(offer: string): Observable<{ url: string }> {
     return this.http.post<{ url: string }>(`${environment.apiBaseUrl}/me/plan/subscribe`, { offer });
+  }
+
+  /** Arrependimento (7 dias do 1º pagamento): cancela e devolve o dinheiro na hora; a conta volta ao Grátis. */
+  refund(): Observable<MyPlan> {
+    return this.http.post<MyPlan>(`${environment.apiBaseUrl}/me/plan/refund`, {});
   }
 
   /** Cancela a assinatura (o período pago continua valendo). */
