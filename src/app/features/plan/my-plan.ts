@@ -139,10 +139,28 @@ export function sourceLabel(plan: MyPlan): string | null {
               }
               @case ('canceled') {
                 <strong>{{ 'account.myPlan.assinaturaCancelada' | t }}</strong>
-                @if (p.expiresAt && p.source === 'asaas') {
+                @if (r.cancelReason === 'regret') {
+                  <span class="small" data-subscription-refunded>{{ 'account.myPlan.reembolsoFeito' | t }}</span>
+                } @else if (p.expiresAt && p.source === 'asaas') {
                   <span class="small">{{ 'account.myPlan.planoValeAte' | t: { p0: (p.expiresAt | date: 'dd/MM/yyyy') } }}</span>
                 }
               }
+            }
+            @if (r.refundableUntil) {
+              <div class="refund" data-subscription-refund-box>
+                @if (confirmingRefund()) {
+                  <p class="small" data-subscription-refund-explain>{{ 'account.myPlan.reembolsoExplica' | t }}</p>
+                  <div class="actions">
+                    <p-button [label]="'account.myPlan.simReembolsar' | t" severity="danger" size="small" [loading]="busy() === 'refund'"
+                      (onClick)="refund()" data-subscription-refund-confirm />
+                    <p-button [label]="'account.myPlan.voltar' | t" size="small" [text]="true" (onClick)="confirmingRefund.set(false)" />
+                  </div>
+                } @else {
+                  <span class="small">{{ 'account.myPlan.reembolsoPrazo' | t: { p0: (r.refundableUntil | date: 'dd/MM/yyyy HH:mm') } }}</span>
+                  <p-button [label]="'account.myPlan.cancelarEReembolsar' | t" size="small" [text]="true" severity="secondary"
+                    (onClick)="confirmingRefund.set(true)" data-subscription-refund />
+                }
+              </div>
             }
           </section>
         }
@@ -212,6 +230,7 @@ export function sourceLabel(plan: MyPlan): string | null {
     .center { display: flex; justify-content: center; }
     .subscription { display: flex; flex-direction: column; gap: .35rem; padding: 1rem; margin-bottom: 1rem; }
     .subscription .actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+    .subscription .refund { display: flex; flex-direction: column; gap: .35rem; margin-top: .5rem; padding-top: .5rem; border-top: 1px solid rgba(127, 127, 127, .25); }
     .error { color: var(--bs-danger); }
   `,
 })
@@ -224,10 +243,11 @@ export class MyPlanComponent {
   readonly prices = PRICES;
   readonly offers = computed(() => buyable(this.plan()?.offers, this.plan()?.checkout ?? false, this.plan()?.salesOpen ?? true));
   readonly subscribable = computed(() => canSubscribe(this.plan()));
-  /** A oferta sendo assinada, ou 'cancel'; null = nada em andamento. */
+  /** A oferta sendo assinada, 'cancel' ou 'refund'; null = nada em andamento. */
   readonly busy = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
   readonly confirmingCancel = signal(false);
+  readonly confirmingRefund = signal(false);
   readonly source = computed(() => {
     const p = this.plan();
     return p ? sourceLabel(p) : null;
@@ -266,6 +286,21 @@ export class MyPlanComponent {
       this.confirmingCancel.set(false);
     } catch (error) {
       this.actionError.set(problemMessage(error, translate('account.myPlan.naoDeuParaCancelar')));
+    } finally {
+      this.busy.set(null);
+    }
+  }
+
+  /** Arrependimento: devolve o pagamento e cancela; a conta volta ao Grátis sem perder nada. */
+  async refund(): Promise<void> {
+    this.busy.set('refund');
+    this.actionError.set(null);
+    try {
+      this.plan.set(await firstValueFrom(this.api.refund()));
+      this.confirmingRefund.set(false);
+      this.confirmingCancel.set(false);
+    } catch (error) {
+      this.actionError.set(problemMessage(error, translate('account.myPlan.naoDeuParaReembolsar')));
     } finally {
       this.busy.set(null);
     }
