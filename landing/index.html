@@ -158,6 +158,7 @@ nav .enter{margin-inline-start:auto;min-height:44px;padding:0 16px;font-size:15p
 .price span{color:var(--muted);font-size:15px}
 .price em{flex-basis:100%;font-style:normal;color:var(--acc2);font-size:14px;font-weight:600}
 .price em:empty{display:none}
+.price b.soon-price{font-size:30px;color:var(--soft)}
 .plan ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;align-content:start}
 .plan li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;font-size:15.5px;color:var(--soft)}
 .plan li svg{margin-top:4px;color:var(--acc)}
@@ -166,9 +167,10 @@ nav .enter{margin-inline-start:auto;min-height:44px;padding:0 16px;font-size:15p
 .plan li.off svg{color:#4a4a4a}
 .plan .btn{width:100%}
 .fine{margin-top:18px;color:var(--muted);font-size:14px;max-width:60em}
+@media(min-width:640px){.plans{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
 @media(min-width:960px){
   .plans-head{grid-template-columns:minmax(0,1fr) auto;align-items:end}
-  .plans{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+  .plans{grid-template-columns:repeat(4,minmax(0,1fr))}
   .plan{grid-template-rows:auto auto auto 1fr auto;padding:26px}
   .plan .tag.no{display:block;visibility:hidden}
   .price em:empty{display:block;min-height:1.4em}
@@ -208,6 +210,7 @@ footer .wrap span{flex-basis:100%}
       <a href="#como">Como funciona</a>
       <a href="#recursos">Recursos</a>
       <a href="#importar">Importar</a>
+      <a href="#divulgar">Divulgar</a>
       <a href="#planos">Planos</a>
       <a href="#perguntas">Perguntas</a>
     </div>
@@ -250,7 +253,7 @@ footer .wrap span{flex-basis:100%}
       <li><h3>Escreva</h3><p>Um editor feito para livros: capítulos, notas, metas diárias e salvamento automático enquanto você escreve, no celular ou no computador.</p></li>
       <li><h3>Organize o universo</h3><p>Personagens, lugares, linha do tempo (a IA monta a partir do que você escreveu) e regras do mundo numa bíblia que o livro inteiro consulta.</p></li>
       <li><h3>Revise</h3><p>A revisão aponta furos de continuidade, ortografia e trechos confusos. Você decide o que muda.</p></li>
-      <li><h3>Publique</h3><p>PDF de leitura e Word em todos os planos, ePub a partir do Escritor, PDF e capa para gráfica no Autor, e um guia passo a passo para KDP, Clube de Autores e UICLAP.</p></li>
+      <li><h3>Publique e divulgue</h3><p>PDF de leitura e Word em todos os planos, ePub a partir do Escritor, PDF e capa para gráfica no Autor, um guia passo a passo para KDP, Clube de Autores e UICLAP e, no Autor+, a divulgação do livro com um agente de marketing.</p></li>
     </ol>
   </div>
 </section>
@@ -288,12 +291,20 @@ footer .wrap span{flex-basis:100%}
   </div>
 </section>
 
+<section class="band alt" id="divulgar">
+  <div class="wrap">
+    <h2>Livro pronto. E agora, como chegar aos leitores?</h2>
+    <p class="lead">No plano Autor+, o Booksmith ajuda a divulgar o livro. Você posta pela sua própria conta: nada é publicado nas suas redes sem você.</p>
+    <div class="feats" id="promo"></div>
+  </div>
+</section>
+
 <section class="band">
   <div class="wrap">
     <h2>Para quem escreve</h2>
     <div class="who">
       <div><b>Fanfic e fantasia</b><p>Universos grandes, muitos personagens e uma linha do tempo que não pode se contradizer.</p></div>
-      <div><b>Romance</b><p>Do primeiro rascunho ao livro diagramado, com a sua voz preservada.</p></div>
+      <div><b>Romance e poesia</b><p>Do primeiro rascunho ao livro diagramado, com a sua voz preservada. Poemas com quebras de verso e estrofes respeitadas.</p></div>
       <div><b>Série e não ficção</b><p>Livros religiosos, de autoajuda ou educativos que formam uma série com o mesmo tema.</p></div>
       <div><b>Livro infantil</b><p>Ilustração por página e arquivo para impressão, no formato de livro ilustrado.</p></div>
     </div>
@@ -307,13 +318,9 @@ footer .wrap span{flex-basis:100%}
         <h2>Planos</h2>
         <p class="lead">Comece de graça. Os planos pagos abrem em breve; quando mudar de plano, seus livros continuam na sua conta.</p>
       </div>
-      <div class="toggle" role="group" aria-label="Forma de pagamento">
-        <button type="button" id="p-mes" aria-pressed="true">Mensal</button>
-        <button type="button" id="p-ano" aria-pressed="false">Anual (cerca de 33% menos)</button>
-      </div>
     </div>
     <div class="plans" id="plans"></div>
-    <p class="fine">Preços previstos, em reais; os planos pagos ainda não estão à venda. "Usos de IA" contam revisões do capítulo, ideias, perguntas ao livro e "melhorar o capítulo". Os limites de cada plano aparecem em Meu plano, dentro do app, e as condições estão nos <a href="/termos">Termos de uso</a>, que valem sobre esta página.</p>
+    <p class="fine">Os planos pagos ainda não estão à venda; os preços aparecem aqui quando a venda abrir. "Usos de IA" contam revisões do capítulo, ideias, perguntas ao livro e "melhorar o capítulo". Os limites de cada plano aparecem em Meu plano, dentro do app, e as condições estão nos <a href="/termos">Termos de uso</a>, que valem sobre esta página.</p>
   </div>
 </section>
 
@@ -365,12 +372,29 @@ footer .wrap span{flex-basis:100%}
     ['spark','Melhorar o capítulo','Peça "mais enxuto" ou "mais tensão" e veja cada parágrafo com o antes e o depois. Aceite um por um ou vários de uma vez.'],
     ['chat','Pergunte ao livro','"Qual a cor dos olhos da Lia?" "Em que capítulo o farol pegou fogo?" A resposta vem do que você escreveu.'],
     ['image','Ilustrações e capa','Retratos de personagens, cenas e capa por capítulo com IA, além das suas próprias imagens, com moderação automática de conteúdo.'],
-    ['book','Pronto para publicar','PDF de leitura, Word e ePub. No plano Autor, PDF e capa para gráfica (PDF/X, CMYK).'],
+    ['book','Pronto para publicar','PDF de leitura, Word (inclusive no padrão ABNT) e ePub. No plano Autor, PDF e capa para gráfica (PDF/X, CMYK).'],
+    ['list','Planeje a história','Monte o sumário capítulo por capítulo e acompanhe as pontas soltas do enredo. Nos planos pagos, a IA monta o esqueleto do livro a partir da sua ideia.'],
+    ['camera','Do caderno para o livro','Tire foto das páginas escritas à mão e a IA transcreve o texto, do jeito que você escreveu. Ótimo para poesia e rascunhos antigos. A partir do Escritor.'],
+    ['sound','Comando de voz','Diga "leia o capítulo 3" e o Booksmith lê em voz alta, com pausas nas frases e nos diálogos. Bom para revisar ouvindo.'],
+    ['chart','Metas e desafios','Estatísticas de escrita por dia e o desafio do mês (5, 10, 30 ou 50 mil palavras), contando só o que você escreveu.'],
     ['map','Guia de publicação','Passo a passo de ISBN, ficha catalográfica, KDP, Clube de Autores e UICLAP, com conferência automática do seu arquivo.'],
     ['phone','No celular de verdade','Feito primeiro para o celular. Escreva no ônibus e termine no computador, no mesmo lugar.']
   ];
-  document.getElementById('feats').innerHTML = feats.map(([k,t,d]) =>
-    `<div class="feat">${svg(k)}<h3>${t}</h3><p>${d}</p></div>`).join('');
+  ic.list = '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>';
+  ic.camera = '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
+  ic.sound = '<path d="M5 10v4h3l5 4V6L8 10z M16 9a4 4 0 0 1 0 6 M18.5 6.5a8 8 0 0 1 0 11"/>';
+  ic.chart = '<path d="M5 20V10M12 20V4M19 20v-7M3 20h18"/>';
+  ic.mega = '<path d="M4 10v4h3l8 4V6L7 10z M18 9v6"/>';
+  ic.link = '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';
+  ic.cal = '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>';
+  const card = ([k,t,d]) => `<div class="feat">${svg(k)}<h3>${t}</h3><p>${d}</p></div>`;
+  document.getElementById('feats').innerHTML = feats.map(card).join('');
+  document.getElementById('promo').innerHTML = [
+    ['chat','Agente de marketing','Converse sobre a divulgação: ele conhece o seu livro, pesquisa clubes de leitura, podcasts, eventos e livrarias da sua região, mostra as fontes e propõe ações. Nada muda sem você aceitar.'],
+    ['mega','Marca e posts prontos','A IA monta a marca do livro (frase de efeito, sinopse curta, ganchos e cores) e um calendário de posts com legenda, hashtags e imagem pronta para o Instagram e o TikTok.'],
+    ['link','Página do livro','Uma página para o link da bio, com capa, sinopse, o primeiro capítulo e os botões das lojas, contando as visitas e os cliques.'],
+    ['cal','Plano de lançamento','O roteiro de antes, da semana e de depois do lançamento, a descrição para a Amazon, palavras-chave, release para a imprensa e um resumo toda segunda.']
+  ].map(card).join('');
 
   const yes = svg('check', 16);
   ic.up = '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>';
@@ -389,37 +413,37 @@ footer .wrap span{flex-basis:100%}
   ].map(t => `<li>${yes}<span>${t}</span></li>`).join('');
   const no = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>';
   const plans = [
-    { name:'Grátis', tag:'', mes:'0', ano:'0', unitMes:'por mês', unitAno:'por ano', saveAno:'',
+    { name:'Grátis', tag:'', mes:'0', unitMes:'por mês',
       cta:'Começar de graça', items:[
         [1,'1 livro e 1 universo'],[1,'Até 15 personagens'],[1,'Editor e bíblia do universo completos'],
         [1,'3 usos de IA por semana'],[1,'PDF de leitura e Word'],[0,'Ilustrações com IA (a partir do Escritor)'],[0,'ePub e arquivo para gráfica (planos pagos)']]},
-    { name:'Escritor', tag:'Recomendado', mes:'29,90', ano:'239', unitMes:'por mês', unitAno:'por ano', saveAno:'Sai por R$ 19,92 por mês',
+    { name:'Escritor', tag:'Recomendado', 
       cta:'Em breve', top:true, items:[
         [1,'Livros e universos para todos os seus projetos'],[1,'Personagens sem o limite do Grátis'],[1,'3 usos de IA por dia'],
-        [1,'4 ilustrações com IA por semana'],[1,'PDF de leitura, Word e ePub'],[0,'PDF e capa para gráfica (só no Autor)']]},
-    { name:'Autor', tag:'', mes:'59,90', ano:'479', unitMes:'por mês', unitAno:'por ano', saveAno:'Sai por R$ 39,92 por mês',
+        [1,'4 ilustrações com IA por semana'],[1,'PDF de leitura, Word e ePub'],[1,'Fotos do caderno e pontuação do ditado'],
+        [0,'PDF e capa para gráfica (Autor e Autor+)']]},
+    { name:'Autor', tag:'', 
       cta:'Em breve', items:[
         [1,'Tudo do Escritor'],[1,'10 usos de IA por dia'],[1,'12 ilustrações com IA por semana'],
-        [1,'PDF para gráfica (PDF/X, CMYK)'],[1,'Capa completa para impressão'],[1,'Ideal para livro infantil ilustrado']]}
+        [1,'PDF para gráfica (PDF/X, CMYK)'],[1,'Capa completa para impressão'],[1,'Ideal para livro infantil ilustrado'],
+        [0,'Divulgação e agente de marketing (só no Autor+)']]},
+    { name:'Autor+', tag:'Novo', 
+      cta:'Em breve', items:[
+        [1,'Tudo do Autor'],[1,'Marca do livro, posts com imagem e página do livro'],[1,'Plano de lançamento com textos prontos'],
+        [1,'Agente de marketing: 60 mensagens e 30 buscas na internet por mês'],[1,'Resumo da divulgação toda segunda']]}
   ];
   const el = document.getElementById('plans');
-  const draw = (ano) => {
+  const draw = () => {
     el.innerHTML = plans.map(p => `
       <article class="plan${p.top ? ' top' : ''}">
         <span class="tag${p.tag ? '' : ' no'}">${p.tag || '·'}</span>
         <h3>${p.name}</h3>
-        <div class="price"><b>R$ ${ano ? p.ano : p.mes}</b><span>${ano ? p.unitAno : p.unitMes}</span><em>${ano ? p.saveAno : ''}</em></div>
+        <div class="price">${p.cta === 'Em breve' ? '<b class="soon-price">Em breve</b>' : `<b>R$ ${p.mes}</b><span>${p.unitMes}</span>`}<em></em></div>
         <ul>${p.items.map(([ok,t]) => `<li class="${ok ? '' : 'off'}">${ok ? yes : no}<span>${t}</span></li>`).join('')}</ul>
-        ${p.cta === 'Em breve'
-          ? `<span class="btn ghost soon" aria-disabled="true">Em breve</span>`
-          : `<a class="btn ${p.top ? 'main' : 'ghost'}" href="/register">${p.cta}</a>`}
+        ${p.cta === 'Em breve' ? '' : `<a class="btn ${p.top ? 'main' : 'ghost'}" href="/register">${p.cta}</a>`}
       </article>`).join('');
   };
-  const bMes = document.getElementById('p-mes'), bAno = document.getElementById('p-ano');
-  const pick = (ano) => { bMes.setAttribute('aria-pressed', String(!ano)); bAno.setAttribute('aria-pressed', String(ano)); draw(ano); };
-  bMes.addEventListener('click', () => pick(false));
-  bAno.addEventListener('click', () => pick(true));
-  draw(false);
+  draw();
 
   const faq = [
     ['A IA vai escrever o livro por mim?','Não. A IA revisa, aponta furos, responde perguntas sobre o seu universo e dá ideias quando você pede. No "Melhorar o capítulo" ela propõe uma versão de cada parágrafo e nada entra no texto sem você aceitar.'],
@@ -430,7 +454,8 @@ footer .wrap span{flex-basis:100%}
     ['A assinatura renova sozinha?','Sim. No fim de cada período (mês ou ano) a assinatura é cobrada de novo até você cancelar, e a data da próxima cobrança aparece em Meu plano, dentro do app.'],
     ['Como cancelo?','Em Meu plano, dentro do app, em Cancelar assinatura, quando quiser e sem multa. O plano vale até o fim do período pago e depois a conta volta para o Grátis; seus livros continuam lá para ler e exportar.'],
     ['Tem reembolso?','Tem. Se você se arrepender em até 7 dias do pagamento, devolvemos o valor inteiro, como manda o Código de Defesa do Consumidor. É só pedir pelo suporte, dentro do app.'],
-    ['Consigo imprimir o livro numa gráfica?','No plano Autor, o Booksmith gera o PDF de miolo e a capa em PDF/X com cores CMYK, o formato que a maioria das gráficas pede. Confira sempre as exigências da sua gráfica; o guia de publicação explica cada passo.']
+    ['O Booksmith posta nas minhas redes?','Não. No Autor+, a IA prepara os posts, as imagens e os textos, e você posta pela sua própria conta. O agente de marketing só sugere: posts, contatos e datas entram no seu plano quando você aceita. Confira os contatos antes de escrever, porque ele indica o que encontrou publicado na internet.'],
+    ['Consigo imprimir o livro numa gráfica?','Nos planos Autor e Autor+, o Booksmith gera o PDF de miolo e a capa em PDF/X com cores CMYK, o formato que a maioria das gráficas pede. Confira sempre as exigências da sua gráfica; o guia de publicação explica cada passo.']
   ];
   document.getElementById('faq').innerHTML = faq.map(([q,a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 }
