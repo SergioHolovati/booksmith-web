@@ -15,6 +15,7 @@ export const PRICES: Record<string, string> = {
   GRATIS: 'R$ 0',
   ESCRITOR: translate('account.myPlan.r2490Mes'),
   AUTOR: translate('account.myPlan.r4990Mes'),
+  AUTOR_PLUS: translate('account.myPlan.r9990Mes'),
 };
 
 /**
@@ -42,6 +43,7 @@ export const ROWS: { label: string; value: (l: PlanLimits) => string }[] = [
   { label: translate('account.myPlan.ferramentasPagas'), value: (l) => (l.writerTools ? translate('account.myPlan.sim') : '—') },
   { label: translate('account.myPlan.pdfECapaPara'), value: (l) => (l.print ? translate('account.myPlan.sim') : '—') },
   { label: translate('account.myPlan.capaComIa'), value: (l) => (l.aiCover ? translate('account.myPlan.sim') : '—') },
+  { label: translate('account.myPlan.marketing'), value: (l) => (l.marketing ? translate('account.myPlan.sim') : '—') },
 ];
 
 export function count(value: number): string {
@@ -84,7 +86,8 @@ export function sourceLabel(plan: MyPlan): string | null {
           }
         </section>
 
-        <div class="compare" role="table" [attr.aria-label]="'account.myPlan.comparacaoDosPlanos' | t">
+        <div class="compare" role="table" [attr.aria-label]="'account.myPlan.comparacaoDosPlanos' | t"
+          [style.--plans]="p.plans.length">
           <div class="row head" role="row">
             <span role="columnheader"></span>
             @for (option of p.plans; track option.plan) {
@@ -215,7 +218,8 @@ export function sourceLabel(plan: MyPlan): string | null {
     .plan-name { font-size: 1.4rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
     .badge { font-size: .75rem; padding: .1rem .55rem; border: 1px solid var(--bs-accent); border-radius: 999px; }
     .compare { display: flex; flex-direction: column; margin-bottom: 1rem; overflow-x: auto; }
-    .row { display: grid; grid-template-columns: minmax(7rem, 1.4fr) repeat(3, minmax(4.5rem, 1fr)); gap: .4rem;
+    .row { display: grid; grid-template-columns: minmax(5.5rem, 1.3fr) repeat(var(--plans, 4), minmax(3.4rem, 1fr));
+      gap: .3rem;
       padding: .5rem 0; border-bottom: 1px solid var(--bs-border); align-items: center; }
     .row.head span { display: flex; flex-direction: column; gap: .1rem; }
     .offers-title { margin: .5rem 0; font-size: 1rem; }

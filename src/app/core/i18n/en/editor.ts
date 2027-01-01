@@ -181,7 +181,7 @@ export const editor: Dictionary['editor'] = {
     titulo: 'Rewrite the whole chapter',
     iaPrecisa: 'PRECISE AI',
     explica: 'Say the tone, what to add and where: the AI rewrites the whole chapter and you compare side by side before deciding. Your text stays in the version history.',
-    soPagos: 'Rewriting the whole chapter is part of the Writer and Author plans.',
+    soPagos: 'Rewriting the whole chapter is part of the Writer, Author and Author+ plans.',
     verPlanos: 'See plans',
     restam: '{p0} of {p1} left this week (each one also uses 1 AI use).',
     faltamPalavras: 'Unlocks with {p0} words written by you in this chapter (pasted text or text accepted from the AI doesn\'t count). Now: {p1}, {p2} to go.',
@@ -205,7 +205,7 @@ export const editor: Dictionary['editor'] = {
     usarTextoNovo: 'Use the new text',
   },
   chapterReview: {
-    precisaNosPagos: 'On the Writer and Author plans, plot holes and continuity use a more precise AI.',
+    precisaNosPagos: 'On the Writer, Author and Author+ plans, plot holes and continuity use a more precise AI.',
     precisaRestam: 'Plot holes and continuity with the more precise AI: {p0} of {p1} left this week.',
     melhorarOCapitulo: 'Improve the chapter',
     melhorarDeNovo: 'Improve again (uses 1)',

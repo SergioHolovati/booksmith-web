@@ -224,6 +224,8 @@ export const account = {
     capaComIa: 'Capa com IA a partir de um capítulo',
     r2490Mes: 'R$ 29,90/mês',
     r4990Mes: 'R$ 59,90/mês',
+    r9990Mes: 'R$ 99,90/mês',
+    marketing: 'Divulgar o livro e agente de marketing',
     livros: 'Livros',
     universos: 'Universos',
     personagensPorUniverso: 'Personagens por universo',

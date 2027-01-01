@@ -37,9 +37,10 @@ import { NovelaApi } from '../../core/api/novela.api';
 import { problemMessage } from '../../core/api/problem';
 import { translate } from '../../core/i18n/i18n';
 import { TPipe } from '../../core/i18n/t.pipe';
+import { MarketingAgentComponent } from './marketing-agent';
 import { PostCardComponent } from './post-card';
 
-export type MarketingTab = 'kit' | 'pagina' | 'posts' | 'lancamento' | 'lojas';
+export type MarketingTab = 'agente' | 'kit' | 'pagina' | 'posts' | 'lancamento' | 'lojas';
 
 /** Os textos do lançamento como o formulário edita: as listas viram texto, uma por linha. */
 export interface LaunchForm {
@@ -131,12 +132,12 @@ export async function shareOrCopy(text: string, url?: string): Promise<'shared' 
 }
 
 /**
- * Divulgar o livro (`/books/:id/divulgar`): o kit da marca (a IA monta, o autor edita), a página pública do livro
+ * Divulgar o livro (`/books/:id/divulgar`): o agente de marketing (conversa e propostas), o kit da marca (a IA monta, o autor edita), a página pública do livro
  * (`/l/<endereço>`, com os links das lojas) e o calendário de posts. O autor posta pela conta dele.
  */
 @Component({
   selector: 'app-marketing-page',
-  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, MessageModule, TextareaModule, PostCardComponent],
+  imports: [TPipe, RouterLink, FormsModule, ButtonModule, InputTextModule, MessageModule, TextareaModule, PostCardComponent, MarketingAgentComponent],
   templateUrl: './marketing-page.html',
   styleUrl: './marketing-page.scss',
 })
@@ -156,8 +157,8 @@ export class MarketingPageComponent {
   readonly launchLimits = LAUNCH_LIMITS;
   readonly phases = LAUNCH_PHASES;
 
-  readonly tabs: MarketingTab[] = ['kit', 'pagina', 'posts', 'lancamento', 'lojas'];
-  readonly tab = signal<MarketingTab>('kit');
+  readonly tabs: MarketingTab[] = ['agente', 'kit', 'pagina', 'posts', 'lancamento', 'lojas'];
+  readonly tab = signal<MarketingTab>('agente');
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
   readonly busy = signal<'kit' | 'save' | 'page' | 'calendar' | 'launch' | 'launchSave' | null>(null);
@@ -200,8 +201,9 @@ export class MarketingPageComponent {
     queueMicrotask(() => void this.load());
   }
 
-  async load(): Promise<void> {
-    this.loading.set(true);
+  /** @param quiet recarrega sem o carregando (o agente aplicou uma proposta: a conversa fica na tela) */
+  async load(quiet = false): Promise<void> {
+    this.loading.set(!quiet);
     this.loadError.set(null);
     try {
       const state = await firstValueFrom(this.api.get(this.bookId()));

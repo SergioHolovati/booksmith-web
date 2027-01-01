@@ -180,7 +180,7 @@ export const editor = {
     titulo: 'Reescrever o capítulo inteiro',
     iaPrecisa: 'IA PRECISA',
     explica: 'Diga o tom, o que acrescentar e onde: a IA reescreve o capítulo todo e você compara lado a lado antes de decidir. O seu texto fica no histórico de versões.',
-    soPagos: 'Reescrever o capítulo inteiro é dos planos Escritor e Autor.',
+    soPagos: 'Reescrever o capítulo inteiro é dos planos Escritor, Autor e Autor+.',
     verPlanos: 'Ver planos',
     restam: '{p0} de {p1} restam nesta semana (cada uma gasta também 1 uso de IA).',
     faltamPalavras: 'Libera com {p0} palavras escritas por você neste capítulo (texto colado ou aceito da IA não conta). Agora: {p1}, faltam {p2}.',
@@ -204,7 +204,7 @@ export const editor = {
     usarTextoNovo: 'Usar o texto novo',
   },
   chapterReview: {
-    precisaNosPagos: 'Nos planos Escritor e Autor, furos e continuidade usam uma IA mais precisa.',
+    precisaNosPagos: 'Nos planos Escritor, Autor e Autor+, furos e continuidade usam uma IA mais precisa.',
     precisaRestam: 'Furos e continuidade com a IA mais precisa: {p0} de {p1} restam nesta semana.',
     melhorarOCapitulo: 'Melhorar o capítulo',
     melhorarDeNovo: 'Melhorar de novo (gasta 1 uso)',

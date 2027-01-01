@@ -875,7 +875,7 @@ export const books: Dictionary['books'] = {
     pensando: 'The most precise model is thinking about the structure. This can take up to a minute.',
     continuar: 'The book already has {count} chapters: the new ones come after them.',
     restantes: '{count} outlines left this week',
-    soPago: 'Building the outline uses the most precise model, included in the Writer and Author plans.',
+    soPago: 'Building the outline uses the most precise model, included in the Writer, Author and Author+ plans.',
     verPlanos: 'See the plans',
     semanaUsada: "You've used this week's outlines. The limit renews 7 days after each use.",
     logica: 'The logic of the structure',

@@ -225,6 +225,8 @@ export const account: Dictionary['account'] = {
     capaComIa: 'AI cover from a chapter',
     r2490Mes: 'R$ 29.90/month',
     r4990Mes: 'R$ 59.90/month',
+    r9990Mes: 'R$ 99.90/month',
+    marketing: 'Promote your book and marketing agent',
     livros: 'Books',
     universos: 'Universes',
     personagensPorUniverso: 'Characters per universe',
