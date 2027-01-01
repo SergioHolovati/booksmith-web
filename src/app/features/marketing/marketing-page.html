@@ -25,6 +25,9 @@
     </div>
 
     @switch (tab()) {
+      @case ('agente') {
+        <app-marketing-agent [bookId]="bookId()" (changed)="load(true)" />
+      }
       @case ('kit') {
         <section class="glass-card section" data-marketing-kit>
           <p class="muted small">{{ 'marketing.kit.explica' | t }}</p>

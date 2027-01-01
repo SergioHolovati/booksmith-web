@@ -2,8 +2,8 @@
 export const common = {
   brand: 'Booksmith',
   paidFeature: {
-    escritor: 'Nos planos Escritor e Autor.',
-    autor: 'Só no plano Autor.',
+    escritor: 'Nos planos Escritor, Autor e Autor+.',
+    autor: 'Nos planos Autor e Autor+.',
     verPlanos: 'Ver planos',
   },
   writerFallback: 'Escritor',

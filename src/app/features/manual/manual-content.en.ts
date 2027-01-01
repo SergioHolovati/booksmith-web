@@ -12,8 +12,9 @@ export const MANUAL_EN: ManualContent = {
   yourPlan: 'Your plan',
   fromPlan: {
     GRATIS: 'All plans',
-    ESCRITOR: 'Writer and Author',
-    AUTOR: 'Author only',
+    ESCRITOR: 'Writer, Author and Author+',
+    AUTOR: 'Author and Author+',
+    AUTOR_PLUS: 'Author+ only',
     credits: 'With credits',
   },
   howLabel: 'How to use',
@@ -76,6 +77,18 @@ export const MANUAL_EN: ManualContent = {
         '5 GB of images · 12% commission on sales',
       ],
     },
+    {
+      plan: 'AUTOR_PLUS',
+      label: 'Author+',
+      price: 'R$ 99.90/month or R$ 799/year',
+      pitch: 'To write, publish and promote your book.',
+      highlights: [
+        'Everything in Author',
+        'Promote: brand, book page, posts with images and a launch plan',
+        'Marketing agent: chats, researches book clubs, podcasts, events and bookstores and suggests actions',
+        '60 messages and 30 web searches per month, plus a summary every Monday',
+      ],
+    },
   ],
   sections: [
     {
@@ -121,7 +134,7 @@ export const MANUAL_EN: ManualContent = {
           what: 'Title, type of writing, age rating and whether it is original or fan fiction.',
           how: 'Books > New book.',
           access: 'GRATIS',
-          limits: 'Free: 1 book · Writer and Author: unlimited',
+          limits: 'Free: 1 book · Writer, Author and Author+: unlimited',
         },
         {
           id: 'tipos',
@@ -300,7 +313,7 @@ export const MANUAL_EN: ManualContent = {
           what: 'Looks, backstory, relationships and fields you create; with a portrait.',
           how: 'On the book screen, Characters, Places or Universe bible.',
           access: 'GRATIS',
-          limits: 'Free: 15 characters · Writer and Author: unlimited',
+          limits: 'Free: 15 characters · Writer, Author and Author+: unlimited',
           help: 'campos-proprios',
         },
         {
@@ -325,7 +338,7 @@ export const MANUAL_EN: ManualContent = {
           what: 'The story events in order; the AI can suggest events from the chapters.',
           how: 'On the book screen, Timeline.',
           access: 'GRATIS',
-          limits: 'AI suggestions: Writer and Author (use AI uses)',
+          limits: 'AI suggestions: Writer, Author and Author+ (use AI uses)',
         },
         {
           id: 'continuidade',
@@ -476,6 +489,15 @@ export const MANUAL_EN: ManualContent = {
           how: 'On the book screen, Publish.',
           access: 'GRATIS',
           help: 'guia-de-publicacao',
+        },
+        {
+          id: 'divulgar',
+          name: 'Promote and marketing agent',
+          what: 'The book brand, a page for your bio link, posts with images, the launch and an agent that chats, searches the web and suggests actions for you to accept.',
+          how: 'On the book screen, Promote.',
+          limits: '60 messages and 30 searches per month',
+          access: 'AUTOR_PLUS',
+          help: 'divulgar',
         },
       ],
     },

@@ -233,7 +233,7 @@ export type VideoQuality = 'final' | 'draft';
 
 /**
  * O que o plano da conta libera na novela. Grátis: roteiro com Haiku, sem imagem de referência (vídeo direto do texto),
- * 1 versão por cena, 720p e cenas de até 5 s. Escritor e Autor: Sonnet, imagens, 2 versões, 1080p e até 15 s.
+ * 1 versão por cena, 720p e cenas de até 5 s. Escritor, Autor e Autor+: Sonnet, imagens, 2 versões, 1080p e até 15 s.
  */
 export interface NovelaLimits {
   preciseScript: boolean;

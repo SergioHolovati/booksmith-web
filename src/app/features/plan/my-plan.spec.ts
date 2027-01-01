@@ -11,9 +11,11 @@ describe('meu plano', () => {
     illustrationsPerWeek: 12, epub: true, print: true, writerTools: true, aiCover: true };
 
   it('mostra os limites de cada plano em palavras', () => {
-    expect(ROWS.map((r) => r.value(free))).toEqual(['1', '1', '15', '3 por semana', '—', '—', '—', '—', '—']);
+    expect(ROWS.map((r) => r.value(free))).toEqual(['1', '1', '15', '3 por semana', '—', '—', '—', '—', '—', '—']);
     expect(ROWS.map((r) => r.value(author))).toEqual(
-      ['Ilimitados', 'Ilimitados', 'Ilimitados', '10 por dia', '12 por semana', 'Sim', 'Sim', 'Sim', 'Sim']);
+      ['Ilimitados', 'Ilimitados', 'Ilimitados', '10 por dia', '12 por semana', 'Sim', 'Sim', 'Sim', 'Sim', '—']);
+    // O Autor+ é o Autor com o Divulgar e o agente de marketing
+    expect(ROWS.at(-1)?.value({ ...author, marketing: true })).toBe('Sim');
     expect(count(-1)).toBe('Ilimitados');
   });
 

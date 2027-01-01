@@ -17,9 +17,11 @@ export interface PlanLimits {
   print: boolean;
   writerTools?: boolean;
   aiCover?: boolean;
+  /** Divulgar e o agente de marketing (só o Autor+, desde 01/01/2027). */
+  marketing?: boolean;
 }
 
-export type PlanName = 'GRATIS' | 'ESCRITOR' | 'AUTOR';
+export type PlanName = 'GRATIS' | 'ESCRITOR' | 'AUTOR' | 'AUTOR_PLUS';
 
 export interface MyPlan {
   plan: PlanName;

@@ -35,7 +35,7 @@ export const ai: Dictionary['ai'] = {
     naFila: '{p0} image(s) being generated in the background.',
   },
   novelaPlan: {
-    gratis: 'On Free the series is made straight from the text: script by Haiku, characters from their profile (no images), 720p and scenes of up to {p0} s. Writer and Author: script by Sonnet, reference images, 1080p and scenes of up to 15 s.',
+    gratis: 'On Free the series is made straight from the text: script by Haiku, characters from their profile (no images), 720p and scenes of up to {p0} s. Writer, Author and Author+: script by Sonnet, reference images, 1080p and scenes of up to 15 s.',
     verPlanos: 'See plans',
     aprovado: 'In the cast',
     personagemPelaFicha: 'Goes into the video by the description on their profile. The more complete the profile, the more alike they look in every scene.',

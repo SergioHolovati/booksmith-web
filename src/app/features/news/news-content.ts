@@ -23,14 +23,25 @@ export interface Release {
   items: NewsItem[];
 }
 
-const ALL: PlanName[] = ['GRATIS', 'ESCRITOR', 'AUTOR'];
-const PAID: PlanName[] = ['ESCRITOR', 'AUTOR'];
+const ALL: PlanName[] = ['GRATIS', 'ESCRITOR', 'AUTOR', 'AUTOR_PLUS'];
+const PAID: PlanName[] = ['ESCRITOR', 'AUTOR', 'AUTOR_PLUS'];
 
 /**
  * As novidades de cada versão (a cada deploy com algo novo para quem escreve, entra uma no topo). O popup mostra a
  * mais nova uma vez, separando o que é do plano da pessoa e o que é dos outros planos.
  */
 export const RELEASES_PT: Release[] = [
+  {
+    id: '2027-01-01',
+    items: [
+      {
+        title: 'Novo plano Autor+: divulgue o livro com um agente de marketing',
+        text: 'Tudo do Autor, mais o Divulgar (marca, página do livro, posts com imagem e lançamento) e um agente que conversa com você, pesquisa clubes de leitura, podcasts, eventos e livrarias e propõe posts, ajustes no kit e contatos. Nada muda sem você aceitar. Toda segunda, um resumo da semana.',
+        plans: ['AUTOR_PLUS'],
+        help: 'divulgar',
+      },
+    ],
+  },
   {
     id: '2026-12-31',
     items: [
@@ -154,6 +165,17 @@ export const RELEASES_PT: Release[] = [
 ];
 
 export const RELEASES_EN: Release[] = [
+  {
+    id: '2027-01-01',
+    items: [
+      {
+        title: 'New Author+ plan: promote your book with a marketing agent',
+        text: 'Everything in Author, plus Promote (brand, book page, posts with images and launch) and an agent that chats with you, researches book clubs, podcasts, events and bookstores and suggests posts, kit changes and contacts. Nothing changes until you accept. Every Monday, a summary of the week.',
+        plans: ['AUTOR_PLUS'],
+        help: 'divulgar',
+      },
+    ],
+  },
   {
     id: '2026-12-31',
     items: [

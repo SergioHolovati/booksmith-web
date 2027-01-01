@@ -6,7 +6,7 @@ import { MANUAL_EN } from './manual-content.en';
  * libera (billing/api/Plan.java), mude o `plans` da funcionalidade aqui e no inglês: o teste confere que os dois têm
  * as mesmas funcionalidades com os mesmos planos.
  */
-export type PlanTag = 'GRATIS' | 'ESCRITOR' | 'AUTOR';
+export type PlanTag = 'GRATIS' | 'ESCRITOR' | 'AUTOR' | 'AUTOR_PLUS';
 
 /** Em que plano a funcionalidade começa ("a partir de"); `credits` = qualquer plano, pagando com créditos. */
 export type FeatureAccess = PlanTag | 'credits';
@@ -75,8 +75,9 @@ export const MANUAL_PT: ManualContent = {
   yourPlan: 'Seu plano',
   fromPlan: {
     GRATIS: 'Todos os planos',
-    ESCRITOR: 'Escritor e Autor',
-    AUTOR: 'Só Autor',
+    ESCRITOR: 'Escritor, Autor e Autor+',
+    AUTOR: 'Autor e Autor+',
+    AUTOR_PLUS: 'Só Autor+',
     credits: 'Com créditos',
   },
   howLabel: 'Como usar',
@@ -139,6 +140,18 @@ export const MANUAL_PT: ManualContent = {
         '5 GB de imagens · comissão de 12% nas vendas',
       ],
     },
+    {
+      plan: 'AUTOR_PLUS',
+      label: 'Autor+',
+      price: 'R$ 99,90/mês ou R$ 799/ano',
+      pitch: 'Para escrever, publicar e divulgar o livro.',
+      highlights: [
+        'Tudo do Autor',
+        'Divulgar: marca, página do livro, posts com imagem e plano de lançamento',
+        'Agente de marketing: conversa, pesquisa clubes, podcasts, eventos e livrarias e propõe ações',
+        '60 mensagens e 30 buscas na internet por mês, mais um resumo toda segunda',
+      ],
+    },
   ],
   sections: [
     {
@@ -184,7 +197,7 @@ export const MANUAL_PT: ManualContent = {
           what: 'Título, tipo de literatura, classificação indicativa e se é original ou fanfic.',
           how: 'Livros > Novo livro.',
           access: 'GRATIS',
-          limits: 'Grátis: 1 livro · Escritor e Autor: sem limite',
+          limits: 'Grátis: 1 livro · Escritor, Autor e Autor+: sem limite',
         },
         {
           id: 'tipos',
@@ -363,7 +376,7 @@ export const MANUAL_PT: ManualContent = {
           what: 'Aparência, história, relações e campos que você cria; com retrato.',
           how: 'Na tela do livro, Personagens, Lugares ou Bíblia do universo.',
           access: 'GRATIS',
-          limits: 'Grátis: 15 personagens · Escritor e Autor: sem limite',
+          limits: 'Grátis: 15 personagens · Escritor, Autor e Autor+: sem limite',
           help: 'campos-proprios',
         },
         {
@@ -388,7 +401,7 @@ export const MANUAL_PT: ManualContent = {
           what: 'Os acontecimentos da história em ordem; a IA pode sugerir eventos a partir dos capítulos.',
           how: 'Na tela do livro, Linha do tempo.',
           access: 'GRATIS',
-          limits: 'Sugestões da IA: Escritor e Autor (gastam usos de IA)',
+          limits: 'Sugestões da IA: Escritor, Autor e Autor+ (gastam usos de IA)',
         },
         {
           id: 'continuidade',
@@ -540,6 +553,15 @@ export const MANUAL_PT: ManualContent = {
           access: 'GRATIS',
           help: 'guia-de-publicacao',
         },
+        {
+          id: 'divulgar',
+          name: 'Divulgar e agente de marketing',
+          what: 'A marca do livro, a página para o link da bio, os posts com imagem, o lançamento e um agente que conversa, pesquisa na internet e propõe ações para você aceitar.',
+          how: 'Na tela do livro, Divulgar.',
+          limits: '60 mensagens e 30 buscas por mês',
+          access: 'AUTOR_PLUS',
+          help: 'divulgar',
+        },
       ],
     },
     {
@@ -665,7 +687,7 @@ export const MANUAL_PT: ManualContent = {
 export const MANUAL: ManualContent = appLocale() === 'en-US' ? MANUAL_EN : MANUAL_PT;
 
 /** Ordem dos planos: a funcionalidade de um plano vale nos de cima. */
-const RANK: Record<PlanTag, number> = { GRATIS: 0, ESCRITOR: 1, AUTOR: 2 };
+const RANK: Record<PlanTag, number> = { GRATIS: 0, ESCRITOR: 1, AUTOR: 2, AUTOR_PLUS: 3 };
 
 /** A funcionalidade está no plano? Créditos valem em qualquer plano. */
 export function includedIn(access: FeatureAccess, plan: PlanTag): boolean {

@@ -874,7 +874,7 @@ export const books = {
     pensando: 'O modelo mais preciso está pensando na estrutura. Pode levar até um minuto.',
     continuar: 'O livro já tem {count} capítulos: os novos vêm depois deles.',
     restantes: '{count} esqueletos restantes nesta semana',
-    soPago: 'Montar o esqueleto usa o modelo mais preciso, que vem nos planos Escritor e Autor.',
+    soPago: 'Montar o esqueleto usa o modelo mais preciso, que vem nos planos Escritor, Autor e Autor+.',
     verPlanos: 'Ver os planos',
     semanaUsada: 'Você já montou os esqueletos desta semana. O limite renova 7 dias depois de cada uso.',
     logica: 'A lógica da estrutura',

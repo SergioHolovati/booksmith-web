@@ -34,7 +34,7 @@ export const ai = {
     naFila: '{p0} imagem(ns) sendo gerada(s) em segundo plano.',
   },
   novelaPlan: {
-    gratis: 'No Grátis a novela sai direto do texto: roteiro com o Haiku, personagens pela ficha (sem imagens), 720p e cenas de até {p0} s. Escritor e Autor: roteiro com o Sonnet, imagens de referência, 1080p e cenas de até 15 s.',
+    gratis: 'No Grátis a novela sai direto do texto: roteiro com o Haiku, personagens pela ficha (sem imagens), 720p e cenas de até {p0} s. Escritor, Autor e Autor+: roteiro com o Sonnet, imagens de referência, 1080p e cenas de até 15 s.',
     verPlanos: 'Ver planos',
     aprovado: 'No elenco',
     personagemPelaFicha: 'Vai para o vídeo pela descrição da ficha. Quanto mais completa a ficha, mais parecido ele sai em cada cena.',
