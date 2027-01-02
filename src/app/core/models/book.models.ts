@@ -365,7 +365,8 @@ export interface BookLayout {
   /** Livro ilustrado: o PDF com as páginas lado a lado (o livro aberto numa folha), como muitas gráficas pedem. */
   spreadSheets: boolean;
   /** Ornamento nos quatro cantos das páginas dos capítulos (PDF do livro de texto). */
-  ornament: 'none' | 'classic' | 'floral' | 'deco' | 'leaves' | 'filigree' | 'vine' | 'arabesque';
+  /** Um desenho pronto ou `custom:<id>` (criado com IA, da biblioteca de ornamentos). */
+  ornament: 'none' | 'classic' | 'floral' | 'deco' | 'leaves' | 'filigree' | 'vine' | 'arabesque' | `custom:${string}`;
 }
 
 /** O resultado da importação do livro pronto em PDF. */

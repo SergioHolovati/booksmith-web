@@ -163,6 +163,9 @@
           }
         </div>
       </div>
+      @if (choice.key === 'ornament') {
+        <app-ornament-library [bookId]="bookId()" [selected]="layout().ornament" (picked)="choose('ornament', $event)" />
+      }
       }
     }
 

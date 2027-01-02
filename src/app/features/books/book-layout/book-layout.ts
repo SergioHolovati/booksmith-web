@@ -19,6 +19,7 @@ import { IllustrationPickerComponent } from '../../editor/illustration/illustrat
 import { PrintPageCheck, UniverseImage } from '../../../core/models/api.models';
 import { translate } from '../../../core/i18n/i18n';
 import { TPipe } from '../../../core/i18n/t.pipe';
+import { OrnamentLibraryComponent } from './ornament-library/ornament-library';
 
 export const DEFAULT_LAYOUT: BookLayout = {
   trim: 'a5',
@@ -232,7 +233,7 @@ export function normalizeLayout(layout: Partial<BookLayout> | null | undefined):
 @Component({
   selector: 'app-book-layout',
   imports: [TPipe, RouterLink, ButtonModule, MessageModule, ProgressSpinnerModule, PrintChecklistComponent,
-    IllustrationPickerComponent],
+    IllustrationPickerComponent, OrnamentLibraryComponent],
   templateUrl: './book-layout.html',
   styleUrl: './book-layout.scss',
 })
