@@ -372,4 +372,22 @@ export const account = {
   unsavedChangesGuard: {
     voceTemAlteracoesNao: 'Você tem alterações não salvas. Sair mesmo assim?',
   },
+  tips: {
+    voceSabia: 'Você sabia?',
+    noPlano: 'Esta é do plano {p0}.',
+    verPlanos: 'Ver os planos',
+    verComo: 'Ver como funciona',
+    querReceberPorEmail: 'Quer receber dicas assim por e-mail, a cada 15 dias?',
+    quero: 'Quero receber',
+    pronto: 'Pronto: a próxima newsletter chega no seu e-mail. Dá para sair quando quiser, no Perfil ou no próprio e-mail.',
+    naoMostrarMais: 'Não mostrar mais',
+    proxima: 'Próxima dica',
+    fechar: 'Fechar',
+    dicasENewsletter: 'Dicas e newsletter',
+    dicasAoAbrir: 'Dicas ao abrir o app',
+    dicasAoAbrirTexto: 'Uma dica do que dá para fazer no Booksmith, uma vez por visita.',
+    newsletter: 'Newsletter por e-mail',
+    newsletterTexto: 'Dicas, novidades e o desafio do mês, a cada 15 dias. Dá para sair quando quiser.',
+    naoFoiPossivelCarregar: 'Não foi possível carregar as suas escolhas.',
+  },
 };

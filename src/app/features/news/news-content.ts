@@ -32,6 +32,21 @@ const PAID: PlanName[] = ['ESCRITOR', 'AUTOR', 'AUTOR_PLUS'];
  */
 export const RELEASES_PT: Release[] = [
   {
+    id: '2027-01-01b',
+    items: [
+      {
+        title: 'Você sabia? Dicas ao abrir o app',
+        text: 'Ao abrir o Booksmith, uma dica curta do que dá para fazer: comando de voz, ditado, menções, versões e muito mais. Toque em "Próxima dica" para ver outras ou em "Não mostrar mais" para desligar (religa no Perfil).',
+        plans: ALL,
+      },
+      {
+        title: 'Newsletter a cada 15 dias',
+        text: 'Se quiser, receba as dicas, as novidades e o desafio do mês por e-mail, a cada 15 dias. Ligue no Perfil, em Dicas e newsletter; dá para sair pelo próprio e-mail.',
+        plans: ALL,
+      },
+    ],
+  },
+  {
     id: '2027-01-01',
     items: [
       {
@@ -165,6 +180,21 @@ export const RELEASES_PT: Release[] = [
 ];
 
 export const RELEASES_EN: Release[] = [
+  {
+    id: '2027-01-01b',
+    items: [
+      {
+        title: 'Did you know? Tips when you open the app',
+        text: 'When you open Booksmith, a short tip on something you can do: voice commands, dictation, mentions, versions and more. Tap "Next tip" to see others or "Don\'t show again" to turn them off (turn them back on in Profile).',
+        plans: ALL,
+      },
+      {
+        title: 'A newsletter every 15 days',
+        text: 'If you like, get the tips, what\'s new and the monthly challenge by email every 15 days. Turn it on in Profile, under Tips and newsletter; you can leave from the email itself.',
+        plans: ALL,
+      },
+    ],
+  },
   {
     id: '2027-01-01',
     items: [

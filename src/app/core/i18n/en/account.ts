@@ -373,4 +373,22 @@ export const account: Dictionary['account'] = {
   unsavedChangesGuard: {
     voceTemAlteracoesNao: 'You have unsaved changes. Leave anyway?',
   },
+  tips: {
+    voceSabia: 'Did you know?',
+    noPlano: 'This one is on the {p0} plan.',
+    verPlanos: 'See the plans',
+    verComo: 'See how it works',
+    querReceberPorEmail: 'Want tips like this by email, every 15 days?',
+    quero: 'Yes, send them',
+    pronto: 'Done: the next newsletter will reach your inbox. You can leave any time, in Profile or from the email itself.',
+    naoMostrarMais: "Don't show again",
+    proxima: 'Next tip',
+    fechar: 'Close',
+    dicasENewsletter: 'Tips and newsletter',
+    dicasAoAbrir: 'Tips when you open the app',
+    dicasAoAbrirTexto: 'One tip on what you can do in Booksmith, once per visit.',
+    newsletter: 'Email newsletter',
+    newsletterTexto: "Tips, what's new and the monthly challenge, every 15 days. You can leave any time.",
+    naoFoiPossivelCarregar: "Couldn't load your choices.",
+  },
 };
