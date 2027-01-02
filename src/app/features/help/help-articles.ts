@@ -616,6 +616,20 @@ const HELP_ARTICLES_PT: HelpArticle[] = [
     ],
   },
   {
+    slug: 'dicas-e-newsletter',
+    title: 'Dicas ao abrir o app e newsletter',
+    summary: 'O "Você sabia?" ao abrir o Booksmith e as dicas por e-mail a cada 15 dias: como ligar e desligar.',
+    topic: 'conta',
+    keywords: ['dicas', 'você sabia', 'popup', 'newsletter', 'e-mail', 'desligar', 'descadastrar'],
+    body: [
+      { p: 'Uma vez por visita, ao abrir o app, o Booksmith mostra uma dica curta do que dá para fazer. As dicas são do seu plano; de vez em quando aparece uma de outro plano, marcada com o nome dele. Toque em **Próxima dica** para ver outras.' },
+      { p: 'Para parar, toque em **Não mostrar mais** na própria dica ou desmarque **Dicas ao abrir o app** em Perfil → **Dicas e newsletter**. Dá para religar ali quando quiser.' },
+      { h: 'Newsletter' },
+      { p: 'A cada 15 dias, quem escolheu recebe por e-mail algumas dicas, as novidades e o desafio do mês. Ela só chega se você ligar: em Perfil → **Dicas e newsletter** ou no convite dentro da dica.' },
+      { p: 'Para sair, desmarque **Newsletter por e-mail** no Perfil ou toque em **Não quero mais receber** no fim de qualquer e-mail. Os e-mails da sua conta (senha, segurança) continuam chegando.' },
+    ],
+  },
+  {
     slug: 'baixar-tudo',
     title: 'Fazer uma cópia de tudo',
     summary: 'Um arquivo .zip com seus livros em Word, universos, imagens e dados da conta.',

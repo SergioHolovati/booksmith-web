@@ -600,6 +600,20 @@ export const HELP_ARTICLES_EN: HelpArticle[] = [
     ],
   },
   {
+    slug: 'dicas-e-newsletter',
+    title: 'Tips when you open the app and the newsletter',
+    summary: 'The "Did you know?" when you open Booksmith and the tips by email every 15 days: turning them on and off.',
+    topic: 'conta',
+    keywords: ['tips', 'did you know', 'popup', 'newsletter', 'email', 'turn off', 'unsubscribe'],
+    body: [
+      { p: 'Once per visit, when you open the app, Booksmith shows a short tip on something you can do. The tips are from your plan; now and then one from another plan shows up, marked with its name. Tap **Next tip** to see others.' },
+      { p: 'To stop, tap **Don\'t show again** on the tip itself or uncheck **Tips when you open the app** in Profile → **Tips and newsletter**. You can turn them back on there any time.' },
+      { h: 'Newsletter' },
+      { p: 'Every 15 days, those who chose it get a few tips, what\'s new and the monthly challenge by email. It only arrives if you turn it on: in Profile → **Tips and newsletter** or from the invite inside the tip.' },
+      { p: 'To leave, uncheck **Email newsletter** in Profile or tap **Unsubscribe** at the end of any email. Your account emails (password, security) keep coming.' },
+    ],
+  },
+  {
     slug: 'baixar-tudo',
     title: 'Make a copy of everything',
     summary: 'A .zip file with your books in Word, universes, images and account data.',

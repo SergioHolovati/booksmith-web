@@ -4,11 +4,12 @@ import { ToastModule } from 'primeng/toast';
 
 import { captureSignupOrigin } from './core/util/signup-origin';
 import { NewsComponent } from './features/news/news';
+import { TipsComponent } from './features/tips/tips';
 import { TourComponent } from './features/tour/tour';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, ToastModule, TourComponent, NewsComponent],
+  imports: [RouterOutlet, ToastModule, TourComponent, NewsComponent, TipsComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
