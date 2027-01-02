@@ -1,14 +1,16 @@
 import { Component, computed, input } from '@angular/core';
 
 /** Os ornamentos de canto da diagramação (os mesmos desenhos do PDF, em public/ornaments). */
-export type OrnamentStyle = 'none' | 'classic' | 'floral' | 'deco' | 'leaves';
+export type OrnamentStyle = 'none' | 'classic' | 'floral' | 'deco' | 'leaves' | 'filigree' | 'vine' | 'arabesque';
+
+const OTHERS: Exclude<OrnamentStyle, 'none' | 'classic'>[] = ['floral', 'deco', 'leaves', 'filigree', 'vine', 'arabesque'];
 
 /**
  * O desenho da Estante: o que o autor escolheu na diagramação; sem escolha ("none") ou obra publicada antes dele,
  * o clássico. A Estante sempre mostra a folha com ornamento.
  */
 export function shelfOrnament(style: string | null | undefined): Exclude<OrnamentStyle, 'none'> {
-  return style === 'floral' || style === 'deco' || style === 'leaves' ? style : 'classic';
+  return OTHERS.find((s) => s === style) ?? 'classic';
 }
 
 /**
