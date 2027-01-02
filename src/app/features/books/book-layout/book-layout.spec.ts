@@ -23,7 +23,7 @@ describe('diagramação', () => {
   it('ornamento de canto: sem por padrão, quatro estilos, e o livro antigo abre sem', () => {
     expect(DEFAULT_LAYOUT.ornament).toBe('none');
     const ornament = CHOICES.find((c) => c.key === 'ornament');
-    expect(ornament?.options.map((o) => o.value)).toEqual(['none', 'classic', 'floral', 'deco', 'leaves']);
+    expect(ornament?.options.map((o) => o.value)).toEqual(['none', 'classic', 'floral', 'deco', 'leaves', 'filigree', 'vine', 'arabesque']);
     expect(normalizeLayout({ trim: 'a5' } as Parameters<typeof normalizeLayout>[0]).ornament).toBe('none');
     expect(normalizeLayout({ ornament: 'floral' } as Parameters<typeof normalizeLayout>[0]).ornament).toBe('floral');
   });

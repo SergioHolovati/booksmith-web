@@ -32,6 +32,17 @@ const PAID: PlanName[] = ['ESCRITOR', 'AUTOR', 'AUTOR_PLUS'];
  */
 export const RELEASES_PT: Release[] = [
   {
+    id: '2027-01-01c',
+    items: [
+      {
+        title: 'Ornamentos de canto em traço fino',
+        text: 'Na Diagramação, em "Ornamento nos cantos das páginas", há três desenhos novos, delicados: Filigrana, Ramo fino e Arabesco. Saem no PDF do livro e na página da obra na Estante.',
+        plans: ALL,
+        help: 'diagramacao',
+      },
+    ],
+  },
+  {
     id: '2027-01-01b',
     items: [
       {
@@ -180,6 +191,17 @@ export const RELEASES_PT: Release[] = [
 ];
 
 export const RELEASES_EN: Release[] = [
+  {
+    id: '2027-01-01c',
+    items: [
+      {
+        title: 'Fine-line corner ornaments',
+        text: 'In Layout, under "Page corner ornaments", there are three new delicate drawings: Filigree, Fine vine and Arabesque. They show up in the book PDF and on the work page in the Shelf.',
+        plans: ALL,
+        help: 'diagramacao',
+      },
+    ],
+  },
   {
     id: '2027-01-01b',
     items: [

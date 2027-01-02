@@ -5,6 +5,8 @@ import { PageOrnamentsComponent, shelfOrnament } from './page-ornaments';
 describe('ornamentos de canto', () => {
   it('a Estante usa o do autor; sem escolha, o clássico', () => {
     expect(shelfOrnament('floral')).toBe('floral');
+    expect(shelfOrnament('vine')).toBe('vine');
+    expect(shelfOrnament('arabesque')).toBe('arabesque');
     expect(shelfOrnament('none')).toBe('classic');
     expect(shelfOrnament(null)).toBe('classic');
     expect(shelfOrnament('outro')).toBe('classic');

@@ -184,6 +184,9 @@ export const CHOICES = [
       { value: 'floral', label: translate('books.bookLayout.ornamentoFloral') },
       { value: 'deco', label: translate('books.bookLayout.ornamentoDeco') },
       { value: 'leaves', label: translate('books.bookLayout.ornamentoFolhas') },
+      { value: 'filigree', label: translate('books.bookLayout.ornamentoFiligrana') },
+      { value: 'vine', label: translate('books.bookLayout.ornamentoRamoFino') },
+      { value: 'arabesque', label: translate('books.bookLayout.ornamentoArabesco') },
     ],
   } as Choice<'ornament'>,
   {
