@@ -1,0 +1,57 @@
+<div class="ornament-library" data-ornament-library>
+  @if (paidOnly()) {
+    <span class="choice-label">{{ 'books.ornamentLibrary.titulo' | t }}</span>
+    <app-paid-feature [text]="'books.ornamentLibrary.pagoTexto' | t" />
+  } @else {
+    @if (mine().length > 0) {
+      <span class="choice-label" id="orn-mine">{{ 'books.ornamentLibrary.meus' | t }}</span>
+      <div class="grid" role="radiogroup" aria-labelledby="orn-mine" data-ornaments-mine>
+        @for (o of mine(); track o.id) {
+          <div class="tile" [class.on]="selectedId() === o.id">
+            <button type="button" class="pick" role="radio" [attr.aria-checked]="selectedId() === o.id"
+              [attr.data-ornament-id]="o.id" [title]="o.motif || o.name" (click)="choose(o)">
+              <img [src]="image(o.id)" alt="" loading="lazy" width="56" height="56" />
+              <span class="name">{{ o.name }}</span>
+            </button>
+            <button type="button" class="del" [attr.aria-label]="'books.ornamentLibrary.apagar' | t: { name: o.name }"
+              (click)="remove(o, $event)"><i class="pi pi-trash" aria-hidden="true"></i></button>
+          </div>
+        }
+      </div>
+    }
+
+    @if (house().length > 0) {
+      <span class="choice-label" id="orn-house">{{ 'books.ornamentLibrary.casa' | t }}</span>
+      <div class="grid" role="radiogroup" aria-labelledby="orn-house" data-ornaments-house>
+        @for (o of house(); track o.id) {
+          <div class="tile" [class.on]="selectedId() === o.id">
+            <button type="button" class="pick" role="radio" [attr.aria-checked]="selectedId() === o.id"
+              [attr.data-ornament-id]="o.id" (click)="choose(o)">
+              <img [src]="image(o.id)" alt="" loading="lazy" width="56" height="56" />
+              <span class="name">{{ o.name }}</span>
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    @if (aiEnabled()) {
+      <div class="create">
+        <p-button [label]="'books.ornamentLibrary.criar' | t" icon="pi pi-sparkles" severity="secondary" [outlined]="true"
+          [loading]="generating()" [disabled]="generating()" (onClick)="generate()" data-ornament-generate />
+        @if (generating()) {
+          <span class="muted small" role="status">{{ 'books.ornamentLibrary.criando' | t }}</span>
+        } @else if (remaining() !== null) {
+          <span class="muted small">{{ 'books.ornamentLibrary.usosRestantes' | t: { n: remaining() } }}</span>
+        }
+      </div>
+      <p class="muted small hint">{{ 'books.ornamentLibrary.explica' | t }}</p>
+      @if (created().length > 0) {
+        <p-message severity="success" [text]="'books.ornamentLibrary.criados' | t: { names: created().join(', ') }" data-ornament-created />
+      }
+    }
+    @if (error(); as e) {
+      <p-message severity="warn" [text]="e" data-ornament-error />
+    }
+  }
+</div>

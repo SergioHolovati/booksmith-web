@@ -32,6 +32,17 @@ const PAID: PlanName[] = ['ESCRITOR', 'AUTOR', 'AUTOR_PLUS'];
  */
 export const RELEASES_PT: Release[] = [
   {
+    id: '2027-01-01d',
+    items: [
+      {
+        title: 'Ornamentos criados com IA no tema do seu livro',
+        text: 'Na Diagramação, abaixo dos ornamentos de canto, toque em "Criar com IA pelo livro": a IA lê o começo do livro e a sinopse e desenha até três ornamentos no tema dele. Eles ficam em "Meus ornamentos" para usar em qualquer livro, no PDF e na Estante. Há também a biblioteca da casa, com desenhos escolhidos pela equipe.',
+        plans: PAID,
+        help: 'diagramacao',
+      },
+    ],
+  },
+  {
     id: '2027-01-01c',
     items: [
       {
@@ -191,6 +202,17 @@ export const RELEASES_PT: Release[] = [
 ];
 
 export const RELEASES_EN: Release[] = [
+  {
+    id: '2027-01-01d',
+    items: [
+      {
+        title: 'AI-made ornaments in the theme of your book',
+        text: 'In Layout, below the corner ornaments, tap "Create with AI from the book": the AI reads the start of the book and the synopsis and draws up to three ornaments in its theme. They stay in "My ornaments" for any book, in the PDF and on the Shelf. There is also the house library, with drawings picked by the team.',
+        plans: PAID,
+        help: 'diagramacao',
+      },
+    ],
+  },
   {
     id: '2027-01-01c',
     items: [

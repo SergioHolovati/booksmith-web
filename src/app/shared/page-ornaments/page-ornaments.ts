@@ -1,15 +1,35 @@
 import { Component, computed, input } from '@angular/core';
 
-/** Os ornamentos de canto da diagramação (os mesmos desenhos do PDF, em public/ornaments). */
-export type OrnamentStyle = 'none' | 'classic' | 'floral' | 'deco' | 'leaves' | 'filigree' | 'vine' | 'arabesque';
+import { environment } from '../../../environments/environment';
 
-const OTHERS: Exclude<OrnamentStyle, 'none' | 'classic'>[] = ['floral', 'deco', 'leaves', 'filigree', 'vine', 'arabesque'];
+/** Os ornamentos de canto da diagramação (os mesmos desenhos do PDF, em public/ornaments). */
+export type BuiltInOrnament = 'none' | 'classic' | 'floral' | 'deco' | 'leaves' | 'filigree' | 'vine' | 'arabesque';
+
+/** Um dos desenhos prontos ou um criado com IA (`custom:<id>`, guardado na biblioteca de ornamentos). */
+export type OrnamentStyle = BuiltInOrnament | `custom:${string}`;
+
+const OTHERS: Exclude<BuiltInOrnament, 'none' | 'classic'>[] = ['floral', 'deco', 'leaves', 'filigree', 'vine', 'arabesque'];
+
+const CUSTOM = /^custom:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** O id do ornamento criado com IA, ou null quando é um desenho pronto. */
+export function customOrnamentId(style: string | null | undefined): string | null {
+  return style && CUSTOM.test(style) ? style.slice('custom:'.length) : null;
+}
+
+/** A imagem (canto superior esquerdo) de um ornamento da biblioteca; os outros cantos são espelhados. */
+export function customOrnamentImage(id: string): string {
+  return `${environment.apiBaseUrl}/ornaments/${id}/image.png`;
+}
 
 /**
  * O desenho da Estante: o que o autor escolheu na diagramação; sem escolha ("none") ou obra publicada antes dele,
  * o clássico. A Estante sempre mostra a folha com ornamento.
  */
 export function shelfOrnament(style: string | null | undefined): Exclude<OrnamentStyle, 'none'> {
+  if (customOrnamentId(style)) {
+    return style as `custom:${string}`;
+  }
   return OTHERS.find((s) => s === style) ?? 'classic';
 }
 
@@ -42,5 +62,12 @@ export function shelfOrnament(style: string | null | undefined): Exclude<Ornamen
 export class PageOrnamentsComponent {
   readonly ornament = input<OrnamentStyle>('classic');
   readonly corners = ['tl', 'tr', 'bl', 'br'];
-  readonly url = computed(() => (this.ornament() === 'none' ? null : `url('/ornaments/${this.ornament()}.png')`));
+  readonly url = computed(() => {
+    const style = this.ornament();
+    const custom = customOrnamentId(style);
+    if (custom) {
+      return `url('${customOrnamentImage(custom)}')`;
+    }
+    return style === 'none' ? null : `url('/ornaments/${style}.png')`;
+  });
 }
